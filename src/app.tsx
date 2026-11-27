@@ -8,7 +8,9 @@ import { catchOne, markShiny, ownedMap, spareMap, type SaveData } from './core/s
 import { nameOf } from './home/forms';
 import { downloadJson, flush, loadPref, persist, savePref } from './core/store';
 import { chooseFolder, daysSinceSafe, forgetFolder, loadBackup, resumeBackup, scheduleBackup, type BackupState } from './core/backup';
-import { computePlan, LOAD_ERRORS, ZONE_BY_ID } from './games/lgpe/engine';
+import { ALL_KEYS, computePlan, LOAD_ERRORS, ZONE_BY_ID } from './games/lgpe/engine';
+import { DEFAULT_TAB, NAV_BY_TAB, tabsOf, type View } from './core/nav';
+import { CHANNEL_BY_ID, UPCOMING } from './core/games';
 import type { FormKey } from './home/forms';
 import { Icon, Pokeball, Ring } from './ui/bits';
 import { Session } from './ui/Session';
@@ -20,8 +22,20 @@ import { GoView } from './ui/GoView';
 import { Settings } from './ui/Settings';
 import { Journal } from './ui/Journal';
 import { MicButton, VoiceProvider } from './voice/VoiceUI';
+import { HomeBar, HomeBoxes, HomeDetail, HomeDex, HomeLegend, HomeSummaryView, TransfersView, useHome } from './ui/Home';
+import { SearchPalette, useSearchShortcut } from './ui/Search';
 
-const DEFAULT_UI: UiPrefs = { tab: 'session', dexFilter: 'all', dexGroup: 'all', q: '', mon: null, mapZone: null, mapLocked: true, journalGame: 'all' };
+const DEFAULT_UI: UiPrefs = {
+  game: 'lgpe', tab: 'session', dexFilter: 'all', dexGroup: 'all', q: '', mon: null, mapZone: null, mapLocked: true, journalGame: 'all',
+  homeFilter: 'all', homeGen: 'all', homeQuick: false
+};
+const LGPE_KEYS = new Set(ALL_KEYS);
+/** Un onglet propre à un jeu fait basculer sur ce jeu. */
+function fixGame(u: UiPrefs): UiPrefs {
+  const v = NAV_BY_TAB[u.tab]?.view;
+  if (!v) return { ...u, tab: DEFAULT_TAB[u.game] };
+  return v !== 'all' && v !== u.game ? { ...u, game: v } : u;
+}
 const DESKTOP_MQ = '(min-width: 960px)';
 
 function useDesktop() {
@@ -41,7 +55,13 @@ const UNDO_MS = 7000;
 
 export function App({ initial }: { initial: SaveData }) {
   const [save, setSave] = useState(initial);
-  const [ui, setUiState] = useState<UiPrefs>(() => ({ ...loadPref('ui', DEFAULT_UI), q: '' }));
+  const [ui, setUiState] = useState<UiPrefs>(() => fixGame({ ...loadPref('ui', DEFAULT_UI), q: '', homeQuick: false }));
+  /** Recherche globale : null = fermée, sinon le texte de départ. */
+  const [searchQ, setSearchQ] = useState<string | null>(null);
+  const openSearch = useCallback((q = '') => setSearchQ(q), []);
+  useSearchShortcut(() => setSearchQ(q => q ?? ''));
+  /** Élément à montrer après un changement d'écran (recherche → réglage, ligne du journal). */
+  const pendingReveal = useRef<string | null>(null);
   const [savedOk, setSavedOk] = useState<boolean | null>(null);
   const [toastState, setToast] = useState<ToastState | null>(null);
   const desktop = useDesktop();
@@ -72,6 +92,28 @@ export function App({ initial }: { initial: SaveData }) {
   }, [save]);
 
   useEffect(() => { savePref('ui', { ...ui, q: '' }); }, [ui]);
+  // Montre l'élément demandé dès qu'il est affiché (quelques images au plus).
+  useEffect(() => {
+    const sel = pendingReveal.current;
+    if (!sel) return;
+    let tries = 0;
+    let raf = 0;
+    const find = () => {
+      const click = sel.startsWith('click:');
+      const el = document.querySelector<HTMLElement>(click ? sel.slice(6) : sel);
+      if (!el) { if (++tries < 30) raf = requestAnimationFrame(find); else pendingReveal.current = null; return; }
+      pendingReveal.current = null;
+      el.closest('details')?.setAttribute('open', '');
+      if (click) { el.click(); return; }
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.classList.remove('flash');
+      void el.offsetWidth;
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 2200);
+    };
+    raf = requestAnimationFrame(find);
+    return () => cancelAnimationFrame(raf);
+  });
   useEffect(() => {
     const onHide = () => flush();
     addEventListener('pagehide', onHide);
@@ -103,9 +145,16 @@ export function App({ initial }: { initial: SaveData }) {
     if (msg) showToast(msg, prev, action);
   };
 
+  const setGame = (g: View, tab?: Tab) => setUiState(u => {
+    const t = tab ?? (NAV_BY_TAB[u.tab].view === 'all' ? u.tab : DEFAULT_TAB[g]);
+    return { ...u, game: g, tab: t, mon: g === u.game ? u.mon : null, q: g === u.game ? u.q : '' };
+  });
   const api: AppApi = {
     save, plan, ui, desktop, savedOk,
-    setUi: patch => setUiState(u => ({ ...u, ...patch })),
+    setUi: patch => setUiState(u => fixGame({ ...u, ...patch })),
+    setGame,
+    reveal: (tab, selector) => { pendingReveal.current = selector; setUiState(u => fixGame({ ...u, tab, mon: desktop ? u.mon : null })); },
+    openSearch,
     act,
     catchMon: k => {
       let id = '';
@@ -118,8 +167,16 @@ export function App({ initial }: { initial: SaveData }) {
       return id;
     },
     replaceSave: (d, message) => { const prev = saveRef.current; remember(prev); commit(structuredClone(d)); showToast(message, prev); },
-    openMon: (k: FormKey) => setUiState(u => ({ ...u, mon: k, tab: desktop && u.tab !== 'dex' && u.tab !== 'session' ? 'dex' : u.tab })),
-    openZone: (id: string) => setUiState(u => ({ ...u, mapZone: id, tab: 'map', mon: desktop ? u.mon : null })),
+    // Fiche : dans HOME si on y est (ou si le Pokémon n'est pas dans Let's Go), sinon dans Let's Go.
+    openMon: (k: FormKey) => setUiState(u => {
+      const game: View = u.game === 'home' || !LGPE_KEYS.has(k) ? 'home' : 'lgpe';
+      const shared = NAV_BY_TAB[u.tab].view === 'all';
+      let tab = u.tab;
+      if (game === 'lgpe') tab = desktop ? (u.tab === 'dex' || u.tab === 'session' ? u.tab : 'dex') : (game !== u.game && !shared ? 'dex' : u.tab);
+      else tab = desktop ? 'hdex' : (game !== u.game && !shared ? 'hdex' : u.tab);
+      return { ...u, mon: k, game, tab, q: tab === 'hdex' && u.tab !== 'hdex' ? '' : u.q };
+    }),
+    openZone: (id: string) => setUiState(u => ({ ...u, game: 'lgpe', mapZone: id, tab: 'map', mon: desktop ? u.mon : null })),
     toast: msg => showToast(msg),
     backup,
     backupDo: what => {
@@ -150,7 +207,7 @@ export function App({ initial }: { initial: SaveData }) {
 
   return (
     <Ctx.Provider value={api}>
-      <VoiceProvider undoLast={undoLast}>
+      <VoiceProvider undoLast={undoLast} openSearch={openSearch}>
       <div class={'app ' + (desktop ? 'is-desktop' : 'is-mobile')}>
         {desktop && <div class="blobs" aria-hidden="true"><i /><i /><i /></div>}
         {desktop ? <TopBar /> : <MobileShell />}
@@ -163,10 +220,13 @@ export function App({ initial }: { initial: SaveData }) {
         {!desktop && ui.mon && (
           <div class="sheet-backdrop sheet-full" onClick={e => { if (e.target === e.currentTarget) api.setUi({ mon: null }); }}>
             <div class="sheet sheet-detail" role="dialog" aria-label="Fiche Pokémon">
-              <Detail k={ui.mon} onClose={() => api.setUi({ mon: null })} />
+              {ui.game === 'home' || !LGPE_KEYS.has(ui.mon)
+                ? <HomeDetail k={ui.mon} onClose={() => api.setUi({ mon: null })} />
+                : <Detail k={ui.mon} onClose={() => api.setUi({ mon: null })} />}
             </div>
           </div>
         )}
+        {searchQ !== null && <SearchPalette initial={searchQ} onClose={() => setSearchQ(null)} undoLast={undoLast} />}
         {toastState && (
           <div class="toast" role="status" key={toastState.id} style={{ '--toast-ms': `${toastState.ms}ms` }}>
             <span>{toastState.msg}</span>
@@ -224,6 +284,10 @@ function Screen({ tab }: { tab: Tab }) {
     case 'journal': return <><PlusTabs /><Journal /></>;
     case 'go': return <><PlusTabs /><GoView /></>;
     case 'settings': return <><PlusTabs /><Settings /></>;
+    case 'home': return <HomeSummaryView />;
+    case 'transfers': return <TransfersView />;
+    case 'hdex': return <HomeDex />;
+    case 'hboxes': return <HomeBoxes />;
   }
 }
 
@@ -243,18 +307,32 @@ function PlusTabs() {
 }
 
 /* ----- Sélecteur de jeu ------------------------------------------------------ */
+const VIEWS: View[] = ['lgpe', 'home'];
 function GameSwitcher() {
+  const { ui, setGame } = useApp();
   const [open, setOpen] = useState(false);
+  const cur = CHANNEL_BY_ID[ui.game];
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.switcher')) setOpen(false); };
+    addEventListener('click', close);
+    return () => removeEventListener('click', close);
+  }, [open]);
   return (
     <div class="switcher">
       <button type="button" class="switcher-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        <span class="game-dot" style={{ background: '#c98a4b' }} />Let’s Go Évoli<Icon name="chevron" size={16} stroke={2.4} />
+        <span class="game-dot" style={{ background: cur.color }} />{cur.name}<Icon name="chevron" size={16} stroke={2.4} />
       </button>
       {open && (
         <div class="switcher-menu" role="menu" onClick={() => setOpen(false)}>
-          <button type="button" role="menuitem" class="on"><span class="game-dot" style={{ background: '#c98a4b' }} />Let’s Go Évoli</button>
-          <button type="button" role="menuitem" disabled><span class="game-dot" style={{ background: '#2fb9a0' }} />Pokémon HOME <small>bientôt</small></button>
-          <button type="button" role="menuitem" disabled><span class="game-dot" style={{ background: '#e3350d' }} />Rouge Feu <small>bientôt</small></button>
+          {VIEWS.map(v => (
+            <button type="button" role="menuitem" class={ui.game === v ? 'on' : ''} aria-current={ui.game === v} onClick={() => setGame(v)}>
+              <span class="game-dot" style={{ background: CHANNEL_BY_ID[v].color }} />{CHANNEL_BY_ID[v].name}
+            </button>
+          ))}
+          {UPCOMING.map(u => (
+            <button type="button" role="menuitem" disabled><span class="game-dot" style={{ background: u.color }} />{u.name} <small>bientôt</small></button>
+          ))}
         </div>
       )}
     </div>
@@ -268,36 +346,24 @@ function SaveStatus() {
 }
 
 /* ----- PC ------------------------------------------------------------------- */
-const PC_TABS: [Tab, string][] = [['session', 'Aujourd’hui'], ['map', 'Carte'], ['dex', 'Pokédex'], ['boxes', 'Boîtes'], ['journal', 'Journal'], ['go', 'GO & échanges'], ['settings', 'Réglages']];
-
 function TopBar() {
-  const { ui, setUi } = useApp();
-  const search = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (document.activeElement?.tagName || '');
-      if (e.key === '/' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) { e.preventDefault(); search.current?.focus(); }
-    };
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
-  }, []);
+  const { ui, setUi, openSearch } = useApp();
   return (
     <header class="topbar">
       <div class="brand"><Pokeball size={38} /><span class="brand-name">Living Dex</span><GameSwitcher /></div>
       <nav class="pillnav" aria-label="Navigation principale">
-        {PC_TABS.map(([t, label]) => (
-          <button type="button" class={ui.tab === t ? 'on' : ''} aria-current={ui.tab === t ? 'page' : undefined} onClick={() => setUi({ tab: t })}>{label}</button>
+        {tabsOf(ui.game).map(n => (
+          <button type="button" class={ui.tab === n.tab ? 'on' : ''} aria-current={ui.tab === n.tab ? 'page' : undefined} onClick={() => setUi({ tab: n.tab })}>{n.label}</button>
         ))}
       </nav>
       <div class="topbar-right">
         <MicButton />
         <SaveStatus />
-        <label class="search">
+        <button type="button" class="search search-btn" onClick={() => openSearch('')} aria-label="Rechercher partout (Ctrl+K)">
           <Icon name="search" size={18} />
-          <span class="sr">Rechercher un Pokémon</span>
-          <input ref={search} type="search" placeholder="Nom ou n°  ( / )" value={ui.q}
-            onInput={e => setUi({ q: (e.target as HTMLInputElement).value, tab: ui.tab === 'session' || ui.tab === 'dex' ? ui.tab : 'dex' })} />
-        </label>
+          <span>Rechercher partout</span>
+          <kbd>Ctrl K</kbd>
+        </button>
       </div>
     </header>
   );
@@ -305,12 +371,13 @@ function TopBar() {
 
 /* ----- Téléphone : coque Pokédex rouge + écran bleu nuit -------------------- */
 function MobileShell() {
-  const { ui, plan, save } = useApp();
+  const { ui, plan, save, openSearch } = useApp();
   const pct = Math.round(100 * plan.stats.owned / plan.stats.total);
   const zone = ZONE_BY_ID[save.games.lgpe.zone];
   const titles: Record<Tab, [string, string]> = {
     session: ['Tu es ici', zone?.name || ''], map: ['Kanto', 'Carte'], dex: ['Pokédex Let’s Go', `${plan.stats.owned} / ${plan.stats.total}`],
-    boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: ['Parc GO', 'Pokémon GO'], settings: ['Progression', 'Réglages']
+    boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: ['Parc GO', 'Pokémon GO'], settings: ['Progression', 'Réglages'],
+    home: ['', ''], transfers: ['', ''], hdex: ['', ''], hboxes: ['', '']
   };
   const [eyebrow, title] = titles[ui.tab];
   return (
@@ -318,27 +385,46 @@ function MobileShell() {
       <div class="shell-top">
         <span class="lens" aria-hidden="true" />
         <span class="led led-r" aria-hidden="true" /><span class="led led-y" aria-hidden="true" /><span class="led led-g" aria-hidden="true" />
+        <button type="button" class="shell-search" onClick={() => openSearch('')} aria-label="Rechercher partout"><Icon name="search" size={20} stroke={2.6} /></button>
         <GameSwitcher />
       </div>
-      <div class="screen">
+      {ui.game === 'home' ? <HomeScreen /> : <div class="screen">
         <div class="screen-text">
           <span class="eyebrow">{eyebrow}</span>
           <span class="screen-title">{title}</span>
           <span class="screen-sub">{plan.stats.toCatchNow} captures faisables · {plan.stats.goCount} via GO</span>
         </div>
         <Ring pct={pct} size={64}><b>{pct} %</b></Ring>
-      </div>
+      </div>}
     </header>
   );
 }
 
-const MOBILE_TABS: [Tab, string, string][] = [['session', 'Session', 'session'], ['map', 'Carte', 'map'], ['dex', 'Pokédex', 'dex'], ['boxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']];
+/** Écran bleu de la coque, version HOME (maquette HOME-Mobile). */
+function HomeScreen() {
+  const { sum } = useHome();
+  return (
+    <div class="screen screen-home">
+      <div class="screen-text">
+        <span class="eyebrow">Pokédex national</span>
+        <span class="screen-title">{sum.registered} <small>/ {sum.total}</small></span>
+      </div>
+      <HomeBar sum={sum} />
+      <HomeLegend sum={sum} />
+    </div>
+  );
+}
+
+const MOBILE_TABS: Record<View, [Tab, string, string][]> = {
+  lgpe: [['session', 'Session', 'session'], ['map', 'Carte', 'map'], ['dex', 'Pokédex', 'dex'], ['boxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']],
+  home: [['home', 'Résumé', 'home'], ['transfers', 'Transferts', 'trade'], ['hdex', 'Pokédex', 'dex'], ['hboxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']]
+};
 
 function BottomNav() {
   const { ui, setUi } = useApp();
   return (
     <nav class="bottomnav" aria-label="Navigation">
-      {MOBILE_TABS.map(([t, label, icon]) => {
+      {MOBILE_TABS[ui.game].map(([t, label, icon]) => {
         const on = ui.tab === t || (t === 'go' && isPlus(ui.tab));
         return (
           <button type="button" class={on ? 'on' : ''} aria-current={on ? 'page' : undefined}

@@ -29,8 +29,38 @@ describe('commandes vocales', () => {
     expect(understand('je suis à Carmin sur Mer')).toMatchObject({ id: 'zone', m: { value: 'carmin' } });
     expect(understand('ouvre la carte')).toMatchObject({ id: 'tab', m: { value: 'map' } });
     expect(understand('change de jeu Rouge Feu')).toMatchObject({ id: 'game', m: { value: 'soon:Rouge Feu' } });
+    expect(understand('passe sur HOME')).toMatchObject({ id: 'game', m: { value: 'home' } });
     expect(understand('combo cassé')).toMatchObject({ id: 'combo', m: { n: 0 } });
     expect(understand('aide').id).toBe('help');
     expect(understand('il fait beau aujourd’hui').id).toBeNull();
+  });
+});
+
+describe('navigation en langage naturel', () => {
+  const nav = (raw: string) => understand(raw);
+  it('écrans', () => {
+    const cases: [string, string][] = [
+      ['Living Dex, va à la carte', 'map'], ['montre-moi la carte', 'map'], ['aller à la carte', 'map'], ['la carte', 'map'],
+      ['allons dans les paramètres', 'settings'], ['ouvre les réglages', 'settings'], ['affiche-moi les options', 'settings'],
+      ['va au Pokédex', 'dex'], ['je veux voir le journal', 'journal'], ['emmène-moi à la frise', 'journal'],
+      ['retourne à l’accueil', 'session'], ['passe à la carte', 'map'], ['ouvre l’onglet boîtes', 'boxes'],
+      ['montre-moi les transferts', 'transfers'], ['est-ce que tu peux ouvrir la carte s’il te plaît', 'map'], ['réglages', 'settings']
+    ];
+    for (const [phrase, tab] of cases) expect(nav(phrase), phrase).toMatchObject({ id: 'tab', m: { kind: 'nav', value: tab } });
+  });
+  it('fiche d’un Pokémon, zone sur la carte', () => {
+    expect(nav('montre-moi Rattata')).toMatchObject({ id: 'tab', m: { kind: 'mon', value: '19' } });
+    expect(nav('affiche Goupix d’Alola')).toMatchObject({ id: 'tab', m: { kind: 'mon', value: '37-alola' } });
+    expect(nav('montre Azuria sur la carte')).toMatchObject({ id: 'tab', m: { kind: 'zone', value: 'azuria' } });
+  });
+  it('« je suis à » reste « Tu es ici », « Rattata » seul reste « ajoute »', () => {
+    expect(nav('je vais à Azuria').id).toBe('zone');
+    expect(nav('Rattata').id).toBe('add');
+  });
+  it('recherche et choix d’un résultat', () => {
+    expect(nav('Living Dex, recherche Rattata shiny')).toMatchObject({ id: 'search', m: { q: 'rattata shiny' } });
+    expect(nav('cherche export')).toMatchObject({ id: 'search', m: { q: 'export' } });
+    expect(nav('le deuxième')).toMatchObject({ id: 'pick', m: { n: 2 } });
+    expect(nav('ouvre le premier')).toMatchObject({ id: 'pick', m: { n: 1 } });
   });
 });

@@ -33,12 +33,16 @@ npm run build      # version de production dans dist/
 | `src/core/games.ts`, `balls.ts` | Registres communs : jeux / canaux (HOME, GO) et Poké Balls. Le sélecteur de jeu, le journal et la voix les lisent. |
 | `src/core/backup.ts` | Sauvegarde automatique dans un dossier choisi (OneDrive) : `living-dex.json` + `historique/` (60 jours). |
 | `src/games/lgpe/route.ts` | Itinéraire « je suis ici → je veux aller là » (passages, surf, souterrains, vol après le Repaire Rocket) et tournée du jour. |
+| `src/core/nav.ts` | **Registre des écrans** (onglet, jeu, libellé, synonymes) : barres d'onglets, voix (« montre-moi la carte ») et recherche le lisent. |
+| `src/core/home.ts`, `src/ui/Home.tsx` | Pokémon HOME comme un « jeu » du sélecteur : Pokédex national (1043 formes), 3 écarts (à transférer / enregistré mais plus en boîte / manquant), résumé, transferts, boîtes nationales, saisie rapide. |
+| `src/core/search.ts`, `src/ui/Search.tsx` | Recherche globale **Ctrl+K** (ou « / ») : Pokémon, écrans, réglages, zones, jalons, captures du journal (nom, jour, Ball…), commandes tapées comme à la voix. Classement sans IA, tolère les fautes. |
 | `src/voice/` | Commandes vocales : `parse.ts` (compréhension sans IA, tolère les fautes), `commands.ts` (**registre** : ajouter une commande = elle apparaît aussi dans l'aide-mémoire), `VoiceUI.tsx` (micro, bulle, aide-mémoire, entraînement). |
 | `voice/` | Service vocal local en Python (micro → mot code entraîné → Whisper → appli, WebSocket 127.0.0.1:5181 réservé à l'appli). |
 | `tests/` | `engine.test.ts` compare le moteur TS à l'ancien `engine.js` (copié dans `tests/v1`) ; `save`, `route`, `voice` : journal, itinéraire, commandes. |
 
 Sprites : **embarqués** dans `public/sprites` (artwork officiel en WebP 256 px,
-normal et chromatique, + icônes de boîte Gen VII) → l'appli marche entièrement
+normal et chromatique, + icônes de boîte Gen VII ; icônes seules pour tout le
+national, l'artwork des autres Pokémon vient d'internet avec repli sur l'icône) → l'appli marche entièrement
 hors ligne. Nouveau jeu : ajouter ses formes dans `scripts/fetch-sprites.mjs`
 puis `npm run sprites` (une fois, avec internet).
 
@@ -59,4 +63,5 @@ la carte graphique (bibliothèques CUDA 12 nécessaires). Entraînement du mot c
 Réglages → Voix. Données : `%LOCALAPPDATA%\LivingDex\voix`.
 
 Tester sans toucher aux vraies données : `npm run build` puis
-`npx vite preview --port 4180` (autre adresse = autre stockage).
+`python -m http.server 4180 --bind 127.0.0.1 --directory dist` (autre adresse =
+autre stockage ; `vite preview` est refusé tant que le serveur 5180 tourne).

@@ -7,11 +7,15 @@ import type { Plan } from '../games/lgpe/types';
 import type { FormKey } from '../home/forms';
 import type { Channel } from '../core/games';
 import type { BackupState } from '../core/backup';
+import type { HomeState } from '../core/home';
+import type { Tab, View } from '../core/nav';
 
-export type Tab = 'session' | 'map' | 'dex' | 'boxes' | 'journal' | 'go' | 'settings';
+export type { Tab, View } from '../core/nav';
 export type DexFilter = 'all' | 'todo' | 'now' | 'go' | 'own' | 'shiny';
 
 export interface UiPrefs {
+  /** Jeu affiché (sélecteur) : Let's Go ou HOME. */
+  game: View;
   tab: Tab;
   dexFilter: DexFilter;
   dexGroup: 'all' | 'kanto' | 'alola';
@@ -20,6 +24,10 @@ export interface UiPrefs {
   mapZone: string | null;  // zone affichée sur la carte
   mapLocked: boolean;      // montrer les zones pas encore accessibles
   journalGame: Channel | 'all'; // filtre du journal (un jeu ou tous)
+  homeFilter: HomeState | 'all';
+  homeGen: number | 'forms' | 'all';
+  /** Saisie rapide dans le Pokédex national : un appui = change l'état. */
+  homeQuick: boolean;
 }
 
 export interface AppApi {
@@ -38,6 +46,12 @@ export interface AppApi {
   replaceSave: (d: SaveData, message: string) => void;
   openMon: (k: FormKey) => void;
   openZone: (id: string) => void;
+  /** Change de jeu (Let's Go / HOME) ; `tab` = écran d'arrivée. */
+  setGame: (g: View, tab?: Tab) => void;
+  /** Ouvre un écran et y montre un élément (sélecteur CSS), surligné. */
+  reveal: (tab: Tab, selector: string) => void;
+  /** Recherche globale (Ctrl+K), éventuellement pré-remplie. */
+  openSearch: (q?: string) => void;
   toast: (message: string) => void;
   /** Sauvegarde automatique dans un dossier (OneDrive). */
   backup: BackupState;

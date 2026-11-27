@@ -16,6 +16,7 @@ import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { useApp } from '../ui/ctx';
 import { Icon } from '../ui/bits';
 import { COMMANDS, interpret, whisperPrompt } from './commands';
+import { openPalette } from '../ui/Search';
 
 const URL = 'ws://127.0.0.1:5181';
 const RETRY_MS = 10000;
@@ -71,7 +72,7 @@ function speak(text: string) {
 }
 
 /* ----- Fournisseur ------------------------------------------------------------- */
-export function VoiceProvider({ children, undoLast }: { children: ComponentChildren; undoLast: () => boolean }) {
+export function VoiceProvider({ children, undoLast, openSearch }: { children: ComponentChildren; undoLast: () => boolean; openSearch: (q: string) => void }) {
   const api = useApp();
   const apiRef = useRef(api);
   apiRef.current = api;
@@ -105,7 +106,7 @@ export function VoiceProvider({ children, undoLast }: { children: ComponentChild
           case 'nothing': beep(330, 160); setPhase('idle'); break;
           case 'heard': {
             setPhase('idle');
-            const r = interpret(m.text, { api: apiRef.current, undoLast, openHelp: () => setHelpOpen(true) });
+            const r = interpret(m.text, { api: apiRef.current, undoLast, openHelp: () => setHelpOpen(true), openSearch, pick: openPalette.pick });
             speak(r.reply);
             if (!r.id) apiRef.current.toast(r.reply);
             setHeard(h => [{ text: m.text, reply: r.reply, ok: !!r.id, at: Date.now() }, ...h].slice(0, 8));
@@ -227,7 +228,7 @@ export function VoiceSettings() {
   const s = v.svc;
   const busy = v.train.busy;
   return (
-    <div class="panel voice-settings">
+    <div class="panel voice-settings" id="set-voix">
       <h2 class="h2">Voix</h2>
       {v.conn !== 'on' || !s ? (
         <p class="note">Service vocal non lancé. Il démarre tout seul avec le raccourci « Living Dex » du Bureau (journal : <code>%TEMP%\living-dex-voix.log</code>).</p>

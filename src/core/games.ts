@@ -22,7 +22,7 @@ export interface ChannelInfo {
 
 export const CHANNELS: ChannelInfo[] = [
   { id: 'lgpe', name: 'Let’s Go Évoli', short: 'Let’s Go', color: '#c98a4b', ready: true, aliases: ['lets go', 'let s go', 'let\'s go', 'evoli', 'let\'s go evoli'] },
-  { id: 'home', name: 'Pokémon HOME', short: 'HOME', color: '#2fb9a0', ready: false, aliases: ['home', 'pokemon home'] },
+  { id: 'home', name: 'Pokémon HOME', short: 'HOME', color: '#2fb9a0', ready: true, aliases: ['home', 'pokemon home'] },
   { id: 'go', name: 'Pokémon GO', short: 'GO', color: '#3a7bd5', ready: false, aliases: ['go', 'pokemon go'] }
 ];
 /** Jeux pas encore construits, affichés « bientôt » dans le sélecteur. */

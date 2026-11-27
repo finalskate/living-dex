@@ -10,7 +10,7 @@ import { useApp } from './ctx';
 import { BoxIcon, Icon } from './bits';
 import { boxLayout } from './text';
 
-export function Boxes() {
+export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
   const { save, act, openMon, desktop } = useApp();
   const boxes = boxLayout(save.games.lgpe.showAlola);
   const where = (k: string) => {
@@ -26,7 +26,7 @@ export function Boxes() {
     <div class="boxes-view">
       <div class="panel boxes-summary">
         <div>
-          <h1 class="h1">Boîtes HOME</h1>
+          <h1 class="h1">{title}</h1>
           <p class="note">Une case par Pokémon, dans l’ordre du Pokédex (30 par boîte, comme dans HOME). Range-les pareil dans HOME pour repérer les trous d’un coup d’œil.</p>
         </div>
         <div class="legend">

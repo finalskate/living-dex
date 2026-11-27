@@ -38,13 +38,11 @@ export function Dex({ embedded }: { embedded?: boolean }) {
           {embedded ? <h2 class="h1">Pokédex</h2> : <h1 class="h1">Pokédex</h1>}
           <span class="note">{list.length} Pokémon affiché{list.length > 1 ? 's' : ''}{ui.q && ` · recherche « ${ui.q} »`}</span>
         </div>
-        {!desktop && (
-          <label class="search search-inline">
-            <Icon name="search" size={18} />
-            <span class="sr">Rechercher un Pokémon</span>
-            <input type="search" placeholder="Nom ou n°" value={ui.q} onInput={e => setUi({ q: (e.target as HTMLInputElement).value })} />
-          </label>
-        )}
+        <label class="search search-inline">
+          <Icon name="search" size={18} />
+          <span class="sr">Filtrer par nom ou numéro</span>
+          <input type="search" placeholder="Filtrer : nom ou n°" value={ui.q} onInput={e => setUi({ q: (e.target as HTMLInputElement).value })} />
+        </label>
         <div class="filters" role="group" aria-label="Filtrer">
           {FILTERS.map(([f, label]) => (
             <button type="button" class={'pill' + (ui.dexFilter === f ? ' on' : '')} aria-pressed={ui.dexFilter === f}

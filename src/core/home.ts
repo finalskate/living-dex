@@ -1,0 +1,79 @@
+/* ==========================================================================
+ * core/home.ts — Pokémon HOME : Pokédex national et les 3 écarts
+ * --------------------------------------------------------------------------
+ * Pour chaque forme, un état HOME dérivé de la sauvegarde :
+ *   home     — un spécimen gardé est dans une boîte HOME ;
+ *   transfer — gardé dans un jeu, pas encore dans HOME (écart 1) ;
+ *   seen     — déjà enregistré au Pokédex de HOME, mais plus en boîte
+ *              (évolué, échangé, renvoyé dans un jeu) (écart 2) ;
+ *   missing  — jamais vu (écart 3).
+ * Fonctions pures, testables.
+ * ========================================================================== */
+
+import { FORMS, dexNum, type FormKey } from '../home/forms';
+import type { SaveData } from './save';
+import { CHANNELS, type GameId } from './games';
+import { gameKeys } from '../ui/text';
+
+export type HomeState = 'home' | 'transfer' | 'seen' | 'missing';
+
+export const HOME_STATE_LABEL: Record<HomeState, string> = {
+  home: 'Dans HOME', transfer: 'À transférer', seen: 'Enregistré, plus en boîte', missing: 'Manquant'
+};
+
+const byDex = (a: FormKey, b: FormKey) => dexNum(a) - dexNum(b) || a.localeCompare(b);
+/** Espèces 1 → 1025, puis les formes régionales (boîtes à part, comme dans Let's Go). */
+export const NATIONAL_SPECIES: FormKey[] = Object.keys(FORMS).filter(k => !k.includes('-')).sort(byDex);
+export const NATIONAL_FORMS: FormKey[] = Object.keys(FORMS).filter(k => k.includes('-')).sort(byDex);
+export const NATIONAL_KEYS: FormKey[] = [...NATIONAL_SPECIES, ...NATIONAL_FORMS];
+
+/** Génération d'une forme (les formes régionales : 'forms'). */
+export const genOf = (k: FormKey): number | 'forms' => k.includes('-') ? 'forms' : FORMS[k]?.gen ?? 0;
+
+export function homeStates(s: SaveData): Record<FormKey, HomeState> {
+  const st: Record<FormKey, HomeState> = {};
+  for (const x of s.specimens) {
+    if (!x.kept) continue;
+    if (x.loc === 'home') st[x.form] = 'home';
+    else if (st[x.form] !== 'home') st[x.form] = 'transfer';
+  }
+  for (const k of NATIONAL_KEYS) {
+    if (!st[k]) st[k] = s.homeSeen[k] ? 'seen' : 'missing';
+  }
+  return st;
+}
+
+export interface HomeSummary {
+  total: number;
+  /** Enregistrés au Pokédex de HOME (en boîte ou non). */
+  registered: number;
+  counts: Record<HomeState, number>;
+  /** Écart 1 par jeu d'origine. */
+  transferBy: { game: GameId; name: string; n: number }[];
+  /** Pokédex de chaque jeu suivi, vu depuis HOME. */
+  perGame: { game: GameId; name: string; inHome: number; total: number }[];
+}
+
+export function homeSummary(s: SaveData, st = homeStates(s)): HomeSummary {
+  const counts: Record<HomeState, number> = { home: 0, transfer: 0, seen: 0, missing: 0 };
+  NATIONAL_KEYS.forEach(k => { counts[st[k]]++; });
+  const registered = NATIONAL_KEYS.filter(k => st[k] === 'home' || st[k] === 'seen' || s.homeSeen[k]).length;
+  const games = CHANNELS.filter(c => c.id !== 'home' && c.id !== 'go' && c.ready) as { id: GameId; name: string }[];
+  const transferBy = games.map(g => ({
+    game: g.id, name: g.name,
+    n: new Set(s.specimens.filter(x => x.kept && x.loc === g.id && st[x.form] === 'transfer').map(x => x.form)).size
+  }));
+  const perGame = games.map(g => {
+    const keys = g.id === 'lgpe' ? gameKeys(s.games.lgpe.showAlola) : [];
+    return { game: g.id, name: g.name, inHome: keys.filter(k => st[k] === 'home').length, total: keys.length };
+  });
+  return { total: NATIONAL_KEYS.length, registered, counts, transferBy, perGame };
+}
+
+/** Boîtes de 30 du Pokédex national (espèces puis formes régionales). */
+export function nationalBoxes(): FormKey[][] {
+  const out: FormKey[][] = [];
+  for (let i = 0; i < NATIONAL_SPECIES.length; i += 30) out.push(NATIONAL_SPECIES.slice(i, i + 30));
+  for (let i = 0; i < NATIONAL_FORMS.length; i += 30) out.push(NATIONAL_FORMS.slice(i, i + 30));
+  return out;
+}

@@ -50,6 +50,10 @@ function groupEntries(list: LogEntry[]): Group[] {
   return out;
 }
 
+/** Texte d'une ligne seule (recherche globale). */
+export const entryText = (e: LogEntry) => groupText({ key: e.id, game: e.game, kind: e.kind, form: e.form, entries: [e] });
+export { dayTitle };
+
 function groupText(g: Group): string {
   const e = g.entries[0];
   const n = g.entries.length;
@@ -99,7 +103,7 @@ export function Journal() {
             {since !== null && since > 0 && ` · dernière session il y a ${since} jour${since > 1 ? 's' : ''}`}
           </p>
         </div>
-        <button type="button" class="btn btn-yellow btn-sm" onClick={() => setAdding(a => !a)}><Icon name="plus" size={16} stroke={3} /> Capture oubliée</button>
+        <button type="button" id="journal-add" class="btn btn-yellow btn-sm" onClick={() => setAdding(a => !a)}><Icon name="plus" size={16} stroke={3} /> Capture oubliée</button>
       </div>
       <div class="chips journal-filter" role="group" aria-label="Filtrer par jeu">
         <button type="button" class={'chip' + (filter === 'all' ? ' chip-on' : '')} aria-pressed={filter === 'all'} onClick={() => setUi({ journalGame: 'all' })}>Tous les jeux</button>
@@ -161,7 +165,7 @@ function GroupRow({ g }: { g: Group }) {
   const editable = ['catch', 'gift', 'go'].includes(g.kind);
   const shinyIds = new Set(save.log.filter(e => e.kind === 'shiny').map(e => e.spec));
   return (
-    <li class={'tl-row kind-' + g.kind}>
+    <li class={'tl-row kind-' + g.kind} data-log={g.entries.map(e => e.id).join(' ')}>
       <div class="tl-line">
         <span class="game-dot" style={{ background: CHANNEL_BY_ID[g.game]?.color }} title={CHANNEL_BY_ID[g.game]?.name} />
         {g.form ? <button type="button" class="tl-icon" onClick={() => openMon(g.form!)} aria-label={`Fiche de ${nameOf(g.form)}`}><BoxIcon k={g.form} scale={1} /></button>

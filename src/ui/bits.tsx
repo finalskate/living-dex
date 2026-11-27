@@ -78,8 +78,16 @@ export const BallMark = ({ class: cls }: { class?: string }) => (
 
 /* ----- Sprites --------------------------------------------------------------- */
 export function Art({ k, size, class: cls, alt, shiny }: { k: FormKey; size: number; class?: string; alt?: string; shiny?: boolean }) {
-  return <img class={'art ' + (cls || '')} src={artUrl(k, shiny)} alt={alt ?? (nameOf(k) + (shiny ? ' chromatique' : ''))} width={size} height={size}
-    loading="lazy" decoding="async" draggable={false} />;
+  // Hors ligne, l'artwork d'un Pokémon non embarqué ne charge pas : repli sur l'icône (embarquée).
+  const fallback = (e: Event) => {
+    const img = e.currentTarget as HTMLImageElement;
+    if (img.dataset.fb) return;
+    img.dataset.fb = '1';
+    img.src = iconUrl(k);
+    img.classList.add('art-fallback');
+  };
+  return <img key={k + (shiny ? '-s' : '')} class={'art ' + (cls || '')} src={artUrl(k, shiny)} alt={alt ?? (nameOf(k) + (shiny ? ' chromatique' : ''))} width={size} height={size}
+    loading="lazy" decoding="async" draggable={false} onError={fallback} />;
 }
 /** Icône de boîte, toujours à l'échelle entière (×1 ou ×2). */
 export function BoxIcon({ k, scale = 2 }: { k: FormKey; scale?: 1 | 2 }) {

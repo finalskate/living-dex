@@ -16,7 +16,8 @@ import * as D from '../games/lgpe/data';
 import { catchOne, markShiny } from '../core/save';
 import { BALLS, BALL_BY_ID, type BallId } from '../core/balls';
 import { CHANNELS, UPCOMING } from '../core/games';
-import type { AppApi, Tab } from '../ui/ctx';
+import { NAV, NAV_BY_TAB, viewOf, type Tab } from '../core/nav';
+import type { AppApi } from '../ui/ctx';
 import { digits, findBest, norm, stripWake, without, type Candidate } from './parse';
 
 export interface VoiceCtx {
@@ -24,6 +25,10 @@ export interface VoiceCtx {
   /** Défait la dernière action (comme « Annuler »). false s'il n'y a rien. */
   undoLast: () => boolean;
   openHelp: () => void;
+  /** Recherche globale pré-remplie. */
+  openSearch: (q: string) => void;
+  /** Choisit le n-ième résultat de la recherche ouverte (absent : pas de recherche ouverte). */
+  pick?: ((n: number) => string) | null;
 }
 
 export interface VoiceCommand {
@@ -49,11 +54,22 @@ const MON_CANDS: Candidate<FormKey>[] = ALL_KEYS.map(k => {
 });
 const BALL_CANDS: Candidate<BallId>[] = BALLS.map(b => ({ value: b.id, names: [b.name, ...b.aliases.filter(a => /ball|honneur/.test(a))] })); // « ball » exigé : « Mister » ≠ « Master »
 const ZONE_CANDS: Candidate<string>[] = D.ZONES.map(z => ({ value: z.id, names: [z.name, digits(norm(z.name))] }));
-const TABS: [Tab, string[]][] = [
-  ['session', ['aujourd hui', 'session', 'accueil']], ['map', ['carte']], ['dex', ['pokedex']], ['boxes', ['boites', 'boite']],
-  ['journal', ['journal', 'frise']], ['go', ['go', 'echanges', 'pokemon go']], ['settings', ['reglages', 'parametres']]
-];
-const TAB_CANDS: Candidate<Tab>[] = TABS.map(([t, names]) => ({ value: t, names }));
+/** Écrans : lus dans le registre commun (core/nav.ts). */
+const TAB_CANDS: Candidate<Tab>[] = NAV.map(n => ({ value: n.tab, names: n.words }));
+
+/**
+ * Verbes de navigation : « ouvre », « montre-moi », « va à », « allons dans »,
+ * « je veux voir », « emmène-moi à », « retourne sur »… (normalisés : sans
+ * accents ni tirets). Le reste de la phrase = l'écran (ou un Pokémon, une zone).
+ */
+const NAV_VERB = new RegExp('^(?:(?:est ce que )?(?:tu peux |peux tu |tu pourrais )?'
+  + '(?:ouvre|ouvrir|ouvres|affiche|afficher|montre|montrer|montres|fais voir|fais moi voir|va|vas|aller|allez|allons|on va|on passe|'
+  + 'passe|passons|retourne|retournons|retour|reviens|revenir|emmene|amene|conduis|direction|je veux (?:aller|voir|ouvrir)|'
+  + 'j aimerais (?:aller|voir)|je voudrais (?:aller|voir)|voir)(?: moi| nous)?(?: y)?)\\s+'
+  + '(?:(?:sur|dans|a|au|aux|vers|en|jusqu a|jusqu au)\\s+)?(?:(?:la|le|les|l|mon|ma|mes)\\s+)?'
+  + '(?:(?:page|ecran|onglet|menu|section|partie|vue)\\s+(?:de |des |du |d )?(?:la |le |les |l )?)?(.+)$');
+/** Phrase réduite au nom d'un écran (« la carte », « réglages »). */
+const BARE_TAB = /^(?:(?:la|le|les|l)\s+)?(.+)$/;
 
 const SHINY = /\b(shiny|shinies|chromatique|brillant|chroma)\b/;
 const NOT_SHINY = /\bpas (de )?(shiny|chromatique)\b/;
@@ -104,19 +120,41 @@ export const COMMANDS: VoiceCommand[] = [
     run: (m, c) => { c.api.act(d => { d.games.lgpe.ball = m.value; }); return `${BALL_BY_ID[m.value as BallId].name} pour les prochaines captures.`; }
   },
   {
-    id: 'game', title: 'Changer de jeu', examples: ['change de jeu : Let’s Go', 'passe sur Rouge Feu'],
+    id: 'game', title: 'Changer de jeu', examples: ['passe sur HOME', 'change de jeu : Let’s Go'],
     match: t => {
-      const m = t.match(/^(change de jeu|changer de jeu|passe sur|passe a|jeu)\s*(.*)$/);
+      const m = t.match(/^(change de jeu|changer de jeu|change jeu|passe sur|passe a|passe en|bascule sur|jeu)\s*(.*)$/);
       if (!m) return null;
       const all = [...CHANNELS.map(c => ({ value: c.id as string, names: [c.name, ...c.aliases] })), ...UPCOMING.map(u => ({ value: 'soon:' + u.name, names: [u.name, ...u.aliases] }))];
-      return findBest(m[2], all, 0.7) || { value: null };
+      const found = findBest(m[2], all, 0.7);
+      // « passe sur la carte » n'est pas un changement de jeu : on laisse la navigation répondre.
+      if (!found && m[1].startsWith('passe')) return null;
+      return found || { value: null };
     },
-    run: m => {
-      if (!m.value) return 'Quel jeu ? Pour l’instant, il y a Let’s Go Évoli.';
-      if (String(m.value).startsWith('soon:')) return `${String(m.value).slice(5)} arrive bientôt. Tu restes sur Let’s Go Évoli.`;
-      const ch = CHANNELS.find(c => c.id === m.value)!;
-      return ch.ready ? `Tu es sur ${ch.name}.` : `${ch.name} arrive bientôt. Tu restes sur Let’s Go Évoli.`;
+    run: (m, c) => {
+      if (!m.value) return 'Quel jeu ? Let’s Go Évoli ou Pokémon HOME.';
+      if (String(m.value).startsWith('soon:')) return `${String(m.value).slice(5)} arrive bientôt.`;
+      const ch = CHANNELS.find(x => x.id === m.value)!;
+      if (ch.id === 'lgpe' || ch.id === 'home') { c.api.setGame(ch.id); return `${ch.name}.`; }
+      return `${ch.name} n’a pas encore d’écran à lui : regarde l’onglet GO & échanges.`;
     }
+  },
+  {
+    id: 'search', title: 'Rechercher partout', examples: ['recherche Rattata', 'cherche export', 'trouve les captures d’hier'],
+    match: t => {
+      const m = t.match(/^(?:recherche|rechercher|cherche|chercher|trouve|trouver)(?: moi)?\s+(.+)$/);
+      return m ? { q: m[1] } : null;
+    },
+    run: (m, c) => { c.openSearch(m.q); return `Je cherche ${m.q}.`; }
+  },
+  {
+    id: 'pick', title: 'Choisir un résultat de la recherche', examples: ['le premier', 'ouvre le deuxième'],
+    match: t => {
+      const m = t.match(/^(?:(?:ouvre|prends|choisis|selectionne|va sur)\s+)?(?:le |la )?(premier|premiere|1er|deuxieme|second|seconde|troisieme|quatrieme|cinquieme|sixieme|septieme|huitieme|neuvieme|numero \d)(?: resultat| choix)?$/);
+      if (!m) return null;
+      const ORD: Record<string, number> = { premier: 1, premiere: 1, '1er': 1, deuxieme: 2, second: 2, seconde: 2, troisieme: 3, quatrieme: 4, cinquieme: 5, sixieme: 6, septieme: 7, huitieme: 8, neuvieme: 9 };
+      return { n: ORD[m[1]] ?? Number(m[1].slice(-1)) };
+    },
+    run: (m, c) => c.pick ? c.pick(m.n) : 'Aucune recherche ouverte. Dis « recherche », puis ce que tu cherches.'
   },
   {
     id: 'zone', title: 'Dire où tu es', examples: ['je suis à Carmin sur Mer', 'je suis sur la Route 12'],
@@ -132,12 +170,35 @@ export const COMMANDS: VoiceCommand[] = [
     }
   },
   {
-    id: 'tab', title: 'Ouvrir un écran', examples: ['ouvre la carte', 'montre le journal'],
+    id: 'tab', title: 'Aller à un écran, une fiche ou une zone', examples: ['montre-moi la carte', 'allons dans les paramètres', 'va au Pokédex', 'montre-moi Rattata', 'montre Azuria sur la carte'],
     match: t => {
-      const m = t.match(/^(ouvre|affiche|montre|va sur|va dans)\s+(la |le |les |l )?(.+)$/);
-      return m ? findBest(m[3], TAB_CANDS, 0.75) : null;
+      const verb = t.match(NAV_VERB);
+      const rest = (verb ? verb[1] : (t.match(BARE_TAB)?.[1] ?? '')).replace(/\b(s il te plait|s il vous plait|stp|svp|merci)\b/g, '').replace(/\s+/g, ' ').trim();
+      if (!rest) return null;
+      // Sans verbe, la phrase entière doit être un nom d'écran (« la carte », « réglages »).
+      if (!verb) {
+        const exact = TAB_CANDS.find(c => c.names.some(n => norm(n) === rest));
+        return exact ? { kind: 'nav', value: exact.value } : null;
+      }
+      const onMap = /\b(sur|dans) la carte$/.test(rest);
+      const target = rest.replace(/\b(sur|dans) la carte$/, '').trim();
+      const words = target.split(' ').length;
+      const tab = !onMap ? findBest(target, TAB_CANDS, 0.78) : null;
+      // L'écran doit couvrir presque toute la phrase (« la carte » oui, « Rattata de la carte » non).
+      if (tab && tab.end - tab.start >= words - 1) return { kind: 'nav', value: tab.value };
+      const zone = findBest(digits(target), ZONE_CANDS, 0.8);
+      const mon = !onMap ? findBest(digits(target), MON_CANDS, 0.8) : null;
+      if (mon && (!zone || mon.score >= zone.score)) return { kind: 'mon', value: mon.value };
+      if (zone) return { kind: 'zone', value: zone.value };
+      return tab ? { kind: 'nav', value: tab.value } : null;
     },
-    run: (m, c) => { c.api.setUi({ tab: m.value, mon: null }); return 'Voilà.'; }
+    run: (m, c) => {
+      if (m.kind === 'mon') { c.api.openMon(m.value); return `Voici ${nameOf(m.value)}.`; }
+      if (m.kind === 'zone') { c.api.openZone(m.value); return `${ZONE_BY_ID[m.value].name}, sur la carte.`; }
+      const tab = resolveTab(m.value, c.api.ui.game);
+      c.api.setGame(viewOf(tab, c.api.ui.game), tab);
+      return `${NAV_BY_TAB[tab].title}.`;
+    }
   },
   {
     id: 'add', title: 'Ajouter une capture', examples: ['ajoute Rattata', 'ajoute Rattata shiny en Super Ball', 'ajoute trois Roucool', 'ajoute Goupix d’Alola'],
@@ -167,6 +228,18 @@ export const COMMANDS: VoiceCommand[] = [
   }
 ];
 
+/**
+ * « Le Pokédex », « les boîtes » existent dans Let's Go ET dans HOME : on
+ * prend celui du jeu affiché. Un écran propre à l'autre jeu (« transferts »)
+ * y fait basculer.
+ */
+export function resolveTab(tab: Tab, cur: 'lgpe' | 'home'): Tab {
+  const n = NAV_BY_TAB[tab];
+  if (n.view === 'all' || n.view === cur) return tab;
+  const twin = NAV.find(x => x.view === cur && x.icon === n.icon && x.words[0] === n.words[0]);
+  return twin ? twin.tab : tab;
+}
+
 /** Comprend une phrase transcrite et l'exécute. */
 export function interpret(raw: string, ctx: VoiceCtx): { id: string | null; reply: string } {
   const t = stripWake(norm(raw));
@@ -184,5 +257,5 @@ export function whisperPrompt(api: AppApi): string {
   const names = new Set<string>();
   zone?.enc.forEach(e => names.add(e[0]));
   api.plan.captureList.slice(0, 40).forEach(c => names.add(c.name));
-  return `Living Dex, ajoute ${[...names].join(', ')}. Shiny, Super Ball, Hyper Ball, Honor Ball. Annule. Je suis à ${zone?.name || 'Carmin sur Mer'}.`;
+  return `Living Dex, ajoute ${[...names].join(', ')}. Shiny, Super Ball, Hyper Ball, Honor Ball. Annule. Je suis à ${zone?.name || 'Carmin sur Mer'}. Montre-moi la carte. Allons dans les paramètres. Recherche. Pokémon HOME, Pokédex, transferts.`;
 }

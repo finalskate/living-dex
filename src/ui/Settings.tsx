@@ -13,6 +13,24 @@ import { useApp } from './ctx';
 import { Icon } from './bits';
 import { VoiceSettings } from '../voice/VoiceUI';
 
+/**
+ * Index des réglages pour la recherche globale : titre, mots-clés et élément
+ * à montrer (sélecteur CSS). Garder en phase avec les `id` ci-dessous.
+ */
+export const SETTINGS_INDEX: { id: string; title: string; keys: string[]; sel: string }[] = [
+  { id: 'jalons', title: 'Jalons de l’histoire', keys: ['badges', 'arene', 'progression', 'histoire', 'debloquer'], sel: '#set-jalons' },
+  { id: 'choix', title: 'Choix uniques (fossile, Dojo)', keys: ['fossile', 'amonita', 'kabuto', 'dojo', 'kicklee', 'tygnon', 'choix'], sel: '#set-choix' },
+  { id: 'cadeaux', title: 'Cadeaux reçus', keys: ['cadeau', 'cadeaux', 'offert', 'starter', 'starters'], sel: '#set-cadeaux' },
+  { id: 'alola', title: 'Inclure les formes d’Alola', keys: ['affichage', 'alola', 'formes', 'regionales'], sel: '#set-affichage' },
+  { id: 'export', title: 'Exporter la sauvegarde (JSON)', keys: ['export', 'exporter', 'telecharger', 'json', 'sauvegarde', 'backup'], sel: '#set-export' },
+  { id: 'import', title: 'Importer une sauvegarde (JSON)', keys: ['import', 'importer', 'restaurer', 'json', 'v1', 'ancienne appli'], sel: '#set-import' },
+  { id: 'dossier', title: 'Sauvegarde automatique dans un dossier (OneDrive)', keys: ['onedrive', 'dossier', 'automatique', 'sauvegarde', 'backup', 'synchroniser'], sel: '#set-backup' },
+  { id: 'copies', title: 'Copies automatiques (restaurer un jour précédent)', keys: ['copies', 'historique', 'restaurer', 'snapshot', 'version precedente'], sel: '#set-copies' },
+  { id: 'reset', title: 'Réinitialiser (remise à zéro)', keys: ['reinitialiser', 'remise a zero', 'effacer', 'reset', 'tout effacer'], sel: '#set-reset' },
+  { id: 'voix', title: 'Voix : entraîner « Living Dex », sensibilité, pause', keys: ['voix', 'micro', 'mot code', 'entrainer', 'entrainement', 'whisper', 'sensibilite', 'vocal'], sel: '#set-voix' },
+  { id: 'astuces', title: 'Bon à savoir pour HOME', keys: ['astuces', 'conseils', 'evoli partenaire', 'parc go', 'home'], sel: '#set-astuces' }
+];
+
 export function Settings() {
   const { save, act, plan, desktop } = useApp();
   const g = save.games.lgpe;
@@ -34,12 +52,12 @@ export function Settings() {
 
   return (
     <div class="settings">
-      <div class="panel">
+      <div class="panel" id="set-jalons">
         <h2 class="h2">Jalons de l’histoire</h2>
         <p class="note">Coche au fur et à mesure : les zones, cadeaux et captures se débloquent dans le plan.</p>
         <div class="checklist">
           {D.MILESTONES.map(m => (
-            <label class="check-row">
+            <label class="check-row" data-ms={m.id}>
               <input type="checkbox" checked={m.id === 'depart' || plan.done.has(m.id)} disabled={m.id === 'depart'}
                 onChange={e => { const on = (e.target as HTMLInputElement).checked; act(d => { setMilestone(d, m.id, on, m.label); }); }} />
               <span><b>{m.label}</b>{m.hint && <span class="note"> — {m.hint}</span>}</span>
@@ -49,7 +67,7 @@ export function Settings() {
       </div>
 
       <div class="stack">
-        <div class="panel">
+        <div class="panel" id="set-choix">
           <h2 class="h2">Choix uniques</h2>
           <div class="field"><span>Fossile pris au Mont Sélénite</span>{choice('fossile-ms', [['138', 'Nautile (Amonita)'], ['140', 'Fossile Dôme (Kabuto)']])}</div>
           <p class="note">L’autre fossile, et le 2e de chaque pour Amonistar / Kabutops, viennent de la Caverne Azurée (point scintillant renouvelé chaque jour, après la Ligue).</p>
@@ -57,12 +75,12 @@ export function Settings() {
           <p class="note">Celui que tu ne prends pas : apparition rare sur la Route Victoire (Kicklee au 1er étage, Tygnon au 2e).</p>
         </div>
 
-        <div class="panel">
+        <div class="panel" id="set-cadeaux">
           <h2 class="h2">Cadeaux reçus</h2>
           <p class="note">Les starters offerts comptent les captures totales, doublons compris.</p>
           <div class="checklist">
             {gifts.map(x => (
-              <label class="check-row">
+              <label class="check-row" data-gift={x.giftId}>
                 <input type="checkbox" checked={!!g.gifts[x.giftId]} onChange={e => {
                   const on = (e.target as HTMLInputElement).checked;
                   act(d => { if (on) d.games.lgpe.gifts[x.giftId] = true; else delete d.games.lgpe.gifts[x.giftId]; });
@@ -73,7 +91,7 @@ export function Settings() {
           </div>
         </div>
 
-        <div class="panel">
+        <div class="panel" id="set-affichage">
           <h2 class="h2">Affichage</h2>
           <label class="check-row"><input type="checkbox" checked={g.showAlola} onChange={e => {
             const on = (e.target as HTMLInputElement).checked; act(d => { d.games.lgpe.showAlola = on; });
@@ -84,7 +102,7 @@ export function Settings() {
 
         {desktop && <VoiceSettings />}
 
-        <div class="panel">
+        <div class="panel" id="set-astuces">
           <h2 class="h2">Bon à savoir pour HOME</h2>
           <ul class="plain-list">
             <li>Ton <b>Évoli partenaire</b> ne peut pas aller dans HOME : capture 4 Évoli sur la Route 17 (Évoli, Aquali, Voltali, Pyroli).</li>
@@ -103,7 +121,7 @@ function AutoBackup() {
   const { backup, backupDo } = useApp();
   const when = backup.lastAt ? new Date(backup.lastAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : null;
   return (
-    <div class="autobackup">
+    <div class="autobackup" id="set-backup">
       <span class="h4">Sauvegarde automatique (dossier)</span>
       {backup.status === 'unsupported' && <p class="note">Pas disponible sur cet appareil : pense à exporter (un rappel s’affiche après 3 jours).</p>}
       {backup.status === 'off' && <>
@@ -146,23 +164,23 @@ function SaveSection() {
   }
 
   return (
-    <div class="panel">
+    <div class="panel" id="set-sauvegarde">
       <h2 class="h2">Sauvegarde</h2>
       <p class="note">
         {savedOk === false ? 'Attention : la dernière sauvegarde a échoué. Exporte un JSON par sécurité. ' : 'Enregistrée automatiquement sur cet appareil (même hors ligne). '}
         {days === null ? 'Aucun export JSON pour l’instant.' : days === 0 ? 'Dernier export : aujourd’hui.' : `Dernier export : il y a ${days} jour${days > 1 ? 's' : ''}.`}
       </p>
       <div class="chips">
-        <button type="button" class="btn btn-yellow" onClick={() => { downloadJson(save); act(d => { d.meta.lastExportAt = new Date().toISOString(); }, 'Export téléchargé'); }}>Exporter (JSON)</button>
-        <label class="btn btn-ghost">Importer (JSON)<input type="file" accept="application/json,.json" hidden onChange={onImport} /></label>
+        <button type="button" id="set-export" class="btn btn-yellow" onClick={() => { downloadJson(save); act(d => { d.meta.lastExportAt = new Date().toISOString(); }, 'Export téléchargé'); }}>Exporter (JSON)</button>
+        <label class="btn btn-ghost" id="set-import">Importer (JSON)<input type="file" accept="application/json,.json" hidden onChange={onImport} /></label>
         {!confirmReset
-          ? <button type="button" class="btn btn-ghost" onClick={() => setConfirmReset(true)}>Réinitialiser…</button>
+          ? <button type="button" id="set-reset" class="btn btn-ghost" onClick={() => setConfirmReset(true)}>Réinitialiser…</button>
           : <button type="button" class="btn btn-danger" onClick={() => { setConfirmReset(false); replaceSave(defaultSave(), 'Retour à l’état initial (tableur)'); }}>Confirmer la remise à zéro</button>}
       </div>
       <p class="note">L’import accepte aussi l’export JSON de l’ancienne appli (v1).</p>
       <AutoBackup />
       {snaps.length > 0 && (
-        <details>
+        <details id="set-copies">
           <summary class="note">Copies automatiques ({snaps.length} derniers jours)</summary>
           <ul class="plain-list">
             {snaps.map(s => (

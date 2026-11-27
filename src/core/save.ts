@@ -231,6 +231,44 @@ export function bringBack(s: SaveData, form: FormKey) {
   if (k) k.loc = 'lgpe';
 }
 
+/* ----- HOME : saisie de la collection ------------------------------------- */
+
+/**
+ * « Il est dans mes boîtes HOME ». S'il est gardé dans un jeu, c'est un
+ * transfert ; sinon il vient d'ailleurs (autre jeu, échange) : on crée le
+ * spécimen directement dans HOME, sans ligne de journal (c'est un inventaire).
+ */
+export function homeAdd(s: SaveData, form: FormKey) {
+  const k = keptOf(s, form);
+  if (k?.loc === 'home') return;
+  if (k) { sendToHome(s, [form]); return; }
+  s.specimens.push({ id: newId(), form, loc: 'home', kept: true });
+  s.homeSeen[form] = true;
+}
+/** Retiré des boîtes HOME (il reste enregistré au Pokédex de HOME). */
+export function homeRemove(s: SaveData, form: FormKey) {
+  s.specimens = s.specimens.filter(x => !(x.form === form && x.kept && x.loc === 'home'));
+  s.homeSeen[form] = true;
+}
+export function homeSetSeen(s: SaveData, form: FormKey, on: boolean) {
+  if (on) s.homeSeen[form] = true; else delete s.homeSeen[form];
+}
+/**
+ * Saisie rapide (un appui par case) : manquant → dans HOME → enregistré
+ * (plus en boîte) → manquant. À transférer → dans HOME.
+ * Renvoie le nouvel état.
+ */
+export function homeCycle(s: SaveData, form: FormKey): 'home' | 'seen' | 'missing' {
+  const k = keptOf(s, form);
+  if (!k || k.loc !== 'home') {
+    if (!k && s.homeSeen[form]) { homeSetSeen(s, form, false); return 'missing'; }
+    homeAdd(s, form);
+    return 'home';
+  }
+  homeRemove(s, form);
+  return 'seen';
+}
+
 export function setMilestone(s: SaveData, id: string, on: boolean, label: string) {
   s.games.lgpe.milestones[id] = on;
   if (on) logEvent(s, { game: 'lgpe', kind: 'milestone', text: label });

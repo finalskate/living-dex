@@ -4,6 +4,9 @@
  * Télécharge une fois, depuis le dépôt PokeAPI/sprites :
  *   - l'artwork officiel normal et chromatique, réduit à 256 px en WebP ;
  *   - l'icône de boîte Gen VII (40×30, gardée telle quelle en PNG).
+ * Pour TOUTES les formes (Pokédex national de HOME) : seulement l'icône de
+ * boîte (petite) ; après la Gen VII, PokeAPI n'a plus d'icônes → on rogne le
+ * sprite de face (96×96) dans un cadre 40×30.
  * Les fichiers vont dans public/sprites/ (servis et mis en cache par le
  * service worker) ; la liste des formes embarquées va dans
  * src/home/sprites.gen.json (forms.ts s'en sert pour choisir local / réseau).
@@ -34,6 +37,7 @@ const SETS = {
 
 const gen = JSON.parse(await readFile(join(ROOT, 'src', 'home', 'pokemon.gen.json'), 'utf8'));
 const keys = [...new Set(Object.values(SETS).flat())];
+const iconOnly = Object.keys(gen.forms).filter(k => !keys.includes(k));
 
 async function fetchCached(url, name) {
   const file = join(CACHE, name);
@@ -48,6 +52,7 @@ async function fetchCached(url, name) {
 for (const d of [CACHE, join(OUT, 'art'), join(OUT, 'art-shiny'), join(OUT, 'icon')]) await mkdir(d, { recursive: true });
 
 const ok = [];
+const icons = [];
 const missing = [];
 let i = 0;
 async function one(k) {
@@ -61,12 +66,31 @@ async function one(k) {
   await writeFile(join(OUT, 'art-shiny', `${k}.webp`), await webp(shiny));
   await writeFile(join(OUT, 'icon', `${k}.png`), icon);
   ok.push(k);
-  if (++i % 25 === 0) console.log(`${i} / ${keys.length}`);
+  icons.push(k);
+  if (++i % 25 === 0) console.log(`${i} / ${keys.length + iconOnly.length}`);
+}
+/** Icône seule (formes des autres jeux, pour le Pokédex national de HOME). */
+async function iconOne(k) {
+  const art = gen.forms[k]?.art ?? Number.parseInt(k, 10);
+  let icon = await fetchCached(`${BASE}/versions/generation-vii/icons/${art}.png`, `icon-${art}.png`);
+  if (!icon) {
+    const front = await fetchCached(`${BASE}/${art}.png`, `front-${art}.png`);
+    if (front) icon = await sharp(front).trim().resize(40, 30, { fit: 'contain', kernel: 'nearest', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+  }
+  if (!icon) { missing.push(k); return; }
+  await writeFile(join(OUT, 'icon', `${k}.png`), icon);
+  icons.push(k);
+  if (++i % 25 === 0) console.log(`${i} / ${keys.length + iconOnly.length}`);
 }
 // 6 téléchargements en parallèle, pas plus (dépôt public).
 const queue = [...keys];
 await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await one(queue.shift()); }));
 
-ok.sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10) || a.localeCompare(b));
-await writeFile(MANIFEST, JSON.stringify(ok) + '\n');
-console.log(`${ok.length} formes embarquées.` + (missing.length ? ` Manquantes (restent en ligne) : ${missing.join(', ')}` : ''));
+const queue2 = [...iconOnly];
+await Promise.all(Array.from({ length: 6 }, async () => { while (queue2.length) await iconOne(queue2.shift()); }));
+
+const byDex = (a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10) || a.localeCompare(b);
+ok.sort(byDex);
+icons.sort(byDex);
+await writeFile(MANIFEST, JSON.stringify({ art: ok, icon: icons }) + '\n');
+console.log(`${ok.length} artworks et ${icons.length} icônes embarqués.` + (missing.length ? ` Manquantes (restent en ligne) : ${missing.join(', ')}` : ''));
