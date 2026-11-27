@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computePlan } from '../src/games/lgpe/engine';
 import { zoneTips } from '../src/games/lgpe/tips';
 import { MILESTONES } from '../src/games/lgpe/data';
-import { defaultSave, ownedMap, spareMap, type SaveData } from '../src/core/save';
+import { catchOne, defaultSave, ownedMap, spareMap, type SaveData } from '../src/core/save';
 
 const planOf = (s: SaveData) => {
   const g = s.games.lgpe;
@@ -32,5 +32,14 @@ describe('astuces de zone', () => {
     const s = fresh('roche');
     const t = zoneTips('mont-selenite', planOf(s), s, []).find(x => x.text.startsWith('Pierre Lune'));
     expect(t?.text).toContain('chaque jour');
+  });
+});
+
+describe('pierres : Pokémon déjà gardé', () => {
+  it('Feunard gardé → plus cité pour la Pierre Feu', () => {
+    const s = fresh('grotte');
+    catchOne(s, '38');
+    const t = zoneTips('route-8', planOf(s), s, []).find(x => x.text.startsWith('Pierre Feu'));
+    expect(t?.text).not.toContain('Feunard');
   });
 });

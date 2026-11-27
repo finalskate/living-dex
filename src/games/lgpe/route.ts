@@ -89,6 +89,66 @@ export function stepText(s: RouteStep): string {
   }
 }
 
+/* ----- Zones voisines et suite conseillée ------------------------------------ */
+
+export interface Neighbor { id: string; via: Via; open: boolean; missing: Need[]; note?: string }
+
+/**
+ * Zones directement reliées à `id` (sans le vol), une seule fois chacune :
+ * le passage ouvert d'abord. `missing` = ce qu'il faut pour un passage fermé.
+ */
+export function neighbors(id: string, done: Set<string>): Neighbor[] {
+  const best = new Map<string, Neighbor>();
+  for (const e of ADJ[id] || []) {
+    const ids = [...new Set(e.req.filter(r => r !== 'depart'))];
+    const missing = ids.filter(r => !done.has(r)).map(r => ({ id: r, text: needText(r, e.to), done: false }));
+    const n: Neighbor = { id: e.to, via: e.via, open: !missing.length, missing, note: e.note };
+    const old = best.get(e.to);
+    if (!old || (n.open && !old.open) || (n.open === old.open && n.missing.length < old.missing.length)) best.set(e.to, n);
+  }
+  return [...best.values()];
+}
+
+export interface Suggestion { id: string; route: RouteResult; value: number; then: string[]; onWay: string[] }
+
+/**
+ * « Où aller ensuite ? » : les zones utiles classées par intérêt / distance
+ * (même calcul que la tournée du jour). Une zone voisine pas très riche peut
+ * passer devant une zone riche à l'autre bout de Kanto.
+ */
+export function suggestNext(from: string, candidates: { id: string; score: number }[], done: Set<string>, max = 3): Suggestion[] {
+  const all: Suggestion[] = [];
+  for (const c of candidates) {
+    if (c.id === from) continue;
+    const r = findRoute(from, c.id, done);
+    if (!r || !r.ok) continue;
+    all.push({ id: c.id, route: r, value: c.score / (1 + r.cost), then: [], onWay: [] });
+  }
+  all.sort((a, b) => b.value - a.value);
+  // Une zone qu'on atteint en passant par une suggestion déjà retenue n'est
+  // pas une autre direction : on la range en « puis … » derrière elle.
+  const out: Suggestion[] = [];
+  for (const s of all) {
+    const host = out.find(o => s.route.steps.some(st => st.to === o.id));
+    if (host) { if (host.then.length < 2) host.then.push(s.id); continue; }
+    // …et une zone utile traversée par une suggestion retenue : « en chemin ».
+    const via = out.find(o => o.route.steps.some(st => st.to === s.id));
+    if (via) { via.onWay.push(s.id); continue; }
+    if (out.length < max) out.push(s);
+  }
+  return out;
+}
+
+/** Résumé court d'un trajet : « Route 9 → Route 10 » ou « vol jusqu'à Azuria → … ». */
+export function routeSummary(r: RouteResult, max = 3): string {
+  if (!r.steps.length) return 'tu y es';
+  const n = r.steps.length;
+  const head = `à ${n} étape${n > 1 ? 's' : ''}`;
+  if (n === 1) return `${head}, juste à côté`;
+  const names = r.steps.map(s => (s.via === 'fly' ? '✈ ' : s.via === 'surf' ? '🌊 ' : '') + ZONE_BY_ID[s.to].name);
+  return `${head} : ` + (names.length > max ? `${names.slice(0, max - 1).join(' → ')} → … → ${names[names.length - 1]}` : names.join(' → '));
+}
+
 /* ----- Tournée du jour ------------------------------------------------------ */
 
 export interface TourStop { zone: string; useful: number; route: RouteResult }

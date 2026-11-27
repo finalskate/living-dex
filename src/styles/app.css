@@ -751,3 +751,15 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
 
 /* « Si tu les croises » : bonus de zone, prévus autrement */
 .targets .bonus-title { margin: 6px 0 -2px; }
+
+/* Changer de zone : suite conseillée + zones voisines */
+.zone-dist { display: block; font-weight: 600; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zone-count.zero { background: var(--line); color: var(--ink-2); }
+.next-moves { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.next-move { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border-radius: 14px; text-align: left; border: 1px solid var(--row-border, var(--line)); background: var(--row-bg); }
+.next-move.first { border-color: var(--yellow); box-shadow: inset 0 0 0 2px var(--yellow); }
+.next-move.story { border-style: dashed; }
+.next-move-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.next-move-body .note { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+@media (max-width: 520px) { .next-move .zone-mons { display: none; } }
+.next-move .then { font-family: var(--font-body); font-weight: 700; font-size: 13px; color: var(--ink-2); }

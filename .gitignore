@@ -7,3 +7,5 @@ voice/.venv/
 stable/
 stable.new/
 stable.old/
+__pycache__/
+*.pyc

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayTour, findRoute, stepText } from '../src/games/lgpe/route';
+import { dayTour, findRoute, stepText, neighbors, suggestNext, routeSummary } from '../src/games/lgpe/route';
 import * as D from '../src/games/lgpe/data';
 
 const ALL = new Set(['depart', ...D.MILESTONES.map(m => m.id)]);
@@ -38,5 +38,31 @@ describe('itinéraire', () => {
     const t = dayTour('carmin', [{ id: 'carmin', useful: 2, score: 5 }, { id: 'route-11', useful: 3, score: 9 }, { id: 'iles-ecume', useful: 1, score: 2 }], UPTO('foudre'));
     expect(t[0].zone).toBe('carmin');
     expect(t.map(s => s.zone)).toEqual(['carmin', 'route-11']);
+  });
+});
+
+describe('zones voisines et suite conseillée', () => {
+  const done = new Set(['depart', 'roche', 'cascade', 'billet', 'tranchage', 'foudre', 'lumiere', 'grotte']);
+  it('Mont Sélénite → Route 4 en sens unique', () => {
+    expect(neighbors('route-4', done).some(n => n.id === 'mont-selenite')).toBe(false);
+    expect(neighbors('mont-selenite', done).some(n => n.id === 'route-4')).toBe(true);
+  });
+  it('un passage fermé dit ce qui manque', () => {
+    const n = neighbors('route-23', new Set([...done, 'terre'])).find(x => x.id === 'route-victoire');
+    expect(n?.open).toBe(false);
+    expect(n?.missing.map(m => m.id)).toContain('mainforte');
+  });
+  it('la zone voisine passe devant une zone un peu plus riche mais lointaine', () => {
+    const s = suggestNext('azuria', [{ id: 'route-24', score: 10 }, { id: 'route-8', score: 12 }], done);
+    expect(s[0].id).toBe('route-24');
+  });
+});
+describe('suite conseillée : même direction regroupée', () => {
+  it('Route 25 derrière Route 24 → « puis »', () => {
+    const done = new Set(['depart', 'roche', 'cascade']);
+    const s = suggestNext('azuria', [{ id: 'route-24', score: 10 }, { id: 'route-25', score: 10 }, { id: 'route-4', score: 3 }], done);
+    expect(s.map(x => x.id)).toEqual(['route-24', 'route-4']);
+    expect(s[0].then).toEqual(['route-25']);
+    expect(routeSummary(s[0].route)).toBe('à 1 étape, juste à côté');
   });
 });
