@@ -1,0 +1,72 @@
+/* ==========================================================================
+ * fetch-sprites.mjs — Embarque les images dans l'appli (hors ligne complet)
+ * --------------------------------------------------------------------------
+ * Télécharge une fois, depuis le dépôt PokeAPI/sprites :
+ *   - l'artwork officiel normal et chromatique, réduit à 256 px en WebP ;
+ *   - l'icône de boîte Gen VII (40×30, gardée telle quelle en PNG).
+ * Les fichiers vont dans public/sprites/ (servis et mis en cache par le
+ * service worker) ; la liste des formes embarquées va dans
+ * src/home/sprites.gen.json (forms.ts s'en sert pour choisir local / réseau).
+ * Les téléchargements bruts sont gardés dans scripts/.cache/sprites.
+ *
+ *   npm run sprites            (jeux listés dans SETS)
+ * Pour un nouveau jeu : ajouter sa liste de formes dans SETS et relancer.
+ * ========================================================================== */
+
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const CACHE = join(ROOT, 'scripts', '.cache', 'sprites');
+const OUT = join(ROOT, 'public', 'sprites');
+const MANIFEST = join(ROOT, 'src', 'home', 'sprites.gen.json');
+const BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+const SIZE = 256;
+
+const ALOLA = [19, 20, 26, 27, 28, 37, 38, 50, 51, 52, 53, 74, 75, 76, 88, 89, 103, 105].map(n => `${n}-alola`);
+/** Formes à embarquer, par jeu suivi. */
+const SETS = {
+  lgpe: [...Array.from({ length: 151 }, (_, i) => String(i + 1)), '808', '809', ...ALOLA]
+};
+
+const gen = JSON.parse(await readFile(join(ROOT, 'src', 'home', 'pokemon.gen.json'), 'utf8'));
+const keys = [...new Set(Object.values(SETS).flat())];
+
+async function fetchCached(url, name) {
+  const file = join(CACHE, name);
+  if (existsSync(file)) return readFile(file);
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  const buf = Buffer.from(await res.arrayBuffer());
+  await writeFile(file, buf);
+  return buf;
+}
+
+for (const d of [CACHE, join(OUT, 'art'), join(OUT, 'art-shiny'), join(OUT, 'icon')]) await mkdir(d, { recursive: true });
+
+const ok = [];
+const missing = [];
+let i = 0;
+async function one(k) {
+  const art = gen.forms[k]?.art ?? Number.parseInt(k, 10);
+  const normal = await fetchCached(`${BASE}/other/official-artwork/${art}.png`, `art-${art}.png`);
+  const shiny = await fetchCached(`${BASE}/other/official-artwork/shiny/${art}.png`, `shiny-${art}.png`);
+  const icon = await fetchCached(`${BASE}/versions/generation-vii/icons/${art}.png`, `icon-${art}.png`);
+  if (!normal || !shiny || !icon) { missing.push(k); return; }
+  const webp = img => sharp(img).resize(SIZE, SIZE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 84, alphaQuality: 90 }).toBuffer();
+  await writeFile(join(OUT, 'art', `${k}.webp`), await webp(normal));
+  await writeFile(join(OUT, 'art-shiny', `${k}.webp`), await webp(shiny));
+  await writeFile(join(OUT, 'icon', `${k}.png`), icon);
+  ok.push(k);
+  if (++i % 25 === 0) console.log(`${i} / ${keys.length}`);
+}
+// 6 téléchargements en parallèle, pas plus (dépôt public).
+const queue = [...keys];
+await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await one(queue.shift()); }));
+
+ok.sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10) || a.localeCompare(b));
+await writeFile(MANIFEST, JSON.stringify(ok) + '\n');
+console.log(`${ok.length} formes embarquées.` + (missing.length ? ` Manquantes (restent en ligne) : ${missing.join(', ')}` : ''));

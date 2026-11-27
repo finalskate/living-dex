@@ -46,13 +46,24 @@ const BY_NAME = new Map<string, FormKey>();
 for (const [k, f] of Object.entries(FORMS)) BY_NAME.set(normalizeName(f.name), k);
 export const keyByName = (name: string): FormKey | undefined => BY_NAME.get(normalizeName(name));
 
-/* ----- Sprites (dépôt PokeAPI/sprites, mis en cache par le service worker) - */
+/* ----- Sprites ---------------------------------------------------------------
+ * Formes des jeux suivis : images EMBARQUÉES dans l'appli (public/sprites,
+ * générées par `npm run sprites`) → aucune connexion nécessaire.
+ * Autres formes (HOME, plus tard) : dépôt PokeAPI/sprites, mis en cache par le
+ * service worker à la première vue. */
+import bundled from './sprites.gen.json';
+const LOCAL = new Set<FormKey>(bundled as FormKey[]);
+const BASE = import.meta.env.BASE_URL;
 const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+export const isBundled = (k: FormKey) => LOCAL.has(k);
 /** Artwork officiel : la seule série qui couvre tout (1025 + formes). */
-export const artUrl = (k: FormKey, shiny = false) =>
-  `${SPRITES}/other/official-artwork/${shiny ? 'shiny/' : ''}${FORMS[k]?.art ?? dexNum(k)}.png`;
+export const artUrl = (k: FormKey, shiny = false) => LOCAL.has(k)
+  ? `${BASE}sprites/${shiny ? 'art-shiny' : 'art'}/${k}.webp`
+  : `${SPRITES}/other/official-artwork/${shiny ? 'shiny/' : ''}${FORMS[k]?.art ?? dexNum(k)}.png`;
 /** Icône de boîte (40×30, à afficher à l'échelle ×2 en pixelated). */
-export const iconUrl = (k: FormKey) => `${SPRITES}/versions/generation-vii/icons/${FORMS[k]?.art ?? dexNum(k)}.png`;
+export const iconUrl = (k: FormKey) => LOCAL.has(k)
+  ? `${BASE}sprites/icon/${k}.png`
+  : `${SPRITES}/versions/generation-vii/icons/${FORMS[k]?.art ?? dexNum(k)}.png`;
 
 /* ----- Types : libellés et couleurs (données, pas un thème) -------------- */
 export const TYPE_LABEL: Record<TypeId, string> = {

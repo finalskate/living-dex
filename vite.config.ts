@@ -30,7 +30,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         // Sprites PokéAPI : mis en cache à la première vue, puis hors ligne.
         runtimeCaching: [{
           urlPattern: /^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\//,
