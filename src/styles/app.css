@@ -522,3 +522,11 @@ details > summary { cursor: pointer; margin-top: 8px; }
 /* ===== Sauvegarde automatique ============================================== */
 .autobackup { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .autobackup code { font-size: 12px; padding: 1px 5px; border-radius: 6px; background: var(--chip-bg); }
+
+/* ===== À faire avec quelqu'un ============================================== */
+.friend .h4 { display: block; margin-top: 12px; }
+.friend-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.friend-item { width: 100%; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--row-bg); color: var(--ink); text-align: left; }
+.friend-item > span { display: flex; flex-direction: column; min-width: 0; margin-left: 4px; }
+.friend-item svg { color: var(--ink-3); flex: none; }
+.go-eyebrow { margin: 4px 0 -4px; }

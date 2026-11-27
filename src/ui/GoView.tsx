@@ -2,7 +2,8 @@
 
 import { nameOf, numLabel, dexNum } from '../home/forms';
 import * as D from '../games/lgpe/data';
-import { catchOne } from '../core/save';
+import { catchOne, isKept, spareCount } from '../core/save';
+import { ALL_KEYS } from '../games/lgpe/engine';
 import { useApp } from './ctx';
 import { Art, Icon, typeVars } from './bits';
 
@@ -12,13 +13,15 @@ export function GoView() {
   return (
     <div class="go-view">
       <div class="panel">
-        <h1 class="h1">Pokémon GO</h1>
+        <h1 class="h1">Pokémon GO et échanges</h1>
         <div class="banner banner-info">
           <Icon name="warn" />
           <span>Passe <b>toujours par le Parc GO de Parmanie</b>, jamais par GO → HOME : un Pokémon arrivé dans HOME depuis GO ne peut plus entrer dans Let’s Go. Pour les évolutions par échange (Alakazam, Mackogneur, Grolem, Ectoplasma), amène directement la forme évoluée.</span>
         </div>
         <p class="note">{plan.stats.goCount} Pokémon à amener. Quand tu l’as attrapé dans le Parc GO, appuie sur « Reçu ».</p>
       </div>
+      <WithFriend />
+      <span class="eyebrow go-eyebrow">Sinon, via Pokémon GO</span>
       <div class="go-list">
         {items.map(([k, g]) => (
           <div class="target" style={typeVars(k)}>
@@ -38,6 +41,50 @@ export function GoView() {
         ))}
         {!items.length && !plan.specialTodo.length && <p class="empty">Rien à amener depuis Pokémon GO.</p>}
       </div>
+    </div>
+  );
+}
+
+/**
+ * « À faire avec quelqu'un » : tout ce qu'une seule séance d'échange avec un
+ * ami règle d'un coup (évolutions par échange, exclusivités Pikachu). C'est
+ * l'alternative au Parc GO pour les mêmes Pokémon.
+ */
+function WithFriend() {
+  const { save, openMon, plan } = useApp();
+  const showAlola = save.games.lgpe.showAlola;
+  const evo = ALL_KEYS.filter(k => D.EVOLUTIONS[k]?.how.trade && !isKept(save, k) && (showAlola || !k.endsWith('-alola')));
+  const excl = Object.keys(D.GO_ONLY_REASON).filter(k => /Pikachu/.test(D.GO_ONLY_REASON[k]) && !isKept(save, k) && (showAlola || !k.endsWith('-alola')));
+  if (!evo.length && !excl.length) return null;
+  return (
+    <div class="panel friend">
+      <h2 class="h2">À faire avec quelqu’un</h2>
+      <p class="note">Une seule séance d’échange avec un ami qui a Let’s Go (Pikachu de préférence) règle tout ça, sans passer par GO.</p>
+      {evo.length > 0 && <>
+        <span class="h4">Évolutions par échange · il te le renvoie évolué</span>
+        <ul class="friend-list">
+          {evo.map(k => {
+            const from = D.EVOLUTIONS[k].from;
+            const have = isKept(save, from) || spareCount(save, from) > 0;
+            return (
+              <li><button type="button" class="friend-item" onClick={() => openMon(k)}>
+                <Art k={from} size={40} alt="" /><Icon name="trade" size={16} /><Art k={k} size={40} alt="" />
+                <span><b>{nameOf(k)}</b><span class="note">{have ? `envoie ton ${nameOf(from)}${spareCount(save, from) ? ' (réserve)' : ''}` : `il te faut d’abord un ${nameOf(from)}`}</span></span>
+              </button></li>
+            );
+          })}
+        </ul>
+      </>}
+      {excl.length > 0 && <>
+        <span class="h4">Exclusifs Let’s Go Pikachu · demande-les à l’ami</span>
+        <ul class="friend-list">
+          {excl.map(k => (
+            <li><button type="button" class="friend-item" onClick={() => openMon(k)}>
+              <Art k={k} size={40} alt="" /><span><b>{nameOf(k)}</b><span class="note">{D.GO_ONLY_REASON[k]}{plan.goTodo[k]?.count > 1 ? ` · ×${plan.goTodo[k].count}` : ''}</span></span>
+            </button></li>
+          ))}
+        </ul>
+      </>}
     </div>
   );
 }

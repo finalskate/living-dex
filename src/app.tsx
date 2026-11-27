@@ -213,7 +213,7 @@ function Screen({ tab }: { tab: Tab }) {
 }
 
 /** Sur téléphone, « Plus » regroupe le Journal, Pokémon GO et les Réglages. */
-const PLUS_TABS: [Tab, string][] = [['journal', 'Journal'], ['go', 'Pokémon GO'], ['settings', 'Réglages']];
+const PLUS_TABS: [Tab, string][] = [['journal', 'Journal'], ['go', 'GO & échanges'], ['settings', 'Réglages']];
 const isPlus = (t: Tab) => PLUS_TABS.some(([x]) => x === t);
 function PlusTabs() {
   const { ui, setUi, desktop } = useApp();
@@ -253,7 +253,7 @@ function SaveStatus() {
 }
 
 /* ----- PC ------------------------------------------------------------------- */
-const PC_TABS: [Tab, string][] = [['session', 'Aujourd’hui'], ['map', 'Carte'], ['dex', 'Pokédex'], ['boxes', 'Boîtes'], ['journal', 'Journal'], ['go', 'Pokémon GO'], ['settings', 'Réglages']];
+const PC_TABS: [Tab, string][] = [['session', 'Aujourd’hui'], ['map', 'Carte'], ['dex', 'Pokédex'], ['boxes', 'Boîtes'], ['journal', 'Journal'], ['go', 'GO & échanges'], ['settings', 'Réglages']];
 
 function TopBar() {
   const { ui, setUi } = useApp();
