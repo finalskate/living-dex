@@ -1,18 +1,18 @@
 {
- "generated": "2026-11-27T22:48:28.375Z",
+ "generated": "2026-11-27T23:12:39.362Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
-   "ok": true,
+   "ok": false,
    "at": "2026-11-27T22:48:28.375Z",
-   "n": 26
+   "error": "fetch failed"
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-11-27T22:48:28.375Z",
+   "at": "2026-11-27T23:12:39.362Z",
    "n": 78
   }
  ],
