@@ -10,6 +10,7 @@ import * as D from '../games/lgpe/data';
 import { ZONE_BY_ID, isOpen, milestoneLabel, MILESTONE_INDEX } from '../games/lgpe/engine';
 import { catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, type SaveData } from '../core/save';
 import { BallSelect } from './Journal';
+import { findRoute } from '../games/lgpe/route';
 import { useApp } from './ctx';
 import { Art, Icon, RatePill, Ring, Bar, BoxIcon, typeVars, Empty } from './bits';
 import { isRareMode, whyText, stepText } from './text';
@@ -212,8 +213,9 @@ function HuntBar() {
 
 /** Zone vide (ou fermée) : les 3 zones les plus rentables, prêtes à choisir. */
 function BestZones({ ranked, current, reason }: { ranked: ReturnType<typeof rankedZones>; current: string; reason: string }) {
-  const { act } = useApp();
+  const { act, plan } = useApp();
   const best = ranked.filter(r => r.z.id !== current).slice(0, 3);
+  const hops = (id: string) => findRoute(current, id, plan.done)?.steps.length ?? 0;
   if (!best.length) return <Empty>{reason} Rien d’autre d’accessible pour l’instant : avance dans l’histoire !</Empty>;
   return (
     <div class="best-zones">
@@ -223,7 +225,7 @@ function BestZones({ ranked, current, reason }: { ranked: ReturnType<typeof rank
           <span class="best-rank">{i + 1}</span>
           <div class="best-body">
             <span class="h3">{r.z.name}</span>
-            <span class="note">{r.useful} capture{r.useful > 1 ? 's' : ''} utile{r.useful > 1 ? 's' : ''} · {r.n.open.slice(0, 4).map(x => x.name).join(', ')}</span>
+            <span class="note">{r.useful} capture{r.useful > 1 ? 's' : ''} utile{r.useful > 1 ? 's' : ''} · à {hops(r.z.id)} étape{hops(r.z.id) > 1 ? 's' : ''} · {r.n.open.slice(0, 4).map(x => x.name).join(', ')}</span>
           </div>
           <span class="best-mons">{r.n.open.slice(0, 3).map(x => <Art k={x.key} size={40} alt="" />)}</span>
           <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { d.games.lgpe.zone = r.z.id; }, `Tu es ici : ${r.z.name}`)}>J’y vais</button>

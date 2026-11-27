@@ -447,7 +447,7 @@ details > summary { cursor: pointer; margin-top: 8px; }
 
   .mapview { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(360px, 1fr); align-items: start; gap: 20px; }
   .map-panel { padding: 18px; }
-  .map-scroll { aspect-ratio: 1000 / 740; width: min(100%, calc((100vh - 200px) * 1.3514)); margin: 0 auto; }
+  .map-scroll { aspect-ratio: 1000 / 830; width: min(100%, calc((100vh - 200px) * 1.2048)); margin: 0 auto; }
   .zone-panel { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
   .boxes { grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 20px; }
   .box-grid { gap: 6px; }
@@ -530,3 +530,32 @@ details > summary { cursor: pointer; margin-top: 8px; }
 .friend-item > span { display: flex; flex-direction: column; min-width: 0; margin-left: 4px; }
 .friend-item svg { color: var(--ink-3); flex: none; }
 .go-eyebrow { margin: 4px 0 -4px; }
+
+/* ===== Carte : pont, trajet, itinéraire, tournée =========================== */
+.road.bridge .road-edge { stroke: var(--map-tunnel); stroke-width: 11; }
+.road.bridge .road-in { stroke-dasharray: 3 4; }
+.trip { pointer-events: none; }
+.trip-line, .trip-fly { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 10; animation: trip-dash 0.9s linear infinite; }
+.trip-line { filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9)); }
+.trip-line.locked { stroke: var(--ink-3); }
+.trip-fly { stroke: var(--navy); stroke-width: 3.5; stroke-dasharray: 8 7; }
+.trip-stop circle { fill: var(--yellow); stroke: #1d2b53; stroke-width: 2; }
+.trip-stop text { font: 800 12px var(--font-body); fill: #1d2b53; }
+@keyframes trip-dash { to { stroke-dashoffset: -12; } }
+@media (prefers-reduced-motion: reduce) { .trip-line, .trip-fly { animation: none; } }
+i.lg-trip { border-radius: 2px !important; height: 4px !important; width: 18px !important; background: repeating-linear-gradient(90deg, var(--red) 0 3px, transparent 3px 7px); }
+.map-tools .chip { min-height: 34px; }
+.routebox { margin: 6px 0 14px; padding: 10px 12px; border-radius: 14px; background: var(--chip-bg); border-left: 4px solid var(--red); }
+.routebox.blocked { border-left-color: var(--ink-3); }
+.route-miss { display: flex; gap: 6px; align-items: center; color: var(--rate-low-ink); }
+.route-steps { margin: 6px 0 8px; padding-left: 22px; display: flex; flex-direction: column; gap: 3px; font-weight: 700; }
+.route-steps li::marker { color: var(--red); font-weight: 800; }
+.route-steps .via-fly::marker { content: '✈ '; }
+.route-steps .via-surf::marker { content: '≈ '; }
+.need-chips { margin-top: 4px; }
+.need-ok { background: var(--badge-own-bg); color: var(--badge-own-ink); }
+.need-miss { background: var(--rate-low-bg); color: var(--rate-low-ink); }
+.tour-list { list-style: none; margin: 8px 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.tour-list li { display: flex; gap: 10px; align-items: flex-start; }
+.tour-body { display: flex; flex-direction: column; min-width: 0; }
+.tour-how { font-size: 12px; }
