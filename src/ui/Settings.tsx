@@ -1,0 +1,148 @@
+/* ==========================================================================
+ * Settings — jalons, choix uniques, cadeaux, sauvegarde (export / import /
+ * copies automatiques), bon à savoir.
+ * ========================================================================== */
+
+import { useEffect, useState } from 'preact/hooks';
+import { nameOf } from '../home/forms';
+import * as D from '../games/lgpe/data';
+import { ALL_KEYS, SOURCES } from '../games/lgpe/engine';
+import { defaultSave, parseImport } from '../core/save';
+import { downloadJson, listSnapshots, type Snapshot } from '../core/store';
+import { useApp } from './ctx';
+import { Icon } from './bits';
+
+export function Settings() {
+  const { save, act, plan } = useApp();
+  const g = save.games.lgpe;
+
+  const gifts: { key: string; giftId: string; zone: string; note: string }[] = [];
+  ALL_KEYS.forEach(k => SOURCES[k].filter(s => s.mode === 'cadeau').forEach(s => {
+    if (!gifts.some(x => x.giftId === s.giftId && x.key === k)) gifts.push({ key: k, giftId: s.giftId!, zone: s.zoneName, note: s.note });
+  }));
+
+  const choice = (grp: string, opts: [string, string][]) => (
+    <select value={g.choices[grp] || ''} onChange={e => {
+      const v = (e.target as HTMLSelectElement).value;
+      act(d => { if (v) d.games.lgpe.choices[grp] = v; else delete d.games.lgpe.choices[grp]; });
+    }}>
+      <option value="">Pas encore choisi</option>
+      {opts.map(([v, l]) => <option value={v}>{l}</option>)}
+    </select>
+  );
+
+  return (
+    <div class="settings">
+      <div class="panel">
+        <h2 class="h2">Jalons de l’histoire</h2>
+        <p class="note">Coche au fur et à mesure : les zones, cadeaux et captures se débloquent dans le plan.</p>
+        <div class="checklist">
+          {D.MILESTONES.map(m => (
+            <label class="check-row">
+              <input type="checkbox" checked={m.id === 'depart' || plan.done.has(m.id)} disabled={m.id === 'depart'}
+                onChange={e => { const on = (e.target as HTMLInputElement).checked; act(d => { d.games.lgpe.milestones[m.id] = on; }); }} />
+              <span><b>{m.label}</b>{m.hint && <span class="note"> — {m.hint}</span>}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <h2 class="h2">Choix uniques</h2>
+          <div class="field"><span>Fossile pris au Mont Sélénite</span>{choice('fossile-ms', [['138', 'Nautile (Amonita)'], ['140', 'Fossile Dôme (Kabuto)']])}</div>
+          <p class="note">L’autre fossile, et le 2e de chaque pour Amonistar / Kabutops, viennent de la Caverne Azurée (point scintillant renouvelé chaque jour, après la Ligue).</p>
+          <div class="field"><span>Dojo de Safrania</span>{choice('dojo', [['106', 'Kicklee'], ['107', 'Tygnon']])}</div>
+          <p class="note">Celui que tu ne prends pas : apparition rare sur la Route Victoire (Kicklee au 1er étage, Tygnon au 2e).</p>
+        </div>
+
+        <div class="panel">
+          <h2 class="h2">Cadeaux reçus</h2>
+          <p class="note">Les starters offerts comptent les captures totales, doublons compris.</p>
+          <div class="checklist">
+            {gifts.map(x => (
+              <label class="check-row">
+                <input type="checkbox" checked={!!g.gifts[x.giftId]} onChange={e => {
+                  const on = (e.target as HTMLInputElement).checked;
+                  act(d => { if (on) d.games.lgpe.gifts[x.giftId] = true; else delete d.games.lgpe.gifts[x.giftId]; });
+                }} />
+                <span><b>{nameOf(x.key)}</b> — {x.zone}<span class="note"> · {x.note}</span></span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="h2">Affichage</h2>
+          <label class="check-row"><input type="checkbox" checked={g.showAlola} onChange={e => {
+            const on = (e.target as HTMLInputElement).checked; act(d => { d.games.lgpe.showAlola = on; });
+          }} /> <span>Inclure les 18 formes d’Alola</span></label>
+        </div>
+
+        <SaveSection />
+
+        <div class="panel">
+          <h2 class="h2">Bon à savoir pour HOME</h2>
+          <ul class="plain-list">
+            <li>Ton <b>Évoli partenaire</b> ne peut pas aller dans HOME : capture 4 Évoli sur la Route 17 (Évoli, Aquali, Voltali, Pyroli).</li>
+            <li>Pour Pokémon GO, passe <b>toujours par le Parc GO</b>. Un Pokémon envoyé de GO directement dans HOME ne pourra plus entrer dans Let’s Go.</li>
+            <li><b>À tester tôt :</b> dépose un Pokémon passé par le Parc GO dans HOME et vérifie qu’il compte bien pour le Pokédex Let’s Go de HOME.</li>
+            <li>Les échanges internes (formes d’Alola) sont répétables : il suffit d’avoir l’espèce de Kanto demandée.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SaveSection() {
+  const { save, act, replaceSave, toast, savedOk } = useApp();
+  const [snaps, setSnaps] = useState<Snapshot[]>([]);
+  const [confirmReset, setConfirmReset] = useState(false);
+  useEffect(() => { listSnapshots().then(setSnaps); }, [save.meta.updatedAt]);
+
+  const last = save.meta.lastExportAt;
+  const days = last ? Math.floor((Date.now() - Date.parse(last)) / 86400000) : null;
+
+  function onImport(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    file.text().then(txt => {
+      try { replaceSave(parseImport(JSON.parse(txt)), 'Import réussi'); }
+      catch { toast('Fichier JSON invalide'); }
+      input.value = '';
+    });
+  }
+
+  return (
+    <div class="panel">
+      <h2 class="h2">Sauvegarde</h2>
+      <p class="note">
+        {savedOk === false ? 'Attention : la dernière sauvegarde a échoué. Exporte un JSON par sécurité. ' : 'Enregistrée automatiquement sur cet appareil (même hors ligne). '}
+        {days === null ? 'Aucun export JSON pour l’instant.' : days === 0 ? 'Dernier export : aujourd’hui.' : `Dernier export : il y a ${days} jour${days > 1 ? 's' : ''}.`}
+      </p>
+      <div class="chips">
+        <button type="button" class="btn btn-yellow" onClick={() => { downloadJson(save); act(d => { d.meta.lastExportAt = new Date().toISOString(); }, 'Export téléchargé'); }}>Exporter (JSON)</button>
+        <label class="btn btn-ghost">Importer (JSON)<input type="file" accept="application/json,.json" hidden onChange={onImport} /></label>
+        {!confirmReset
+          ? <button type="button" class="btn btn-ghost" onClick={() => setConfirmReset(true)}>Réinitialiser…</button>
+          : <button type="button" class="btn btn-danger" onClick={() => { setConfirmReset(false); replaceSave(defaultSave(), 'Retour à l’état initial (tableur)'); }}>Confirmer la remise à zéro</button>}
+      </div>
+      <p class="note">L’import accepte aussi l’export JSON de l’ancienne appli (v1).</p>
+      {snaps.length > 0 && (
+        <details>
+          <summary class="note">Copies automatiques ({snaps.length} derniers jours)</summary>
+          <ul class="plain-list">
+            {snaps.map(s => (
+              <li class="snap-row">
+                <span>{new Date(s.at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })} · {s.data.specimens.filter(x => x.kept).length} gardés</span>
+                <button type="button" class="btn btn-ghost btn-sm" onClick={() => replaceSave(s.data, 'Copie restaurée')}><Icon name="undo" size={16} /> Restaurer</button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,432 @@
+/* ==========================================================================
+ * engine.ts — Moteur de calcul du living dex Let's Go (aucun accès au DOM)
+ * --------------------------------------------------------------------------
+ * Port TypeScript de la v1 (engine.js), logique inchangée. À partir des
+ * données (data.ts) et de l'état du joueur, calcule :
+ *   - pour chaque cible manquante, LA méthode retenue (auto ou forcée) et la
+ *     chaîne concrète « capture X → fais évoluer → … » ;
+ *   - la LISTE DE CAPTURES agrégée (combien de spécimens de chaque espèce
+ *     attraper, pour quelles cibles) ;
+ *   - les cadeaux, échanges internes, la liste Pokémon GO, les pierres ;
+ *   - un score par zone (« ce qui te manque ici et que tu peux attraper »).
+ *
+ * Principe clé du living dex : faire évoluer CONSOMME un spécimen. Pour
+ * garder Abo ET Arbok, il faut 2 Abo. Le moteur compte donc des « unités »
+ * (spécimens à produire) et pas seulement des espèces.
+ * ========================================================================== */
+
+import { keyByName, nameOf, dexNum, type FormKey } from '../../home/forms';
+import * as D from './data';
+import type {
+  EncMode, EngineState, EvoHow, Evolution, Method, Plan, Row, Source, UnitPlan,
+  CaptureNeed, GiftTodo, TradeTodo, FixedTodo, ZoneNeeds, Zone
+} from './types';
+
+/* --------------------------------------------------------------------------
+ * 1. Index des cibles
+ * ------------------------------------------------------------------------ */
+
+export const SPECIES_KEYS = D.SPECIES_KEYS;
+export const ALOLA_KEYS = D.ALOLA_KEYS;
+export const ALL_KEYS = SPECIES_KEYS.concat(ALOLA_KEYS);
+const IN_GAME = new Set(ALL_KEYS);
+
+export const isAlola = (k: FormKey) => k.endsWith('-alola');
+/** Espèce de Kanto correspondant à une forme d'Alola : "26-alola" → "26". */
+export const alolaBase = (k: FormKey) => k.split('-')[0];
+
+/** Erreurs de données détectées au chargement (noms inconnus, etc.). */
+export const LOAD_ERRORS: string[] = [];
+
+/* --------------------------------------------------------------------------
+ * 2. Index des rencontres : pour chaque clé, toutes ses sources par zone.
+ * ------------------------------------------------------------------------ */
+
+const WILD_MODES = new Set<EncMode>(['sol', 'eau', 'ciel', 'rare', 'rare-eau', 'rare-ciel']);
+export const ZONE_BY_ID: Record<string, Zone> = {};
+export const SOURCES: Record<FormKey, Source[]> = {};
+ALL_KEYS.forEach(k => { SOURCES[k] = []; });
+
+/** Clé de forme d'une rencontre (nom français écrit dans data.ts). */
+export function encounterKey(nom: string): FormKey | undefined {
+  const k = keyByName(nom);
+  return k && IN_GAME.has(k) ? k : undefined;
+}
+
+D.ZONES.forEach(zone => {
+  ZONE_BY_ID[zone.id] = zone;
+  zone.enc.forEach(([nom, mode, rate, note, extraReq, group]) => {
+    const key = encounterKey(nom);
+    if (!key) { LOAD_ERRORS.push(`Zone « ${zone.name} » : Pokémon inconnu « ${nom} »`); return; }
+    // Jalons : celui de la zone + ceux de l'entrée + implicites.
+    const req = [zone.req].concat(Array.isArray(extraReq) ? extraReq : []);
+    if (mode === 'eau' || mode === 'rare-eau') req.push('navigation');
+    if (mode === 'rare-ciel') req.push('ligue');
+    SOURCES[key].push({
+      zone: zone.id, zoneName: zone.name, mode, rate, note: note || '',
+      req: Array.from(new Set(req)), group: group || null,
+      // Un cadeau ou un groupe de cadeaux ne se reçoit qu'une fois.
+      giftId: mode === 'cadeau' ? (group || `${zone.id}:${key}`) : null
+    });
+  });
+});
+
+Object.entries(D.EVOLUTIONS).forEach(([to, e]) => {
+  if (!IN_GAME.has(to) || !IN_GAME.has(e.from)) LOAD_ERRORS.push(`Évolution invalide ${e.from} → ${to}`);
+});
+
+/* --------------------------------------------------------------------------
+ * 3. Helpers sur les sources
+ * ------------------------------------------------------------------------ */
+
+export const MILESTONE_INDEX: Record<string, number> = {};
+D.MILESTONES.forEach((m, i) => { MILESTONE_INDEX[m.id] = i; });
+export const milestoneLabel = (id: string) => D.MILESTONES.find(m => m.id === id)?.label ?? id;
+
+/** Une source est-elle accessible avec les jalons cochés ? */
+export const isOpen = (src: Source, done: Set<string>) => src.req.every(r => done.has(r));
+
+/** Jalon le plus tardif exigé par une source (pour dire « plus tard : … »). */
+export function blockingMilestone(src: Source, done: Set<string>): string | null {
+  const missing = src.req.filter(r => !done.has(r));
+  if (!missing.length) return null;
+  return missing.sort((a, b) => MILESTONE_INDEX[b] - MILESTONE_INDEX[a])[0];
+}
+
+/** Sources de capture « répétables » (sauvage, achat, fossile quotidien). */
+export function catchSources(key: FormKey): Source[] {
+  return SOURCES[key].filter(s => WILD_MODES.has(s.mode) || s.mode === 'achat' || s.mode === 'fossile');
+}
+
+/** Meilleur taux connu en capture « normale » (hors apparitions rares). */
+function bestRate(key: FormKey): number {
+  let best = 0;
+  catchSources(key).forEach(s => {
+    if (s.mode === 'achat' || s.mode === 'fossile') best = Math.max(best, 100);
+    else if (typeof s.rate === 'number' && !s.mode.startsWith('rare')) best = Math.max(best, s.rate);
+  });
+  return best;
+}
+
+const hasMode = (key: FormKey, mode: EncMode) => SOURCES[key].some(s => s.mode === mode);
+
+/** Évolution faisable en solo dans le jeu (niveau ou pierre) ? */
+export function soloEvolution(key: FormKey): Evolution | null {
+  const e = D.EVOLUTIONS[key];
+  if (!e || e.how.trade || e.how.candy) return null; // échange ou bonbons GO : impossible ici
+  return e;
+}
+
+/** Texte court d'une méthode d'évolution. */
+export function howText(how: EvoHow): string {
+  if (how.lvl) return `niv. ${how.lvl}`;
+  if (how.item) return how.item;
+  if (how.trade) return 'échange';
+  if (how.candy) return 'bonbons (GO)';
+  return '?';
+}
+
+/** Une clé est-elle transférable via le Parc GO ? (Mew : non retenu) */
+const goPossible = (key: FormKey) => key !== '151';
+
+/* --------------------------------------------------------------------------
+ * 4. Méthodes possibles pour GARDER une cible
+ * ------------------------------------------------------------------------ */
+
+export const METHOD_LABELS: Record<Method, string> = {
+  capture: 'Capture', cadeau: 'Cadeau', fixe: 'Rencontre fixe', echange: 'Échange interne',
+  evolution: 'Évolution', go: 'Pokémon GO → Parc GO', special: 'Cas particulier'
+};
+
+export function methodOptions(key: FormKey): Method[] {
+  const opts: Method[] = [];
+  if (catchSources(key).length) opts.push('capture');
+  if (hasMode(key, 'cadeau')) opts.push('cadeau');
+  if (hasMode(key, 'fixe')) opts.push('fixe');
+  if (hasMode(key, 'echange')) opts.push('echange');
+  if (soloEvolution(key)) opts.push('evolution');
+  if (D.SPECIAL[key]) opts.push('special');
+  if (goPossible(key)) opts.push('go');
+  return opts;
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Calcul du plan complet
+ * ------------------------------------------------------------------------ */
+
+export function computePlan(state: EngineState): Plan {
+  const done = new Set(Object.keys(state.milestones).filter(k => state.milestones[k]));
+  done.add('depart');
+  const targets = state.showAlola ? ALL_KEYS : SPECIES_KEYS;
+
+  // Réserves (spécimens en trop) : un budget consommé au fil du calcul.
+  const spareBudget: Record<FormKey, number> = { ...(state.spare || {}) };
+
+  // Cadeaux encore disponibles. Un groupe (dojo, fossile-ms) n'offre qu'UN
+  // Pokémon : celui choisi.
+  const giftsReceived = state.gifts || {};
+  function giftAvailable(key: FormKey): Source | null {
+    return SOURCES[key].find(s => {
+      if (s.mode !== 'cadeau' || giftsReceived[s.giftId!]) return false;
+      if (s.group) {
+        const choice = (state.choices || {})[s.group];
+        if (choice && choice !== key) return false;
+      }
+      return true;
+    }) || null;
+  }
+  const giftConsumed: Record<string, FormKey> = {};
+
+  const catchableNow = (key: FormKey) => catchSources(key).some(s => isOpen(s, done));
+
+  /**
+   * Faut-il préférer l'évolution à la capture directe ? Oui quand la forme
+   * évoluée n'est attrapable que plus tard alors que sa pré-évolution l'est
+   * déjà (ex. Rhinoféros via un Rhinocorne de la Grotte Sombre → niv. 42).
+   */
+  function evolutionBeatsCapture(key: FormKey): boolean {
+    const evo = soloEvolution(key);
+    if (!evo || catchableNow(key)) return false;
+    const sub = resolveUnit(evo.from, { dryRun: true });
+    return sub.via === 'reserve' || (sub.via === 'capture' && catchableNow(sub.raw));
+  }
+
+  function autoMethod(key: FormKey): Method {
+    const g = giftAvailable(key);
+    if (g && !giftConsumed[g.giftId!]) return 'cadeau';
+    if (hasMode(key, 'fixe')) return 'fixe';
+    if (hasMode(key, 'echange')) return 'echange';
+    if (bestRate(key) >= 5 && !evolutionBeatsCapture(key)) return 'capture';
+    const evo = soloEvolution(key);
+    if (evo && resolveUnit(evo.from, { dryRun: true }).via !== 'go') return 'evolution';
+    if (catchSources(key).length) return 'capture';
+    if (D.SPECIAL[key]) return 'special';
+    return 'go';
+  }
+
+  /**
+   * Comment produire UN spécimen de `key` (pour le garder, le faire évoluer
+   * ou le donner en échange). Récursif : remonte la lignée.
+   * opts.dryRun : ne consomme ni réserve ni cadeau (pour l'auto-choix).
+   */
+  function resolveUnit(key: FormKey, opts: { dryRun?: boolean } = {}): UnitPlan {
+    if ((spareBudget[key] || 0) > 0) {
+      if (!opts.dryRun) spareBudget[key]--;
+      return { raw: key, via: 'reserve', steps: [], items: [] };
+    }
+    if (bestRate(key) >= 5 && !evolutionBeatsCapture(key)) return { raw: key, via: 'capture', steps: [], items: [] };
+    const trade = SOURCES[key].find(s => s.mode === 'echange');
+    if (trade) {
+      const base = alolaBase(key);
+      const sub = resolveUnit(base, opts);
+      return { raw: sub.raw, via: sub.via, items: sub.items,
+        steps: sub.steps.concat([{ type: 'echange', from: base, to: key, where: trade.zoneName }]) };
+    }
+    const evo = soloEvolution(key);
+    if (evo) {
+      const sub = resolveUnit(evo.from, opts);
+      if (sub.via !== 'go') {
+        return { raw: sub.raw, via: sub.via, gift: sub.gift,
+          items: sub.items.concat(evo.how.item ? [evo.how.item] : []),
+          steps: sub.steps.concat([{ type: 'evolution', from: evo.from, to: key, how: evo.how }]) };
+      }
+    }
+    if (catchSources(key).length) return { raw: key, via: 'capture', steps: [], items: [] };
+    const g = giftAvailable(key);
+    if (g && !giftConsumed[g.giftId!]) {
+      if (!opts.dryRun) giftConsumed[g.giftId!] = key;
+      return { raw: key, via: 'cadeau', steps: [], items: [], gift: g };
+    }
+    return { raw: key, via: 'go', steps: [], items: [] };
+  }
+
+  /* ----- Parcours des cibles ----------------------------------------------- */
+  const rows: Row[] = [];
+  const rawDemand: Record<FormKey, { count: number; for: FormKey[] }> = {};
+  const giftTodo: GiftTodo[] = [];
+  const tradeTodo: TradeTodo[] = [];
+  const goTodo: Plan['goTodo'] = {};
+  const fixedTodo: FixedTodo[] = [];
+  const evolveNow: Plan['evolveNow'] = [];
+  const specialTodo: Plan['specialTodo'] = [];
+  const itemsNeeded: Record<string, number> = {};
+
+  function addRaw(rawKey: FormKey, via: UnitPlan['via'], forKey: FormKey) {
+    if (via === 'go') {
+      goTodo[rawKey] = goTodo[rawKey] || { count: 0, for: [] };
+      goTodo[rawKey].count++; goTodo[rawKey].for.push(forKey);
+      return;
+    }
+    if (via === 'reserve' || via === 'cadeau') return; // déjà en boîte / compté dans giftTodo
+    rawDemand[rawKey] = rawDemand[rawKey] || { count: 0, for: [] };
+    rawDemand[rawKey].count++; rawDemand[rawKey].for.push(forKey);
+  }
+
+  // Les cadeaux « réservés » aux cibles qui les choisissent passent en
+  // premier, pour qu'une lignée ne les consomme pas à leur place.
+  const missing = targets.filter(k => !state.owned[k]);
+  const chosen: Record<FormKey, Method | null> = {};
+  missing.forEach(k => {
+    const forced = (state.method || {})[k];
+    chosen[k] = (forced && methodOptions(k).includes(forced)) ? forced : null;
+  });
+  missing.forEach(k => {
+    const m = chosen[k] || (giftAvailable(k) ? 'cadeau' : null);
+    if (m === 'cadeau') {
+      const g = giftAvailable(k);
+      if (g && !giftConsumed[g.giftId!]) { giftConsumed[g.giftId!] = k; chosen[k] = 'cadeau'; }
+      else if (chosen[k] === 'cadeau') chosen[k] = null; // cadeau déjà pris
+    }
+  });
+
+  targets.forEach(key => {
+    const owned = !!state.owned[key];
+    const row: Row = {
+      key, name: nameOf(key), num: dexNum(key), alola: isAlola(key), owned,
+      options: methodOptions(key), method: null, auto: null, forced: false, plan: null, note: ''
+    };
+    if (owned) { rows.push(row); return; }
+
+    const auto = autoMethod(key);
+    const method = chosen[key] || auto;
+    row.auto = auto; row.method = method;
+    row.forced = !!(state.method || {})[key] && chosen[key] === state.method[key];
+
+    if (method === 'capture') {
+      if ((spareBudget[key] || 0) > 0) {
+        spareBudget[key]--;
+        row.plan = { raw: key, via: 'reserve', steps: [], items: [] };
+        row.note = 'Tu en as un en réserve : marque-le comme gardé.';
+      } else {
+        row.plan = { raw: key, via: 'capture', steps: [], items: [] };
+        addRaw(key, 'capture', key);
+      }
+    } else if (method === 'cadeau') {
+      const g = SOURCES[key].find(s => s.mode === 'cadeau' && giftConsumed[s.giftId!] === key);
+      row.plan = { raw: key, via: 'cadeau', steps: [], items: [], gift: g };
+      giftTodo.push({ key, src: g });
+    } else if (method === 'fixe') {
+      const f = SOURCES[key].filter(s => s.mode === 'fixe');
+      row.plan = { raw: key, via: 'fixe', steps: [], items: [], fixed: f };
+      fixedTodo.push({ key, srcs: f });
+    } else if (method === 'echange') {
+      const trade = SOURCES[key].find(s => s.mode === 'echange')!;
+      const base = alolaBase(key);
+      const sub = resolveUnit(base);
+      row.plan = { raw: sub.raw, via: sub.via, items: sub.items, gift: sub.gift,
+        steps: sub.steps.concat([{ type: 'echange', from: base, to: key, where: trade.zoneName }]) };
+      addRaw(sub.raw, sub.via, key);
+      tradeTodo.push({ key, give: base, where: trade.zoneName, src: trade });
+    } else if (method === 'evolution') {
+      const evo = soloEvolution(key)!;
+      const sub = resolveUnit(evo.from);
+      row.plan = { raw: sub.raw, via: sub.via, gift: sub.gift,
+        items: sub.items.concat(evo.how.item ? [evo.how.item] : []),
+        steps: sub.steps.concat([{ type: 'evolution', from: evo.from, to: key, how: evo.how }]) };
+      addRaw(sub.raw, sub.via, key);
+      if (sub.via === 'cadeau' && sub.gift) giftTodo.push({ key: sub.raw, src: sub.gift, forKey: key });
+      if (sub.via === 'reserve') evolveNow.push({ target: key, from: sub.raw, steps: row.plan.steps });
+    } else if (method === 'special') {
+      row.plan = { raw: key, via: 'special', steps: [], items: [] };
+      specialTodo.push({ key, text: D.SPECIAL[key] });
+    } else {
+      row.plan = { raw: key, via: 'go', steps: [], items: [] };
+      addRaw(key, 'go', key);
+    }
+    row.plan.items.forEach(it => { itemsNeeded[it] = (itemsNeeded[it] || 0) + 1; });
+    rows.push(row);
+  });
+
+  /* ----- Liste de captures enrichie (zones accessibles / plus tard) -------- */
+  const captureList: CaptureNeed[] = Object.keys(rawDemand).map(key => {
+    const d = rawDemand[key];
+    const srcs = catchSources(key);
+    const open = srcs.filter(s => isOpen(s, done));
+    const locked = srcs.filter(s => !isOpen(s, done));
+    const sortSrc = (a: Source, b: Source) => (b.rate ?? 0.5) - (a.rate ?? 0.5);
+    open.sort(sortSrc); locked.sort(sortSrc);
+    let nextMilestone: string | null = null;
+    if (!open.length && locked.length) {
+      nextMilestone = locked.map(s => blockingMilestone(s, done)!)
+        .sort((a, b) => MILESTONE_INDEX[a] - MILESTONE_INDEX[b])[0];
+    }
+    return { key, name: nameOf(key), num: dexNum(key), count: d.count, for: d.for,
+             open, locked, nextMilestone, rare: srcs.length > 0 && bestRate(key) < 5 };
+  }).sort((a, b) => a.num - b.num);
+
+  /* ----- Score par zone : combien de captures utiles accessibles ici ------- */
+  const zoneNeeds: Record<string, ZoneNeeds> = {};
+  D.ZONES.forEach(z => { zoneNeeds[z.id] = { open: [], locked: [], score: 0, gifts: [], trades: [], fixed: [] }; });
+  captureList.forEach(c => {
+    c.open.forEach(s => {
+      const zn = zoneNeeds[s.zone];
+      if (zn.open.some(x => x.key === c.key)) return;
+      // Seule zone ouverte pour cette espèce ? On la valorise (×2).
+      const only = c.open.filter(x => x.zone !== s.zone).length === 0;
+      zn.open.push({ key: c.key, name: c.name, count: c.count, rate: s.rate, mode: s.mode, note: s.note, only });
+      zn.score += c.count * (typeof s.rate === 'number' ? Math.min(s.rate, 40) / 10 + 1 : 0.6) * (only ? 2 : 1);
+    });
+    c.locked.forEach(s => {
+      const zn = zoneNeeds[s.zone];
+      if (!zn.locked.some(x => x.key === c.key)) zn.locked.push({ key: c.key, name: c.name, count: c.count, rate: s.rate, mode: s.mode });
+    });
+  });
+  giftTodo.forEach(g => { if (g.src) zoneNeeds[g.src.zone].gifts.push(g); });
+  tradeTodo.forEach(t => { zoneNeeds[t.src.zone].trades.push(t); });
+  fixedTodo.forEach(f => f.srcs.forEach(s => zoneNeeds[s.zone].fixed.push({ key: f.key, src: s })));
+
+  /* ----- Statistiques ------------------------------------------------------ */
+  const stats = {
+    total: targets.length, owned: targets.filter(k => state.owned[k]).length,
+    speciesTotal: SPECIES_KEYS.length, speciesOwned: SPECIES_KEYS.filter(k => state.owned[k]).length,
+    alolaTotal: ALOLA_KEYS.length, alolaOwned: ALOLA_KEYS.filter(k => state.owned[k]).length,
+    toCatch: captureList.reduce((n, c) => n + c.count, 0),
+    toCatchNow: captureList.filter(c => c.open.length).reduce((n, c) => n + c.count, 0),
+    goCount: Object.values(goTodo).reduce((n, g) => n + g.count, 0)
+  };
+
+  return { rows, captureList, giftTodo, tradeTodo, goTodo, fixedTodo, evolveNow,
+           specialTodo, itemsNeeded, zoneNeeds, stats, done };
+}
+
+/* --------------------------------------------------------------------------
+ * 6. Helpers d'affichage partagés (repris de l'app v1)
+ * ------------------------------------------------------------------------ */
+
+/** Une cible manquante est-elle faisable avec les jalons actuels ? */
+export function doableNow(row: Row, plan: Plan): boolean {
+  if (row.owned || !row.plan) return false;
+  const p = row.plan;
+  let start = false;
+  if (p.via === 'capture') start = (plan.captureList.find(c => c.key === p.raw)?.open.length ?? 0) > 0;
+  else if (p.via === 'reserve') start = true;
+  else if (p.via === 'cadeau') start = p.gift ? isOpen(p.gift, plan.done) : false;
+  else if (p.via === 'fixe') start = (p.fixed || []).some(s => isOpen(s, plan.done));
+  if (!start) return false;
+  // Les étapes doivent aussi être faisables : échange dans une ville
+  // accessible, pierre évolutive déjà trouvable.
+  return p.steps.every(st => {
+    if (st.type === 'echange') {
+      const src = SOURCES[st.to].find(x => x.mode === 'echange');
+      return !!src && isOpen(src, plan.done);
+    }
+    if (st.how.item) return plan.done.has(D.STONES[st.how.item]?.req);
+    return true;
+  });
+}
+
+/** Lignée complète (de la base aux formes finales) autour d'une clé. */
+export function familyOf(key: FormKey): { k: FormKey; depth: number }[] {
+  let base = key;
+  while (D.EVOLUTIONS[base]) base = D.EVOLUTIONS[base].from;
+  const out: { k: FormKey; depth: number }[] = [];
+  (function walk(k: FormKey, depth: number) {
+    out.push({ k, depth });
+    Object.entries(D.EVOLUTIONS).filter(([, e]) => e.from === k).forEach(([to]) => walk(to, depth + 1));
+  })(base, 0);
+  return out;
+}
+
+/** Évolutions possibles depuis une clé. */
+export const evolvesTo = (key: FormKey) =>
+  Object.entries(D.EVOLUTIONS).filter(([, e]) => e.from === key).map(([to, e]) => ({ to, how: e.how }));

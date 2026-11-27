@@ -1,0 +1,169 @@
+/* ==========================================================================
+ * tokens.css — Jetons de design. Les écrans n'utilisent QUE ces variables :
+ * ajouter un thème (ex. « Carnet », clair parchemin) = un nouveau bloc ici.
+ *   - « pokedex » : téléphone (maquette B-Mobile) — thème par défaut ;
+ *   - « nuit »    : PC (maquette Mix-PC) — appliqué dès 960 px de large,
+ *                   sauf si un thème est forcé via <html data-theme="…">.
+ * ========================================================================== */
+
+:root {
+  /* Marque (communs à tous les thèmes) */
+  --red: #e3350d;
+  --red-dark: #b3260a;
+  --red-ink: #c41e0a;
+  --navy: #1d2b53;
+  --navy-dark: #12193a;
+  --navy-soft: #3a4a7a;
+  --yellow: #ffcb05;
+  --yellow-shadow: #c99f00;
+  --green: #5bd17a;
+  --green-shadow: #2e9a4e;
+  --green-dark: #1f9d55;
+  --alola: #b47cff;
+  --font-title: 'Fredoka', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  /* Cartes TCG (identiques dans les deux thèmes) */
+  --card-base: #1a1d26;
+  --card-go: #14161c;
+  --card-plate: rgba(12, 13, 18, 0.86);
+  --card-ink: #ffffff;
+  --card-ink-2: #8c91a0;
+
+  /* ----- Thème « pokedex » (clair, téléphone) ----- */
+  --page-bg: #eef1f6;
+  --page-dots: #d6dce8;
+  --ink: #1d2b53;
+  --ink-2: #5a6688;
+  --ink-3: #8a93ad;
+  --panel-bg: #ffffff;
+  --panel-border: transparent;
+  --panel-shadow: 0 4px 0 #d6dce8;
+  --panel-radius: 20px;
+  --row-bg: #ffffff;
+  --row-border: transparent;
+  --row-shadow: 0 4px 0 #d6dce8;
+  --line: #e1e6ef;
+  --chip-bg: #eef1f6;
+  --chip-ink: #1d2b53;
+  --eyebrow: var(--red-ink);
+  --link: var(--red-ink);
+  --ghost-border: #c3cbda;
+  --input-bg: #ffffff;
+  --input-border: #c3cbda;
+  --rate-ok-bg: #d7f3e1;
+  --rate-ok-ink: #17683a;
+  --rate-low-bg: #ffd9d3;
+  --rate-low-ink: #a3220a;
+  --badge-own-bg: #d7f3e1;
+  --badge-own-ink: #17683a;
+  --badge-go-bg: #dbe8fb;
+  --badge-go-ink: #1f4f99;
+  --badge-later-bg: #eef1f6;
+  --badge-later-ink: #5a6688;
+  --ring-track: var(--navy-soft);
+  --ring-hole: var(--navy);
+  --ring-ink: #ffffff;
+  --bar-track: #e8ecf3;
+  --banner-bg: rgba(255, 203, 5, 0.12);
+  --banner-border: #e3a400;
+  --banner-ink: #5c4700;
+  --nav-bg: #ffffff;
+  --nav-ink: #5a6688;
+  --nav-on: var(--red);
+  --sheet-bg: #ffffff;
+  --backdrop: rgba(18, 25, 58, 0.45);
+  --toast-bg: #1d2b53;
+  --toast-ink: #ffffff;
+  /* Carte illustrée (jour) */
+  --map-sea-1: #9ccce0;
+  --map-sea-2: #72aac4;
+  --map-wave: rgba(255, 255, 255, 0.24);
+  --map-shallow: rgba(205, 233, 244, 0.75);
+  --map-land-1: #e6edd3;
+  --map-land-2: #c9d8ad;
+  --map-island: #e2d3b0;
+  --map-coast: #8fa676;
+  --map-volcano: #9c6b53;
+  --map-mount: #ab9d89;
+  --map-mount-edge: #7c6f60;
+  --map-snow: #f7f3e8;
+  --map-tree: #7fa56a;
+  --map-tree-edge: #5b7d49;
+  --map-road-edge: #b39c72;
+  --map-road: #f4e8cc;
+  --map-sea-route: #f7f3e8;
+  --map-tunnel: #7a5230;
+  --map-halo: #eef3e1;
+  --map-label: #20271f;
+  --map-token-ring: #ffffff;
+  --slot-bg: #f3f5f9;
+  color-scheme: light;
+}
+
+/* ----- Thème « nuit » (sombre, PC) ----- */
+@media (min-width: 960px) {
+  :root:not([data-theme]) {
+    --page-bg: #0a0b0f;
+    --page-dots: transparent;
+    --ink: #eceef3;
+    --ink-2: #a3a8b6;
+    --ink-3: #7d8292;
+    --panel-bg: rgba(19, 21, 28, 0.74);
+    --panel-border: rgba(255, 255, 255, 0.09);
+    --panel-shadow: none;
+    --panel-radius: 30px;
+    --row-bg: rgba(255, 255, 255, 0.045);
+    --row-border: rgba(255, 255, 255, 0.06);
+    --row-shadow: none;
+    --line: rgba(255, 255, 255, 0.08);
+    --chip-bg: rgba(255, 255, 255, 0.07);
+    --chip-ink: #e6e8ee;
+    --eyebrow: var(--yellow);
+    --link: var(--yellow);
+    --ghost-border: rgba(255, 255, 255, 0.16);
+    --input-bg: rgba(255, 255, 255, 0.05);
+    --input-border: rgba(255, 255, 255, 0.1);
+    --rate-ok-bg: rgba(74, 222, 128, 0.16);
+    --rate-ok-ink: #7ee2a4;
+    --rate-low-bg: rgba(255, 122, 107, 0.18);
+    --rate-low-ink: #ff9a8c;
+    --badge-own-bg: rgba(74, 222, 128, 0.16);
+    --badge-own-ink: #7ee2a4;
+    --badge-go-bg: rgba(106, 168, 255, 0.18);
+    --badge-go-ink: #9cc4ff;
+    --badge-later-bg: rgba(255, 255, 255, 0.07);
+    --badge-later-ink: #a3a8b6;
+    --ring-track: rgba(255, 255, 255, 0.08);
+    --ring-hole: #12141a;
+    --ring-ink: #eceef3;
+    --bar-track: rgba(255, 255, 255, 0.08);
+    --banner-bg: rgba(255, 203, 5, 0.08);
+    --banner-border: rgba(255, 203, 5, 0.5);
+    --banner-ink: #ffe28a;
+    --sheet-bg: #15171e;
+    --backdrop: rgba(0, 0, 0, 0.6);
+    --toast-bg: #eceef3;
+    --toast-ink: #0a0b0f;
+    /* Carte illustrée (crépuscule : même dessin, un ton plus bas) */
+    --map-sea-1: #3b7b98;
+    --map-sea-2: #1f4e68;
+    --map-wave: rgba(255, 255, 255, 0.1);
+    --map-shallow: rgba(110, 178, 204, 0.32);
+    --map-land-1: #cdd7b4;
+    --map-land-2: #a9ba8c;
+    --map-island: #cdbf9c;
+    --map-coast: #6f8658;
+    --map-mount: #968874;
+    --map-mount-edge: #675b4d;
+    --map-snow: #ecE6d6;
+    --map-tree: #6b9258;
+    --map-tree-edge: #4b6c3b;
+    --map-road-edge: #9e875e;
+    --map-road: #ebdcb6;
+    --map-halo: #dfe7cb;
+    --map-label: #1b211a;
+    --slot-bg: rgba(255, 255, 255, 0.04);
+    color-scheme: dark;
+  }
+}
