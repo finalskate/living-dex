@@ -56,7 +56,7 @@ Au premier lancement, Whisper « small » (~460 Mo) et les modèles d'openWakeWo
 se téléchargent, puis tout marche hors ligne. Whisper tourne sur le processeur
 (la carte graphique reste libre pour Ollama) ; `LIVING_DEX_GPU=1` pour essayer
 la carte graphique (bibliothèques CUDA 12 nécessaires). Entraînement du mot code :
-Réglages → Voix. Données : `%LOCALAPPDATA%\LivingDexoix`.
+Réglages → Voix. Données : `%LOCALAPPDATA%\LivingDex\voix`.
 
 Tester sans toucher aux vraies données : `npm run build` puis
 `npx vite preview --port 4180` (autre adresse = autre stockage).
