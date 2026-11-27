@@ -75,3 +75,15 @@ describe('recherche : nom exact d’un écran', () => {
     expect(search(items, 'home').flat[0].id).toBe('nav:home');
   });
 });
+
+import { mergeEventFiles } from '../src/core/events';
+describe('événements : fusion PC + en ligne', () => {
+  it('chaque source vient du fichier où elle a été lue avec succès', () => {
+    const ev = (id: string, source: string) => ({ id, kind: 'go', title: id, mons: [], games: [], start: null, end: null, region: 'global', link: '', source }) as any;
+    const pc = { generated: '2026-11-27T10:00', sources: [{ id: 'serebii', name: 'S', ok: true, at: '2026-11-27T10:00' }, { id: 'leekduck', name: 'L', ok: true, at: '2026-11-27T10:00' }], events: [ev('s-new', 'serebii'), ev('g-old', 'leekduck')] };
+    const web = { generated: '2026-11-28T05:00', sources: [{ id: 'serebii', name: 'S', ok: false, at: '2026-11-26T10:00' }, { id: 'leekduck', name: 'L', ok: true, at: '2026-11-28T05:00' }], events: [ev('s-old', 'serebii'), ev('g-new', 'leekduck')] };
+    const m = mergeEventFiles([web, pc])!;
+    expect(m.events.map(e => e.id).sort()).toEqual(['g-new', 's-new']);
+    expect(m.generated).toBe('2026-11-28T05:00');
+  });
+});

@@ -50,21 +50,45 @@ const CACHE_KEY = 'events-cache';
 
 export async function loadEvents(): Promise<{ file: EventsFile | null; from: 'network' | 'cache' | 'none' }> {
   const urls = [EVENTS_REMOTE, `${import.meta.env.BASE_URL}events.json`].filter(Boolean);
-  let best: EventsFile | null = null;
+  const files: EventsFile[] = [];
   for (const url of urls) {
     try {
       const res = await fetch(url, { cache: 'no-cache' });
       if (!res.ok) continue;
       const f = await res.json() as EventsFile;
-      if (f?.events && (!best || f.generated > best.generated)) best = f;
+      if (f?.events) files.push(f);
     } catch { /* hors ligne */ }
   }
+  const best = mergeEventFiles(files);
   const cached = await get<EventsFile>(CACHE_KEY, DB).catch(() => undefined);
   if (best && (!cached || best.generated >= cached.generated)) {
     set(CACHE_KEY, best, DB).catch(() => {});
     return { file: best, from: 'network' };
   }
   return cached ? { file: cached, from: 'cache' } : { file: best, from: best ? 'network' : 'none' };
+}
+
+/**
+ * Fusion source par source : chaque source (Serebii, LeekDuck…) est prise
+ * dans le fichier où elle a été lue avec succès le plus récemment. Ex. :
+ * GitHub ne joint pas Serebii mais le PC si → Serebii vient du PC, GO du
+ * fichier en ligne.
+ */
+export function mergeEventFiles(files: EventsFile[]): EventsFile | null {
+  if (!files.length) return null;
+  if (files.length === 1) return files[0];
+  const ids = [...new Set(files.flatMap(f => f.sources.map(s => s.id)))];
+  const sources: EventsFile['sources'] = [];
+  const events: GameEvent[] = [];
+  for (const id of ids) {
+    const fresh = (f: EventsFile) => f.sources.find(s => s.id === id)?.at || '';
+    const okFirst = (f: EventsFile) => (f.sources.find(s => s.id === id)?.ok ? 1 : 0);
+    const pick = files.slice().sort((a, b) => okFirst(b) - okFirst(a) || fresh(b).localeCompare(fresh(a)))[0];
+    sources.push(pick.sources.find(s => s.id === id)!);
+    events.push(...pick.events.filter(e => e.source === id));
+  }
+  const generated = files.map(f => f.generated).sort().pop()!;
+  return { ...files[0], generated, sources, events };
 }
 
 /** Sur le PC (serveur local) : relance la collecte. Renvoie false si impossible ici. */
