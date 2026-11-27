@@ -6,6 +6,7 @@ import type { SaveData } from '../core/save';
 import type { Plan } from '../games/lgpe/types';
 import type { FormKey } from '../home/forms';
 import type { Channel } from '../core/games';
+import type { BackupState } from '../core/backup';
 
 export type Tab = 'session' | 'map' | 'dex' | 'boxes' | 'journal' | 'go' | 'settings';
 export type DexFilter = 'all' | 'todo' | 'now' | 'go' | 'own' | 'shiny';
@@ -38,6 +39,9 @@ export interface AppApi {
   openMon: (k: FormKey) => void;
   openZone: (id: string) => void;
   toast: (message: string) => void;
+  /** Sauvegarde automatique dans un dossier (OneDrive). */
+  backup: BackupState;
+  backupDo: (what: 'choose' | 'resume' | 'now' | 'forget') => void;
 }
 
 export interface ToastAction { label: string; run: () => void }

@@ -6,7 +6,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { Ctx, useApp, type AppApi, type Tab, type ToastAction, type UiPrefs } from './ui/ctx';
 import { catchOne, markShiny, ownedMap, spareMap, type SaveData } from './core/save';
 import { nameOf } from './home/forms';
-import { flush, loadPref, persist, savePref } from './core/store';
+import { downloadJson, flush, loadPref, persist, savePref } from './core/store';
+import { chooseFolder, daysSinceSafe, forgetFolder, loadBackup, resumeBackup, scheduleBackup, type BackupState } from './core/backup';
 import { computePlan, LOAD_ERRORS, ZONE_BY_ID } from './games/lgpe/engine';
 import type { FormKey } from './home/forms';
 import { Icon, Pokeball, Ring } from './ui/bits';
@@ -43,6 +44,15 @@ export function App({ initial }: { initial: SaveData }) {
   const [savedOk, setSavedOk] = useState<boolean | null>(null);
   const [toastState, setToast] = useState<ToastState | null>(null);
   const desktop = useDesktop();
+  const [backup, setBackup] = useState<BackupState>({ status: 'off' });
+  // Au démarrage : relit l'état de la sauvegarde dossier ; si des changements
+  // n'y sont pas encore, on les écrit tout de suite.
+  useEffect(() => {
+    loadBackup().then(st => {
+      setBackup(st);
+      if (st.status === 'ok' && (!st.lastAt || st.lastAt < saveRef.current.meta.updatedAt)) scheduleBackup(saveRef.current, setBackup, true);
+    });
+  }, []);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Toujours la sauvegarde la plus récente (les boutons d'un toast peuvent
   // être cliqués après d'autres actions : pas de copie périmée).
@@ -76,6 +86,7 @@ export function App({ initial }: { initial: SaveData }) {
     saveRef.current = next;
     setSave(next);
     persist(next, setSavedOk);
+    scheduleBackup(next, setBackup);
   }, []);
 
   const act: AppApi['act'] = (fn, message, action) => {
@@ -104,7 +115,18 @@ export function App({ initial }: { initial: SaveData }) {
     replaceSave: (d, message) => { const prev = saveRef.current; commit(structuredClone(d)); showToast(message, prev); },
     openMon: (k: FormKey) => setUiState(u => ({ ...u, mon: k, tab: desktop && u.tab !== 'dex' && u.tab !== 'session' ? 'dex' : u.tab })),
     openZone: (id: string) => setUiState(u => ({ ...u, mapZone: id, tab: 'map', mon: desktop ? u.mon : null })),
-    toast: msg => showToast(msg)
+    toast: msg => showToast(msg),
+    backup,
+    backupDo: what => {
+      const run = what === 'choose' ? chooseFolder() : what === 'resume' ? resumeBackup() : what === 'forget' ? forgetFolder() : Promise.resolve(backup);
+      run.then(st => {
+        setBackup(st);
+        if (st.status === 'ok' && what !== 'forget') scheduleBackup(saveRef.current, s2 => {
+          setBackup(s2);
+          if (s2.status === 'ok') showToast(`Sauvegardé dans « ${s2.folder} »`);
+        }, true);
+      }).catch(e => { if (e?.name !== 'AbortError') showToast('Dossier inaccessible : ' + (e?.message || e)); });
+    }
   };
 
   const undo = () => {
@@ -118,6 +140,7 @@ export function App({ initial }: { initial: SaveData }) {
       <div class={'app ' + (desktop ? 'is-desktop' : 'is-mobile')}>
         {desktop && <div class="blobs" aria-hidden="true"><i /><i /><i /></div>}
         {desktop ? <TopBar /> : <MobileShell />}
+        <SafetyBanner />
         {LOAD_ERRORS.length > 0 && <div class="banner banner-error"><b>Données incohérentes :</b> {LOAD_ERRORS.join(' · ')}</div>}
         <main class="main" id="main">
           <Screen tab={ui.tab} />
@@ -140,6 +163,39 @@ export function App({ initial }: { initial: SaveData }) {
         )}
       </div>
     </Ctx.Provider>
+  );
+}
+
+/**
+ * Rappel de sauvegarde : si des changements ne sont à l'abri nulle part
+ * (ni export, ni dossier) depuis 3 jours — ou si la sauvegarde dossier est en
+ * pause (Chrome redemande l'autorisation).
+ */
+const REMIND_DAYS = 3;
+function SafetyBanner() {
+  const { save, backup, backupDo, act } = useApp();
+  const [later, setLater] = useState(false);
+  if (later) return null;
+  if (backup.status === 'needs-permission') return (
+    <div class="banner">
+      <Icon name="warn" />
+      <span>La sauvegarde automatique dans <b>« {backup.folder} »</b> est en pause : Chrome redemande l’autorisation d’y écrire.</span>
+      <button type="button" class="btn btn-sm btn-yellow" onClick={() => backupDo('resume')}>Reprendre</button>
+    </div>
+  );
+  const days = daysSinceSafe(save, backup);
+  const lastSafe = Math.max(...[save.meta.lastExportAt, backup.lastAt].filter(Boolean).map(t => Date.parse(t!)), 0);
+  const unsaved = Date.parse(save.meta.updatedAt) > lastSafe;
+  if (!unsaved || (days !== null && days < REMIND_DAYS) || backup.status === 'ok') return null;
+  return (
+    <div class="banner">
+      <Icon name="warn" />
+      <span>{days === null ? 'Tes données ne sont sauvegardées que dans ce navigateur.' : `Pas de sauvegarde depuis ${days} jours : tes données ne sont que dans ce navigateur.`}
+        {backup.status !== 'unsupported' && ' Choisis un dossier OneDrive : l’appli y sauvegardera toute seule, même hors ligne.'}</span>
+      {backup.status !== 'unsupported' && <button type="button" class="btn btn-sm btn-yellow" onClick={() => backupDo('choose')}>Choisir un dossier</button>}
+      <button type="button" class="btn btn-sm btn-ghost" onClick={() => { downloadJson(save); act(d => { d.meta.lastExportAt = new Date().toISOString(); }, 'Export téléchargé'); }}>Exporter</button>
+      <button type="button" class="btn btn-sm btn-ghost" onClick={() => setLater(true)}>Plus tard</button>
+    </div>
   );
 }
 

@@ -95,6 +95,33 @@ export function Settings() {
   );
 }
 
+/** Sauvegarde automatique dans un dossier (OneDrive) : état et boutons. */
+function AutoBackup() {
+  const { backup, backupDo } = useApp();
+  const when = backup.lastAt ? new Date(backup.lastAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : null;
+  return (
+    <div class="autobackup">
+      <span class="h4">Sauvegarde automatique (dossier)</span>
+      {backup.status === 'unsupported' && <p class="note">Pas disponible sur cet appareil : pense à exporter (un rappel s’affiche après 3 jours).</p>}
+      {backup.status === 'off' && <>
+        <p class="note">Choisis un dossier dans <b>OneDrive</b> : l’appli y écrit <code>living-dex.json</code> à chaque changement, plus une copie par jour dans <code>historique</code> (60 jours). Marche hors ligne ; OneDrive synchronise ensuite.</p>
+        <button type="button" class="btn btn-yellow btn-sm" onClick={() => backupDo('choose')}>Choisir un dossier…</button>
+      </>}
+      {backup.status !== 'unsupported' && backup.status !== 'off' && <>
+        <p class="note">
+          Dossier <b>« {backup.folder} »</b> · {backup.status === 'ok' ? (when ? `dernière écriture : ${when}` : 'actif') : backup.status === 'needs-permission' ? 'en pause (autorisation à redonner)' : `erreur : ${backup.error}`}
+        </p>
+        <div class="chips">
+          {backup.status === 'needs-permission' && <button type="button" class="btn btn-yellow btn-sm" onClick={() => backupDo('resume')}>Reprendre</button>}
+          {backup.status === 'ok' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => backupDo('now')}>Sauvegarder maintenant</button>}
+          <button type="button" class="btn btn-ghost btn-sm" onClick={() => backupDo('choose')}>Changer de dossier</button>
+          <button type="button" class="btn btn-ghost btn-sm" onClick={() => backupDo('forget')}>Arrêter</button>
+        </div>
+      </>}
+    </div>
+  );
+}
+
 function SaveSection() {
   const { save, act, replaceSave, toast, savedOk } = useApp();
   const [snaps, setSnaps] = useState<Snapshot[]>([]);
@@ -130,6 +157,7 @@ function SaveSection() {
           : <button type="button" class="btn btn-danger" onClick={() => { setConfirmReset(false); replaceSave(defaultSave(), 'Retour à l’état initial (tableur)'); }}>Confirmer la remise à zéro</button>}
       </div>
       <p class="note">L’import accepte aussi l’export JSON de l’ancienne appli (v1).</p>
+      <AutoBackup />
       {snaps.length > 0 && (
         <details>
           <summary class="note">Copies automatiques ({snaps.length} derniers jours)</summary>
