@@ -3,3 +3,4 @@ dist/
 dev-dist/
 scripts/.cache/
 *.local
+voice/.venv/

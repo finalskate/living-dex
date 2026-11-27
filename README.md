@@ -30,7 +30,33 @@ npm run build      # version de production dans dist/
 | `src/core/` | Sauvegarde : un enregistrement par **spécimen** (forme, gardé ou réserve, dans le jeu ou dans HOME). IndexedDB + copie automatique par jour (14 jours) + export/import JSON (accepte l'export de la v1). |
 | `src/ui/` | Écrans (Preact) : Session, Carte, Pokédex + fiche, Boîtes HOME, Pokémon GO, Réglages. |
 | `src/styles/` | `tokens.css` = jetons de design (thème « pokedex » téléphone, « nuit » PC) ; `app.css` = écrans. |
-| `tests/` | `engine.test.ts` compare le moteur TS à l'ancien `engine.js` (copié dans `tests/v1`). |
+| `src/core/games.ts`, `balls.ts` | Registres communs : jeux / canaux (HOME, GO) et Poké Balls. Le sélecteur de jeu, le journal et la voix les lisent. |
+| `src/core/backup.ts` | Sauvegarde automatique dans un dossier choisi (OneDrive) : `living-dex.json` + `historique/` (60 jours). |
+| `src/games/lgpe/route.ts` | Itinéraire « je suis ici → je veux aller là » (passages, surf, souterrains, vol après le Repaire Rocket) et tournée du jour. |
+| `src/voice/` | Commandes vocales : `parse.ts` (compréhension sans IA, tolère les fautes), `commands.ts` (**registre** : ajouter une commande = elle apparaît aussi dans l'aide-mémoire), `VoiceUI.tsx` (micro, bulle, aide-mémoire, entraînement). |
+| `voice/` | Service vocal local en Python (micro → mot code entraîné → Whisper → appli, WebSocket 127.0.0.1:5181 réservé à l'appli). |
+| `tests/` | `engine.test.ts` compare le moteur TS à l'ancien `engine.js` (copié dans `tests/v1`) ; `save`, `route`, `voice` : journal, itinéraire, commandes. |
 
-Sprites : artwork officiel PokéAPI (mis en cache par le service worker), icônes
-de boîte Gen VII à l'échelle entière (×1 téléphone, ×2 PC).
+Sprites : **embarqués** dans `public/sprites` (artwork officiel en WebP 256 px,
+normal et chromatique, + icônes de boîte Gen VII) → l'appli marche entièrement
+hors ligne. Nouveau jeu : ajouter ses formes dans `scripts/fetch-sprites.mjs`
+puis `npm run sprites` (une fois, avec internet).
+
+## Voix (PC)
+
+Le raccourci démarre aussi le service vocal s'il est installé (`voice/.venv`) ;
+journal : `%TEMP%\living-dex-voix.log`. Installation (une fois, avec internet) :
+
+```sh
+python -m venv voice/.venv
+voice/.venv/Scripts/python -m pip install -r voice/requirements.txt
+```
+
+Au premier lancement, Whisper « small » (~460 Mo) et les modèles d'openWakeWord
+se téléchargent, puis tout marche hors ligne. Whisper tourne sur le processeur
+(la carte graphique reste libre pour Ollama) ; `LIVING_DEX_GPU=1` pour essayer
+la carte graphique (bibliothèques CUDA 12 nécessaires). Entraînement du mot code :
+Réglages → Voix. Données : `%LOCALAPPDATA%\LivingDexoix`.
+
+Tester sans toucher aux vraies données : `npm run build` puis
+`npx vite preview --port 4180` (autre adresse = autre stockage).

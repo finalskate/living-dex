@@ -11,9 +11,10 @@ import { defaultSave, parseImport, setMilestone } from '../core/save';
 import { downloadJson, listSnapshots, type Snapshot } from '../core/store';
 import { useApp } from './ctx';
 import { Icon } from './bits';
+import { VoiceSettings } from '../voice/VoiceUI';
 
 export function Settings() {
-  const { save, act, plan } = useApp();
+  const { save, act, plan, desktop } = useApp();
   const g = save.games.lgpe;
 
   const gifts: { key: string; giftId: string; zone: string; note: string }[] = [];
@@ -80,6 +81,8 @@ export function Settings() {
         </div>
 
         <SaveSection />
+
+        {desktop && <VoiceSettings />}
 
         <div class="panel">
           <h2 class="h2">Bon à savoir pour HOME</h2>

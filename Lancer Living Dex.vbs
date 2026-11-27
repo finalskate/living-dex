@@ -46,6 +46,15 @@ If Not ServerUp() Then
   End If
 End If
 
+' Service vocal (si installe : dossier voice\.venv). Une seule instance : s'il
+' tourne deja, le script Python s'arrete tout seul. Journal : %TEMP%\living-dex-voix.log
+Dim py
+py = dir & "\voice\.venv\Scripts\python.exe"
+If fso.FileExists(py) Then
+  sh.CurrentDirectory = dir
+  sh.Run "cmd /c """"" & py & """ voice\living_dex_voix.py > ""%TEMP%\living-dex-voix.log"" 2>&1""", 0, False
+End If
+
 candidates = Array( _
   sh.ExpandEnvironmentStrings("%ProgramFiles%") & "\Google\Chrome\Application\chrome.exe", _
   sh.ExpandEnvironmentStrings("%ProgramFiles(x86)%") & "\Google\Chrome\Application\chrome.exe", _

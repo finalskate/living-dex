@@ -19,6 +19,7 @@ import { Boxes } from './ui/Boxes';
 import { GoView } from './ui/GoView';
 import { Settings } from './ui/Settings';
 import { Journal } from './ui/Journal';
+import { MicButton, VoiceProvider } from './voice/VoiceUI';
 
 const DEFAULT_UI: UiPrefs = { tab: 'session', dexFilter: 'all', dexGroup: 'all', q: '', mon: null, mapZone: null, mapLocked: true, journalGame: 'all' };
 const DESKTOP_MQ = '(min-width: 960px)';
@@ -58,6 +59,9 @@ export function App({ initial }: { initial: SaveData }) {
   // être cliqués après d'autres actions : pas de copie périmée).
   const saveRef = useRef(save);
   saveRef.current = save;
+  /** Versions précédentes (pour « annule » à la voix, plusieurs fois de suite). */
+  const history = useRef<SaveData[]>([]);
+  const remember = (prev: SaveData) => { history.current = [...history.current, prev].slice(-30); };
 
   const plan = useMemo(() => {
     const g = save.games.lgpe;
@@ -91,6 +95,7 @@ export function App({ initial }: { initial: SaveData }) {
 
   const act: AppApi['act'] = (fn, message, action) => {
     const prev = saveRef.current;
+    remember(prev);
     const next = structuredClone(prev);
     const ret = fn(next);
     commit(next);
@@ -112,7 +117,7 @@ export function App({ initial }: { initial: SaveData }) {
       }, undefined, shiny);
       return id;
     },
-    replaceSave: (d, message) => { const prev = saveRef.current; commit(structuredClone(d)); showToast(message, prev); },
+    replaceSave: (d, message) => { const prev = saveRef.current; remember(prev); commit(structuredClone(d)); showToast(message, prev); },
     openMon: (k: FormKey) => setUiState(u => ({ ...u, mon: k, tab: desktop && u.tab !== 'dex' && u.tab !== 'session' ? 'dex' : u.tab })),
     openZone: (id: string) => setUiState(u => ({ ...u, mapZone: id, tab: 'map', mon: desktop ? u.mon : null })),
     toast: msg => showToast(msg),
@@ -131,12 +136,21 @@ export function App({ initial }: { initial: SaveData }) {
 
   const undo = () => {
     if (!toastState?.undo) return;
+    if (history.current.at(-1) === toastState.undo) history.current = history.current.slice(0, -1);
     commit(toastState.undo);
     setToast(null);
+  };
+  const undoLast = () => {
+    const prev = history.current.pop();
+    if (!prev) return false;
+    commit(prev);
+    setToast(null);
+    return true;
   };
 
   return (
     <Ctx.Provider value={api}>
+      <VoiceProvider undoLast={undoLast}>
       <div class={'app ' + (desktop ? 'is-desktop' : 'is-mobile')}>
         {desktop && <div class="blobs" aria-hidden="true"><i /><i /><i /></div>}
         {desktop ? <TopBar /> : <MobileShell />}
@@ -162,6 +176,7 @@ export function App({ initial }: { initial: SaveData }) {
           </div>
         )}
       </div>
+      </VoiceProvider>
     </Ctx.Provider>
   );
 }
@@ -275,6 +290,7 @@ function TopBar() {
         ))}
       </nav>
       <div class="topbar-right">
+        <MicButton />
         <SaveStatus />
         <label class="search">
           <Icon name="search" size={18} />
