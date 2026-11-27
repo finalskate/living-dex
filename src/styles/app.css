@@ -748,3 +748,6 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
   .import-view { display: grid; grid-template-columns: 1fr 1fr; max-width: none; align-items: start; }
   .import-view > .import-review { grid-column: 1 / -1; }
 }
+
+/* « Si tu les croises » : bonus de zone, prévus autrement */
+.targets .bonus-title { margin: 6px 0 -2px; }

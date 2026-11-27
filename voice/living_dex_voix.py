@@ -44,7 +44,7 @@ import numpy as np
 RATE = 16000
 CHUNK = 1280                       # 80 ms : le pas d'openWakeWord
 PORT = 5181
-ALLOWED_ORIGINS = {"http://localhost:5180", "http://127.0.0.1:5180", "http://localhost:4180", "http://127.0.0.1:4180"}
+ALLOWED_ORIGINS = {"http://localhost:5180", "http://127.0.0.1:5180", "http://localhost:4180", "http://127.0.0.1:4180", "http://localhost:5190", "http://127.0.0.1:5190"}
 WINDOW = 16                        # trames d'embedding vues par le détecteur (~2 s)
 DATA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "LivingDex" / "voix"
 POS_DIR, NEG_DIR = DATA / "mot-code", DATA / "bruit"

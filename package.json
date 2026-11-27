@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "release": "npm run build && node scripts/release.mjs",
+    "stable": "node scripts/serve-stable.mjs",
     "test": "vitest run",
     "data": "node scripts/fetch-pokeapi.mjs",
     "sprites": "node scripts/fetch-sprites.mjs",

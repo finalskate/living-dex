@@ -21,7 +21,9 @@ export interface Zone {
   enc: Encounter[]; info?: string;
 }
 
-export interface Stone { price: number | null; req: string; free: string }
+/** Pierre évolutive : prix à Céladopole (null = pas en vente), jalon pour
+ *  l'acheter, endroits où la ramasser (texte + zones structurées). */
+export interface Stone { price: number | null; req: string; free: string; spots: { zone: string; note: string; daily?: boolean }[] }
 
 /** Une source d'obtention d'une forme dans une zone. */
 export interface Source {
@@ -70,6 +72,8 @@ export interface FixedTodo { key: FormKey; srcs: Source[] }
 export interface ZoneNeeds {
   open: ZoneNeedItem[]; locked: ZoneNeedItem[]; score: number;
   gifts: GiftTodo[]; trades: TradeTodo[]; fixed: { key: FormKey; src: Source }[];
+  /** Prévus autrement mais rencontrables ici : à attraper si on les croise. */
+  bonus: (ZoneNeedItem & { saves: Step[]; from: FormKey })[];
 }
 
 export interface Plan {

@@ -2,7 +2,7 @@
 
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
-import { computePlan, LOAD_ERRORS, ALL_KEYS } from '../src/games/lgpe/engine';
+import { computePlan, LOAD_ERRORS, ALL_KEYS, RULES } from '../src/games/lgpe/engine';
 import { IMPORTED_FROM_XLSX, MILESTONES } from '../src/games/lgpe/data';
 import type { EngineState } from '../src/games/lgpe/types';
 
@@ -64,9 +64,14 @@ describe('moteur Let\'s Go', () => {
     expect(ALL_KEYS.length).toBe(171);
   });
 
+  // Règles v1 (easyRate = 5) pour la comparaison ; les règles actuelles sont
+  // testées à part ci-dessous.
   for (const [name, state] of Object.entries(CASES)) {
     it(`même plan que la v1 : ${name}`, () => {
-      const v2 = summary(computePlan(state), k => k);
+      const keep = RULES.easyRate;
+      RULES.easyRate = 5;
+      let v2;
+      try { v2 = summary(computePlan(state), k => k); } finally { RULES.easyRate = keep; }
       const v1 = summary(V1.computePlan(v1State(state)), fromV1);
       expect(v2).toEqual(v1);
     });
@@ -75,5 +80,22 @@ describe('moteur Let\'s Go', () => {
   it('faire évoluer consomme un spécimen (Abo + Arbok = 2 Abo)', () => {
     const p = computePlan(base({ milestones: { roche: true } }));
     expect(p.captureList.find(c => c.key === '23')?.count).toBe(2);
+  });
+
+  it('Roucarnage (5 % dans le ciel) : évolution d’un Roucoups plutôt que capture', () => {
+    const milestones = { roche: true, cascade: true, billet: true, tranchage: true, foudre: true, lumiere: true, grotte: true };
+    const p = computePlan(base({ milestones }));
+    const row = p.rows.find(r => r.key === '18')!;
+    expect(row.auto).toBe('evolution');
+    expect(row.plan?.raw).toBe('17');
+    // … et il reste proposé « si tu le croises » sur la Route 8, avec Feunard.
+    const bonus = p.zoneNeeds['route-8'].bonus.map(b => b.key);
+    expect(bonus).toContain('18');
+    expect(bonus).toContain('38');
+  });
+
+  it('au début du jeu, Roucarnage reste une capture tant que Roucoups n’est pas attrapable', () => {
+    const p = computePlan(base());
+    expect(p.rows.find(r => r.key === '17')!.auto).toBe('capture');
   });
 });

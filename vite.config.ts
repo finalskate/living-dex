@@ -43,10 +43,12 @@ function eventsRefresher(): Plugin {
 // base './' : l'appli marche aussi dans un sous-dossier (GitHub Pages).
 export default defineConfig({
   base: './',
-  // Port FIXE : les données (IndexedDB) sont liées à l'adresse exacte
-  // http://localhost:5180. Changer de port = repartir d'une appli vide.
-  server: { port: 5180, strictPort: true },
-  preview: { port: 5180, strictPort: true },
+  // Port 5180 = l'appli du raccourci (version figée, scripts/serve-stable.mjs) :
+  // tes données (IndexedDB) sont liées à cette adresse exacte. Le serveur de
+  // développement tourne à côté, sur 5190 (données de test séparées), pour
+  // que l'appli reste utilisable pendant qu'on code.
+  server: { port: 5190, strictPort: true },
+  preview: { port: 4180, strictPort: true },
   plugins: [
     preact(),
     eventsRefresher(),

@@ -129,6 +129,17 @@ export function howText(how: EvoHow): string {
 /** Une clé est-elle transférable via le Parc GO ? (Mew : non retenu) */
 const goPossible = (key: FormKey) => key !== '151';
 
+/**
+ * Réglages du choix capture / évolution.
+ * easyRate : au-dessus, la capture directe est « facile » et passe devant
+ * l'évolution (sauf si la forme évoluée n'est attrapable que plus tard).
+ * Entre 5 % et easyRate, l'évolution passe devant si elle est faisable
+ * MAINTENANT (pré-évolution en réserve ou attrapable, pierre trouvable) :
+ * ex. Roucarnage (5 % dans le ciel) via un Roucoups (35 %) monté niv. 36.
+ * Sous 5 % : évolution si possible (comme la v1). easyRate = 5 → règles v1.
+ */
+export const RULES = { easyRate: 10 };
+
 /* --------------------------------------------------------------------------
  * 4. Méthodes possibles pour GARDER une cible
  * ------------------------------------------------------------------------ */
@@ -191,12 +202,29 @@ export function computePlan(state: EngineState): Plan {
     return sub.via === 'reserve' || (sub.via === 'capture' && catchableNow(sub.raw));
   }
 
+  /** Évolution faisable tout de suite (départ en main, pierre trouvable) ? */
+  function evolutionEasyNow(key: FormKey): boolean {
+    const evo = soloEvolution(key);
+    if (!evo) return false;
+    if (evo.how.item && !done.has(D.STONES[evo.how.item]?.req)) return false;
+    const sub = resolveUnit(evo.from, { dryRun: true });
+    return sub.via === 'reserve' || (sub.via === 'capture' && catchableNow(sub.raw));
+  }
+
+  /** Capturer directement plutôt que faire évoluer ? */
+  function preferCapture(key: FormKey): boolean {
+    const r = bestRate(key);
+    if (r >= RULES.easyRate) return !evolutionBeatsCapture(key);
+    if (r >= 5) return !evolutionBeatsCapture(key) && !evolutionEasyNow(key);
+    return false;
+  }
+
   function autoMethod(key: FormKey): Method {
     const g = giftAvailable(key);
     if (g && !giftConsumed[g.giftId!]) return 'cadeau';
     if (hasMode(key, 'fixe')) return 'fixe';
     if (hasMode(key, 'echange')) return 'echange';
-    if (bestRate(key) >= 5 && !evolutionBeatsCapture(key)) return 'capture';
+    if (preferCapture(key)) return 'capture';
     const evo = soloEvolution(key);
     if (evo && resolveUnit(evo.from, { dryRun: true }).via !== 'go') return 'evolution';
     if (catchSources(key).length) return 'capture';
@@ -214,7 +242,7 @@ export function computePlan(state: EngineState): Plan {
       if (!opts.dryRun) spareBudget[key]--;
       return { raw: key, via: 'reserve', steps: [], items: [] };
     }
-    if (bestRate(key) >= 5 && !evolutionBeatsCapture(key)) return { raw: key, via: 'capture', steps: [], items: [] };
+    if (preferCapture(key)) return { raw: key, via: 'capture', steps: [], items: [] };
     const trade = SOURCES[key].find(s => s.mode === 'echange');
     if (trade) {
       const base = alolaBase(key);
@@ -356,7 +384,7 @@ export function computePlan(state: EngineState): Plan {
 
   /* ----- Score par zone : combien de captures utiles accessibles ici ------- */
   const zoneNeeds: Record<string, ZoneNeeds> = {};
-  D.ZONES.forEach(z => { zoneNeeds[z.id] = { open: [], locked: [], score: 0, gifts: [], trades: [], fixed: [] }; });
+  D.ZONES.forEach(z => { zoneNeeds[z.id] = { open: [], locked: [], score: 0, gifts: [], trades: [], fixed: [], bonus: [] }; });
   captureList.forEach(c => {
     c.open.forEach(s => {
       const zn = zoneNeeds[s.zone];
@@ -369,6 +397,18 @@ export function computePlan(state: EngineState): Plan {
     c.locked.forEach(s => {
       const zn = zoneNeeds[s.zone];
       if (!zn.locked.some(x => x.key === c.key)) zn.locked.push({ key: c.key, name: c.name, count: c.count, rate: s.rate, mode: s.mode });
+    });
+  });
+  // « Si tu le croises » : cibles manquantes prévues autrement (évolution,
+  // échange…) mais qu'on peut AUSSI rencontrer ici. En attraper une
+  // économise la chaîne prévue (ex. Feunard 1 % = un Goupix + une Pierre Feu).
+  rows.forEach(r => {
+    if (r.owned || !r.plan || (r.plan.raw === r.key && r.plan.via === 'capture')) return;
+    if (!r.plan.steps.length || r.plan.via === 'reserve') return; // réserve : évolue-la plutôt
+    catchSources(r.key).filter(s => WILD_MODES.has(s.mode) && isOpen(s, done)).forEach(s => {
+      const zn = zoneNeeds[s.zone];
+      if (zn.bonus.some(x => x.key === r.key)) return;
+      zn.bonus.push({ key: r.key, name: r.name, count: 1, rate: s.rate, mode: s.mode, note: s.note, saves: r.plan!.steps, from: r.plan!.raw });
     });
   });
   giftTodo.forEach(g => { if (g.src) zoneNeeds[g.src.zone].gifts.push(g); });

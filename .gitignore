@@ -4,3 +4,6 @@ dev-dist/
 scripts/.cache/
 *.local
 voice/.venv/
+stable/
+stable.new/
+stable.old/

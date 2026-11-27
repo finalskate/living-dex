@@ -424,12 +424,18 @@ export const SPECIAL: Record<FormKey, string> = {
 /* Boutique (Centre Commercial de Céladopole, 3e étage) et pierres gratuites. */
 /* req = jalon à partir duquel on peut s'en procurer (boutique ou au sol). */
 export const STONES: Record<string, Stone> = {
-  "Pierre Feu":    { price:5000, req:"grotte",    free:"Route 8 (enclos, Tranchage), Manoir Pokémon (RdC)" },
-  "Pierre Foudre": { price:5000, req:"grotte",    free:"Route 10 (près de la Centrale), Centrale" },
-  "Pierre Eau":    { price:5000, req:"grotte",    free:"Route 12 (Tranchage), Chenal 21" },
-  "Pierre Plante": { price:5000, req:"tranchage", free:"Route 2, Route Victoire (RdC)" },
-  "Pierre Glace":  { price:5000, req:"grotte",    free:"Tour Pokémon (4e), Îles Écume (sous-sol -2)" },
-  "Pierre Lune":   { price:null, req:"roche",     free:"Mont Sélénite (cratères du 2e sous-sol, une par jour), Safrania (cachée)" }
+  "Pierre Feu":    { price:5000, req:"grotte",    free:"Route 8 (enclos, Tranchage), Manoir Pokémon (RdC)",
+    spots:[{ zone:"route-8", note:"dans l'enclos (Tranchage)" }, { zone:"manoir", note:"au rez-de-chaussée" }] },
+  "Pierre Foudre": { price:5000, req:"grotte",    free:"Route 10 (près de la Centrale), Centrale",
+    spots:[{ zone:"route-10", note:"au sol près de la Centrale" }, { zone:"centrale", note:"au sol" }] },
+  "Pierre Eau":    { price:5000, req:"grotte",    free:"Route 12 (Tranchage), Chenal 21",
+    spots:[{ zone:"route-12", note:"au sol (Tranchage)" }, { zone:"chenal-21", note:"au sol" }] },
+  "Pierre Plante": { price:5000, req:"tranchage", free:"Route 2, Route Victoire (RdC)",
+    spots:[{ zone:"route-2", note:"au sol" }, { zone:"route-victoire", note:"au rez-de-chaussée" }] },
+  "Pierre Glace":  { price:5000, req:"grotte",    free:"Tour Pokémon (4e), Îles Écume (sous-sol -2)",
+    spots:[{ zone:"tour-pokemon", note:"au 4e étage" }, { zone:"iles-ecume", note:"au sous-sol -2" }] },
+  "Pierre Lune":   { price:null, req:"roche",     free:"Mont Sélénite (cratères du 2e sous-sol, une par jour), Safrania (cachée)",
+    spots:[{ zone:"mont-selenite", note:"dans les cratères du 2e sous-sol", daily:true }, { zone:"safrania", note:"cachée près de la maison de la copieuse" }] }
 };
 
 /* État initial proposé : repris du tableur que tu m'as envoyé (cases [x]),

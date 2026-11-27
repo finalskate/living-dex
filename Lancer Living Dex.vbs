@@ -2,7 +2,8 @@
 ' Lancer Living Dex.vbs - double-clic = l'appli s'ouvre, sans terminal.
 '  1. Demarre le serveur local (cache, en arriere-plan) s'il ne tourne pas deja.
 '  2. Ouvre l'appli dans une fenetre Chrome dediee (mode "application").
-' Le port reste 5180 : c'est lui qui "porte" tes donnees (IndexedDB est lie a
+' Version FIGEE (dossier stable\, publiee par "npm run release") : on peut
+' developper (npm run dev, port 5190) sans casser l'appli. Le port reste 5180 : c'est lui qui "porte" tes donnees (IndexedDB est lie a
 ' l'adresse http://localhost:5180). Ne pas le changer.
 ' Le serveur s'arrete tout seul quand tu eteins / redemarres le PC.
 ' ============================================================================
@@ -28,20 +29,26 @@ Function ServerUp()
 End Function
 
 If Not ServerUp() Then
-  ' Premiere fois sur ce PC : installation des dependances (fenetre visible).
-  If Not fso.FolderExists(dir & "\node_modules") Then
+  ' Premiere fois sur ce PC : installation des dependances et construction de
+  ' la version figee (fenetre visible).
+  If Not fso.FolderExists(dir & "
+ode_modules") Then
     sh.Run "cmd /c cd /d """ & dir & """ && npm install", 1, True
   End If
+  If Not fso.FileExists(dir & "\stable\index.html") Then
+    sh.Run "cmd /c cd /d """ & dir & """ && npm run release", 1, True
+  End If
+  ' Version figee (stable\) : elle ne bouge pas pendant le developpement.
   ' Journal du serveur (en cas de souci) : %TEMP%\living-dex-serveur.log
   sh.CurrentDirectory = dir
-  sh.Run "cmd /c npx vite > ""%TEMP%\living-dex-serveur.log"" 2>&1", 0, False
+  sh.Run "cmd /c node scripts\serve-stable.mjs > ""%TEMP%\living-dex-serveur.log"" 2>&1", 0, False
   For i = 1 To 80
     WScript.Sleep 250
     If ServerUp() Then Exit For
   Next
   If Not ServerUp() Then
     MsgBox "Le serveur de Living Dex n'a pas demarre." & vbCrLf & _
-           "Ouvre un terminal dans ce dossier et tape : npm run dev", vbExclamation, "Living Dex"
+           "Ouvre un terminal dans ce dossier et tape : npm run stable", vbExclamation, "Living Dex"
     WScript.Quit 1
   End If
 End If

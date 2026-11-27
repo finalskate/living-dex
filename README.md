@@ -6,8 +6,10 @@ Pokémon HOME, jeu par jeu. Premier jeu : **Let's Go Évoli**.
 ## Lancer
 
 **Sans terminal** : raccourci « Living Dex » sur le Bureau (ou double-clic sur
-`Lancer Living Dex.vbs`). Il démarre le serveur en arrière-plan si besoin et
-ouvre l'appli dans une fenêtre Chrome dédiée. Journal : `%TEMP%\living-dex-serveur.log`.
+`Lancer Living Dex.vbs`). Il démarre en arrière-plan, si besoin, le serveur de
+la **version figée** (`stable/`, `scripts/serve-stable.mjs`) et ouvre l'appli
+dans une fenêtre Chrome dédiée. Cette version ne bouge pas pendant qu'on
+développe : `npm run release` y publie la nouvelle (prise à la prochaine ouverture). Journal : `%TEMP%\living-dex-serveur.log`.
 Recréer le raccourci : `powershell -ExecutionPolicy Bypass -File scripts\creer-raccourci.ps1`.
 
 ⚠️ Port **fixe 5180** : les données (IndexedDB, base `living-dex`) sont liées à
@@ -16,7 +18,9 @@ appli vide → passer par Export / Import JSON (Réglages).
 
 ```sh
 npm install        # une fois
-npm run dev        # http://localhost:5180
+npm run dev        # développement : http://localhost:5190 (données de test séparées)
+npm run release    # build + publication dans stable/ (l'appli du raccourci, port 5180)
+npm run stable     # serveur de la version figée, si on veut le lancer à la main
 npm test           # non-régression du moteur (comparé à la v1)
 npm run build      # version de production dans dist/
 npm run events     # met à jour les événements (public/events.json)
@@ -69,4 +73,4 @@ Réglages → Voix. Données : `%LOCALAPPDATA%\LivingDex\voix`.
 
 Tester sans toucher aux vraies données : `npm run build` puis
 `python -m http.server 4180 --bind 127.0.0.1 --directory dist` (autre adresse =
-autre stockage ; `vite preview` est refusé tant que le serveur 5180 tourne).
+autre stockage). Plus simple : `npm run dev` (port 5190, données à part).

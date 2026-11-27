@@ -15,7 +15,7 @@ import { BallSelect } from './Journal';
 import { findRoute } from '../games/lgpe/route';
 import { useApp } from './ctx';
 import { Art, Icon, RatePill, Ring, Bar, BoxIcon, typeVars, Empty } from './bits';
-import { isRareMode, whyText, stepText, whereText } from './text';
+import { isRareMode, whyText, stepText, whereText, rateLabel } from './text';
 import type { Plan } from '../games/lgpe/types';
 
 /** Zones accessibles classées par intérêt. */
@@ -63,6 +63,8 @@ export function Session() {
   const trades = town.filter(t => t.need > 0);
   const tips = zoneTips(zone.id, plan, save, town);
   const fixed = zn.fixed.filter(x => isOpen(x.src, plan.done));
+  /** Prévus autrement (évolution…) mais rencontrables ici : bonus, non comptés. */
+  const bonus = zoneOpen ? zn.bonus.slice().sort((a, b) => (b.rate ?? 0.4) - (a.rate ?? 0.4)) : [];
   const evolveNow = plan.evolveNow;
   const usefulCount = targets.reduce((n, t) => n + t.count, 0) + gifts.length + trades.length + fixed.length;
 
@@ -108,6 +110,12 @@ export function Session() {
                 label="Reçu" onDo={() => act(d => { d.games.lgpe.gifts[x.src!.giftId!] = true; catchOne(d, x.key, { kind: 'gift' }); }, `${nameOf(x.key)} reçu ✓`)} />
             ))}
             {trades.map(t => <TradeRow t={t} />)}
+            {bonus.length > 0 && <span class="eyebrow bonus-title">Si tu les croises (prévus autrement)</span>}
+            {bonus.map(b => (
+              <ActionRow key={'b' + b.key} k={b.key} icon="sparkle" title={`${b.name} · ${rateLabel(b.rate, b.mode)}${b.mode === 'ciel' ? ' dans le ciel' : ''}`}
+                text={`Sinon prévu : ${b.saves.map(stepText).join(', puis ')}. En attraper un t’épargne tout ça.`}
+                label="Capturé" onDo={() => onCatch(b.key)} />
+            ))}
             {!targets.length && !fixed.length && !gifts.length && !trades.length && (
               <BestZones ranked={ranked} current={zone.id} reason={zoneOpen ? 'Tout ce qui est utile ici est déjà fait.' : `Cette zone n’est pas encore accessible (${milestoneLabel(zone.req)}).`} />
             )}
