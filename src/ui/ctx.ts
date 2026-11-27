@@ -28,6 +28,10 @@ export interface UiPrefs {
   homeGen: number | 'forms' | 'all';
   /** Saisie rapide dans le Pokédex national : un appui = change l'état. */
   homeQuick: boolean;
+  /** Pokédex affiché dans HOME : 'national' ou l'id d'un Pokédex de jeu / région (core/dexes). */
+  homeDex: string;
+  /** Événements : filtre (tout, utiles pour moi, GO, jeux & HOME). */
+  eventsFilter: 'useful' | 'all' | 'go' | 'games';
 }
 
 export interface AppApi {

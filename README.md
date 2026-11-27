@@ -19,6 +19,7 @@ npm install        # une fois
 npm run dev        # http://localhost:5180
 npm test           # non-régression du moteur (comparé à la v1)
 npm run build      # version de production dans dist/
+npm run events     # met à jour les événements (public/events.json)
 ```
 
 ## Organisation
@@ -38,6 +39,10 @@ npm run build      # version de production dans dist/
 | `src/core/search.ts`, `src/ui/Search.tsx` | Recherche globale **Ctrl+K** (ou « / ») : Pokémon, écrans, réglages, zones, jalons, captures du journal (nom, jour, Ball…), commandes tapées comme à la voix. Classement sans IA, tolère les fautes. |
 | `src/voice/` | Commandes vocales : `parse.ts` (compréhension sans IA, tolère les fautes), `commands.ts` (**registre** : ajouter une commande = elle apparaît aussi dans l'aide-mémoire), `VoiceUI.tsx` (micro, bulle, aide-mémoire, entraînement). |
 | `voice/` | Service vocal local en Python (micro → mot code entraîné → Whisper → appli, WebSocket 127.0.0.1:5181 réservé à l'appli). |
+| `src/core/dexes.ts` | Pokédex de HOME **par jeu** (Let's Go, Rouge Feu / Vert Feuille, Épée / Bouclier…, générés : `src/home/dexes.gen.json`) et **par région** (génération). Progression déduite du national : une espèce compte dès qu'une de ses formes est enregistrée. |
+| `src/core/importHome.ts`, `src/ui/HomeImport.tsx` | **Import Gemini** (HOME → Import) : consignes à copier, tableau CSV collé, reconnaissance nom ↔ numéro (FR, anglais, formes régionales, petites fautes), relecture, remplacement par plage de numéros (import par morceaux, réimport sans doublon). |
+| `src/core/events.ts`, `src/ui/Events.tsx`, `scripts/fetch-events.mjs` | **Événements & codes** : distributions des jeux et de HOME (Serebii, pages par année) et événements GO (LeekDuck via ScrapedDuck) → `public/events.json`, gardé hors ligne, croisé avec les Pokémon manquants. Sur le PC, le serveur local relance la collecte au démarrage, toutes les 6 h et via « Actualiser » (`npm run events` à la main). `.github/workflows/events.yml` le fera chaque jour une fois le dépôt sur GitHub. |
+| `src/games/lgpe/trades.ts`, `tips.ts` | Échanges internes d'Alola : combien il en faut encore (à garder + pour évoluer), quoi donner (réserve d'abord, sinon le gardé, avec alerte), où l'attraper ; astuces de la zone (échanges répétables, cadeaux déjà reçus). Voix : « échange Taupiqueur contre Taupiqueur d'Alola ». |
 | `tests/` | `engine.test.ts` compare le moteur TS à l'ancien `engine.js` (copié dans `tests/v1`) ; `save`, `route`, `voice` : journal, itinéraire, commandes. |
 
 Sprites : **embarqués** dans `public/sprites` (artwork officiel en WebP 256 px,

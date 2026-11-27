@@ -14,6 +14,7 @@ import { FORMS, dexNum, type FormKey } from '../home/forms';
 import type { SaveData } from './save';
 import { CHANNELS, type GameId } from './games';
 import { gameKeys } from '../ui/text';
+import { ALL_DEXES, dexProgress, type DexProgress } from './dexes';
 
 export type HomeState = 'home' | 'transfer' | 'seen' | 'missing';
 
@@ -32,10 +33,11 @@ export const genOf = (k: FormKey): number | 'forms' => k.includes('-') ? 'forms'
 
 export function homeStates(s: SaveData): Record<FormKey, HomeState> {
   const st: Record<FormKey, HomeState> = {};
+  // Tout spécimen dans HOME compte (même un doublon importé) ; dans un jeu,
+  // seul le gardé est « à transférer ».
   for (const x of s.specimens) {
-    if (!x.kept) continue;
     if (x.loc === 'home') st[x.form] = 'home';
-    else if (st[x.form] !== 'home') st[x.form] = 'transfer';
+    else if (x.kept && st[x.form] !== 'home') st[x.form] = 'transfer';
   }
   for (const k of NATIONAL_KEYS) {
     if (!st[k]) st[k] = s.homeSeen[k] ? 'seen' : 'missing';
@@ -52,6 +54,8 @@ export interface HomeSummary {
   transferBy: { game: GameId; name: string; n: number }[];
   /** Pokédex de chaque jeu suivi, vu depuis HOME. */
   perGame: { game: GameId; name: string; inHome: number; total: number }[];
+  /** Pokédex de jeu et de région de HOME. */
+  dexes: DexProgress[];
 }
 
 export function homeSummary(s: SaveData, st = homeStates(s)): HomeSummary {
@@ -67,7 +71,7 @@ export function homeSummary(s: SaveData, st = homeStates(s)): HomeSummary {
     const keys = g.id === 'lgpe' ? gameKeys(s.games.lgpe.showAlola) : [];
     return { game: g.id, name: g.name, inHome: keys.filter(k => st[k] === 'home').length, total: keys.length };
   });
-  return { total: NATIONAL_KEYS.length, registered, counts, transferBy, perGame };
+  return { total: NATIONAL_KEYS.length, registered, counts, transferBy, perGame, dexes: ALL_DEXES.map(d => dexProgress(d, st)) };
 }
 
 /** Boîtes de 30 du Pokédex national (espèces puis formes régionales). */

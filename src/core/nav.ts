@@ -12,8 +12,8 @@ export type View = 'lgpe' | 'home';
 
 export type Tab =
   | 'session' | 'map' | 'dex' | 'boxes'               // Let's Go
-  | 'home' | 'transfers' | 'hdex' | 'hboxes'          // HOME
-  | 'journal' | 'go' | 'settings';                    // communs
+  | 'home' | 'transfers' | 'hdex' | 'hboxes' | 'himport' // HOME
+  | 'journal' | 'events' | 'go' | 'settings';         // communs
 
 export interface NavItem {
   tab: Tab;
@@ -36,7 +36,9 @@ export const NAV: NavItem[] = [
   { tab: 'transfers', view: 'home', label: 'Transferts', title: 'Transferts vers HOME', icon: 'trade', words: ['transferts', 'transfert', 'a transferer', 'transferer'] },
   { tab: 'hdex', view: 'home', label: 'Pokédex', title: 'Pokédex national (HOME)', icon: 'dex', words: ['pokedex', 'dex', 'pokedex national', 'national', 'pokedex home', 'collection'] },
   { tab: 'hboxes', view: 'home', label: 'Boîtes', title: 'Boîtes HOME (national)', icon: 'boxes', words: ['boites', 'boite', 'boites home', 'rangement', 'cases'] },
+  { tab: 'himport', view: 'home', label: 'Import', title: 'Importer ma collection HOME (Gemini)', icon: 'upload', words: ['import', 'importer', 'gemini', 'importer home', 'importer ma collection', 'video', 'tableau'] },
   { tab: 'journal', view: 'all', label: 'Journal', title: 'Journal (frise)', icon: 'star', words: ['journal', 'frise', 'historique', 'chronologie', 'mes captures', 'captures'] },
+  { tab: 'events', view: 'all', label: 'Événements', title: 'Événements, distributions et codes', icon: 'calendar', words: ['evenements', 'evenement', 'events', 'codes', 'code', 'code cadeau', 'cadeau mystere', 'distributions', 'distribution', 'promos', 'promo', 'raids', 'journee communaute'] },
   { tab: 'go', view: 'all', label: 'GO & échanges', title: 'Pokémon GO & échanges', icon: 'go', words: ['go', 'pokemon go', 'echanges', 'echange', 'parc go', 'a faire avec quelqu un'] },
   { tab: 'settings', view: 'all', label: 'Réglages', title: 'Réglages', icon: 'settings', words: ['reglages', 'reglage', 'parametres', 'parametre', 'options', 'configuration', 'preferences', 'reglage de l appli'] }
 ];

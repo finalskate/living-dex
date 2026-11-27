@@ -674,3 +674,77 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
 @keyframes flash { 0%, 30% { box-shadow: 0 0 0 4px var(--yellow); } 100% { box-shadow: 0 0 0 4px transparent; } }
 @media (prefers-reduced-motion: reduce) { .flash { animation: none; outline: 3px solid var(--yellow); } }
 @media (min-width: 960px) { .search-inline { max-width: 420px; } }
+
+/* ===== Session 5 : Pokédex de jeu, import Gemini, événements, échanges ===== */
+.warn-txt { color: var(--rate-low-ink); }
+.home-regions > summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
+.home-regions > summary::-webkit-details-marker { display: none; }
+.hg-row .home-bar { height: 10px; }
+
+/* Import */
+.import-view { display: flex; flex-direction: column; gap: 14px; max-width: 1100px; }
+.import-view .segmented { margin: 12px 0; width: fit-content; max-width: 100%; }
+.import-view .segmented button { white-space: normal; }
+.import-steps { margin: 8px 0 12px; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; color: var(--ink); }
+.import-prompt { margin: 4px 0 12px; }
+.import-prompt summary { cursor: pointer; }
+.import-prompt pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.45; padding: 12px; margin: 8px 0 0; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--input-border); color: var(--ink); max-height: 320px; overflow: auto; }
+.import-text { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--ink); font: 13px/1.4 ui-monospace, Consolas, monospace; resize: vertical; }
+.import-review { display: flex; flex-direction: column; gap: 10px; }
+.import-stats { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.import-stats b { font-size: 20px; }
+.check-row { display: flex; gap: 10px; align-items: flex-start; }
+.check-row input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.import-doubts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.import-doubt { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; background: var(--rate-low-bg); color: var(--ink); }
+.import-doubt span { flex: 1; min-width: 0; }
+.import-doubt.off { opacity: .6; background: var(--row-bg); }
+.import-table-wrap { overflow-x: auto; margin-top: 8px; }
+.import-table { border-collapse: collapse; font-size: 13px; min-width: 640px; width: 100%; }
+.import-table th, .import-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.import-table tr.doubt td { background: var(--rate-low-bg); }
+
+/* Fiche HOME : spécimens importés */
+.spec-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.spec-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--row-border); background: var(--row-bg); }
+.spec-item.kept { border-color: var(--green); }
+.spec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* Événements */
+.events-view { display: flex; flex-direction: column; gap: 14px; }
+.events-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.events-head > div { flex: 1 1 320px; min-width: 0; }
+.events-sec { display: flex; flex-direction: column; gap: 10px; }
+.events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.event-card { display: flex; flex-direction: column; gap: 8px; }
+.event-card .h3 { margin: 0; }
+.ev-useful { box-shadow: 0 0 0 2px var(--yellow), var(--panel-shadow); }
+.ev-got { opacity: .62; }
+.ev-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ev-games { display: flex; flex-wrap: wrap; gap: 4px; }
+.badge-game { background: var(--chip-bg); color: var(--chip-ink); }
+.ev-when { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.ev-when.warn-txt { color: var(--rate-low-ink); }
+.ev-mons { display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-mon { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 999px; border: 1px solid var(--row-border); background: var(--row-bg); color: var(--ink); font-size: 13px; }
+.ev-mon.missing { border-color: var(--yellow); box-shadow: inset 0 0 0 1px var(--yellow); }
+.ev-why { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; color: var(--ink); }
+.ev-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; }
+.ev-foot > .note { margin-right: auto; }
+.ev-foot a.chip { text-decoration: none; }
+
+/* Échanges et astuces */
+.trade-sprites { display: inline-flex; align-items: center; gap: 2px; width: auto; }
+.trade-row.compact { padding: 6px 8px; margin-top: 6px; }
+.trade-row.compact .btn { padding: 6px 12px; min-height: 34px; }
+.tips > summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
+.tips > summary::-webkit-details-marker { display: none; }
+.tips-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.tip { display: grid; grid-template-columns: 18px 1fr; gap: 4px 8px; align-items: start; }
+.tip > svg { margin-top: 2px; }
+.tip > .trade-row { grid-column: 1 / -1; }
+.import-prompt summary .h4 { display: inline; margin-left: 4px; }
+@media (min-width: 960px) {
+  .import-view { display: grid; grid-template-columns: 1fr 1fr; max-width: none; align-items: start; }
+  .import-view > .import-review { grid-column: 1 / -1; }
+}

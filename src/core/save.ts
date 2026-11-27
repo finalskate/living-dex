@@ -11,7 +11,7 @@
  * modifient en place (l'appelant travaille sur une copie).
  * ========================================================================== */
 
-import type { FormKey } from '../home/forms';
+import { nameOf, type FormKey } from '../home/forms';
 import type { Method } from '../games/lgpe/types';
 import { IMPORTED_FROM_XLSX } from '../games/lgpe/data';
 import type { Channel, GameId } from './games';
@@ -30,6 +30,25 @@ export interface Specimen {
   ball?: BallId;      // Ball de capture (suit le Pokémon dans HOME)
   /** Plus tard : IV, si on le garde pour HOME. */
   ivs?: Partial<Record<'pv' | 'att' | 'def' | 'ats' | 'dfs' | 'vit', number>>;
+  /** Détails lus dans HOME (import Gemini) : affichés dans la fiche. */
+  info?: SpecInfo;
+}
+
+export interface SpecInfo {
+  gender?: string;    // ♂ / ♀ / —
+  lvl?: number;
+  lang?: string;
+  ot?: string;        // dresseur d'origine
+  tid?: string;       // n° ID
+  ability?: string;
+  nature?: string;
+  stats?: string;
+  moves?: string;
+  origin?: string;    // provenance / date / lieu, tel que lu
+  notes?: string;     // spécificités (marques, ruban…)
+  gmax?: boolean;     // facteur Gigamax
+  fav?: boolean;      // favori dans HOME
+  src?: 'gemini';
 }
 
 export type LogKind = 'catch' | 'gift' | 'trade' | 'go' | 'evolve' | 'shiny' | 'milestone' | 'home';
@@ -72,6 +91,8 @@ export interface SaveData {
   homeSeen: Record<FormKey, boolean>;
   games: { lgpe: LgpeProgress };
   log: LogEntry[];
+  /** Événements / distributions déjà récupérés : id → date (ISO). */
+  eventsGot: Record<string, string>;
   meta: { updatedAt: string; lastExportAt?: string };
 }
 
@@ -101,6 +122,7 @@ export function defaultSave(): SaveData {
       }
     },
     log: [],
+    eventsGot: {},
     meta: { updatedAt: new Date().toISOString() }
   };
 }
@@ -209,12 +231,21 @@ export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey) {
   logEvent(s, { game: 'lgpe', kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept });
 }
 
-/** Échange interne (forme d'Alola) : on donne `give`, on reçoit `get`. */
-export function tradeIn(s: SaveData, give: FormKey, get: FormKey) {
-  const sp = s.specimens.find(x => x.form === give && !x.kept && x.loc === 'lgpe') || keptOf(s, give);
+/**
+ * Échange interne (forme d'Alola) : on donne `give` (une réserve d'abord,
+ * sinon le gardé), on reçoit `get` (gardé s'il manque, sinon en réserve).
+ * Renvoie le message du toast (dit si le gardé est parti).
+ */
+export function tradeIn(s: SaveData, give: FormKey, get: FormKey): string {
+  const spare = s.specimens.find(x => x.form === give && !x.kept && x.loc === 'lgpe');
+  const k = keptOf(s, give);
+  const sp = spare || (k?.loc === 'lgpe' ? k : undefined);
   if (sp) remove(s, sp.id);
   const got = add(s, get, !isKept(s, get));
   logEvent(s, { game: 'lgpe', kind: 'trade', form: get, from: give, spec: got.id, kept: got.kept });
+  const what = got.kept ? 'gardé ✓' : 'en réserve (pour évoluer)';
+  return sp && !spare ? `${nameOf(get)} reçu, ${what} · ton ${nameOf(give)} gardé est parti : à recapturer`
+    : `${nameOf(get)} reçu, ${what}`;
 }
 
 /** Envoie les spécimens gardés de ces formes dans HOME (Let's Go ↔ HOME est réversible). */
@@ -373,6 +404,7 @@ export function migrate(s: SaveData): SaveData {
     homeSeen: s.homeSeen || {},
     games: { lgpe: { ...LGPE_DEFAULT, ...(s.games?.lgpe || d.games.lgpe) } },
     log: Array.isArray(s.log) ? s.log : [],
+    eventsGot: s.eventsGot || {},
     meta: { ...d.meta, ...(s.meta || {}) }
   };
 }

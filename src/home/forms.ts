@@ -17,6 +17,7 @@ export type TypeId =
 export interface FormInfo {
   n: number;          // numéro national
   name: string;       // nom français
+  en?: string;        // nom anglais (import tolérant)
   types: TypeId[];
   gen: number;
   art: number;        // id PokéAPI pour les sprites
@@ -45,6 +46,10 @@ export function normalizeName(s: string): string {
 const BY_NAME = new Map<string, FormKey>();
 for (const [k, f] of Object.entries(FORMS)) BY_NAME.set(normalizeName(f.name), k);
 export const keyByName = (name: string): FormKey | undefined => BY_NAME.get(normalizeName(name));
+const BY_EN = new Map<string, FormKey>();
+for (const [k, f] of Object.entries(FORMS)) if (f.en) BY_EN.set(normalizeName(f.en), k);
+/** Nom anglais (« Charmander », « Alolan Diglett ») → forme. */
+export const keyByEnName = (name: string): FormKey | undefined => BY_EN.get(normalizeName(name));
 
 /* ----- Sprites ---------------------------------------------------------------
  * Formes des jeux suivis : images EMBARQUÉES dans l'appli (public/sprites,

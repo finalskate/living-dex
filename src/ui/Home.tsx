@@ -15,12 +15,14 @@ import {
   HOME_STATE_LABEL, NATIONAL_KEYS, genOf, homeStates, homeSummary, nationalBoxes, type HomeState, type HomeSummary
 } from '../core/home';
 import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptOf, markShiny, sendToHome } from '../core/save';
-import { UPCOMING } from '../core/games';
+import { DEX_BY_ID, GAME_DEXES, REGION_DEXES, dexKeys, speciesState, type DexProgress } from '../core/dexes';
 import { ALL_KEYS } from '../games/lgpe/engine';
 import { useApp } from './ctx';
 import { Art, BallMark, BoxIcon, Icon, Sparkles, TypeChips, typeVars } from './bits';
 import { cardStatus } from './text';
 import { Boxes } from './Boxes';
+import { BALL_BY_ID } from '../core/balls';
+import { useUsefulCount } from './Events';
 
 const LGPE = new Set(ALL_KEYS);
 const LGPE_LABEL = { own: 'gardé', now: 'faisable maintenant', go: 'via Pokémon GO', later: 'plus tard' } as const;
@@ -58,6 +60,7 @@ export function HomeSummaryView() {
   const { sum } = useHome();
   const transferText = sum.transferBy.filter(t => t.n).map(t => `${t.name} : ${t.n} gardé${t.n > 1 ? 's' : ''}, pas encore dans HOME`).join(' · ');
   const nothingNoted = sum.counts.home + sum.counts.seen === 0;
+  const usefulEvents = useUsefulCount();
 
   return (
     <div class="home-view">
@@ -79,12 +82,24 @@ export function HomeSummaryView() {
             sub="Évolués, échangés ou renvoyés dans un jeu" onClick={() => setUi({ tab: 'hdex', homeFilter: 'seen' })} />
           <GapCard icon="search" tone="grey" title={`${sum.counts.missing} jamais enregistrés`}
             sub="À obtenir dans un jeu (ou par échange)" onClick={() => setUi({ tab: 'hdex', homeFilter: 'missing' })} />
+          <GapCard icon="calendar" tone="blue" title={usefulEvents ? `${usefulEvents} cadeau${usefulEvents > 1 ? 'x' : ''} en cours pour toi` : 'Événements et codes'}
+            sub={usefulEvents ? 'Distributions qui t’apportent un Pokémon manquant' : 'Distributions des jeux, de HOME et de Pokémon GO'} onClick={() => setUi({ tab: 'events', eventsFilter: 'useful' })} />
           {nothingNoted && (
             <div class="panel home-onboard">
               <span class="h4">Tu as déjà des Pokémon dans HOME ?</span>
-              <p class="note">Note-les une fois en <b>saisie rapide</b> : un appui sur une case = dans HOME, un 2e = enregistré mais plus en boîte, un 3e = manquant.</p>
-              <button type="button" class="btn btn-yellow btn-sm" onClick={() => setUi({ tab: 'hboxes', homeQuick: true })}>Commencer la saisie</button>
+              <p class="note">Le plus rapide : <b>filme tes boîtes</b> et laisse Gemini en faire un tableau à importer. Sinon, note-les en <b>saisie rapide</b> (un appui sur une case = dans HOME, un 2e = enregistré mais plus en boîte, un 3e = manquant).</p>
+              <div class="chips">
+                <button type="button" class="btn btn-yellow btn-sm" onClick={() => setUi({ tab: 'himport' })}><Icon name="upload" size={16} /> Importer avec Gemini</button>
+                <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'hboxes', homeQuick: true })}>Saisie rapide</button>
+              </div>
             </div>
+          )}
+          {!nothingNoted && (
+            <button type="button" class="gap-card" onClick={() => setUi({ tab: 'himport' })}>
+              <span class="gap-ic gap-grey"><Icon name="upload" size={22} /></span>
+              <span class="gap-text"><b>Importer avec Gemini</b><span class="note">Une vidéo de tes boîtes HOME → un tableau → ici</span></span>
+              <Icon name="right" size={18} stroke={2.4} />
+            </button>
           )}
           <div class="banner">
             <Icon name="warn" />
@@ -95,22 +110,34 @@ export function HomeSummaryView() {
         <section class="home-col" aria-label="Pokédex de HOME par jeu">
           <h2 class="h2">Pokédex de HOME par jeu</h2>
           <div class="panel home-games">
-            {sum.perGame.map(g => (
-              <button type="button" class="hg-row" onClick={() => setUi({ tab: 'transfers' })}>
-                <span class="hg-line"><span>{g.name}</span><span>{g.inHome} / {g.total}</span></span>
-                <span class="bar"><span style={{ width: `${Math.round(100 * g.inHome / g.total)}%` }} /></span>
-              </button>
-            ))}
-            {UPCOMING.map(u => (
-              <div class="hg-row">
-                <span class="hg-line"><span>{u.name}</span><span class="note">à venir</span></span>
-                <span class="bar" />
-              </div>
-            ))}
+            {sum.dexes.filter(d => d.dex.kind === 'game').map(d => <DexRow d={d} />)}
           </div>
+          <details class="panel home-games home-regions">
+            <summary><span class="h3">Par région</span><span class="note">{sum.dexes.filter(d => d.dex.kind === 'region' && d.registered === d.total).length} / {REGION_DEXES.length} complètes</span></summary>
+            {sum.dexes.filter(d => d.dex.kind === 'region').map(d => <DexRow d={d} />)}
+          </details>
+          <p class="note">Une espèce compte dès qu’une de ses formes est enregistrée dans HOME. Vert = dans tes boîtes, jaune = enregistrée mais plus en boîte.</p>
         </section>
       </div>
     </div>
+  );
+}
+
+/** Une ligne « Pokédex de jeu » : barre verte (dans HOME) + jaune (enregistré seulement). */
+function DexRow({ d }: { d: DexProgress }) {
+  const { setUi } = useApp();
+  const pc = (n: number) => `${(100 * n / d.total).toFixed(2)}%`;
+  const parts = d.dex.parts.length > 1 ? d.dex.parts.map(p => p.name).join(' + ') : '';
+  return (
+    <button type="button" class="hg-row" onClick={() => setUi({ tab: 'hdex', homeDex: d.dex.id, homeFilter: 'all' })}
+      aria-label={`${d.dex.name} : ${d.registered} sur ${d.total} enregistrés`}>
+      <span class="hg-line"><span>{d.dex.name}{d.registered === d.total && ' ✓'}</span><span>{d.registered} / {d.total}</span></span>
+      <span class="home-bar" aria-hidden="true">
+        <i class="hb-home" style={{ width: pc(d.inHome) }} />
+        <i class="hb-seen" style={{ width: pc(d.registered - d.inHome) }} />
+      </span>
+      {(parts || d.transfer > 0) && <span class="note">{parts}{parts && d.transfer > 0 ? ' · ' : ''}{d.transfer > 0 ? `${d.transfer} à transférer` : ''}</span>}
+    </button>
   );
 }
 
@@ -174,21 +201,45 @@ function useTap() {
     : openMon(k);
 }
 
+/** Choix du Pokédex : national (toutes les formes), par jeu, par région. */
+function DexSelect() {
+  const { ui, setUi } = useApp();
+  return (
+    <select class="pill pill-select" value={ui.homeDex} aria-label="Pokédex"
+      onChange={e => setUi({ homeDex: (e.target as HTMLSelectElement).value, homeFilter: 'all' })}>
+      <option value="national">National (toutes les formes)</option>
+      <optgroup label="Par jeu">{GAME_DEXES.map(d => <option value={d.id}>{d.name}</option>)}</optgroup>
+      <optgroup label="Par région">{REGION_DEXES.map(d => <option value={d.id}>{d.name}</option>)}</optgroup>
+    </select>
+  );
+}
+
 export function HomeDex() {
   const { ui, setUi, desktop } = useApp();
   const { st } = useHome();
   const tap = useTap();
-  const base = NATIONAL_KEYS.filter(k => (ui.homeGen === 'all' || genOf(k) === ui.homeGen) && matchQ(k, ui.q));
-  const counts = Object.fromEntries(FILTERS.map(([f]) => [f, f === 'all' ? base.length : base.filter(k => st[k] === f).length]));
-  const list = ui.homeFilter === 'all' ? base : base.filter(k => st[k] === ui.homeFilter);
+  const dex = ui.homeDex !== 'national' ? DEX_BY_ID[ui.homeDex] : undefined;
+  /** Dans un Pokédex de jeu, une case = une espèce (état = meilleure forme). */
+  const stateOf = (k: FormKey): HomeState => dex ? speciesState(FORMS[k].n, st) : st[k];
+  const base = (dex ? dexKeys(dex) : NATIONAL_KEYS.filter(k => ui.homeGen === 'all' || genOf(k) === ui.homeGen)).filter(k => matchQ(k, ui.q));
+  const counts = Object.fromEntries(FILTERS.map(([f]) => [f, f === 'all' ? base.length : base.filter(k => stateOf(k) === f).length]));
+  const list = ui.homeFilter === 'all' ? base : base.filter(k => stateOf(k) === ui.homeFilter);
   const selected = ui.mon || list[0];
+  /** Numéro dans le Pokédex du jeu (1er sous-Pokédex où l'espèce apparaît). */
+  const localNum = useMemo(() => {
+    const m: Record<string, string> = {};
+    dex?.parts.forEach((p, pi) => p.species.forEach((n, i) => {
+      if (!m[n]) m[n] = (dex.parts.length > 1 ? p.name.slice(0, 3) + ' ' : '') + '#' + String(i + 1).padStart(3, '0');
+    }));
+    return m;
+  }, [dex]);
 
   return (
-    <section class="dex hdex" aria-label="Pokédex national">
+    <section class="dex hdex" aria-label={dex ? `Pokédex ${dex.name}` : 'Pokédex national'}>
       <div class="dex-head">
         <div>
-          <h1 class="h1">Pokédex national</h1>
-          <span class="note">{list.length} forme{list.length > 1 ? 's' : ''} affichée{list.length > 1 ? 's' : ''}{ui.q && ` · « ${ui.q} »`}</span>
+          <h1 class="h1">{dex ? dex.name : 'Pokédex national'}</h1>
+          <span class="note">{list.length} {dex ? 'espèce' : 'forme'}{list.length > 1 ? 's' : ''} affichée{list.length > 1 ? 's' : ''}{ui.q && ` · « ${ui.q} »`}{dex && dex.parts.length > 1 && ` · ${dex.parts.map(p => `${p.name} ${p.species.length}`).join(' + ')}`}</span>
         </div>
         <label class="search search-inline">
           <Icon name="search" size={18} />
@@ -196,28 +247,32 @@ export function HomeDex() {
           <input type="search" placeholder="Nom ou n°" value={ui.q} onInput={e => setUi({ q: (e.target as HTMLInputElement).value })} />
         </label>
         <div class="filters" role="group" aria-label="Filtrer">
+          <DexSelect />
           {FILTERS.map(([f, label]) => (
             <button type="button" class={'pill' + (ui.homeFilter === f ? ' on' : '')} aria-pressed={ui.homeFilter === f}
               onClick={() => setUi({ homeFilter: f })}>{label} <span class="pill-n">{counts[f]}</span></button>
           ))}
-          <select class="pill pill-select" value={String(ui.homeGen)} aria-label="Génération"
+          {!dex && <select class="pill pill-select" value={String(ui.homeGen)} aria-label="Génération"
             onChange={e => { const v = (e.target as HTMLSelectElement).value; setUi({ homeGen: v === 'all' || v === 'forms' ? v : Number(v) }); }}>
             {GENS.map(([v, l]) => <option value={v}>{l}</option>)}
-          </select>
+          </select>}
           <QuickToggle />
         </div>
       </div>
       <div class="dex-body">
         <div class="htiles">
-          {list.map(k => (
-            <button type="button" key={k} class={`htile htile-${st[k]}${desktop && k === selected && !ui.homeQuick ? ' sel' : ''}`} onClick={() => tap(k)}
-              aria-label={`${nameOf(k)} : ${HOME_STATE_LABEL[st[k]]}`}>
-              <BoxIcon k={k} scale={2} />
-              <span class="htile-num">{numLabel(k)}</span>
-              <span class="htile-name">{nameOf(k)}</span>
-              {st[k] === 'home' && <span class="htile-mark"><Icon name="check" size={12} stroke={3.4} /></span>}
-            </button>
-          ))}
+          {list.map(k => {
+            const s = stateOf(k);
+            return (
+              <button type="button" key={k} class={`htile htile-${s}${desktop && k === selected && !ui.homeQuick ? ' sel' : ''}`} onClick={() => tap(k)}
+                aria-label={`${nameOf(k)} : ${HOME_STATE_LABEL[s]}`}>
+                <BoxIcon k={k} scale={2} />
+                <span class="htile-num">{dex ? localNum[FORMS[k].n] : numLabel(k)}</span>
+                <span class="htile-name">{nameOf(k)}</span>
+                {s === 'home' && <span class="htile-mark"><Icon name="check" size={12} stroke={3.4} /></span>}
+              </button>
+            );
+          })}
           {!list.length && <p class="empty">Aucun Pokémon pour ces filtres.</p>}
         </div>
         {desktop && selected && <HomeDetail k={selected} />}
@@ -273,6 +328,38 @@ export function HomeBoxes() {
   );
 }
 
+/** Les spécimens de cette forme dans HOME, avec ce que Gemini a lu (niveau, D.O., Ball…). */
+function HomeSpecimens({ k }: { k: FormKey }) {
+  const { save } = useApp();
+  const list = save.specimens.filter(x => x.form === k && x.loc === 'home');
+  if (!list.length || !list.some(x => x.info)) return null;
+  return (
+    <section class="detail-sec">
+      <span class="eyebrow">Dans tes boîtes HOME ({list.length})</span>
+      <ul class="spec-list">
+        {list.map(x => {
+          const i = x.info || {};
+          return (
+            <li class={'spec-item' + (x.kept ? ' kept' : '')}>
+              <span class="spec-head">
+                <b>{i.gender ? i.gender + ' ' : ''}{i.lvl ? `N.${i.lvl}` : ''}</b>
+                {x.shiny && <span class="badge badge-shiny">✨</span>}
+                {i.gmax && <span class="badge">Gigamax</span>}
+                {i.fav && <span class="badge">Favori</span>}
+                {x.kept && <span class="badge hbadge-home">gardé</span>}
+                {x.ball && <span class="note">{BALL_BY_ID[x.ball]?.name}</span>}
+              </span>
+              <span class="note">{[i.ot && `D.O. ${i.ot}${i.tid ? ` (${i.tid})` : ''}`, i.lang, i.nature, i.ability].filter(Boolean).join(' · ')}</span>
+              {i.origin && <span class="note">{i.origin}</span>}
+              {i.moves && <span class="note">{i.moves}</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 /* ----- Fiche HOME ------------------------------------------------------------------ */
 export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
   const { save, plan, act, setGame, openMon } = useApp();
@@ -315,10 +402,12 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
             {(s === 'missing' || s === 'seen') && <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { homeAdd(d, k); }, `${name} noté dans tes boîtes HOME`)}><Icon name="check" size={16} stroke={2.6} /> Il est dans mes boîtes HOME</button>}
             {s === 'missing' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeSetSeen(d, k, true); }, `${name} : enregistré, plus en boîte`)}>Enregistré, mais plus en boîte</button>}
             {s === 'seen' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeSetSeen(d, k, false); }, `${name} : pas enregistré`)}>Pas enregistré en fait</button>}
-            {s === 'home' && LGPE.has(k) && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${name} revenu dans Let’s Go`)}>Ramené dans Let’s Go</button>}
+            {s === 'home' && LGPE.has(k) && kept?.loc === 'home' && !kept.info && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${name} revenu dans Let’s Go`)}>Ramené dans Let’s Go</button>}
             {s === 'home' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeRemove(d, k); }, `${name} : plus dans tes boîtes HOME`)}>Plus dans mes boîtes</button>}
           </div>
         </section>
+
+        <HomeSpecimens k={k} />
 
         {kept && (
           <div class="spare-row">

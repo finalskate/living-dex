@@ -1,0 +1,316 @@
+/* ==========================================================================
+ * core/importHome.ts — Importer sa collection HOME lue par Gemini
+ * --------------------------------------------------------------------------
+ * Gemini (appli, abonnement de l'utilisateur) regarde une vidéo ou des
+ * captures de HOME et rend un tableau CSV. Ici, sans IA :
+ *   1. lire le CSV (virgules, points-virgules ou tabulations ; guillemets ;
+ *      bloc ```csv``` collé tel quel) ;
+ *   2. reconnaître les colonnes par leur titre (souple : « N° Dex », « Nom »…) ;
+ *   3. retrouver chaque Pokémon par son NOM (français, anglais, forme
+ *      régionale) et vérifier qu'il colle avec le NUMÉRO : un désaccord est
+ *      signalé, jamais corrigé en silence ;
+ *   4. préparer les changements (relecture à l'écran), puis les appliquer.
+ * Deux sortes de tableaux :
+ *   - « boîtes » : un Pokémon par ligne (spécimens dans HOME) ;
+ *   - « Pokédex » : une ligne par numéro, avec un statut (enregistré ou non).
+ * Fonctions pures, testées (tests/import.test.ts).
+ * ========================================================================== */
+
+import { FORMS, keyByEnName, keyByName, nameOf, normalizeName, type FormKey } from '../home/forms';
+import { similar } from '../voice/parse';
+import { ballInText, type BallId } from './balls';
+import { keptOf, logEvent, newId, type SaveData, type SpecInfo, type Specimen } from './save';
+
+/* ----- 1. CSV ------------------------------------------------------------- */
+
+/** Découpe un CSV. Le séparateur est deviné sur la 1re ligne. */
+export function parseCsv(text: string): string[][] {
+  const body = text.replace(/^﻿/, '').replace(/```[a-z]*\s*/gi, '').replace(/```/g, '').trim();
+  const first = body.split(/\r?\n/)[0] || '';
+  const count = (c: string) => first.split(c).length - 1;
+  const sep = count('\t') > 1 ? '\t' : count(';') > count(',') ? ';' : ',';
+  const rows: string[][] = [];
+  let row: string[] = [], cell = '', quoted = false;
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (quoted) {
+      if (c === '"' && body[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"' && cell.trim() === '') { quoted = true; cell = ''; }
+    else if (c === sep) { row.push(cell.trim()); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && body[i + 1] === '\n') i++;
+      row.push(cell.trim()); cell = '';
+      if (row.some(x => x)) rows.push(row);
+      row = [];
+    } else cell += c;
+  }
+  row.push(cell.trim());
+  if (row.some(x => x)) rows.push(row);
+  // Lignes de tableau Markdown (| a | b |) : Gemini en rend parfois.
+  return rows.filter(r => !r.every(x => /^:?-{2,}:?$/.test(x) || x === ''));
+}
+
+/* ----- 2. Colonnes --------------------------------------------------------- */
+
+export type Field =
+  | 'num' | 'name' | 'form' | 'gender' | 'lvl' | 'lang' | 'ot' | 'tid' | 'ability' | 'nature' | 'stats'
+  | 'moves' | 'origin' | 'notes' | 'shiny' | 'ball' | 'box' | 'slot' | 'status';
+
+const HEADERS: [Field, RegExp][] = [
+  ['num', /^(n|no|num|numero|n dex|no dex|n pokedex|dex|pokedex|#)$|^n\W*(dex|pokedex|national)|numero/],
+  ['name', /^(pokemon|nom|espece|name|species)$|^nom|pokemon$/],
+  ['form', /^forme|^form$/],
+  ['gender', /^sexe|^genre|^gender/],
+  ['lvl', /^niv|^niveau|^lv|^level/],
+  ['lang', /^langue|^lang/],
+  ['ot', /^d\s?o$|^do$|dresseur|^ot$/],
+  ['tid', /^n\W*id$|^id$|^tid|identifiant/],
+  ['ability', /^talent|^ability/],
+  ['nature', /^nature/],
+  ['stats', /^pv|^stats?\b|^statistiques/],
+  ['moves', /^attaque|^capacit|^moves/],
+  ['origin', /provenance|^origine|^origin|^lieu/],
+  ['notes', /specificit|^notes?$|^remarque|^marque|^details/],
+  ['shiny', /^shiny$|^chromatique$|^chroma/],
+  ['ball', /^ball$|^poke ?ball$/],
+  ['box', /^boite$|^box$/],
+  ['slot', /^case$|^slot$|^emplacement/],
+  ['status', /^statut|^etat|^enregistre|^status|^capture/]
+];
+
+const normHead = (h: string) => normalizeName(h).replace(/[^a-z0-9#]+/g, ' ').trim();
+
+/** Colonne → champ. Les colonnes inconnues sont ignorées (et listées). */
+export function mapHeaders(header: string[]): { map: (Field | null)[]; unknown: string[] } {
+  const used = new Set<Field>();
+  const unknown: string[] = [];
+  const map = header.map(h => {
+    const n = normHead(h);
+    const f = HEADERS.find(([field, re]) => !used.has(field) && re.test(n))?.[0] ?? null;
+    if (f) used.add(f); else if (h.trim()) unknown.push(h);
+    return f;
+  });
+  return { map, unknown };
+}
+
+/* ----- 3. Reconnaître un Pokémon ------------------------------------------ */
+
+const REGION_RE: [RegExp, string][] = [
+  [/\balola|\balolan/i, 'alola'], [/\bgalar/i, 'galar'], [/\bhisui/i, 'hisui'], [/\bpaldea/i, 'paldea']
+];
+const TAUROS: [RegExp, string][] = [[/combat/i, 'combat'], [/flamboy|blaze|feu/i, 'blaze'], [/aqua|eau/i, 'aqua']];
+
+export type MatchStatus = 'ok' | 'num' | 'name' | 'fuzzy' | 'none';
+export interface Match { key: FormKey | null; status: MatchStatus; why?: string }
+
+const SPECIES = Object.entries(FORMS).filter(([k]) => !k.includes('-')).map(([k, f]) => ({ k, n: normalizeName(f.name), en: normalizeName(f.en || '') }));
+
+/** Nom (et forme éventuelle) → clé, vérifiée contre le numéro lu. */
+export function matchMon(rawName: string, rawNum: string, rawForm = ''): Match {
+  const num = Number.parseInt(rawNum.replace(/[^0-9]/g, ''), 10);
+  const paren = rawName.match(/\(([^)]+)\)/)?.[1] || '';
+  const name = rawName.replace(/\([^)]*\)/g, '').replace(/[♂♀]/g, '').trim();
+  const all = `${name} ${rawForm} ${paren}`;
+  const region = REGION_RE.find(([re]) => re.test(all))?.[1];
+
+  const withRegion = (base: FormKey | undefined): FormKey | undefined => {
+    if (!base || !region) return base;
+    const n = FORMS[base].n;
+    if (region === 'paldea' && n === 128) {
+      const breed = TAUROS.find(([re]) => re.test(all))?.[1] || 'combat';
+      return `128-paldea-${breed}`;
+    }
+    return FORMS[`${n}-${region}`] ? `${n}-${region}` : base;
+  };
+  const strip = (s: string) => s.replace(/\s*(d['’]\s*|de\s+)?(alola|galar|hisui|paldea)\b.*$/i, '').replace(/^(alolan|galarian|hisuian|paldean)\s+/i, '').trim();
+
+  let key = keyByName(name) || keyByEnName(name) || (paren ? keyByEnName(paren) || keyByName(paren) : undefined);
+  if (key && region && !key.includes('-')) key = withRegion(key);
+  if (!key) key = withRegion(keyByName(strip(name)) || keyByEnName(strip(name)) || (paren ? keyByEnName(strip(paren)) : undefined));
+  let status: MatchStatus = 'ok';
+  let why: string | undefined;
+
+  if (!key) {
+    // Petite faute de lecture : nom le plus proche (si vraiment proche).
+    const n = normalizeName(strip(name));
+    let best = { k: '', s: 0 };
+    for (const sp of SPECIES) {
+      const s = Math.max(similar(n, sp.n), sp.en ? similar(n, sp.en) : 0);
+      if (s > best.s) best = { k: sp.k, s };
+    }
+    if (best.s >= 0.8) { key = withRegion(best.k); status = 'fuzzy'; why = `« ${name} » lu comme ${nameOf(key!)}`; }
+  }
+  if (key && Number.isFinite(num) && FORMS[key].n !== num) {
+    return { key, status: 'name', why: `n° ${num} lu, mais ${nameOf(key)} est le n° ${FORMS[key].n} : on garde le nom` };
+  }
+  if (!key && Number.isFinite(num) && FORMS[String(num)]) {
+    return { key: withRegion(String(num)) || String(num), status: 'num', why: `nom « ${name} » inconnu : on suit le n° ${num}` };
+  }
+  if (!key) return { key: null, status: 'none', why: `« ${rawName} » introuvable` };
+  return { key, status, why };
+}
+
+/* ----- 4. Lignes ----------------------------------------------------------- */
+
+export interface ImportRow {
+  line: number;
+  raw: Record<string, string>;
+  match: Match;
+  shiny: boolean;
+  ball?: BallId;
+  info: SpecInfo;
+  /** Tableau « Pokédex » : enregistré ? (undefined = ligne de boîte) */
+  registered?: boolean;
+}
+
+export interface ParsedImport {
+  kind: 'boxes' | 'dex';
+  rows: ImportRow[];
+  unknownColumns: string[];
+  error?: string;
+}
+
+const yes = (s: string) => /^(oui|yes|y|vrai|true|1|x|✓|✔|✨|chromatique|shiny)$/i.test(s.trim());
+
+export function parseImport(text: string): ParsedImport {
+  const table = parseCsv(text);
+  if (table.length < 2) return { kind: 'boxes', rows: [], unknownColumns: [], error: 'Il faut une ligne de titres puis au moins une ligne.' };
+  const { map, unknown } = mapHeaders(table[0]);
+  if (!map.includes('name') && !map.includes('num')) return { kind: 'boxes', rows: [], unknownColumns: unknown, error: 'Colonnes « N° » et « Pokémon » introuvables dans la 1re ligne.' };
+  const kind: ParsedImport['kind'] = map.includes('status') && !map.includes('lvl') && !map.includes('ot') ? 'dex' : 'boxes';
+  const rows: ImportRow[] = table.slice(1).map((cells, i) => {
+    const raw: Record<string, string> = {};
+    map.forEach((f, j) => { if (f) raw[f] = cells[j] ?? ''; });
+    const text = [raw.notes, raw.shiny, raw.ball].filter(Boolean).join(' · ');
+    const shiny = raw.shiny ? yes(raw.shiny) || /chromatique|shiny|✨/i.test(raw.shiny) : /chromatique|\bshiny\b|✨/i.test(raw.notes || '') && !/non chromatique|pas chromatique/i.test(raw.notes || '');
+    const lvl = Number.parseInt(raw.lvl || '', 10);
+    const info: SpecInfo = {
+      src: 'gemini',
+      ...(raw.gender && { gender: raw.gender }),
+      ...(Number.isFinite(lvl) && { lvl }),
+      ...(raw.lang && { lang: raw.lang }),
+      ...(raw.ot && { ot: raw.ot }),
+      ...(raw.tid && { tid: raw.tid }),
+      ...(raw.ability && { ability: raw.ability }),
+      ...(raw.nature && { nature: raw.nature }),
+      ...(raw.stats && { stats: raw.stats }),
+      ...(raw.moves && { moves: raw.moves }),
+      ...(raw.origin && { origin: raw.origin }),
+      ...(raw.notes && { notes: raw.notes }),
+      ...(/gigamax/i.test(text) && { gmax: true }),
+      ...(/\bfavori/i.test(text) && { fav: true })
+    };
+    const row: ImportRow = { line: i + 2, raw, match: matchMon(raw.name || '', raw.num || '', raw.form || ''), shiny, ball: ballInText(text), info };
+    if (kind === 'dex') row.registered = raw.status ? !/^(non|no|false|0|manquant|absent|pas)/i.test(raw.status.trim()) : true;
+    return row;
+  });
+  return { kind, rows, unknownColumns: unknown };
+}
+
+/* ----- 5. Changements ------------------------------------------------------ */
+
+export interface ImportPlan {
+  kind: ParsedImport['kind'];
+  /** Numéros couverts (du plus petit au plus grand lu). */
+  range: [number, number] | null;
+  /** Spécimens HOME actuels remplacés (dans la plage). */
+  removed: Specimen[];
+  added: { row: ImportRow; key: FormKey }[];
+  /** Formes qui deviennent présentes dans HOME / enregistrées. */
+  newForms: FormKey[];
+  /** Formes qui étaient dans HOME (dans la plage) et n'y sont plus. */
+  goneForms: FormKey[];
+  doubts: ImportRow[];
+  skipped: ImportRow[];
+}
+
+/**
+ * Prépare l'import. `replace` (boîtes) : ce que l'appli savait de HOME pour
+ * les numéros couverts est REMPLACÉ par le tableau (on peut importer la
+ * collection en plusieurs vidéos, et réimporter sans doublons).
+ */
+export function planImport(s: SaveData, p: ParsedImport, replace = true): ImportPlan {
+  const ok = p.rows.filter(r => r.match.key);
+  const skipped = p.rows.filter(r => !r.match.key);
+  const doubts = ok.filter(r => r.match.status !== 'ok');
+  const nums = ok.map(r => FORMS[r.match.key!].n);
+  const range: [number, number] | null = nums.length ? [Math.min(...nums), Math.max(...nums)] : null;
+  const inRange = (k: FormKey) => !!range && FORMS[k]?.n >= range[0] && FORMS[k]?.n <= range[1];
+  const homeBefore = new Set(s.specimens.filter(x => x.loc === 'home').map(x => x.form));
+
+  if (p.kind === 'dex') {
+    const reg = ok.filter(r => r.registered);
+    const newForms = [...new Set(reg.map(r => r.match.key!))].filter(k => !s.homeSeen[k] && !homeBefore.has(k));
+    return { kind: 'dex', range, removed: [], added: reg.map(r => ({ row: r, key: r.match.key! })), newForms, goneForms: [], doubts, skipped };
+  }
+  const removed = replace ? s.specimens.filter(x => x.loc === 'home' && inRange(x.form)) : [];
+  const added = ok.map(r => ({ row: r, key: r.match.key! }));
+  const after = new Set([...[...homeBefore].filter(k => !replace || !inRange(k)), ...added.map(a => a.key)]);
+  const newForms = [...after].filter(k => !homeBefore.has(k));
+  const goneForms = [...homeBefore].filter(k => !after.has(k));
+  return { kind: 'boxes', range, removed, added, newForms, goneForms, doubts, skipped };
+}
+
+/** Applique un import préparé. Renvoie le message du toast. */
+export function applyImport(s: SaveData, plan: ImportPlan): string {
+  if (plan.kind === 'dex') {
+    plan.added.forEach(a => { s.homeSeen[a.key] = true; });
+    logEvent(s, { game: 'home', kind: 'home', n: plan.added.length, text: 'Import du Pokédex HOME (Gemini)' });
+    return `Pokédex HOME : ${plan.added.length} enregistrés notés (${plan.newForms.length} nouveaux)`;
+  }
+  const gone = new Set(plan.removed.map(x => x.id));
+  // Un gardé retiré de HOME rend sa place à un spécimen importé.
+  s.specimens = s.specimens.filter(x => !gone.has(x.id));
+  for (const a of plan.added) {
+    const kept = !keptOf(s, a.key);
+    const sp: Specimen = { id: newId(), form: a.key, loc: 'home', kept, info: a.row.info };
+    if (a.row.shiny) sp.shiny = true;
+    if (a.row.ball) sp.ball = a.row.ball;
+    s.specimens.push(sp);
+    s.homeSeen[a.key] = true;
+  }
+  // Pour chaque forme : si un chromatique est arrivé et que le gardé ne l'est
+  // pas, le chromatique devient le gardé (comme pour une capture).
+  for (const k of new Set(plan.added.map(a => a.key))) {
+    const kept = keptOf(s, k);
+    const shiny = s.specimens.find(x => x.form === k && x.loc === 'home' && x.shiny && !x.kept);
+    if (kept && !kept.shiny && shiny && kept.loc === 'home') { kept.kept = false; shiny.kept = true; }
+  }
+  plan.removed.forEach(x => { s.homeSeen[x.form] = true; }); // déjà vus : restent enregistrés
+  const r = plan.range;
+  logEvent(s, { game: 'home', kind: 'home', n: plan.added.length, text: `Import des boîtes HOME (Gemini)${r ? ` · n° ${r[0]} à ${r[1]}` : ''}` });
+  return `${plan.added.length} Pokémon importés dans HOME${plan.newForms.length ? ` · ${plan.newForms.length} nouvelles formes` : ''}`;
+}
+
+/* ----- 6. Consignes pour Gemini ------------------------------------------- */
+
+export const GEMINI_PROMPT_BOXES = `Tu regardes une vidéo (ou des captures d'écran) de mon application Pokémon HOME, où je fais défiler mes Pokémon un par un (écran de résumé de chaque Pokémon), triés par numéro du Pokédex.
+
+Fais la liste de TOUS les Pokémon vus, un par ligne, dans l'ordre, SANS en sauter ni en inventer. Si deux Pokémon identiques se suivent, écris deux lignes.
+
+Réponds UNIQUEMENT par un bloc CSV (séparateur virgule, guillemets autour des cellules qui contiennent une virgule), avec exactement ces colonnes :
+N° Dex,Pokémon,Forme,Sexe,Niv.,Langue,D.O.,N° ID,Talent,Nature,PV / Atq / Déf / Atq. Spé / Déf. Spé / Vit,Attaques,Provenance / Date / Lieu,Chromatique,Ball,"Spécificités (Marque, Gigamax, Favori, etc.)"
+
+Règles :
+- « Pokémon » = le nom FRANÇAIS officiel de l'espèce (ex. Taupiqueur, M. Mime, Nidoran♀).
+- « Forme » = la forme régionale ou spéciale si elle existe (ex. « d'Alola », « de Galar », « de Hisui », « de Paldea Race Combative »), sinon vide.
+- « N° Dex » = le numéro national sur 4 chiffres (0050 pour Taupiqueur, même d'Alola).
+- « Chromatique » = Oui ou Non (étoile rouge / couleurs différentes = Oui).
+- « Ball » = le nom français de la Ball (Poké Ball, Super Ball, Hyper Ball, Luxe Ball…).
+- Si une information n'est pas lisible, laisse la cellule vide. Ne devine pas.
+- Si je m'arrête au milieu, liste seulement ce qui a été vu.`;
+
+export const GEMINI_PROMPT_DEX = `Tu regardes des captures d'écran du Pokédex de mon application Pokémon HOME (Pokédex national, grille avec les numéros).
+
+Pour CHAQUE numéro visible, dis s'il est enregistré : une icône en couleur = enregistré ; une silhouette grise ou une case vide = non enregistré.
+
+Réponds UNIQUEMENT par un bloc CSV (séparateur virgule) avec ces colonnes :
+N° Dex,Pokémon,Statut
+
+Règles :
+- « N° Dex » = le numéro affiché (4 chiffres).
+- « Pokémon » = le nom français si tu le connais avec certitude, sinon vide.
+- « Statut » = Enregistré ou Non.
+- Ne saute aucun numéro visible et n'invente pas ceux qui ne sont pas à l'écran.`;

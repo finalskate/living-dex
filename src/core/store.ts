@@ -17,7 +17,7 @@ const MAX_SNAPSHOTS = 14;
 /* Base dédiée : sur GitHub Pages, toutes les applis d'un même compte
  * (ex. « Cran ») partagent l'origine <compte>.github.io, donc la même base
  * IndexedDB par défaut. Une base à nous évite tout mélange. */
-const DB = createStore('living-dex', 'data');
+export const DB = createStore('living-dex', 'data');
 
 export interface Snapshot { day: string; at: string; data: SaveData }
 

@@ -12,9 +12,9 @@ import { dayTour, findRoute, type RouteResult } from '../games/lgpe/route';
 import { RouteBox, TourPanel, TripOverlay, linkD } from './Trip';
 import { rankedZones } from './Session';
 import * as D from '../games/lgpe/data';
-import { SOURCES, ZONE_BY_ID, blockingMilestone, encounterKey, isOpen, milestoneLabel } from '../games/lgpe/engine';
+import { SOURCES, ZONE_BY_ID, alolaBase, blockingMilestone, encounterKey, isOpen, milestoneLabel } from '../games/lgpe/engine';
 import { nameOf } from '../home/forms';
-import { isKept, isShiny, spareCount } from '../core/save';
+import { isKept, isShiny, spareCount, tradeIn } from '../core/save';
 import { useApp } from './ctx';
 import { Art, Icon, RatePill } from './bits';
 import { MODE_LABEL } from './text';
@@ -333,6 +333,8 @@ function ZonePanel({ id, route }: { id: string; route: RouteResult | null }) {
                         {need > 0 ? <span class="badge badge-now">à attraper ×{need}</span>
                           : isKept(save, key) ? <span class="badge badge-own">gardé ✓{spare > 0 ? ` +${spare}` : ''}</span> : null}
                         {so && catchable(src.mode) && <CatchBtn k={key} />}
+                        {so && src.mode === 'echange' && <button type="button" class="btn btn-yellow btn-sm" title={`Tu donnes un ${nameOf(alolaBase(key))}, tu reçois ${nameOf(key)}`}
+                          onClick={() => act(d => tradeIn(d, alolaBase(key), key))}><Icon name="trade" size={14} /> Échangé</button>}
                       </span>
                       {!so && <span class="lock"><Icon name="lock" size={13} /> {milestoneLabel(blockingMilestone(src, plan.done)!)}</span>}
                     </td>

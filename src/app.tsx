@@ -24,10 +24,12 @@ import { Journal } from './ui/Journal';
 import { MicButton, VoiceProvider } from './voice/VoiceUI';
 import { HomeBar, HomeBoxes, HomeDetail, HomeDex, HomeLegend, HomeSummaryView, TransfersView, useHome } from './ui/Home';
 import { SearchPalette, useSearchShortcut } from './ui/Search';
+import { HomeImport } from './ui/HomeImport';
+import { Events } from './ui/Events';
 
 const DEFAULT_UI: UiPrefs = {
   game: 'lgpe', tab: 'session', dexFilter: 'all', dexGroup: 'all', q: '', mon: null, mapZone: null, mapLocked: true, journalGame: 'all',
-  homeFilter: 'all', homeGen: 'all', homeQuick: false
+  homeFilter: 'all', homeGen: 'all', homeQuick: false, homeDex: 'national', eventsFilter: 'useful'
 };
 const LGPE_KEYS = new Set(ALL_KEYS);
 /** Un onglet propre à un jeu fait basculer sur ce jeu. */
@@ -55,7 +57,7 @@ const UNDO_MS = 7000;
 
 export function App({ initial }: { initial: SaveData }) {
   const [save, setSave] = useState(initial);
-  const [ui, setUiState] = useState<UiPrefs>(() => fixGame({ ...loadPref('ui', DEFAULT_UI), q: '', homeQuick: false }));
+  const [ui, setUiState] = useState<UiPrefs>(() => fixGame({ ...DEFAULT_UI, ...loadPref('ui', DEFAULT_UI), q: '', homeQuick: false }));
   /** Recherche globale : null = fermée, sinon le texte de départ. */
   const [searchQ, setSearchQ] = useState<string | null>(null);
   const openSearch = useCallback((q = '') => setSearchQ(q), []);
@@ -288,11 +290,13 @@ function Screen({ tab }: { tab: Tab }) {
     case 'transfers': return <TransfersView />;
     case 'hdex': return <HomeDex />;
     case 'hboxes': return <HomeBoxes />;
+    case 'himport': return <HomeImport />;
+    case 'events': return <><PlusTabs /><Events /></>;
   }
 }
 
 /** Sur téléphone, « Plus » regroupe le Journal, Pokémon GO et les Réglages. */
-const PLUS_TABS: [Tab, string][] = [['journal', 'Journal'], ['go', 'GO & échanges'], ['settings', 'Réglages']];
+const PLUS_TABS: [Tab, string][] = [['journal', 'Journal'], ['events', 'Événements'], ['go', 'GO & échanges'], ['settings', 'Réglages']];
 const isPlus = (t: Tab) => PLUS_TABS.some(([x]) => x === t);
 function PlusTabs() {
   const { ui, setUi, desktop } = useApp();
@@ -377,7 +381,8 @@ function MobileShell() {
   const titles: Record<Tab, [string, string]> = {
     session: ['Tu es ici', zone?.name || ''], map: ['Kanto', 'Carte'], dex: ['Pokédex Let’s Go', `${plan.stats.owned} / ${plan.stats.total}`],
     boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: ['Parc GO', 'Pokémon GO'], settings: ['Progression', 'Réglages'],
-    home: ['', ''], transfers: ['', ''], hdex: ['', ''], hboxes: ['', '']
+    events: ['Jeux, HOME et GO', 'Événements'],
+    home: ['', ''], transfers: ['', ''], hdex: ['', ''], hboxes: ['', ''], himport: ['', '']
   };
   const [eyebrow, title] = titles[ui.tab];
   return (

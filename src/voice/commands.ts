@@ -11,10 +11,11 @@
  * ========================================================================== */
 
 import { nameOf, type FormKey } from '../home/forms';
-import { ALL_KEYS, ZONE_BY_ID } from '../games/lgpe/engine';
+import { ALL_KEYS, ZONE_BY_ID, alolaBase } from '../games/lgpe/engine';
+import { TRADE_SOURCES } from '../games/lgpe/trades';
 import * as D from '../games/lgpe/data';
-import { catchOne, markShiny } from '../core/save';
-import { BALLS, BALL_BY_ID, type BallId } from '../core/balls';
+import { catchOne, markShiny, tradeIn } from '../core/save';
+import { BALL_BY_ID, ballsFor, type BallId } from '../core/balls';
 import { CHANNELS, UPCOMING } from '../core/games';
 import { NAV, NAV_BY_TAB, viewOf, type Tab } from '../core/nav';
 import type { AppApi } from '../ui/ctx';
@@ -52,7 +53,9 @@ const MON_CANDS: Candidate<FormKey>[] = ALL_KEYS.map(k => {
   if (k === '32') names.push('nidoran m', 'nidoran garcon');
   return { value: k, names };
 });
-const BALL_CANDS: Candidate<BallId>[] = BALLS.map(b => ({ value: b.id, names: [b.name, ...b.aliases.filter(a => /ball|honneur/.test(a))] })); // « ball » exigé : « Mister » ≠ « Master »
+/** Formes reçues par échange interne (Taupiqueur d'Alola…). */
+const TRADE_CANDS: Candidate<FormKey>[] = MON_CANDS.filter(c => TRADE_SOURCES.some(t => t.get === c.value));
+const BALL_CANDS: Candidate<BallId>[] = ballsFor('lgpe').map(b => ({ value: b.id, names: [b.name, ...b.aliases.filter(a => /ball|honneur/.test(a))] })); // « ball » exigé : « Mister » ≠ « Master »
 const ZONE_CANDS: Candidate<string>[] = D.ZONES.map(z => ({ value: z.id, names: [z.name, digits(norm(z.name))] }));
 /** Écrans : lus dans le registre commun (core/nav.ts). */
 const TAB_CANDS: Candidate<Tab>[] = NAV.map(n => ({ value: n.tab, names: n.words }));
@@ -167,6 +170,26 @@ export const COMMANDS: VoiceCommand[] = [
       c.api.act(d => { d.games.lgpe.zone = z.id; }, `Tu es ici : ${z.name}`);
       const n = c.api.plan.zoneNeeds[z.id]?.open.length || 0;
       return `${z.name}. ${n ? `${n} capture${n > 1 ? 's' : ''} utile${n > 1 ? 's' : ''} ici.` : 'Rien d’utile ici.'}`;
+    }
+  },
+  {
+    id: 'trade', title: 'Noter un échange interne (forme d’Alola)', examples: ['échange Taupiqueur contre Taupiqueur d’Alola', 'j’ai échangé un Racaillou'],
+    match: t => {
+      const m = t.match(/^(?:j ai echange|echange|echanger|j ai fait l echange)(?: d)?(?: un| une| mon| ma)?\s+(.+?)(?:\s+(?:contre|pour)(?: un| une)?\s+(.+))?$/);
+      if (!m) return null;
+      // On vise la forme d'Alola reçue : « contre X d'Alola », sinon « échange Taupiqueur » → Taupiqueur d'Alola.
+      const got = m[2] ? findBest(m[2], TRADE_CANDS, 0.74) : null;
+      if (got) return got;
+      const give = findBest(m[1], MON_CANDS, 0.78);
+      const t2 = give && TRADE_SOURCES.find(x => x.get === give.value || alolaBase(x.get) === give.value);
+      return t2 ? { value: t2.get } : null;
+    },
+    run: (m, c) => {
+      const get = m.value as FormKey;
+      const give = alolaBase(get);
+      let msg = '';
+      c.api.act(d => (msg = tradeIn(d, give, get)));
+      return msg.replace(/ ✓/g, '') + '.';
     }
   },
   {

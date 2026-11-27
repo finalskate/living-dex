@@ -9,11 +9,13 @@ import { nameOf, type FormKey } from '../home/forms';
 import * as D from '../games/lgpe/data';
 import { ZONE_BY_ID, isOpen, milestoneLabel, MILESTONE_INDEX } from '../games/lgpe/engine';
 import { catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, type SaveData } from '../core/save';
+import { townTrades, type TownTrade } from '../games/lgpe/trades';
+import { zoneTips, type Tip } from '../games/lgpe/tips';
 import { BallSelect } from './Journal';
 import { findRoute } from '../games/lgpe/route';
 import { useApp } from './ctx';
 import { Art, Icon, RatePill, Ring, Bar, BoxIcon, typeVars, Empty } from './bits';
-import { isRareMode, whyText, stepText } from './text';
+import { isRareMode, whyText, stepText, whereText } from './text';
 import type { Plan } from '../games/lgpe/types';
 
 /** Zones accessibles classées par intérêt. */
@@ -57,7 +59,9 @@ export function Session() {
     return { ...t, why };
   });
   const gifts = zn.gifts.filter(x => x.src && isOpen(x.src, plan.done));
-  const trades = zn.trades.filter(x => isOpen(x.src, plan.done));
+  const town = townTrades(zone.id, plan, save).filter(t => t.open);
+  const trades = town.filter(t => t.need > 0);
+  const tips = zoneTips(zone.id, plan, save, town);
   const fixed = zn.fixed.filter(x => isOpen(x.src, plan.done));
   const evolveNow = plan.evolveNow;
   const usefulCount = targets.reduce((n, t) => n + t.count, 0) + gifts.length + trades.length + fixed.length;
@@ -103,10 +107,7 @@ export function Session() {
               <ActionRow key={'g' + x.key} k={x.key} icon="gift" title={`${nameOf(x.key)} en cadeau`} text={x.src!.note}
                 label="Reçu" onDo={() => act(d => { d.games.lgpe.gifts[x.src!.giftId!] = true; catchOne(d, x.key, { kind: 'gift' }); }, `${nameOf(x.key)} reçu ✓`)} />
             ))}
-            {trades.map(t => (
-              <ActionRow key={'t' + t.key} k={t.key} icon="trade" title={`Échange : ${nameOf(t.key)}`} text={`Donne un ${nameOf(t.give)} au Centre Pokémon`}
-                label="Échangé" onDo={() => act(d => { tradeIn(d, t.give, t.key); }, `${nameOf(t.key)} reçu ✓`)} />
-            ))}
+            {trades.map(t => <TradeRow t={t} />)}
             {!targets.length && !fixed.length && !gifts.length && !trades.length && (
               <BestZones ranked={ranked} current={zone.id} reason={zoneOpen ? 'Tout ce qui est utile ici est déjà fait.' : `Cette zone n’est pas encore accessible (${milestoneLabel(zone.req)}).`} />
             )}
@@ -168,6 +169,7 @@ export function Session() {
               </ul>
             </div>
           )}
+          {tips.length > 0 && <TipsPanel tips={tips} />}
           <Prepare />
         </div>
       </section>
@@ -254,6 +256,44 @@ function Target(p: { k: FormKey; count: number; rate: number | null; mode: any; 
         <Icon name="plus" size={22} stroke={3} /><span class="btn-catch-label">+1 capturé</span>
       </button>
     </div>
+  );
+}
+
+/** Échange interne : ce que tu donnes, ce que tu reçois, combien il en faut et pour quoi. */
+export function TradeRow({ t, compact }: { t: TownTrade; compact?: boolean }) {
+  const { act, plan } = useApp();
+  const forOthers = t.for.filter(k => k !== t.get);
+  const why = [t.for.includes(t.get) ? 'à garder' : '', ...forOthers.map(k => `pour ${nameOf(k)}`)].filter(Boolean).join(' + ');
+  const giveText = t.giveSpare > 0 ? `tu en as ${t.giveSpare} en réserve`
+    : t.giveKept ? '⚠ pas de réserve : l’échange prendra ton gardé (à recapturer ensuite)'
+    : `⚠ il te faut d’abord un ${nameOf(t.give)} : ${whereText(t.give, plan)}`;
+  return (
+    <div class={'target target-action trade-row' + (compact ? ' compact' : '')} style={typeVars(t.get)}>
+      <span class="target-sprite trade-sprites"><Art k={t.give} size={compact ? 36 : 44} alt="" /><Icon name="trade" size={16} /><Art k={t.get} size={compact ? 36 : 44} alt="" /></span>
+      <div class="target-body">
+        <div class="target-name"><span class="name">{nameOf(t.give)} → {nameOf(t.get)}</span>{t.need > 1 && <span class="count">×{t.need}</span>}</div>
+        <span class="why wrap">{t.need ? `${why} · ` : 'Répétable : '}Centre Pokémon · donne un {nameOf(t.give)} ({giveText})</span>
+      </div>
+      <button type="button" class="btn btn-yellow" onClick={() => act(d => tradeIn(d, t.give, t.get))}>Échangé</button>
+    </div>
+  );
+}
+
+/** Astuces de la zone : échanges répétables, cadeaux déjà pris, conseils de chasse. */
+function TipsPanel({ tips }: { tips: Tip[] }) {
+  return (
+    <details class="panel tips" open>
+      <summary><span class="eyebrow">Astuces ici</span><span class="note">{tips.length}</span></summary>
+      <ul class="plain-list tips-list">
+        {tips.map(t => (
+          <li class="tip">
+            <Icon name={t.icon} size={16} />
+            <span>{t.text}</span>
+            {t.trade && <TradeRow t={t.trade} compact />}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
