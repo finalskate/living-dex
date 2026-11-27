@@ -45,7 +45,7 @@ export interface EventsFile {
  * Adresse en ligne du fichier, mis à jour chaque jour par GitHub (vide tant
  * que ce n'est pas publié). Lue d'abord ; sinon le fichier servi avec l'appli.
  */
-export const EVENTS_REMOTE = '';
+export const EVENTS_REMOTE = 'https://raw.githubusercontent.com/finalskate/living-dex/master/public/events.json';
 const CACHE_KEY = 'events-cache';
 
 export async function loadEvents(): Promise<{ file: EventsFile | null; from: 'network' | 'cache' | 'none' }> {

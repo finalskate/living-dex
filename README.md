@@ -3,6 +3,10 @@
 Appli (PWA, hors ligne, installable sur téléphone) pour compléter les Pokédex de
 Pokémon HOME, jeu par jeu. Premier jeu : **Let's Go Évoli**.
 
+## En ligne
+
+https://finalskate.github.io/living-dex/ (téléphone : ouvrir dans Chrome puis « Ajouter à l'écran d'accueil »). Republiée automatiquement à chaque envoi sur `master` (`.github/workflows/pages.yml`) ; les événements sont mis à jour chaque jour par `events.yml` → faire `git pull --rebase` avant d'envoyer. Les données restent propres à chaque appareil (Export / Import JSON pour les passer de l'un à l'autre).
+
 ## Lancer
 
 **Sans terminal** : raccourci « Living Dex » sur le Bureau (ou double-clic sur
