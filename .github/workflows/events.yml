@@ -1,5 +1,5 @@
 # Met à jour public/events.json chaque jour (codes, distributions, événements GO).
-# Actif seulement une fois le dépôt publié sur GitHub ; l'appli lit alors ce
+# Dépôt publié (finalskate/living-dex) : l'appli lit ce
 # fichier en ligne (EVENTS_REMOTE dans src/core/events.ts), même sur téléphone.
 name: Événements
 on:
