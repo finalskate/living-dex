@@ -459,3 +459,62 @@ details > summary { cursor: pointer; margin-top: 8px; }
   .sheet-backdrop { align-items: center; }
   .sheet { border-radius: 24px; max-height: 80vh; }
 }
+
+/* ===== Chips sélectionnables ============================================== */
+.chip-on { background: var(--navy); color: #fff; }
+.is-desktop .chip-on { background: var(--yellow); color: #1d2b53; }
+.chip-static { min-height: 28px; padding: 2px 10px; font-size: 12px; }
+.game-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5); }
+
+/* ===== Barre de chasse (combo, Parfum, Charme, Ball) ====================== */
+.huntbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 6px 0 12px; padding: 8px 12px; border-radius: 14px; background: var(--chip-bg); }
+.hunt-combo, .hunt-opts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hunt-combo .eyebrow { margin-right: 2px; }
+.stepper-sm { gap: 4px; }
+.stepper-sm button { width: 30px; height: 30px; }
+.odds { font-weight: 800; font-size: 13px; color: var(--ink-2); }
+.odds-max { color: var(--green-dark); }
+.ball-select { flex: 0 0 auto; }
+.ball-select select { min-height: 34px; width: auto; padding: 2px 30px 2px 12px; font-size: 13px; }
+.hunt-opts .chip { min-height: 34px; }
+
+/* ===== Zone vide : meilleures zones ======================================= */
+.best-zones { display: flex; flex-direction: column; gap: 8px; }
+.best-zone { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 16px; background: var(--row-bg); border: 1px solid var(--row-border); box-shadow: var(--row-shadow); }
+.best-rank { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-title); font-weight: 700; background: var(--yellow); color: #1d2b53; }
+.best-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.best-body .note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.best-mons { display: flex; }
+@media (max-width: 520px) { .best-mons { display: none; } }
+
+/* ===== Journal (frise) ===================================================== */
+.journal { display: flex; flex-direction: column; gap: 14px; max-width: 980px; width: 100%; margin: 0 auto; }
+.journal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.journal-head .h1 { margin: 0; }
+.add-forgotten .add-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.add-forgotten input[type=date], .tl-detail input[type=date], .field-inline input {
+  min-height: 38px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--ink); font: inherit; font-weight: 700;
+}
+.field-inline { flex: 1 1 200px; display: flex; }
+.field-inline input { width: 100%; }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 22px; position: relative; display: flex; flex-direction: column; gap: 12px; }
+.timeline::before { content: ''; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--line); }
+.tl-day { position: relative; }
+.tl-dot { position: absolute; left: -21px; top: 20px; width: 15px; height: 15px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px var(--page-bg); }
+.tl-card { padding: 12px 14px; }
+.tl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 6px; }
+.tl-title::first-letter { text-transform: uppercase; }
+.tl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tl-row + .tl-row { border-top: 1px solid var(--line); }
+.tl-line { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.tl-icon { width: 40px; height: 30px; flex: none; display: grid; place-items: center; background: none; border: 0; padding: 0; color: var(--ink-2); }
+.tl-text { flex: 1; min-width: 0; font-weight: 700; }
+.tl-time { color: var(--ink-3); font-size: 12px; font-weight: 700; }
+.tl-more { width: 32px; height: 32px; }
+.tl-more[aria-expanded=true] svg { transform: rotate(180deg); }
+.kind-milestone .tl-text { color: var(--eyebrow); }
+.kind-shiny .tl-text { color: var(--green-dark); }
+.tl-detail { list-style: none; margin: 0 0 8px 50px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tl-detail li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tl-gap { text-align: center; margin-left: -22px; }
+.tl-gap span { display: inline-block; padding: 2px 12px; border-radius: 999px; background: var(--chip-bg); color: var(--ink-3); font-size: 12px; font-weight: 800; }

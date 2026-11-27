@@ -8,7 +8,8 @@ import { useMemo, useState } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
 import * as D from '../games/lgpe/data';
 import { ZONE_BY_ID, isOpen, milestoneLabel, MILESTONE_INDEX } from '../games/lgpe/engine';
-import { catchOne, evolveSpareTo, shinyCount, tradeIn, type SaveData } from '../core/save';
+import { catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, type SaveData } from '../core/save';
+import { BallSelect } from './Journal';
 import { useApp } from './ctx';
 import { Art, Icon, RatePill, Ring, Bar, BoxIcon, typeVars, Empty } from './bits';
 import { isRareMode, whyText, stepText } from './text';
@@ -88,6 +89,7 @@ export function Session() {
           </div>
 
           {zone.info && <p class="note">{zone.info}</p>}
+          <HuntBar />
 
           <div class="targets">
             {targets.map(t => <Target key={t.key} k={t.key} count={t.count} rate={t.rate} mode={t.mode} why={t.why} only={!!t.only}
@@ -98,14 +100,14 @@ export function Session() {
             ))}
             {gifts.map(x => (
               <ActionRow key={'g' + x.key} k={x.key} icon="gift" title={`${nameOf(x.key)} en cadeau`} text={x.src!.note}
-                label="Reçu" onDo={() => act(d => { d.games.lgpe.gifts[x.src!.giftId!] = true; catchOne(d, x.key); }, `${nameOf(x.key)} reçu ✓`)} />
+                label="Reçu" onDo={() => act(d => { d.games.lgpe.gifts[x.src!.giftId!] = true; catchOne(d, x.key, { kind: 'gift' }); }, `${nameOf(x.key)} reçu ✓`)} />
             ))}
             {trades.map(t => (
               <ActionRow key={'t' + t.key} k={t.key} icon="trade" title={`Échange : ${nameOf(t.key)}`} text={`Donne un ${nameOf(t.give)} au Centre Pokémon`}
                 label="Échangé" onDo={() => act(d => { tradeIn(d, t.give, t.key); }, `${nameOf(t.key)} reçu ✓`)} />
             ))}
             {!targets.length && !fixed.length && !gifts.length && !trades.length && (
-              <Empty>{zoneOpen ? 'Tout ce qui est utile ici est déjà fait. Change de zone : ' + (alt ? alt.z.name + ' est rentable.' : 'avance dans l’histoire !') : 'Cette zone n’est pas encore accessible.'}</Empty>
+              <BestZones ranked={ranked} current={zone.id} reason={zoneOpen ? 'Tout ce qui est utile ici est déjà fait.' : `Cette zone n’est pas encore accessible (${milestoneLabel(zone.req)}).`} />
             )}
           </div>
 
@@ -115,7 +117,7 @@ export function Session() {
               <div class="chips">
                 {caught.map(c => (
                   <button type="button" class="chip chip-done" title="Annuler cette capture"
-                    onClick={() => { act(d => { d.specimens = d.specimens.filter(x => x.id !== c.id); }, `Capture de ${nameOf(c.key)} annulée`); setCaught(cs => cs.filter(x => x.id !== c.id)); }}>
+                    onClick={() => { act(d => { undoSpecimen(d, c.id); }, `Capture de ${nameOf(c.key)} annulée`); setCaught(cs => cs.filter(x => x.id !== c.id)); }}>
                     <Icon name="check" size={14} stroke={3} /> {nameOf(c.key)} <Icon name="undo" size={14} />
                   </button>
                 ))}
@@ -175,6 +177,62 @@ export function Session() {
   );
 }
 
+/**
+ * Barre de chasse, discrète : combo en cours (même espèce à la suite) et
+ * chances de shiny, Parfum / Charme Chroma, Ball « en main » pour les +1.
+ * Rien ne dépend de l'heure : tu peux noter tes captures après coup.
+ */
+function HuntBar() {
+  const { save, act } = useApp();
+  const g = save.games.lgpe;
+  const c = g.combo;
+  const n = c?.n || 0;
+  const odds = shinyOdds(n, g.lure, g.charm);
+  const setN = (v: number) => act(d => { const x = d.games.lgpe; x.combo = v > 0 && x.combo ? { ...x.combo, n: v } : null; });
+  return (
+    <div class="huntbar" aria-label="Combo et Ball">
+      <span class="hunt-combo" title="Combo de captures : même espèce à la suite. Ajuste-le si tu as raté ou fui une capture.">
+        <span class="eyebrow">Combo</span>
+        {c ? <b>{nameOf(c.form)} ×{n}</b> : <span class="note">aucun</span>}
+        {c && <span class="stepper stepper-sm">
+          <button type="button" onClick={() => setN(n - 1)} aria-label="Combo −1"><Icon name="minus" size={14} /></button>
+          <button type="button" onClick={() => setN(n + 1)} aria-label="Combo +1"><Icon name="plus" size={14} /></button>
+          <button type="button" onClick={() => setN(0)} aria-label="Combo cassé (remise à zéro)" title="Combo cassé"><Icon name="undo" size={14} /></button>
+        </span>}
+        <span class={'odds' + (n >= 31 ? ' odds-max' : '')} title="Chances qu’une apparition soit chromatique">✨ 1/{odds}</span>
+      </span>
+      <span class="hunt-opts">
+        <button type="button" class={'chip' + (g.lure ? ' chip-on' : '')} aria-pressed={g.lure} onClick={() => act(d => { d.games.lgpe.lure = !g.lure; })}>Parfum</button>
+        <button type="button" class={'chip' + (g.charm ? ' chip-on' : '')} aria-pressed={g.charm} onClick={() => act(d => { d.games.lgpe.charm = !g.charm; })}>Charme Chroma</button>
+        <BallSelect value={g.ball} label="Ball utilisée pour les prochains +1" onChange={b => act(d => { d.games.lgpe.ball = b; })} />
+      </span>
+    </div>
+  );
+}
+
+/** Zone vide (ou fermée) : les 3 zones les plus rentables, prêtes à choisir. */
+function BestZones({ ranked, current, reason }: { ranked: ReturnType<typeof rankedZones>; current: string; reason: string }) {
+  const { act } = useApp();
+  const best = ranked.filter(r => r.z.id !== current).slice(0, 3);
+  if (!best.length) return <Empty>{reason} Rien d’autre d’accessible pour l’instant : avance dans l’histoire !</Empty>;
+  return (
+    <div class="best-zones">
+      <p class="note">{reason} Les meilleures zones maintenant :</p>
+      {best.map((r, i) => (
+        <div class="best-zone">
+          <span class="best-rank">{i + 1}</span>
+          <div class="best-body">
+            <span class="h3">{r.z.name}</span>
+            <span class="note">{r.useful} capture{r.useful > 1 ? 's' : ''} utile{r.useful > 1 ? 's' : ''} · {r.n.open.slice(0, 4).map(x => x.name).join(', ')}</span>
+          </div>
+          <span class="best-mons">{r.n.open.slice(0, 3).map(x => <Art k={x.key} size={40} alt="" />)}</span>
+          <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { d.games.lgpe.zone = r.z.id; }, `Tu es ici : ${r.z.name}`)}>J’y vais</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Target(p: { k: FormKey; count: number; rate: number | null; mode: any; why: string; only: boolean; onCatch: () => void; onOpen: () => void }) {
   return (
     <div class="target" style={typeVars(p.k)}>
@@ -228,7 +286,7 @@ function NextMilestone({ next, onDone }: { next: NonNullable<ReturnType<typeof n
               J’y vais
             </button>
           )}
-          <button type="button" class="btn btn-yellow btn-sm" onClick={() => { act(d => { d.games.lgpe.milestones[next.m.id] = true; }, `Jalon validé : ${next.m.label}`); onDone(next.m.id); }}>
+          <button type="button" class="btn btn-yellow btn-sm" onClick={() => { act(d => { setMilestone(d, next.m.id, true, next.m.label); }, `Jalon validé : ${next.m.label}`); onDone(next.m.id); }}>
             <Icon name="check" size={16} stroke={3} /> C’est fait
           </button>
         </div>

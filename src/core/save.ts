@@ -4,6 +4,9 @@
  * On suit chaque SPÉCIMEN : sa forme, où il est (boîte d'un jeu ou HOME) et
  * s'il est « gardé » (compte pour le living dex) ou en réserve (pour évoluer
  * ou échanger). Tout le reste (gardés, réserves, écarts HOME) est dérivé.
+ * Chaque mutation écrit aussi une ligne dans le JOURNAL (multi-jeux) : c'est
+ * lui qui nourrit la frise. Annuler restaure la sauvegarde entière, journal
+ * compris : rien à défaire à la main.
  * Les fonctions ici sont pures : elles reçoivent une sauvegarde et la
  * modifient en place (l'appelant travaille sur une copie).
  * ========================================================================== */
@@ -11,8 +14,10 @@
 import type { FormKey } from '../home/forms';
 import type { Method } from '../games/lgpe/types';
 import { IMPORTED_FROM_XLSX } from '../games/lgpe/data';
+import type { Channel, GameId } from './games';
+import type { BallId } from './balls';
 
-export type GameId = 'lgpe';
+export type { GameId } from './games';
 export type Loc = GameId | 'home';
 
 export interface Specimen {
@@ -21,7 +26,30 @@ export interface Specimen {
   loc: Loc;
   kept: boolean;      // true = compte pour le living dex ; false = réserve
   shiny?: boolean;    // chromatique ✨
+  at?: string;        // date de capture / d'obtention (ISO)
+  ball?: BallId;      // Ball de capture (suit le Pokémon dans HOME)
+  /** Plus tard : IV, si on le garde pour HOME. */
+  ivs?: Partial<Record<'pv' | 'att' | 'def' | 'ats' | 'dfs' | 'vit', number>>;
 }
+
+export type LogKind = 'catch' | 'gift' | 'trade' | 'go' | 'evolve' | 'shiny' | 'milestone' | 'home';
+
+/** Une ligne du journal. `game` = canal (jeu, HOME, GO) : filtre de la frise. */
+export interface LogEntry {
+  id: string;
+  at: string;          // ISO
+  game: Channel;
+  kind: LogKind;
+  form?: FormKey;
+  from?: FormKey;      // évolution / échange : forme de départ
+  spec?: string;       // spécimen concerné (pour annuler une capture depuis le journal)
+  kept?: boolean;      // la capture a rempli une case du Pokédex
+  n?: number;          // transferts HOME : nombre de Pokémon
+  text?: string;       // jalon : libellé
+}
+
+/** Combo de captures Let's Go (même espèce à la suite → chances de shiny). */
+export interface Combo { form: FormKey; n: number }
 
 export interface LgpeProgress {
   milestones: Record<string, boolean>;
@@ -31,6 +59,10 @@ export interface LgpeProgress {
   showAlola: boolean;
   zone: string;       // « Tu es ici »
   importNotice: boolean;
+  combo: Combo | null;
+  lure: boolean;      // Parfum actif
+  charm: boolean;     // Charme Chroma obtenu
+  ball: BallId | null; // Ball « en main » appliquée aux prochains +1
 }
 
 export interface SaveData {
@@ -39,11 +71,17 @@ export interface SaveData {
   /** Formes déjà enregistrées dans le Pokédex de HOME (même si reparties). */
   homeSeen: Record<FormKey, boolean>;
   games: { lgpe: LgpeProgress };
+  log: LogEntry[];
   meta: { updatedAt: string; lastExportAt?: string };
 }
 
 let seq = 0;
 export const newId = () => Date.now().toString(36) + (seq++).toString(36) + Math.random().toString(36).slice(2, 6);
+
+const LGPE_DEFAULT: LgpeProgress = {
+  milestones: {}, gifts: {}, choices: {}, method: {}, showAlola: true, zone: 'bourg-palette', importNotice: false,
+  combo: null, lure: false, charm: false, ball: null
+};
 
 /**
  * État initial : ce qui était coché dans le tableur (sauf Évoli partenaire,
@@ -56,11 +94,13 @@ export function defaultSave(): SaveData {
     homeSeen: {},
     games: {
       lgpe: {
+        ...LGPE_DEFAULT,
         milestones: { roche: true, cascade: true, billet: true, tranchage: true, foudre: true, lumiere: true },
         gifts: { 'carmin:59': true }, // Arcanin coché dans le tableur → cadeau déjà reçu
-        choices: {}, method: {}, showAlola: true, zone: 'grotte-sombre', importNotice: true
+        zone: 'grotte-sombre', importNotice: true
       }
     },
+    log: [],
     meta: { updatedAt: new Date().toISOString() }
   };
 }
@@ -83,18 +123,43 @@ export function spareMap(s: SaveData, loc: Loc = 'lgpe'): Record<FormKey, number
   return o;
 }
 
+/* ----- Journal -------------------------------------------------------------- */
+
+export function logEvent(s: SaveData, e: Omit<LogEntry, 'id' | 'at'> & { at?: string }): LogEntry {
+  const entry: LogEntry = { id: newId(), at: e.at || new Date().toISOString(), ...e } as LogEntry;
+  s.log.push(entry);
+  return entry;
+}
+
 /* ----- Mutations ------------------------------------------------------------ */
 
-function add(s: SaveData, form: FormKey, kept: boolean, loc: Loc = 'lgpe'): Specimen {
-  const sp = { id: newId(), form, loc, kept };
+function add(s: SaveData, form: FormKey, kept: boolean, loc: Loc = 'lgpe', at?: string): Specimen {
+  const sp: Specimen = { id: newId(), form, loc, kept, at: at || new Date().toISOString() };
   s.specimens.push(sp);
   return sp;
 }
 const remove = (s: SaveData, id: string) => { s.specimens = s.specimens.filter(x => x.id !== id); };
 
+export interface CatchOpts {
+  /** catch = capture sauvage (compte pour le combo) ; gift/go = reçu. */
+  kind?: 'catch' | 'gift' | 'go';
+  at?: string;        // capture oubliée : date choisie
+  ball?: BallId | null;
+  shiny?: boolean;
+}
+
 /** Une capture : gardée si la forme manque, sinon en réserve. */
-export function catchOne(s: SaveData, form: FormKey): Specimen {
-  return add(s, form, !isKept(s, form));
+export function catchOne(s: SaveData, form: FormKey, o: CatchOpts = {}): Specimen {
+  const kind = o.kind || 'catch';
+  const g = s.games.lgpe;
+  const sp = add(s, form, !isKept(s, form), 'lgpe', o.at);
+  const ball = o.ball === undefined ? (kind === 'catch' ? g.ball : null) : o.ball;
+  if (ball) sp.ball = ball;
+  logEvent(s, { at: sp.at, game: kind === 'go' ? 'go' : 'lgpe', kind, form, spec: sp.id, kept: sp.kept });
+  // Combo : seulement les captures sauvages notées « maintenant ».
+  if (kind === 'catch' && !o.at) g.combo = g.combo?.form === form ? { form, n: g.combo.n + 1 } : { form, n: 1 };
+  if (o.shiny) markShiny(s, sp.id);
+  return sp;
 }
 
 /** Coche / décoche « gardé ». Décocher retire le spécimen gardé. */
@@ -128,6 +193,7 @@ export function evolve(s: SaveData, from: FormKey, to: FormKey, fromSpare: boole
   const toKept = isKept(s, to);
   sp.form = to;
   sp.kept = !toKept;
+  logEvent(s, { game: 'lgpe', kind: 'evolve', form: to, from, spec: sp.id, kept: sp.kept });
 }
 
 /**
@@ -140,25 +206,35 @@ export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey) {
   const toKept = isKept(s, target);
   sp.form = target;
   sp.kept = !toKept;
+  logEvent(s, { game: 'lgpe', kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept });
 }
 
 /** Échange interne (forme d'Alola) : on donne `give`, on reçoit `get`. */
 export function tradeIn(s: SaveData, give: FormKey, get: FormKey) {
   const sp = s.specimens.find(x => x.form === give && !x.kept && x.loc === 'lgpe') || keptOf(s, give);
   if (sp) remove(s, sp.id);
-  catchOne(s, get);
+  const got = add(s, get, !isKept(s, get));
+  logEvent(s, { game: 'lgpe', kind: 'trade', form: get, from: give, spec: got.id, kept: got.kept });
 }
 
 /** Envoie les spécimens gardés de ces formes dans HOME (Let's Go ↔ HOME est réversible). */
 export function sendToHome(s: SaveData, forms: FormKey[]) {
   const set = new Set(forms);
+  let n = 0;
   s.specimens.forEach(x => {
-    if (x.kept && x.loc === 'lgpe' && set.has(x.form)) { x.loc = 'home'; s.homeSeen[x.form] = true; }
+    if (x.kept && x.loc === 'lgpe' && set.has(x.form)) { x.loc = 'home'; s.homeSeen[x.form] = true; n++; }
   });
+  if (n) logEvent(s, { game: 'home', kind: 'home', n, form: n === 1 ? forms[0] : undefined });
 }
 export function bringBack(s: SaveData, form: FormKey) {
   const k = s.specimens.find(x => x.form === form && x.kept && x.loc === 'home');
   if (k) k.loc = 'lgpe';
+}
+
+export function setMilestone(s: SaveData, id: string, on: boolean, label: string) {
+  s.games.lgpe.milestones[id] = on;
+  if (on) logEvent(s, { game: 'lgpe', kind: 'milestone', text: label });
+  else s.log = s.log.filter(e => !(e.kind === 'milestone' && e.text === label));
 }
 
 /**
@@ -170,7 +246,11 @@ export function markShiny(s: SaveData, id: string, on = true): string {
   const sp = s.specimens.find(x => x.id === id);
   if (!sp) return '';
   sp.shiny = on;
+  // Le journal reflète l'état : une seule ligne « shiny » par spécimen.
+  s.log = s.log.filter(e => !(e.kind === 'shiny' && e.spec === id));
   if (!on) return 'Plus chromatique';
+  const catchEntry = s.log.find(e => e.spec === id && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'go'));
+  logEvent(s, { at: catchEntry?.at, game: catchEntry?.game || 'lgpe', kind: 'shiny', form: sp.form, spec: id });
   if (sp.kept) return '✨ Chromatique gardé !';
   const k = keptOf(s, sp.form);
   if (k?.shiny) return '✨ Chromatique en réserve (tu en gardes déjà un)';
@@ -181,7 +261,43 @@ export function markShiny(s: SaveData, id: string, on = true): string {
 export const isShiny = (s: SaveData, form: FormKey) => !!keptOf(s, form)?.shiny;
 export const shinyCount = (s: SaveData) => s.specimens.filter(x => x.kept && x.shiny).length;
 
-export function undoSpecimen(s: SaveData, id: string) { remove(s, id); }
+/** Annule une capture : retire le spécimen et ses lignes de journal. Si c'était
+ *  le gardé et qu'une réserve existe, la réserve reprend sa place. */
+export function undoSpecimen(s: SaveData, id: string) {
+  const sp = s.specimens.find(x => x.id === id);
+  remove(s, id);
+  s.log = s.log.filter(e => e.spec !== id);
+  if (sp?.kept && !isKept(s, sp.form)) {
+    const spare = s.specimens.find(x => x.form === sp.form && !x.kept && x.loc === sp.loc);
+    if (spare) spare.kept = true;
+  }
+}
+
+/** Change la date d'une ligne du journal (et de la capture associée). */
+export function redate(s: SaveData, entryId: string, at: string) {
+  const e = s.log.find(x => x.id === entryId);
+  if (!e) return;
+  e.at = at;
+  if (e.spec && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'go')) {
+    const sp = s.specimens.find(x => x.id === e.spec);
+    if (sp) sp.at = at;
+    s.log.forEach(x => { if (x.kind === 'shiny' && x.spec === e.spec) x.at = at; });
+  }
+}
+
+export function setBall(s: SaveData, specId: string, ball: BallId | null) {
+  const sp = s.specimens.find(x => x.id === specId);
+  if (!sp) return;
+  if (ball) sp.ball = ball; else delete sp.ball;
+}
+
+/* ----- Combo et chances de shiny (Let's Go) ---------------------------------- */
+
+/** Nombre de tirages : 1 + Parfum (1) + Charme Chroma (2) + bonus de combo. */
+export function shinyOdds(combo: number, lure: boolean, charm: boolean): number {
+  const bonus = combo >= 31 ? 11 : combo >= 21 ? 7 : combo >= 11 ? 3 : 0;
+  return Math.round(4096 / (1 + (lure ? 1 : 0) + (charm ? 2 : 0) + bonus));
+}
 
 /* ----- Import / migration --------------------------------------------------- */
 
@@ -192,6 +308,7 @@ export function fromV1(v1: any): SaveData {
   s.specimens = [];
   Object.entries(v1.owned || {}).forEach(([k, v]) => { if (v) add(s, conv(k), true); });
   Object.entries(v1.spare || {}).forEach(([k, n]) => { for (let i = 0; i < Number(n); i++) add(s, conv(k), false); });
+  s.specimens.forEach(x => { delete x.at; }); // date inconnue
   const g = s.games.lgpe;
   g.milestones = { ...(v1.milestones || {}) };
   g.gifts = Object.fromEntries(Object.entries(v1.gifts || {}).map(([id, v]) => [id.replace(/:a(\d+)$/, ':$1-alola'), !!v]));
@@ -216,7 +333,8 @@ export function migrate(s: SaveData): SaveData {
   return {
     ...d, ...s,
     homeSeen: s.homeSeen || {},
-    games: { lgpe: { ...d.games.lgpe, ...(s.games?.lgpe || {}) } },
+    games: { lgpe: { ...LGPE_DEFAULT, ...(s.games?.lgpe || d.games.lgpe) } },
+    log: Array.isArray(s.log) ? s.log : [],
     meta: { ...d.meta, ...(s.meta || {}) }
   };
 }

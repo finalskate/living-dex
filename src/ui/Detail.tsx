@@ -8,7 +8,9 @@ import * as D from '../games/lgpe/data';
 import {
   SOURCES, METHOD_LABELS, blockingMilestone, evolvesTo, familyOf, howText, isOpen, milestoneLabel
 } from '../games/lgpe/engine';
-import { bringBack, changeSpare, evolve, isKept, keptOf, markShiny, sendToHome, spareCount, toggleKept } from '../core/save';
+import { bringBack, changeSpare, evolve, isKept, keptOf, markShiny, sendToHome, setBall, spareCount, toggleKept } from '../core/save';
+import { BALL_BY_ID } from '../core/balls';
+import { BallSelect } from './Journal';
 import { useApp } from './ctx';
 import { Art, BallMark, Icon, RatePill, Sparkles, TypeChips, typeVars } from './bits';
 import { boxPlace, cardStatus, MODE_LABEL, planSteps, type CardStatus } from './text';
@@ -90,6 +92,13 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
               onClick={() => act(d => `${nameOf(k)} — ${markShiny(d, kept.id, !kept.shiny)}`)}>
               <Icon name="sparkle" size={16} /> {kept.shiny ? 'Shiny' : 'Pas shiny'}
             </button>
+          </div>
+        )}
+
+        {kept && (
+          <div class="spare-row">
+            <span><b>Ball</b> <span class="note">{kept.ball ? 'notée à la capture' : 'pas encore notée'}{kept.at ? ` · obtenu le ${new Date(kept.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</span></span>
+            <BallSelect value={kept.ball ?? null} onChange={b => act(d => { setBall(d, kept.id, b); }, b ? `${nameOf(k)} : ${BALL_BY_ID[b].name}` : 'Ball retirée')} />
           </div>
         )}
 

@@ -17,8 +17,9 @@ import { MapView } from './ui/MapView';
 import { Boxes } from './ui/Boxes';
 import { GoView } from './ui/GoView';
 import { Settings } from './ui/Settings';
+import { Journal } from './ui/Journal';
 
-const DEFAULT_UI: UiPrefs = { tab: 'session', dexFilter: 'all', dexGroup: 'all', q: '', mon: null, mapZone: null, mapLocked: true };
+const DEFAULT_UI: UiPrefs = { tab: 'session', dexFilter: 'all', dexGroup: 'all', q: '', mon: null, mapZone: null, mapLocked: true, journalGame: 'all' };
 const DESKTOP_MQ = '(min-width: 960px)';
 
 function useDesktop() {
@@ -149,19 +150,23 @@ function Screen({ tab }: { tab: Tab }) {
     case 'map': return <MapView />;
     case 'dex': return <Dex />;
     case 'boxes': return <Boxes />;
+    case 'journal': return <><PlusTabs /><Journal /></>;
     case 'go': return <><PlusTabs /><GoView /></>;
     case 'settings': return <><PlusTabs /><Settings /></>;
   }
 }
 
-/** Sur téléphone, « Plus » regroupe Pokémon GO et Réglages. */
+/** Sur téléphone, « Plus » regroupe le Journal, Pokémon GO et les Réglages. */
+const PLUS_TABS: [Tab, string][] = [['journal', 'Journal'], ['go', 'Pokémon GO'], ['settings', 'Réglages']];
+const isPlus = (t: Tab) => PLUS_TABS.some(([x]) => x === t);
 function PlusTabs() {
   const { ui, setUi, desktop } = useApp();
   if (desktop) return null;
   return (
     <div class="segmented" role="tablist">
-      <button type="button" role="tab" aria-selected={ui.tab === 'go'} class={ui.tab === 'go' ? 'on' : ''} onClick={() => setUi({ tab: 'go' })}>Pokémon GO</button>
-      <button type="button" role="tab" aria-selected={ui.tab === 'settings'} class={ui.tab === 'settings' ? 'on' : ''} onClick={() => setUi({ tab: 'settings' })}>Réglages</button>
+      {PLUS_TABS.map(([t, label]) => (
+        <button type="button" role="tab" aria-selected={ui.tab === t} class={ui.tab === t ? 'on' : ''} onClick={() => setUi({ tab: t })}>{label}</button>
+      ))}
     </div>
   );
 }
@@ -192,7 +197,7 @@ function SaveStatus() {
 }
 
 /* ----- PC ------------------------------------------------------------------- */
-const PC_TABS: [Tab, string][] = [['session', 'Aujourd’hui'], ['map', 'Carte'], ['dex', 'Pokédex'], ['boxes', 'Boîtes'], ['go', 'Pokémon GO'], ['settings', 'Réglages']];
+const PC_TABS: [Tab, string][] = [['session', 'Aujourd’hui'], ['map', 'Carte'], ['dex', 'Pokédex'], ['boxes', 'Boîtes'], ['journal', 'Journal'], ['go', 'Pokémon GO'], ['settings', 'Réglages']];
 
 function TopBar() {
   const { ui, setUi } = useApp();
@@ -233,7 +238,7 @@ function MobileShell() {
   const zone = ZONE_BY_ID[save.games.lgpe.zone];
   const titles: Record<Tab, [string, string]> = {
     session: ['Tu es ici', zone?.name || ''], map: ['Kanto', 'Carte'], dex: ['Pokédex Let’s Go', `${plan.stats.owned} / ${plan.stats.total}`],
-    boxes: ['Pokémon HOME', 'Boîtes'], go: ['Parc GO', 'Pokémon GO'], settings: ['Progression', 'Réglages']
+    boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: ['Parc GO', 'Pokémon GO'], settings: ['Progression', 'Réglages']
   };
   const [eyebrow, title] = titles[ui.tab];
   return (
@@ -262,10 +267,10 @@ function BottomNav() {
   return (
     <nav class="bottomnav" aria-label="Navigation">
       {MOBILE_TABS.map(([t, label, icon]) => {
-        const on = ui.tab === t || (t === 'go' && ui.tab === 'settings');
+        const on = ui.tab === t || (t === 'go' && isPlus(ui.tab));
         return (
           <button type="button" class={on ? 'on' : ''} aria-current={on ? 'page' : undefined}
-            onClick={() => setUi({ tab: t === 'go' && ui.tab === 'settings' ? 'settings' : t, mon: null })}>
+            onClick={() => setUi({ tab: t === 'go' && isPlus(ui.tab) ? ui.tab : t, mon: null })}>
             <Icon name={icon} size={24} stroke={on ? 2.4 : 2} />{label}
           </button>
         );

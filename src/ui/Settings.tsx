@@ -7,7 +7,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { nameOf } from '../home/forms';
 import * as D from '../games/lgpe/data';
 import { ALL_KEYS, SOURCES } from '../games/lgpe/engine';
-import { defaultSave, parseImport } from '../core/save';
+import { defaultSave, parseImport, setMilestone } from '../core/save';
 import { downloadJson, listSnapshots, type Snapshot } from '../core/store';
 import { useApp } from './ctx';
 import { Icon } from './bits';
@@ -40,7 +40,7 @@ export function Settings() {
           {D.MILESTONES.map(m => (
             <label class="check-row">
               <input type="checkbox" checked={m.id === 'depart' || plan.done.has(m.id)} disabled={m.id === 'depart'}
-                onChange={e => { const on = (e.target as HTMLInputElement).checked; act(d => { d.games.lgpe.milestones[m.id] = on; }); }} />
+                onChange={e => { const on = (e.target as HTMLInputElement).checked; act(d => { setMilestone(d, m.id, on, m.label); }); }} />
               <span><b>{m.label}</b>{m.hint && <span class="note"> — {m.hint}</span>}</span>
             </label>
           ))}

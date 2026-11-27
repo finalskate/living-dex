@@ -5,8 +5,9 @@ import { useContext } from 'preact/hooks';
 import type { SaveData } from '../core/save';
 import type { Plan } from '../games/lgpe/types';
 import type { FormKey } from '../home/forms';
+import type { Channel } from '../core/games';
 
-export type Tab = 'session' | 'map' | 'dex' | 'boxes' | 'go' | 'settings';
+export type Tab = 'session' | 'map' | 'dex' | 'boxes' | 'journal' | 'go' | 'settings';
 export type DexFilter = 'all' | 'todo' | 'now' | 'go' | 'own' | 'shiny';
 
 export interface UiPrefs {
@@ -17,6 +18,7 @@ export interface UiPrefs {
   mon: FormKey | null;     // fiche ouverte
   mapZone: string | null;  // zone affichée sur la carte
   mapLocked: boolean;      // montrer les zones pas encore accessibles
+  journalGame: Channel | 'all'; // filtre du journal (un jeu ou tous)
 }
 
 export interface AppApi {
