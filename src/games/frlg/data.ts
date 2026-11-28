@@ -18,7 +18,8 @@
  *   - HOME (4.1.0, octobre 2026) : transfert sans retour ; Celebi offert
  *     quand les 150 de Kanto (sans Mew) sont au Pokédex du jeu (synchronisé,
  *     les deux versions comptent).
- *   Ce qui n'a pu être recoupé est signalé « à vérifier » dans la note.
+ *   - Pierres, objets d'évolution, Insolourdo, Tanoby, Togepi, Agualcanal :
+ *     Poképédia, recoupé avec une recherche Gemini (28/11/2026).
  *
  * Conventions : comme Let's Go (games/lgpe/data.ts). Clés = n° national.
  * ========================================================================== */
@@ -33,16 +34,18 @@ const AREAS = gen.areas as unknown as Record<string, [number, string, number, nu
 /* --------------------------------------------------------------------------
  * 1. Pokédex : les 151 de Kanto, puis ce que le jeu offre en plus pour le
  *    Pokédex national de HOME (Johto des Îles Sevii, bébés à faire éclore,
- *    légendaires des tickets). Mew : aucune source (et inutile pour Celebi).
- *    Pas encore suivis (objets à confirmer dans RFVF) : Tarpaud, Roigada,
- *    Steelix, Cizayox, Hyporoi, Porygon2, Joliflor, Héliatronc ; Mentali et
- *    Noctali sont impossibles (pas d'horloge).
+ *    légendaires des tickets, évolutions par échange + objet, Joliflor).
+ *    Impossibles dans RFVF, donc absents : Mew (aucune distribution sur
+ *    Switch, inutile pour Celebi), Mentali et Noctali (pas d'horloge),
+ *    Héliatronc (pas de Tournegrin). Sur Switch, aucun jeu de 3e génération
+ *    à relier, et HOME ne renvoie rien dans RFVF.
  * ------------------------------------------------------------------------ */
 const KANTO: FormKey[] = Array.from({ length: 151 }, (_, i) => String(i + 1));
 const NATIONAL: FormKey[] = [
   161, 162, 165, 166, 167, 168, 169, 172, 173, 174, 175, 176, 177, 178, 183, 184, 187, 188, 189, 193, 194, 195,
   198, 200, 201, 202, 206, 211, 214, 215, 218, 219, 220, 221, 223, 224, 225, 226, 227, 231, 232, 236, 237, 238,
-  239, 240, 242, 243, 244, 245, 246, 247, 248, 249, 250, 386
+  239, 240, 242, 243, 244, 245, 246, 247, 248, 249, 250, 386,
+  182, 186, 199, 208, 212, 230, 233
 ].map(String);
 
 /* --------------------------------------------------------------------------
@@ -98,7 +101,15 @@ const EVOLUTIONS: Record<FormKey, Evolution> = {
   "195":{from:"194",how:{lvl:20}}, "219":{from:"218",how:{lvl:38}}, "221":{from:"220",how:{lvl:33}},
   "224":{from:"223",how:{lvl:25}}, "232":{from:"231",how:{lvl:25}},
   "237":{from:"236",how:{lvl:20,note:"Attaque = Défense"}}, "242":{from:"113",how:{friend:true}},
-  "247":{from:"246",how:{lvl:30}}, "248":{from:"247",how:{lvl:55}}
+  "247":{from:"246",how:{lvl:30}}, "248":{from:"247",how:{lvl:55}},
+  // Pokédex National exigé. Objets : un exemplaire fixe + la Tour Dresseurs (Île 7, répétable).
+  "182":{from:"44",how:{item:"Pierre Soleil"}},
+  "186":{from:"61",how:{trade:true,item:"Roche Royale",note:"Canyon Sesor (Île 7, Éclate-Roc + Force) ou Tour Dresseurs"}},
+  "199":{from:"79",how:{trade:true,item:"Roche Royale",note:"Canyon Sesor (Île 7, Éclate-Roc + Force) ou Tour Dresseurs"}},
+  "208":{from:"95",how:{trade:true,item:"Peau Métal",note:"Mémorial (Île 5), Tour Dresseurs, ou tenue par un Magnéti sauvage (5 %)"}},
+  "212":{from:"123",how:{trade:true,item:"Peau Métal",note:"Mémorial (Île 5), Tour Dresseurs, ou tenue par un Magnéti sauvage (5 %)"}},
+  "230":{from:"117",how:{trade:true,item:"Écaille Draco",note:"Agualcanal (Île 6, Surf), Tour Dresseurs, ou tenue par un Hypotrempe (5 %)"}},
+  "233":{from:"137",how:{trade:true,item:"Améliorator",note:"Entrepôt Rocket (Pré Île 5) ou Tour Dresseurs"}}
 };
 
 /* --------------------------------------------------------------------------
@@ -261,18 +272,18 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"plage-tresor", name:"Plage Trésor", kind:"route", req:"volcan", lp:"b", x:250, y:380, map:"sevii", areas:["treasure-beach-area"] },
   { id:"mont-braise", name:"Mont Braise", kind:"grotte", req:"volcan", lp:"r", x:330, y:105, map:"sevii",
     areas:["mt-ember-area","mt-ember-cave","mt-ember-inside","mt-ember-1f-cave-behind-team-rocket","mt-ember-summit"],
-    extra: () => [["Sulfura","fixe",null,"Sommet, niv. 50 (Éclate-Roc et Force pour y monter)",["eclate","force"]]] },
+    extra: () => [["Sulfura","fixe",null,"Sommet, niv. 50 (Éclate-Roc et Force pour y monter)",["eclate","force"]]],
+    info:"2 Pierres Feu sur le flanc extérieur." },
   { id:"chemin-rubis", name:"Mont Braise · Chemin du Rubis", kind:"grotte", req:"ligue", lp:"l", x:250, y:60, map:"sevii",
     areas:["mt-ember-b1f","mt-ember-b2f","mt-ember-b3f"], info:"Après le Pokédex National ; Force exigée. Le Rubis est au fond." },
   { id:"ile-2", name:"Île 2", kind:"ville", req:"volcan", lp:"b", x:120, y:330, map:"sevii", areas:[] },
-  { id:"cap-falaise", name:"Cap Falaise", kind:"route", req:"volcan", lp:"r", x:95, y:235, map:"sevii", areas:["cape-brink-area"],
-    info:"Pierre Lune cachée au nord (à vérifier)." },
+  { id:"cap-falaise", name:"Cap Falaise", kind:"route", req:"volcan", lp:"r", x:95, y:235, map:"sevii", areas:["cape-brink-area"] },
   { id:"ile-3", name:"Île 3", kind:"ville", req:"volcan", lp:"b", x:500, y:290, map:"sevii", areas:[] },
   { id:"pont-du-lien", name:"Pont du Lien", kind:"route", req:"volcan", lp:"t", x:580, y:225, map:"sevii", areas:["bond-bridge-area"] },
   { id:"bois-baies", name:"Bois Baies", kind:"grotte", req:"volcan", lp:"r", x:660, y:160, map:"sevii", areas:["berry-forest-area"],
     extra: () => [["Hypnomade","fixe",null,"Celui qui a enlevé Lostelle, niv. 30"]] },
-  { id:"port-ile-3", name:"Port Île 3", kind:"route", req:"rubis", lp:"b", x:440, y:350, map:"sevii", areas:["three-isle-port-area"],
-    info:"Insolourdo (100 %) : accès à vérifier (chemin derrière le port)." },
+  { id:"port-ile-3", name:"Port Île 3", kind:"route", req:"ligue", lp:"b", x:440, y:350, map:"sevii", areas:["three-isle-port-area"],
+    info:"Insolourdo (100 %) : hautes herbes de la partie est, de l'autre côté du Chemin Île 3. Le chercheur d'or finit de creuser ce tunnel quand tu as le Pokédex National (après la Ligue, 60 espèces attrapées). Aucune CS." },
   { id:"ile-4", name:"Île 4", kind:"ville", req:"rubis", lp:"b", x:790, y:330, map:"sevii", areas:["four-island-area"],
     info:"Pension : dépose deux Pokémon compatibles (ou un avec Métamorph) → œufs." },
   { id:"grotte-de-glace", name:"Grotte de Glace", kind:"grotte", req:"rubis", lp:"r", x:870, y:255, map:"sevii",
@@ -281,7 +292,7 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"pre-ile-5", name:"Pré Île 5", kind:"route", req:"rubis", lp:"r", x:790, y:510, map:"sevii", areas:["five-isle-meadow-area"] },
   { id:"memorial", name:"Mémorial", kind:"route", req:"rubis", lp:"r", x:770, y:650, map:"sevii", areas:["memorial-pillar-area"] },
   { id:"labyrinthe-o", name:"Labyrinthe d'O", kind:"mer", req:"rubis", lp:"t", x:610, y:500, map:"sevii", areas:["water-labyrinth-area"],
-    extra: () => [["Togepi","cadeau",null,"Œuf offert par l'éleveur de la maison (condition à vérifier : un Pokémon très attaché à toi)"]] },
+    extra: () => [["Togepi","cadeau",null,"Œuf offert par le vieil homme de la maison, sur l'îlot tout à l'ouest du labyrinthe : le Pokémon en tête de ton équipe doit avoir un bonheur au maximum"]] },
   { id:"camp-vacances", name:"Camp de Vacances", kind:"mer", req:"rubis", lp:"r", x:565, y:432, map:"sevii", areas:["resort-gorgeous-area"] },
   { id:"grotte-perdue", name:"Grotte Perdue", kind:"grotte", req:"rubis", lp:"t", x:492, y:408, map:"sevii",
     areas:["lost-cave-room-1","lost-cave-room-2","lost-cave-room-3","lost-cave-room-4","lost-cave-room-5","lost-cave-room-6","lost-cave-room-7","lost-cave-room-8","lost-cave-room-9","lost-cave-room-10","lost-cave-item-rooms"] },
@@ -291,16 +302,17 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"grotte-metamo", name:"Grotte Métamo", kind:"grotte", req:"rubis", lp:"b", x:115, y:530, map:"sevii", areas:["kanto-altering-cave-a"],
     info:"Seulement des Nosferapti (les autres Pokémon venaient d'événements GBA)." },
   { id:"ile-lointain", name:"Île du Lointain", kind:"mer", req:"rubis", lp:"b", x:140, y:640, map:"sevii", areas:["outcast-island-area"] },
-  { id:"chemin-eau", name:"Chemin d'Eau", kind:"route", req:"rubis", lp:"r", x:360, y:640, map:"sevii", areas:["water-path-area"], info:"Nom français à vérifier." },
+  { id:"chemin-eau", name:"Agualcanal", kind:"route", req:"rubis", lp:"r", x:360, y:640, map:"sevii", areas:["water-path-area"],
+    info:"Écaille Draco sur le banc de terre tout au sud-est (Surf)." },
   { id:"vallee-ruine", name:"Vallée Ruine", kind:"route", req:"rubis", lp:"r", x:330, y:730, map:"sevii", areas:["ruin-valley-area"],
-    info:"Trou Percé : le Saphir (énigme en braille)." },
+    info:"Trou Percé : le Saphir (énigme en braille). Pierre Soleil (la seule du jeu) dans le recoin sud-est (Force)." },
   { id:"ile-7", name:"Île 7", kind:"ville", req:"rubis", lp:"t", x:520, y:660, map:"sevii", areas:[] },
   { id:"tour-dresseurs", name:"Tour Dresseurs", kind:"mer", req:"rubis", lp:"l", x:450, y:600, map:"sevii", areas:["trainer-tower-area"] },
   { id:"entree-canyon", name:"Entrée Canyon", kind:"route", req:"rubis", lp:"r", x:580, y:720, map:"sevii", areas:["canyon-entrance-area"] },
   { id:"canyon-sesor", name:"Canyon Sesor", kind:"grotte", req:"rubis", lp:"r", x:620, y:790, map:"sevii", areas:["sevault-canyon-area"] },
   { id:"ruines-tanoby", name:"Ruines Tanoby", kind:"mer", req:"rubis", lp:"b", x:500, y:800, map:"sevii",
     areas:["tanoby-ruins-area","monean-chamber-area","liptoo-chamber-area","weepth-chamber-area","dilford-chamber-area","scufib-chamber-area","rixy-chamber-area","viapos-chamber-area"],
-    info:"Zarbi dans les 7 Chambres Tanoby, une fois l'énigme de la Clé Tanoby résolue (à vérifier : Force)." },
+    info:"Zarbi dans les 7 Chambres Tanoby, une fois l'énigme de la Clé Tanoby résolue : grotte du Canyon Sesor, pousse les rochers à leur place avec Force." },
   { id:"roc-nombri", name:"Roc Nombri", kind:"grotte", req:"ligue", lp:"l", x:900, y:95, map:"sevii", areas:[],
     extra: () => [["Lugia","fixe",null,"Ticketmystik (reçu après le Panthéon), niv. 70"],["Ho-Oh","fixe",null,"Ticketmystik (reçu après le Panthéon), niv. 70"]],
     info:"Flèche des Mers depuis Carmin sur Mer ou une Île." },
@@ -383,20 +395,30 @@ const ZONE_ACCESS_TEXT: Record<string, Record<string, string>> = {
  * 6. Cas particuliers, pierres.
  * ------------------------------------------------------------------------ */
 const SPECIAL: Record<FormKey, string> = {
-  "151": "Mew : aucune source dans Rouge Feu / Vert Feuille. Il n'est pas nécessaire pour Celebi (les 150 autres suffisent).",
+  "151": "Mew : aucune source dans Rouge Feu / Vert Feuille sur Switch (ni distribution, ni Cadeau Mystère). Il n'est pas nécessaire pour Celebi (les 150 autres suffisent). Les vidéos « tous les Zarbi débloquent Mew » sont un poisson d'avril.",
   "243": "Raikou erre dans Kanto (après le Saphir) seulement si ton starter était Carapuce ; sinon, avec un ami ou ton autre sauvegarde.",
   "244": "Entei erre dans Kanto (après le Saphir) seulement si ton starter était Bulbizarre ; sinon, avec un ami ou ton autre sauvegarde.",
   "245": "Suicune erre dans Kanto (après le Saphir) seulement si ton starter était Salamèche ; sinon, avec un ami ou ton autre sauvegarde."
 };
-/* Grand Magasin de Céladopole (4e) : Pierres Feu, Foudre, Eau, Plante. Prix
- * de la 3e génération (2 100 ₽) — à vérifier. Pierre Lune : pas en vente. */
+/* Grand Magasin de Céladopole (3e étage) : Pierres Feu, Foudre, Eau, Plante à
+ * 2 100 ₽ (Poképédia). Pierres Lune et Soleil : pas en vente. Chaque pierre
+ * ramassée est unique (pas de réapparition comme dans Let's Go). */
 const STONES: Record<string, Stone> = {
-  "Pierre Feu":    { price:2100, req:"grotte", free:"à vérifier", spots:[] },
-  "Pierre Foudre": { price:2100, req:"grotte", free:"à vérifier", spots:[] },
-  "Pierre Eau":    { price:2100, req:"grotte", free:"à vérifier", spots:[] },
-  "Pierre Plante": { price:2100, req:"grotte", free:"à vérifier", spots:[] },
-  "Pierre Lune":   { price:null, req:"roche", free:"Mont Sélénite (au sol et cachées), Cap Falaise (Île 2, cachée, à vérifier) ; Mélofée sauvages en portent parfois",
-    spots:[{ zone:"mont-selenite", note:"au sol et cachées" }, { zone:"cap-falaise", note:"cachée au nord (à vérifier)" }] }
+  "Pierre Feu":    { price:2100, req:"grotte", free:"2 au Mont Braise (Île 1)",
+    spots:[{ zone:"mont-braise", note:"2 sur le flanc extérieur : une au nord-est contre la montagne (Éclate-Roc + Force), une cachée sur un rocher à l'ouest" }] },
+  "Pierre Foudre": { price:2100, req:"grotte", free:"2 à la Centrale (Surf)",
+    spots:[{ zone:"centrale", note:"2 : une au sol dans la salle la plus au nord-est, une cachée devant la machine près d'Électhor" }] },
+  "Pierre Eau":    { price:2100, req:"grotte", free:"1 aux Îles Écume (Surf)",
+    spots:[{ zone:"iles-ecume", note:"1 (l'étage n'est pas précisé par les guides)" }] },
+  "Pierre Plante": { price:2100, req:"grotte", free:"1 au Parc Safari",
+    spots:[{ zone:"parc-safari", note:"1 (la zone n'est pas précisée par les guides)" }] },
+  "Pierre Lune":   { price:null, req:"roche", free:"Mont Sélénite (2), Repaire Rocket (Céladopole), Manoir Pokémon (Cramois'Île), Île 2 (père de Lostelle) ; Mélofée sauvages en portent parfois (5 %)",
+    spots:[{ zone:"mont-selenite", note:"2, dont une cachée dans un rocher" },
+           { zone:"celadopole", note:"1 au Repaire Rocket (sous le Casino), 2e sous-sol" },
+           { zone:"manoir", note:"1 cachée à l'entrée, dans les roches derrière les piliers à gauche" },
+           { zone:"ile-2", note:"1 offerte par le chef de la Salle de Jeux, une fois Lostelle retrouvée (Bois Baies)" }] },
+  "Pierre Soleil": { price:null, req:"rubis", free:"une seule, à la Vallée Ruine (Île 6)",
+    spots:[{ zone:"vallee-ruine", note:"la seule du jeu, dans le recoin sud-est (Force)" }] }
 };
 
 /* --------------------------------------------------------------------------
@@ -472,7 +494,7 @@ export function frlgData(version: FrlgVersion): GameData {
     SPECIES_KEYS: KANTO, EXTRA_KEYS: NATIONAL, mainLabel: 'Kanto',
     extra: { label: 'Pokédex National (Sevii, bébés, légendaires)', short: 'National', hint: 'Ce que le jeu offre en plus pour le Pokédex national de HOME' },
     EVOLUTIONS, MILESTONES, ZONES, LINKS, ACCESS_TEXT, ZONE_ACCESS_TEXT, AWAY_REASON, SPECIAL, STONES,
-    shop: { zone: 'celadopole', text: 'Grand Magasin de Céladopole (4e)' },
+    shop: { zone: 'celadopole', text: 'Grand Magasin de Céladopole (3e étage)' },
     MODE_REQ: { eau: ['surf'], canne: ['canne'], 'super-canne': ['cannes'], 'mega-canne': ['cannes'], 'eclate-roc': ['eclate'] },
     flyMilestone: 'vol', surfMilestone: 'surf',
     away: {

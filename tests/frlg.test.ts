@@ -86,3 +86,36 @@ describe('Rouge Feu / Vert Feuille', () => {
     expect(r.steps.map(s => s.to)).toEqual(['route-1', 'jadielle', 'route-2', 'foret-de-jade', 'argenta']);
   });
 });
+
+describe('Rouge Feu / Vert Feuille : réponses vérifiées (28/11/2026)', () => {
+  it('exclusivités de Kanto conformes à Poképédia', () => {
+    const rf = [23, 24, 43, 44, 45, 54, 55, 58, 59, 90, 91, 123, 125];
+    const vf = [27, 28, 37, 38, 69, 70, 71, 79, 80, 120, 121, 126, 127];
+    // Introuvable (capture, achat) dans l'autre version ; Rafflesia, Flagadoss… n'y sont qu'en évoluant.
+    const none = (v: string, n: number) => kitFor('frlg', v).E.catchSources(String(n)).length;
+    for (const n of rf) expect(none('vert-feuille', n), String(n)).toBe(0);
+    for (const n of vf) expect(none('rouge-feu', n), String(n)).toBe(0);
+    for (const n of rf) expect(none('rouge-feu', n) + Number(!!kitFor('frlg', 'rouge-feu').D.EVOLUTIONS[String(n)]), String(n)).toBeGreaterThan(0);
+  });
+  it('Joliflor : Ortide + Pierre Soleil (Vallée Ruine)', () => {
+    const K = kitFor('frlg', 'rouge-feu');
+    const p = K.E.computePlan(base({ milestones: ALL(K) }));
+    const row = p.rows.find(r => r.key === '182')!;
+    expect(row.plan!.items).toContain('Pierre Soleil');
+    expect(K.D.STONES['Pierre Soleil'].spots[0].zone).toBe('vallee-ruine');
+  });
+  it('évolutions par échange avec objet : suivies avec un ami', () => {
+    const K = kitFor('frlg', 'rouge-feu');
+    const p = K.E.computePlan(base({ milestones: ALL(K) }));
+    for (const k of ['186', '208', '212', '230', '233']) {
+      const row = p.rows.find(r => r.key === k)!;
+      expect(row, k).toBeTruthy();
+      expect(row.plan!.steps.some(s => s.type === 'evolution' && s.how.trade && !!s.how.item), k).toBe(true);
+    }
+  });
+  it('plus aucun « à vérifier » dans les données', () => {
+    const K = kitFor('frlg', 'rouge-feu');
+    const txt = JSON.stringify([K.D.ZONES, K.D.STONES, K.D.SPECIAL]);
+    expect(txt).not.toMatch(/à vérifier/);
+  });
+});

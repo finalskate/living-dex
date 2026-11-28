@@ -126,7 +126,7 @@ export function Settings() {
           <h2 class="h2">Bon à savoir pour HOME</h2>
           {!lgpe ? <ul class="plain-list">
             <li><b>Sans retour</b> : un Pokémon envoyé de {G.D.title} dans HOME ne revient jamais dans le jeu. Garde dans la partie ce qui sert encore (parents pour les œufs, échanges, évolutions).</li>
-            <li><b>Celebi</b> : offert dans HOME (appli mobile) quand les 150 de Kanto, sans Mew, sont au Pokédex du jeu. Le Pokédex se synchronise en reliant le jeu à HOME : pas besoin de tout transférer, et les deux versions comptent.</li>
+            <li><b>Celebi</b> : offert dans HOME (appli mobile) quand les 150 de Kanto, sans Mew, sont au Pokédex du jeu. HOME lit le Pokédex du jeu quand tu relies le jeu à HOME (un transfert, même d'un seul Pokémon) : pas besoin de tout transférer, et les deux versions comptent.</li>
             <li>Échanges : en local sans fil seulement (deux consoles côte à côte), au 1er étage d’un Centre Pokémon. Pas d’échange en ligne.</li>
             <li>Ticketmystik et Ticketaurora arrivent après le Panthéon : Lugia, Ho-Oh (Roc Nombri) et Deoxys (Île Aurore).</li>
           </ul> : <ul class="plain-list">
