@@ -14,7 +14,7 @@ import { FORMS, TYPE_LABEL, nameOf, numLabel, typesOf, type FormKey } from '../h
 import {
   HOME_STATE_LABEL, NATIONAL_KEYS, genOf, homeStates, homeSummary, nationalBoxes, type HomeState, type HomeSummary
 } from '../core/home';
-import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptOf, markShiny, sendToHome } from '../core/save';
+import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptAny, markShiny, sendToHome } from '../core/save';
 import { DEX_BY_ID, GAME_DEXES, REGION_DEXES, dexKeys, speciesState, type DexProgress } from '../core/dexes';
 import { G } from '../games/current';
 import { slotById } from '../core/save';
@@ -116,6 +116,11 @@ export function HomeSummaryView() {
         </section>
 
         <section class="home-col" aria-label="Pokédex de HOME par jeu">
+          <h2 class="h2">Living dex de chaque jeu dans HOME</h2>
+          <div class="panel home-games">
+            {sum.perGame.map(p => <LivingRow p={p} />)}
+            <p class="note">Une case par Pokémon du jeu, remplie par un Pokémon <b>transféré depuis ce jeu</b> (un Bulbizarre de Let’s Go ne compte pas pour Rouge Feu). Vert = dans HOME, jaune = gardé dans le jeu, à transférer.</p>
+          </div>
           <h2 class="h2">Pokédex de HOME par jeu</h2>
           <div class="panel home-games">
             {sum.dexes.filter(d => d.dex.kind === 'game').map(d => <DexRow d={d} />)}
@@ -145,6 +150,23 @@ function DexRow({ d }: { d: DexProgress }) {
         <i class="hb-seen" style={{ width: pc(d.registered - d.inHome) }} />
       </span>
       {(parts || d.transfer > 0) && <span class="note">{parts}{parts && d.transfer > 0 ? ' · ' : ''}{d.transfer > 0 ? `${d.transfer} à transférer` : ''}</span>}
+    </button>
+  );
+}
+
+/** Living dex d’un jeu dans HOME : vert = transféré depuis ce jeu, jaune = gardé dans le jeu. */
+function LivingRow({ p }: { p: HomeSummary['perGame'][number] }) {
+  const { setGame } = useApp();
+  const pc = (n: number) => `${(100 * n / Math.max(1, p.total)).toFixed(2)}%`;
+  return (
+    <button type="button" class="hg-row" onClick={() => setGame(p.game as GameView, 'bilan')}
+      aria-label={`Living dex ${p.name} dans HOME : ${p.inHome} sur ${p.total}`}>
+      <span class="hg-line"><span>{p.name}{p.inHome === p.total && ' ✓'}</span><span>{p.inHome} / {p.total}</span></span>
+      <span class="home-bar" aria-hidden="true">
+        <i class="hb-home" style={{ width: pc(p.inHome) }} />
+        <i class="hb-seen" style={{ width: pc(p.waiting) }} />
+      </span>
+      {p.waiting > 0 && <span class="note">{p.waiting} gardé{p.waiting > 1 ? 's' : ''} dans le jeu, à transférer</span>}
     </button>
   );
 }
@@ -376,7 +398,7 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
   const { save, plan, act, setGame, openMon } = useApp();
   const { st } = useHome();
   const s = st[k];
-  const kept = keptOf(save, k);
+  const kept = keptAny(save, k);
   const row = LGPE.has(k) ? plan.rows.find(r => r.key === k) : undefined;
   const name = nameOf(k);
   const gen = genOf(k);

@@ -24,21 +24,32 @@ describe('Rouge Feu / Vert Feuille', () => {
     expect(kitFor('frlg', 'vert-feuille').D.AWAY_REASON['23']).toBe('Exclusif Rouge Feu');
     expect(kitFor('frlg', 'rouge-feu').E.catchSources('23').length).toBeGreaterThan(0);
   });
-  it('Pokédex du jeu : une seule lignée de starter suffit (évolutions enregistrées au passage)', () => {
+  it('starter pas encore choisi : les trois sont proposés, aucun n’est imposé', () => {
+    const K = kitFor('frlg', 'rouge-feu');
+    const p = K.E.computePlan(base());
+    const row = (k: string) => p.rows.find(r => r.key === k)!;
+    for (const k of ['1', '4', '7']) {
+      expect(row(k).plan!.via, k).toBe('cadeau');
+      expect(row(k).note, k).toMatch(/Au choix/);
+    }
+    expect(p.askChoice.map(c => c.group)).toEqual(['starter']);
+    expect(p.giftTodo.filter(g => g.src?.group === 'starter').map(g => g.key).sort()).toEqual(['1', '4', '7']);
+  });
+  it('living dex : starter choisi, sa lignée vient d’œufs, les deux autres d’un ami', () => {
     const K = kitFor('frlg', 'rouge-feu');
     const p = K.E.computePlan(base({ milestones: ALL(K), choices: { starter: '1' } }));
     const row = (k: string) => p.rows.find(r => r.key === k)!;
-    expect(row('3').plan!.via).toBe('cadeau');
+    expect(p.askChoice).toEqual([]);
+    expect(row('1').plan!.via).toBe('cadeau');
+    expect(row('3').plan!.via).toBe('oeuf');
     expect(row('3').plan!.steps.map(s => s.to)).toEqual(['2', '3']);
-    expect(row('2').note).toMatch(/en chemin/);
-    expect(row('1').note).toMatch(/en chemin/);
-    expect(p.eggTodo['1']).toBeUndefined();
-    // Salamèche non choisi : avec un ami, et toute sa lignée suit.
-    expect(row('6').plan!.via).toBe('go');
-    expect(row('4').note).toMatch(/en chemin/);
+    // Un Salamèche reçu d'un ami suffit : le reste de sa lignée vient d'œufs.
+    expect(row('4').plan!.via).toBe('go');
+    expect(row('6').plan!.via).toBe('oeuf');
+    expect(p.eggTodo['1'].count).toBe(2);
     expect(p.rows.map(r => r.key)).toEqual(K.E.ALL_KEYS);
   });
-  it('Pokédex du jeu : déjà enregistré = fait, même après évolution', () => {
+  it('living dex : un Pokémon par case (Florizarre depuis l’Herbizarre en réserve)', () => {
     const K = kitFor('frlg', 'rouge-feu');
     const p = K.E.computePlan(base({ milestones: ALL(K), owned: { '1': true, '2': true }, spare: { '2': 1 } }));
     const ven = p.rows.find(r => r.key === '3')!;
@@ -52,16 +63,14 @@ describe('Rouge Feu / Vert Feuille', () => {
     expect(ala.method).toBe('evolution');
     expect(ala.plan!.steps.some(s => s.type === 'evolution' && s.how.trade)).toBe(true);
   });
-  it('Évoli offert une fois : Aquali le prend, les autres évolutions viennent d’œufs', () => {
+  it('Évoli offert une fois : il est gardé, ses évolutions viennent d’œufs', () => {
     const K = kitFor('frlg', 'vert-feuille');
-    const p = K.E.computePlan(base({ milestones: ALL(K) }));
+    const p = K.E.computePlan(base({ milestones: ALL(K), choices: { starter: '1' } }));
     const row = (k: string) => p.rows.find(r => r.key === k)!;
-    expect(row('134').plan!.via).toBe('cadeau');
-    expect(row('135').plan!.via).toBe('oeuf');
-    expect(row('136').plan!.via).toBe('oeuf');
-    expect(row('133').note).toMatch(/en chemin/);
+    expect(row('133').plan!.via).toBe('cadeau');
+    for (const k of ['134', '135', '136']) expect(row(k).plan!.via, k).toBe('oeuf');
   });
-  it('Pokédex du jeu : un cadeau garde sa source (Lokhlass, Magicarpe)', () => {
+  it('un cadeau garde sa source (Lokhlass, Magicarpe)', () => {
     const K = kitFor('frlg', 'rouge-feu');
     const p = K.E.computePlan(base({ milestones: { roche: true }, gifts: { starter: true } }));
     for (const k of ['131', '129']) {

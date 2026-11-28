@@ -91,7 +91,7 @@ export function planGameImport(s: SaveData, p: ParsedImport, target: GameTarget,
     diffs.push({ key: k, before: have.length, after, shinyAdd });
     if (after > have.length) added += after - have.length; else removed += have.length - after;
     if (target === 'lgpe') {
-      const kept = keptOf(s, k);
+      const kept = keptOf(s, k, 'lgpe');
       if (!kept && after > 0) newKept.push(k);
       if (kept?.loc === loc && after === 0) lostKept.push(k);
     }
@@ -137,7 +137,7 @@ export function applyGameImport(s: SaveData, plan: GamePlan): string {
     });
     // 4. Let's Go : un gardé par forme (le chromatique s'il y en a un)
     if (L === 'lgpe') {
-      const kept = keptOf(s, d.key);
+      const kept = keptOf(s, d.key, 'lgpe');
       const shiny = have.find(x => x.shiny && !x.kept);
       if (!kept && have.length) (have.find(x => x.shiny) || have[0]).kept = true;
       else if (kept && kept.loc === loc && !kept.shiny && shiny) { kept.kept = false; shiny.kept = true; }

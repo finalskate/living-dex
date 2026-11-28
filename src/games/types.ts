@@ -112,6 +112,8 @@ export interface Plan {
   specialTodo: { key: FormKey; text: string }[];
   itemsNeeded: Record<string, number>;
   zoneNeeds: Record<string, ZoneNeeds>;
+  /** Choix à faire (starter) : un seul des membres, proposé tant qu'il n'est pas fait. */
+  askChoice: { group: string; keys: FormKey[]; src: Source }[];
   stats: {
     total: number; owned: number; speciesTotal: number; speciesOwned: number;
     alolaTotal: number; alolaOwned: number; toCatch: number; toCatchNow: number; goCount: number;
@@ -174,6 +176,10 @@ export interface GameData {
    * ce qui est dans la boîte de la partie.
    */
   goal: 'living' | 'dex';
+  /** Groupes de cadeaux « un seul au choix » à DEMANDER tant que le choix
+   *  n'est pas fait (starter) : chaque membre est proposé, aucun n'est
+   *  choisi d'office. Absent : le premier besoin prend le cadeau (Let's Go). */
+  askChoice?: string[];
   /** Barre de chasse (combo, Parfum, Charme Chroma) : Let's Go seulement. */
   hunt: boolean;
 }

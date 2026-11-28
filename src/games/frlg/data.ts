@@ -487,7 +487,10 @@ export function frlgData(version: FrlgVersion): GameData {
     },
     tradePlace: z => `à ${z}`,
     maps: [{ id: 'kanto', name: 'Kanto', terrain: 'kanto' }, { id: 'sevii', name: 'Îles Sevii', terrain: 'sevii' }],
-    goal: 'dex',
+    // Living dex : un Pokémon gardé par forme, transféré DEPUIS ce jeu dans HOME
+    // (le Pokédex du jeu se remplit en chemin : Celebi suit à côté).
+    goal: 'living',
+    askChoice: ['starter'],
     hunt: false
   };
   CACHE[version] = data;

@@ -69,7 +69,7 @@ describe('import des boîtes', () => {
     expect(plan.newForms.sort()).toEqual(['1', '11', '3', '4', '6', '7']);
     applyImport(s, plan);
     expect(s.specimens).toHaveLength(7);
-    expect(keptOf(s, '1')!.shiny).toBe(true);
+    expect(keptOf(s, '1', null)!.shiny).toBe(true);
     expect(s.specimens.filter(x => x.form === '1' && !x.kept)).toHaveLength(1);
     const st = homeStates(s);
     expect([st['1'], st['2'], st['4']]).toEqual(['home', 'missing', 'home']);

@@ -479,8 +479,8 @@ function GameSwitcher() {
   }, [open]);
   return (
     <div class="switcher">
-      <button type="button" class="switcher-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        <span class="game-dot" style={{ background: cur.color }} />{cur.name}<Icon name="chevron" size={16} stroke={2.4} />
+      <button type="button" class="switcher-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)} title={cur.name}>
+        <span class="game-dot" style={{ background: cur.color }} /><span class="switcher-name">{cur.name}</span><Icon name="chevron" size={16} stroke={2.4} />
       </button>
       {open && (
         <div class="switcher-menu" role="menu" onClick={() => setOpen(false)}>

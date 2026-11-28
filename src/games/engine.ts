@@ -190,6 +190,10 @@ export function createEngine(D: GameData) {
     // Cadeaux encore disponibles. Un groupe (dojo, fossile-ms) n'offre qu'UN
     // Pokémon : celui choisi.
     const giftsReceived = state.gifts || {};
+    /** Choix à faire (starter) : groupe encore ni choisi ni reçu. */
+    const pending = new Set((D.askChoice || []).filter(g => !(state.choices || {})[g] && !giftsReceived[g]));
+    const isPending = (src?: Source | null) => !!src?.group && pending.has(src.group);
+    const choiceMembers = (group: string) => ALL_KEYS.filter(k => SOURCES[k].some(s => s.mode === 'cadeau' && s.group === group));
     function giftAvailable(key: FormKey): Source | null {
       return SOURCES[key].find(s => {
         if (s.mode !== 'cadeau' || giftsReceived[s.giftId!]) return false;
@@ -241,7 +245,7 @@ export function createEngine(D: GameData) {
 
     function autoMethod(key: FormKey): Method {
       const g = giftAvailable(key);
-      if (g && !giftConsumed[g.giftId!]) return 'cadeau';
+      if (g && (isPending(g) || !giftConsumed[g.giftId!])) return 'cadeau';
       if (hasMode(key, 'fixe')) return 'fixe';
       if (hasMode(key, 'echange')) return 'echange';
       if (preferCapture(key)) return 'capture';
@@ -286,7 +290,7 @@ export function createEngine(D: GameData) {
       if (eggOk(key) && bestRate(key) < 5) return { raw: key, via: 'oeuf', steps: [], items: [] };
       if (catchSources(key).length) return { raw: key, via: 'capture', steps: [], items: [] };
       const g = giftAvailable(key);
-      if (g && !giftConsumed[g.giftId!]) {
+      if (g && !giftConsumed[g.giftId!] && !isPending(g)) {
         if (!opts.dryRun) giftConsumed[g.giftId!] = key;
         return { raw: key, via: 'cadeau', steps: [], items: [], gift: g };
       }
@@ -336,6 +340,7 @@ export function createEngine(D: GameData) {
       const m = chosen[k] || (!dexGoal && giftAvailable(k) ? 'cadeau' : null);
       if (m === 'cadeau') {
         const g = giftAvailable(k);
+        if (isPending(g)) { chosen[k] = 'cadeau'; familyPlanned.add(rootOf(k)); return; }
         if (g && !giftConsumed[g.giftId!]) { giftConsumed[g.giftId!] = k; chosen[k] = 'cadeau'; familyPlanned.add(rootOf(k)); }
         else if (chosen[k] === 'cadeau') chosen[k] = null; // cadeau déjà pris
       }
@@ -382,7 +387,12 @@ export function createEngine(D: GameData) {
         }
       } else if (method === 'cadeau') {
         let g = SOURCES[key].find(s => s.mode === 'cadeau' && giftConsumed[s.giftId!] === key);
-        if (!g) { // Pokédex du jeu : pas de réservation préalable, on le prend maintenant
+        const ask = !g ? giftAvailable(key) : null;
+        if (isPending(ask)) {
+          g = ask!;
+          const others = choiceMembers(g.group!).filter(k2 => k2 !== key).map(nameOf);
+          row.note = `Au choix avec ${others.join(' ou ')} : un seul des ${others.length + 1}, les autres viendront d’un ami.`;
+        } else if (!g) { // Pokédex du jeu : pas de réservation préalable, on le prend maintenant
           const a = giftAvailable(key);
           if (a && !giftConsumed[a.giftId!]) { giftConsumed[a.giftId!] = key; g = a; }
         }
@@ -490,8 +500,14 @@ export function createEngine(D: GameData) {
 
     if (dexGoal) { const pos = new Map(targets.map((k, i) => [k, i])); rows.sort((a, b) => pos.get(a.key)! - pos.get(b.key)!); }
 
+    const askChoice = [...pending].map(group => {
+      const keys = choiceMembers(group);
+      const src = SOURCES[keys[0]]?.find(s => s.group === group)!;
+      return { group, keys, src };
+    }).filter(c => c.keys.length > 1);
+
     return { rows, captureList, giftTodo, tradeTodo, goTodo, eggTodo, fixedTodo, evolveNow,
-             specialTodo, itemsNeeded, zoneNeeds, stats, done };
+             specialTodo, itemsNeeded, zoneNeeds, stats, done, askChoice };
   }
 
   /* ----- 6. Helpers d'affichage partagés ----------------------------------- */

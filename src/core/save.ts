@@ -300,14 +300,29 @@ export function deleteSlot(s: SaveData, id: SlotId): boolean {
 
 /* ----- Lectures dérivées ---------------------------------------------------- */
 
-export const keptOf = (s: SaveData, form: FormKey) => s.specimens.find(x => x.form === form && x.kept);
-export const isKept = (s: SaveData, form: FormKey) => !!keptOf(s, form);
+/**
+ * Jeu d'origine d'un spécimen (celui de sa sauvegarde d'origine) : chaque jeu
+ * a son PROPRE living dex dans HOME (un Pokémon transféré depuis Let's Go,
+ * un autre depuis Rouge Feu…). null = origine inconnue (saisi dans HOME).
+ */
+export function originGame(s: SaveData, x: Specimen): GameId | null {
+  const id = x.from ?? (x.loc !== 'home' && x.loc !== 'go' ? x.loc : undefined);
+  return id ? slotById(s, id)?.game ?? null : null;
+}
+/** Le spécimen « gardé » d'une forme pour le living dex d'un jeu (par défaut
+ *  le jeu joué ; null = les gardés d'origine inconnue, saisis dans HOME). */
+export const keptOf = (s: SaveData, form: FormKey, game: GameId | null = PLAYING) =>
+  s.specimens.find(x => x.form === form && x.kept && originGame(s, x) === game);
+export const isKept = (s: SaveData, form: FormKey, game: GameId | null = PLAYING) => !!keptOf(s, form, game);
+/** Un gardé de cette forme, quel que soit son jeu (celui de HOME d'abord). */
+export const keptAny = (s: SaveData, form: FormKey) =>
+  s.specimens.find(x => x.form === form && x.kept && x.loc === 'home') || s.specimens.find(x => x.form === form && x.kept);
 export const spareCount = (s: SaveData, form: FormKey, loc: Loc = lgId(s)) =>
   s.specimens.filter(x => x.form === form && !x.kept && x.loc === loc).length;
 
-export function ownedMap(s: SaveData): Record<FormKey, boolean> {
+export function ownedMap(s: SaveData, game: GameId = PLAYING): Record<FormKey, boolean> {
   const o: Record<FormKey, boolean> = {};
-  s.specimens.forEach(x => { if (x.kept) o[x.form] = true; });
+  s.specimens.forEach(x => { if (x.kept && originGame(s, x) === game) o[x.form] = true; });
   return o;
 }
 export function spareMap(s: SaveData, loc: Loc = lgId(s)): Record<FormKey, number> {
@@ -434,7 +449,7 @@ export function sendToHome(s: SaveData, forms: FormKey[], from: SlotId = lgId(s)
   const set = new Set(forms);
   let n = 0;
   s.specimens.forEach(x => {
-    if (x.kept && x.loc === from && set.has(x.form)) { x.loc = 'home'; s.homeSeen[x.form] = true; n++; }
+    if (x.kept && x.loc === from && set.has(x.form)) { x.from ||= x.loc; x.loc = 'home'; s.homeSeen[x.form] = true; n++; }
   });
   if (n) logEvent(s, { game: 'home', kind: 'home', n, form: n === 1 ? forms[0] : undefined });
 }
@@ -451,9 +466,10 @@ export function bringBack(s: SaveData, form: FormKey) {
  * spécimen directement dans HOME, sans ligne de journal (c'est un inventaire).
  */
 export function homeAdd(s: SaveData, form: FormKey) {
-  const k = keptOf(s, form);
-  if (k?.loc === 'home') return;
-  if (k) { if (k.loc !== 'go') sendToHome(s, [form], k.loc); return; }
+  if (s.specimens.some(x => x.form === form && x.kept && x.loc === 'home')) return;
+  // Gardé dans un jeu (le jeu joué d'abord) : c'est un transfert.
+  const k = [keptOf(s, form), ...s.specimens.filter(x => x.form === form && x.kept)].find(x => x && x.loc !== 'go' && x.loc !== 'home');
+  if (k) { sendToHome(s, [form], k.loc); return; }
   s.specimens.push({ id: newId(), form, loc: 'home', kept: true });
   s.homeSeen[form] = true;
 }
@@ -471,7 +487,7 @@ export function homeSetSeen(s: SaveData, form: FormKey, on: boolean) {
  * Renvoie le nouvel état.
  */
 export function homeCycle(s: SaveData, form: FormKey): 'home' | 'seen' | 'missing' {
-  const k = keptOf(s, form);
+  const k = keptAny(s, form);
   if (!k || k.loc !== 'home') {
     if (!k && s.homeSeen[form]) { homeSetSeen(s, form, false); return 'missing'; }
     homeAdd(s, form);
@@ -502,7 +518,7 @@ export function markShiny(s: SaveData, id: string, on = true): string {
   const catchEntry = s.log.find(e => e.spec === id && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'egg' || e.kind === 'go'));
   logEvent(s, { at: catchEntry?.at, game: catchEntry?.game || 'lgpe', kind: 'shiny', form: sp.form, spec: id });
   if (sp.kept) return '✨ Chromatique gardé !';
-  const k = keptOf(s, sp.form);
+  const k = keptOf(s, sp.form, originGame(s, sp));
   if (k?.shiny) return '✨ Chromatique en réserve (tu en gardes déjà un)';
   if (k) k.kept = false;
   sp.kept = true;
@@ -589,8 +605,11 @@ export function migrate(s: SaveData): SaveData {
   slots.forEach(x => {
     games[x.id] = { ...LGPE_DEFAULT, ...(s.games?.[x.id] || (x.id === 'lgpe' ? d.games.lgpe : {})) };
   });
+  // Origine de chaque spécimen encore dans une boîte de jeu (living dex par jeu).
+  const specimens = (s.specimens || []).map(x => !x.from && x.loc !== 'home' && x.loc !== 'go' ? { ...x, from: x.loc } : x);
   return {
     ...d, ...s,
+    specimens,
     homeSeen: s.homeSeen || {},
     slots,
     active: { lgpe: slots.find(x => x.game === 'lgpe' && !x.archived)?.id || 'lgpe', ...(s.active || {}) },

@@ -8,7 +8,7 @@ import { useMemo } from 'preact/hooks';
 import { nameOf, numLabel, type FormKey } from '../home/forms';
 import { useApp, type DexFilter } from './ctx';
 import { Art, BallMark, Icon, Sparkles, TypeChips, typeVars } from './bits';
-import { lg, isShiny, inBoxMap } from '../core/save';
+import { lg, isShiny, inBoxMap, keptOf } from '../core/save';
 import { G } from '../games/current';
 import { boxPlace, cardInfo, cardStatus, matchesQuery, type CardStatus } from './text';
 import { Detail } from './Detail';
@@ -58,6 +58,14 @@ export function Dex({ embedded }: { embedded?: boolean }) {
         </div>
       </div>
 
+      <ul class="dex-legend" aria-label="Légende des cartes">
+        <li><i class="lg-sw lg-now" />Cadre jaune : faisable maintenant</li>
+        <li><i class="lg-sw lg-later" />Sans cadre : plus tard (après une étape de l’histoire)</li>
+        <li><i class="lg-sw lg-go" />Silhouette : {G.D.game === 'lgpe' ? 'par le Parc GO ou avec un ami' : 'avec un ami (autre version, échange, starter non choisi)'}</li>
+        <li><i class="lg-sw lg-own"><Icon name="check" size={10} stroke={3.4} /></i>Coche verte : gardé</li>
+        {desktop && <li><i class="lg-sw lg-sel" />Contour blanc : la carte affichée à droite</li>}
+      </ul>
+
       <div class="dex-body">
         <div class="cards">
           {list.map(({ r, s, sh }) => <Card key={r.key} row={r} status={s} shiny={sh} sel={desktop && r.key === selected} />)}
@@ -72,7 +80,7 @@ export function Dex({ embedded }: { embedded?: boolean }) {
 function Card({ row, status, sel, shiny }: { row: Row; status: CardStatus; sel: boolean; shiny: boolean }) {
   const { plan, openMon, save } = useApp();
   const k: FormKey = row.key;
-  const inHome = status === 'own' && save.specimens.some(x => x.form === k && x.kept && x.loc === 'home');
+  const inHome = status === 'own' && keptOf(save, k)?.loc === 'home';
   const info = cardInfo(row, plan, status, boxPlace(k) + (inHome ? ' · dans HOME' : ''));
   const labels: Record<CardStatus, string> = { own: G.D.goal === 'dex' ? 'au Pokédex' : 'gardé', now: 'faisable maintenant', go: G.D.game === 'lgpe' ? 'via Pokémon GO' : 'avec un ami', later: 'plus tard' };
   return (

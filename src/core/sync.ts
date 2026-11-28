@@ -20,7 +20,7 @@
 
 import { get, set, del } from 'idb-keyval';
 import { DB } from './store';
-import { migrate, type SaveData } from './save';
+import { migrate, originGame, type SaveData } from './save';
 
 export const SYNC_FILE = 'living-dex-sync.json';
 const DESCRIPTION = 'Living Dex — synchronisation entre appareils (ne pas renommer le fichier)';
@@ -71,7 +71,7 @@ export function merge3(base: unknown, local: unknown, remote: unknown): unknown 
 }
 
 /**
- * Fusion de deux sauvegardes + remise en ordre : un seul « gardé » par forme
+ * Fusion de deux sauvegardes + remise en ordre : un seul « gardé » par forme et par jeu
  * (si les deux appareils ont capturé le même Pokémon manquant, le second
  * devient une réserve), journal trié par date.
  */
@@ -82,11 +82,13 @@ export function mergeSaves(base: SaveData | null, local: SaveData, remote: SaveD
   const rank = (x: SaveData['specimens'][number]) => (x.loc === 'home' ? '0' : '1') + (x.at || '');
   for (const sp of m.specimens) {
     if (!sp.kept) continue;
-    const cur = keptBy.get(sp.form);
-    if (!cur) { keptBy.set(sp.form, sp); continue; }
+    // Un gardé par forme ET par jeu d'origine (chaque jeu a son living dex).
+    const key = sp.form + '|' + originGame(m, sp);
+    const cur = keptBy.get(key);
+    if (!cur) { keptBy.set(key, sp); continue; }
     const [win, lose] = rank(sp) < rank(cur) ? [sp, cur] : [cur, sp];
     lose.kept = false;
-    keptBy.set(sp.form, win);
+    keptBy.set(key, win);
   }
   m.log = m.log.slice().sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
   const updatedAt = [local.meta.updatedAt, remote.meta.updatedAt].sort().pop()!;

@@ -19,7 +19,8 @@ import { cardStatus, gameKeys, rowBlocker } from './text';
 import { localDay } from './Journal';
 import { rankedZones, celebiCount } from './Session';
 
-import { lgId, lg, inBoxMap } from '../core/save';
+import { lgId, lg, inBoxMap, originGame } from '../core/save';
+import { homeSummary } from '../core/home';
 const milestoneLabel = (id: string) => G.E.milestoneLabel(id);
 const plural = (n: number, one: string, many = one + 's') => `${n} ${n > 1 ? many : one}`;
 
@@ -55,7 +56,7 @@ export function Bilan() {
   const frlg = G.D.game === 'frlg';
   const celebi = frlg ? celebiCount(save) : 0;
   const mine = save.specimens.filter(x => keys.has(x.form));
-  const kept = mine.filter(x => x.kept);
+  const kept = mine.filter(x => x.kept && originGame(save, x) === G.D.game);
   const inHome = kept.filter(x => x.loc === 'home').length;
   const here = lgId(save);
   const toHome = kept.filter(x => x.loc === here).length;
@@ -86,11 +87,14 @@ export function Bilan() {
     return { catches: catches.length, days: days.size, best, top, ball, first, news: catches.filter(e => e.kept).length };
   }, [save.log, save.specimens]);
 
+  // Living dex de ce jeu DANS HOME (transférés depuis ce jeu).
+  const living = useMemo(() => homeSummary(save).perGame.find(p => p.game === G.D.game), [save]);
   const pct = Math.round(100 * plan.stats.owned / plan.stats.total);
   const complete = plan.stats.owned === plan.stats.total;
   const checks: [boolean, string, (() => void) | undefined][] = [
     ...(frlg ? [[celebi >= 150, celebi >= 150 ? 'Celebi débloqué : les 150 de Kanto sont au Pokédex (réclame-le dans HOME, appli mobile)' : `Celebi : encore ${150 - celebi} de Kanto à enregistrer au Pokédex`, () => setUi({ tab: 'dex', dexFilter: 'todo' })] as [boolean, string, () => void]] : []),
     [complete, complete ? `${G.D.goal === 'dex' ? 'Pokédex' : 'Living dex'} ${G.D.title} complet` : `${G.D.goal === 'dex' ? 'Pokédex du jeu' : 'Living dex'} : encore ${plan.stats.total - plan.stats.owned}`, () => setUi({ tab: 'dex', dexFilter: 'todo' })],
+    ...(living ? [[living.inHome === living.total, living.inHome === living.total ? `Living dex ${G.D.title} complet dans HOME` : `Living dex ${G.D.title} dans HOME : ${living.inHome} / ${living.total} transférés depuis ce jeu`, () => setUi({ tab: 'boxes' })] as [boolean, string, () => void]] : []),
     [toHome === 0, toHome ? `${plural(toHome, 'gardé')} à transférer dans HOME` : 'Tous tes gardés sont dans HOME', () => setUi({ tab: 'boxes' })],
     [!left.friend.length, left.friend.length ? `${plural(left.friend.length, 'échange')} à faire avec un ami` : 'Rien à faire avec un ami', () => setUi({ tab: 'go' })],
     ...(G.D.game === 'lgpe' ? [[!left.go.length, left.go.length ? `${left.go.length} à amener par le Parc GO${goReady ? ` (${goReady} déjà dans ton GO)` : ''}` : 'Rien à amener depuis GO', () => setUi({ tab: 'go' })] as [boolean, string, () => void]] : [])

@@ -272,7 +272,7 @@ export function applyImport(s: SaveData, plan: ImportPlan): string {
   // Un gardé retiré de HOME rend sa place à un spécimen importé.
   s.specimens = s.specimens.filter(x => !gone.has(x.id));
   for (const a of plan.added) {
-    const kept = !keptOf(s, a.key);
+    const kept = !keptOf(s, a.key, null); // origine inconnue : un gardé « HOME » par forme
     const sp: Specimen = { id: newId(), form: a.key, loc: 'home', kept, info: a.row.info };
     if (a.row.shiny) sp.shiny = true;
     if (a.row.ball) sp.ball = a.row.ball;
@@ -282,7 +282,7 @@ export function applyImport(s: SaveData, plan: ImportPlan): string {
   // Pour chaque forme : si un chromatique est arrivé et que le gardé ne l'est
   // pas, le chromatique devient le gardé (comme pour une capture).
   for (const k of new Set(plan.added.map(a => a.key))) {
-    const kept = keptOf(s, k);
+    const kept = keptOf(s, k, null);
     const shiny = s.specimens.find(x => x.form === k && x.loc === 'home' && x.shiny && !x.kept);
     if (kept && !kept.shiny && shiny && kept.loc === 'home') { kept.kept = false; shiny.kept = true; }
   }

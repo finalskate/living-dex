@@ -107,6 +107,10 @@ select option { background: var(--sheet-bg); color: var(--ink); }
 .switcher { position: relative; margin-left: auto; }
 .switcher-btn { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: #fff; color: var(--navy); font-weight: 800; font-size: 14px; }
 .game-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+/* Un nom long (« Rouge Feu / Vert Feuille », étiquette de sauvegarde) est
+   coupé : la barre du haut ne passe jamais sur deux lignes. */
+.switcher-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.switcher-btn > svg, .switcher-btn > .game-dot { flex: none; }
 .switcher-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 220px; padding: 6px; border-radius: 16px; background: var(--sheet-bg); color: var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); border: 1px solid var(--panel-border); display: flex; flex-direction: column; }
 .switcher-menu button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; font-weight: 800; text-align: left; }
 .switcher-menu button.on { background: var(--chip-bg); }
@@ -222,6 +226,16 @@ select option { background: var(--sheet-bg); color: var(--ink); }
 .card-later { background-image: linear-gradient(160deg, color-mix(in srgb, var(--t1) 24%, transparent) 0%, color-mix(in srgb, var(--t2) 14%, transparent) 100%); }
 .card-later .card-win .art { opacity: 0.7; filter: saturate(0.5); }
 .card.sel { border-color: #fff; border-style: solid; }
+/* Légende des cartes (Pokédex) */
+.dex-legend { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; font-weight: 700; color: var(--ink); opacity: 0.85; }
+.dex-legend li { display: flex; align-items: center; gap: 6px; }
+.lg-sw { width: 16px; height: 20px; border-radius: 4px; border: 2px solid transparent; background: #6a7392; flex: none; display: grid; place-items: center; color: #fff; }
+.lg-now { background: #e9a23b; border-color: var(--yellow); }
+.lg-later { background: #8d93a8; opacity: 0.7; }
+.lg-go { background: var(--card-go); border-style: dashed; border-color: rgba(120, 130, 160, 0.7); }
+.lg-own { background: #8d93a8; }
+.lg-own svg { background: var(--green); border-radius: 50%; padding: 1px; }
+.lg-sel { background: #6a7392; border-color: #fff; outline: 1px solid #c3cbda; }
 
 /* ----- Fiche ------------------------------------------------------------------- */
 .detail { color: var(--ink); background: var(--sheet-bg); display: flex; flex-direction: column; min-width: 0; }
@@ -675,6 +689,15 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
   .topbar .search-btn { min-width: 260px; }
   .home-cols { grid-template-columns: 1fr 1fr; gap: 24px; }
   .hdex .dex-body > .detail { position: sticky; top: 16px; }
+}
+/* Grand écran : tout tient sur UNE ligne ; s'il manque un peu de place
+   (nom de jeu long), c'est le bouton de recherche qui se resserre. */
+@media (min-width: 1400px) {
+  .topbar { flex-wrap: nowrap; }
+  .topbar .brand, .topbar .pillnav { flex: none; }
+  .topbar-right { flex: 0 1 auto; min-width: 0; }
+  .topbar .search-btn { min-width: 150px; flex: 0 1 260px; overflow: hidden; }
+  .topbar .search-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 /* Surligné après « aller à » (recherche) */

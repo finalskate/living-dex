@@ -16,7 +16,7 @@ import { CHANNELS, CHANNEL_BY_ID, type GameId } from './games';
 import { hasKit, kitFor } from '../games/current';
 import { ALL_DEXES, dexProgress, type DexProgress } from './dexes';
 
-import { activeSlot, slotById } from './save';
+import { activeSlot, originGame, slotById } from './save';
 export type HomeState = 'home' | 'transfer' | 'seen' | 'missing';
 
 export const HOME_STATE_LABEL: Record<HomeState, string> = {
@@ -53,8 +53,10 @@ export interface HomeSummary {
   counts: Record<HomeState, number>;
   /** Écart 1 par jeu d'origine. */
   transferBy: { game: GameId; slot: string; name: string; n: number }[];
-  /** Pokédex de chaque jeu suivi, vu depuis HOME. */
-  perGame: { game: GameId; name: string; inHome: number; total: number }[];
+  /** Living dex de chaque jeu DANS HOME : chaque forme du Pokédex du jeu
+   *  transférée DEPUIS ce jeu (inHome), gardée dans le jeu en attendant
+   *  (waiting), sur le total. */
+  perGame: { game: GameId; name: string; inHome: number; waiting: number; total: number }[];
   /** Pokédex de jeu et de région de HOME. */
   dexes: DexProgress[];
 }
@@ -76,7 +78,13 @@ export function homeSummary(s: SaveData, st = homeStates(s)): HomeSummary {
     const slot = slotById(s, activeSlot(s, g.id));
     const k = hasKit(g.id) ? kitFor(g.id, slot?.version).E : null;
     const keys = !k ? [] : s.games[slot?.id || '']?.showAlola !== false ? k.ALL_KEYS : k.SPECIES_KEYS;
-    return { game: g.id, name: g.name, inHome: keys.filter(k => st[k] === 'home').length, total: keys.length };
+    const want = new Set(keys);
+    const home = new Set<FormKey>(), wait = new Set<FormKey>();
+    for (const x of s.specimens) {
+      if (!want.has(x.form) || originGame(s, x) !== g.id) continue;
+      if (x.loc === 'home') home.add(x.form); else if (x.kept && x.loc !== 'go') wait.add(x.form);
+    }
+    return { game: g.id, name: g.name, inHome: home.size, waiting: [...wait].filter(k => !home.has(k)).length, total: keys.length };
   });
   return { total: NATIONAL_KEYS.length, registered, counts, transferBy, perGame, dexes: ALL_DEXES.map(d => dexProgress(d, st)) };
 }

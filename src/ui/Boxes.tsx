@@ -5,7 +5,7 @@
  * ========================================================================== */
 
 import { nameOf, numLabel, dexNum } from '../home/forms';
-import { lgId, lg, sendToHome } from '../core/save';
+import { lgId, lg, keptOf, sendToHome } from '../core/save';
 import { useApp } from './ctx';
 import { BoxIcon, Icon } from './bits';
 import { G } from '../games/current';
@@ -18,7 +18,7 @@ export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
   const oneWay = G.D.game !== 'lgpe';
   const keepInGame = new Set(oneWay ? Object.keys(plan.eggTodo).flatMap(k => G.E.familyOf(k).map(x => x.k)) : []);
   const where = (k: string) => {
-    const sp = save.specimens.find(x => x.form === k && x.kept);
+    const sp = keptOf(save, k);
     return sp ? (sp.loc === 'home' ? 'home' : sp.loc === lgId(save) ? 'lgpe' : 'other') : null;
   };
   const all = boxes.flat();
@@ -68,7 +68,7 @@ export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
                   ? <button type="button" class={'slot slot-' + (where(k) === 'home' ? 'home' : where(k) === 'lgpe' ? 'lgpe' : 'missing')}
                       onClick={() => openMon(k)} title={`${numLabel(k)} ${nameOf(k)}`} aria-label={`${nameOf(k)} : ${where(k) === 'home' ? 'dans HOME' : where(k) ? 'à transférer' : 'manquant'}`}>
                       <BoxIcon k={k} scale={desktop ? 2 : 1} />
-                      {save.specimens.some(x => x.form === k && x.kept && x.shiny) && <span class="slot-shiny" aria-label="chromatique">✨</span>}
+                      {!!keptOf(save, k)?.shiny && <span class="slot-shiny" aria-label="chromatique">✨</span>}
                     </button>
                   : <span class="slot slot-empty" />)}
               </div>

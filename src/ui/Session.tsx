@@ -110,10 +110,19 @@ export function Session() {
               <ActionRow key={'f' + f.key} k={f.key} icon="star" title={nameOf(f.key)} text={`Rencontre fixe · ${f.src.note}`}
                 label="Capturé" onDo={() => onCatch(f.key)} />
             ))}
-            {gifts.map(x => (
-              <ActionRow key={'g' + x.key} k={x.key} icon="gift" title={`${nameOf(x.key)} en cadeau`} text={x.src!.note}
-                label="Reçu" onDo={() => act(d => { lg(d).gifts[x.src!.giftId!] = true; catchOne(d, x.key, { kind: 'gift' }); }, `${nameOf(x.key)} reçu ✓`)} />
-            ))}
+            {gifts.map(x => {
+              // Choix à faire (starter) : les trois sont proposés, « Choisi » retient le choix.
+              const ask = plan.askChoice.find(c => c.group === x.src!.group);
+              return (
+                <ActionRow key={'g' + x.key} k={x.key} icon="gift" title={ask ? `${nameOf(x.key)} · au choix` : `${nameOf(x.key)} en cadeau`}
+                  text={ask ? `${x.src!.note} : ${ask.keys.map(nameOf).join(', ')}. Les autres viendront d’un ami.` : x.src!.note}
+                  label={ask ? 'Je le choisis' : 'Reçu'} onDo={() => act(d => {
+                    lg(d).gifts[x.src!.giftId!] = true;
+                    if (x.src!.group) lg(d).choices[x.src!.group] = x.key;
+                    catchOne(d, x.key, { kind: 'gift' });
+                  }, `${nameOf(x.key)} reçu ✓`)} />
+              );
+            })}
             {trades.map(t => <TradeRow t={t} />)}
             {bonus.length > 0 && <span class="eyebrow bonus-title">Si tu les croises (prévus autrement)</span>}
             {bonus.map(b => (
