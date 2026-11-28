@@ -16,6 +16,7 @@ import { SOURCES, ZONE_BY_ID, alolaBase, blockingMilestone, encounterKey, isOpen
 import { nameOf } from '../home/forms';
 import { isKept, isShiny, spareCount, tradeIn } from '../core/save';
 import { useApp } from './ctx';
+import { loadPref, savePref } from '../core/store';
 import { ReportButton } from './Report';
 import { Art, Icon, RatePill } from './bits';
 import { MODE_LABEL } from './text';
@@ -121,7 +122,13 @@ function Terrain() {
 function usePanZoom(mobile: boolean, focus?: { x: number; y: number }) {
   const zooms = mobile ? ZOOMS_MOBILE : ZOOMS;
   const box = useRef<HTMLDivElement>(null);
-  const [zi, setZi] = useState(mobile ? 1 : 0);
+  // Le dernier zoom choisi est retenu (par appareil, et à part PC / téléphone).
+  const prefKey = mobile ? 'phone' : 'pc';
+  const [zi, setZiRaw] = useState(() => {
+    const v = loadPref<Record<string, number>>('map-zoom', {})[prefKey];
+    return typeof v === 'number' && v >= 0 && v < zooms.length ? v : (mobile ? 1 : 0);
+  });
+  const setZi = (v: number) => { setZiRaw(v); savePref('map-zoom', { ...loadPref('map-zoom', {}), [prefKey]: v }); };
   // À l'ouverture : la carte est centrée sur « Tu es ici » (sur téléphone, elle
   // dépasse de l'écran).
   useEffect(() => {
