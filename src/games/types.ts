@@ -171,7 +171,7 @@ export interface GameData {
   /**
    * But du plan dans ce jeu. 'living' : un spécimen gardé par forme (living
    * dex, Let's Go). 'dex' : chaque forme enregistrée au Pokédex de la partie
-   * (Rouge Feu : Celebi) — une évolution garde la forme d'avant enregistrée,
+   * (récompenses DANS le jeu ; HOME, lui, ne compte que les transferts) — une évolution garde la forme d'avant enregistrée,
    * donc une lignée ne coûte qu'un Pokémon. owned = enregistrés, spare = tout
    * ce qui est dans la boîte de la partie.
    */

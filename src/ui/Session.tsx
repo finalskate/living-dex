@@ -8,7 +8,8 @@ import { useMemo, useState } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
 import { IMPORTED_FROM_XLSX } from '../games/lgpe/data';
 import { G } from '../games/current';
-import { lg, lgId, lgpeCharm, catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, inBoxMap, slotById, type SaveData } from '../core/save';
+import { lg, lgId, lgpeCharm, catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, inBoxMap, type SaveData } from '../core/save';
+import { celebiCount, celebiWaiting } from '../core/home';
 import { townTrades, type TownTrade } from '../games/trades';
 import { zoneTips, type Tip } from '../games/tips';
 import { BallSelect } from './Journal';
@@ -257,23 +258,14 @@ function BallBar() {
   );
 }
 
-/**
- * Rouge Feu / Vert Feuille : Celebi est offert dans HOME quand les 150 de
- * Kanto (sans Mew) sont au Pokédex du jeu — enregistrés dans la partie,
- * même s'ils ont été échangés ou ont évolué depuis.
- */
-export function celebiCount(save: SaveData, slot = lgId(save)) {
-  const reg = slotById(save, slot)?.reg || {};
-  let done = 0;
-  for (let n = 1; n <= 150; n++) if (reg[String(n)]) done++;
-  return done;
-}
+export { celebiCount };
 function CelebiBar() {
   const { save } = useApp();
   const n = celebiCount(save);
+  const w = celebiWaiting(save);
   return (
-    <div class="pbar" title="Pokédex de la partie (attrapés, même échangés ou évolués depuis) : synchronisé avec HOME">
-      <div><span>Celebi (HOME) · 150 de Kanto au Pokédex</span><b>{n} / 150</b></div>
+    <div class="pbar" title="HOME ne lit pas le Pokédex de la partie : seuls les Pokémon transférés depuis Rouge Feu / Vert Feuille comptent">
+      <div><span>Celebi (HOME) · 150 de Kanto transférés{w ? ` · ${w} prêts à transférer` : ''}</span><b>{n} / 150</b></div>
       <Bar value={n} total={150} color="var(--ok, #3aa55d)" />
     </div>
   );

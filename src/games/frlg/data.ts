@@ -16,8 +16,9 @@
  *   - Version Switch : Ticketmystik (Lugia, Ho-Oh) et Ticketaurora (Deoxys)
  *     reçus après le Panthéon (Nintendo Life, VGC, février 2026).
  *   - HOME (4.1.0, octobre 2026) : transfert sans retour ; Celebi offert
- *     quand les 150 de Kanto (sans Mew) sont au Pokédex du jeu (synchronisé,
- *     les deux versions comptent).
+ *     quand les 150 de Kanto (sans Mew) sont au Pokédex « RFVF » de HOME, qui
+ *     se remplit avec les Pokémon TRANSFÉRÉS depuis le jeu (HOME ne lit pas
+ *     le Pokédex de la partie ; les deux versions comptent).
  *   - Pierres, objets d'évolution, Insolourdo, Tanoby, Togepi, Agualcanal :
  *     Poképédia, recoupé avec une recherche Gemini (28/11/2026).
  *
@@ -510,7 +511,7 @@ export function frlgData(version: FrlgVersion): GameData {
     tradePlace: z => `à ${z}`,
     maps: [{ id: 'kanto', name: 'Kanto', terrain: 'kanto' }, { id: 'sevii', name: 'Îles Sevii', terrain: 'sevii' }],
     // Living dex : un Pokémon gardé par forme, transféré DEPUIS ce jeu dans HOME
-    // (le Pokédex du jeu se remplit en chemin : Celebi suit à côté).
+    // (c'est aussi ce qui remplit le Pokédex RFVF de HOME, donc Celebi).
     goal: 'living',
     askChoice: ['starter'],
     hunt: false

@@ -79,7 +79,7 @@ function SlotRow({ x, g, active, several }: { x: SaveSlot; g: GameModule; active
   const [mode, setMode] = useState<'view' | 'edit' | 'restart'>('view');
   const inBox = slotSpecimens(save, x.id).length;
   const version = g.versions.find(v => v.id === x.version);
-  const dexLine = g.id === 'lgpe' ? lgpeDex(save, x) : g.id === 'frlg' ? `Pokédex ${Object.keys(x.reg).filter(k => Number(k) <= 151).length}/151 · Celebi ${celebiCount(save, x.id)}/150` : `${Object.keys(x.reg).length} au Pokédex`;
+  const dexLine = g.id === 'lgpe' ? lgpeDex(save, x) : g.id === 'frlg' ? `Pokédex ${Object.keys(x.reg).filter(k => Number(k) <= 151).length}/151 · ${celebiCount(save, x.id)} de Kanto transférés vers HOME` : `${Object.keys(x.reg).length} au Pokédex`;
   return (
     <li class={'saves-slot' + (active && several ? ' on' : '')}>
       <div class="saves-slot-main">

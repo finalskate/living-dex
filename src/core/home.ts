@@ -96,3 +96,33 @@ export function nationalBoxes(): FormKey[][] {
   for (let i = 0; i < NATIONAL_FORMS.length; i += 30) out.push(NATIONAL_FORMS.slice(i, i + 30));
   return out;
 }
+
+/**
+ * Rouge Feu / Vert Feuille : Celebi est offert dans HOME quand les 150 de
+ * Kanto (sans Mew) sont au Pokédex « Rouge Feu / Vert Feuille » de HOME.
+ * HOME ne lit PAS le Pokédex de la partie : ce Pokédex se remplit avec les
+ * Pokémon TRANSFÉRÉS depuis le jeu (les deux versions comptent). C'est
+ * justement la raison d'être du living dex par jeu.
+ * `slot` : ne compter que les transferts d'une sauvegarde.
+ */
+export function celebiCount(s: SaveData, slot?: string) {
+  const done = new Set<string>();
+  for (const x of s.specimens) {
+    const n = Number(x.form);
+    if (!(n >= 1 && n <= 150) || originGame(s, x) !== 'frlg') continue;
+    if (slot && (x.from ?? x.loc) !== slot) continue;
+    // Parti du jeu (aller simple) = passé par HOME, donc enregistré à son Pokédex.
+    if (slotById(s, x.loc)?.game !== 'frlg') done.add(x.form);
+  }
+  return done.size;
+}
+/** Gardés dans Rouge Feu, pas encore transférés (pour Celebi). */
+export function celebiWaiting(s: SaveData) {
+  const done = new Set<string>(), wait = new Set<string>();
+  for (const x of s.specimens) {
+    const n = Number(x.form);
+    if (!(n >= 1 && n <= 150) || originGame(s, x) !== 'frlg') continue;
+    if (slotById(s, x.loc)?.game !== 'frlg') done.add(x.form); else wait.add(x.form);
+  }
+  return [...wait].filter(k => !done.has(k)).length;
+}

@@ -28,7 +28,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
   const fam = familyOf(k);
   const famMissing = fam.filter(x => !isKept(save, x.k)).length;
   const steps = row.owned
-    ? G.D.goal === 'dex' ? [`Enregistré au Pokédex de ta partie : il compte pour Celebi et se synchronise avec HOME`] : [`Gardé : il compte pour le Pokédex de HOME`, `${boxPlace(k)}${kept?.loc === 'home' ? ' · déjà dans HOME' : ` · encore dans ${G.D.title}`}`]
+    ? G.D.goal === 'dex' ? [`Enregistré au Pokédex de ta partie (HOME ne le lit pas : seuls les transferts comptent)`] : [`Gardé : il compte pour le Pokédex de HOME`, `${boxPlace(k)}${kept?.loc === 'home' ? ' · déjà dans HOME' : ` · encore dans ${G.D.title}`}`]
     : planSteps(row, plan);
   const g = lg(save);
   const evos = evolvesTo(k);

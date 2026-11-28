@@ -64,3 +64,21 @@ describe('living dex par jeu', () => {
     expect(m.specimens.filter(x => x.kept && x.form === '1')).toHaveLength(2);
   });
 });
+
+describe('Celebi (HOME) : seuls les transferts comptent', () => {
+  it('le Pokédex de la partie ne suffit pas, le transfert oui', async () => {
+    const { celebiCount, celebiWaiting } = await import('../src/core/home');
+    const s = fresh();
+    const fr = addSlot(s, { game: 'frlg', version: 'rouge-feu', label: 'Test' });
+    setPlaying('frlg');
+    catchOne(s, '1'); catchOne(s, '4');
+    expect(celebiCount(s)).toBe(0);      // enregistrés dans la partie, rien dans HOME
+    expect(celebiWaiting(s)).toBe(2);
+    sendToHome(s, ['1'], fr.id);
+    expect(celebiCount(s)).toBe(1);
+    expect(celebiWaiting(s)).toBe(1);
+    setPlaying('lgpe');
+    catchOne(s, '4'); sendToHome(s, ['4']); // venu de Let's Go : ne compte pas
+    expect(celebiCount(s)).toBe(1);
+  });
+});

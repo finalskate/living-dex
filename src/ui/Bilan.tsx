@@ -92,7 +92,7 @@ export function Bilan() {
   const pct = Math.round(100 * plan.stats.owned / plan.stats.total);
   const complete = plan.stats.owned === plan.stats.total;
   const checks: [boolean, string, (() => void) | undefined][] = [
-    ...(frlg ? [[celebi >= 150, celebi >= 150 ? 'Celebi débloqué : les 150 de Kanto sont au Pokédex (réclame-le dans HOME, appli mobile)' : `Celebi : encore ${150 - celebi} de Kanto à enregistrer au Pokédex`, () => setUi({ tab: 'dex', dexFilter: 'todo' })] as [boolean, string, () => void]] : []),
+    ...(frlg ? [[celebi >= 150, celebi >= 150 ? 'Celebi débloqué : les 150 de Kanto sont transférés dans HOME (réclame-le dans HOME, appli mobile)' : `Celebi : encore ${150 - celebi} de Kanto à transférer de Rouge Feu / Vert Feuille vers HOME`, () => setUi({ tab: 'boxes' })] as [boolean, string, () => void]] : []),
     [complete, complete ? `${G.D.goal === 'dex' ? 'Pokédex' : 'Living dex'} ${G.D.title} complet` : `${G.D.goal === 'dex' ? 'Pokédex du jeu' : 'Living dex'} : encore ${plan.stats.total - plan.stats.owned}`, () => setUi({ tab: 'dex', dexFilter: 'todo' })],
     ...(living ? [[living.inHome === living.total, living.inHome === living.total ? `Living dex ${G.D.title} complet dans HOME` : `Living dex ${G.D.title} dans HOME : ${living.inHome} / ${living.total} transférés depuis ce jeu`, () => setUi({ tab: 'boxes' })] as [boolean, string, () => void]] : []),
     [toHome === 0, toHome ? `${plural(toHome, 'gardé')} à transférer dans HOME` : 'Tous tes gardés sont dans HOME', () => setUi({ tab: 'boxes' })],

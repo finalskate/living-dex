@@ -51,7 +51,9 @@ export interface GameModule {
   homeDex?: string;
   /** Charme Chroma : se DÉDUIT du Pokédex du jeu, jamais demandé. */
   charm?: Rule;
-  /** Récompense de HOME quand le Pokédex du jeu y est complet. */
+  /** Récompense de HOME quand le Pokédex du jeu y est complet. Ce Pokédex de
+   *  HOME se remplit avec les Pokémon TRANSFÉRÉS depuis le jeu, pas en lisant
+   *  le Pokédex de la partie (d'où le living dex par jeu). */
   homeReward?: Rule;
   /** Particularités utiles (décalage horaire de Lune…). */
   notes?: string[];
@@ -130,7 +132,7 @@ export const GAMES: GameModule[] = [
     dlc: [], world: 'routes', worldNote: 'Kanto + Îles Sevii (Pension de l’Île 4 après la Ligue)', breeding: true, home: 'aller-simple',
     trade: { online: false, note: 'Échange local sans fil uniquement (deux consoles côte à côte, Centre Pokémon, 1er étage).' },
     homeDex: 'frlg',
-    homeReward: { text: 'Celebi (niv. 50) : les 150 de Kanto, sans Mew, au Pokédex du jeu (synchronisé avec HOME, les deux versions comptent)' },
+    homeReward: { text: 'Celebi (niv. 50) : les 150 de Kanto, sans Mew, transférés depuis le jeu dans HOME (HOME ne lit pas le Pokédex de la partie ; les deux versions comptent)' },
     notes: ['HOME 4.1.0 (octobre 2026) : vers HOME sans retour.', 'Ticketmystik et Ticketaurora après le Panthéon (Lugia, Ho-Oh, Deoxys).', 'Pas de Charme Chroma (3e génération).'],
     ready: true, color: '#e3350d', aliases: ['rouge feu', 'vert feuille', 'rfvf', 'rouge feu vert feuille']
   },
