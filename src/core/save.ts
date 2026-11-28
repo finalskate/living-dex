@@ -92,6 +92,19 @@ export interface LgpeProgress {
   ball: BallId | null; // Ball « en main » appliquée aux prochains +1
 }
 
+export type ReportKind = 'absent' | 'missing' | 'rate' | 'access' | 'other';
+/** « Signaler une erreur » dans les données d'un jeu (zone, Pokémon). */
+export interface Report {
+  id: string;
+  at: string;
+  game: GameId;
+  zone: string;
+  form?: FormKey;
+  kind: ReportKind;
+  text: string;
+  status: 'open' | 'sent' | 'fixed';
+}
+
 export interface SaveData {
   v: 2;
   specimens: Specimen[];
@@ -101,6 +114,8 @@ export interface SaveData {
   log: LogEntry[];
   /** Événements / distributions déjà récupérés : id → date (ISO). */
   eventsGot: Record<string, string>;
+  /** Erreurs signalées dans les données (Réglages → Erreurs signalées). */
+  reports?: Report[];
   meta: { updatedAt: string; lastExportAt?: string };
 }
 
@@ -413,6 +428,7 @@ export function migrate(s: SaveData): SaveData {
     games: { lgpe: { ...LGPE_DEFAULT, ...(s.games?.lgpe || d.games.lgpe) } },
     log: Array.isArray(s.log) ? s.log : [],
     eventsGot: s.eventsGot || {},
+    reports: Array.isArray(s.reports) ? s.reports : [],
     meta: { ...d.meta, ...(s.meta || {}) }
   };
 }

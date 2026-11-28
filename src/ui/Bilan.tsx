@@ -1,0 +1,180 @@
+/* ==========================================================================
+ * Bilan — Let's Go Évoli d'un coup d'œil
+ * --------------------------------------------------------------------------
+ * Où tu en es (Pokédex, histoire, chromatiques, HOME), ce qu'il reste et
+ * pourquoi (faisable maintenant / après un jalon / GO ou un ami), ce que dit
+ * le journal (jours de jeu, captures, meilleure journée), et la liste
+ * « avant de passer à un autre jeu ».
+ * Tout est dérivé du plan et de la sauvegarde : rien à tenir à jour.
+ * ========================================================================== */
+
+import { useMemo } from 'preact/hooks';
+import { nameOf, type FormKey } from '../home/forms';
+import * as D from '../games/lgpe/data';
+import { milestoneLabel } from '../games/lgpe/engine';
+import { BALL_BY_ID } from '../core/balls';
+import { goHave, goSendable } from '../core/importGames';
+import { useApp } from './ctx';
+import { BoxIcon, Icon, Ring } from './bits';
+import { cardStatus, gameKeys, rowBlocker } from './text';
+import { localDay } from './Journal';
+import { rankedZones } from './Session';
+
+const plural = (n: number, one: string, many = one + 's') => `${n} ${n > 1 ? many : one}`;
+
+export function Bilan() {
+  const { save, plan, setUi, openMon } = useApp();
+  const g = save.games.lgpe;
+  const keys = useMemo(() => new Set(gameKeys(g.showAlola)), [g.showAlola]);
+  const rows = plan.rows.filter(r => keys.has(r.key));
+
+  const left = useMemo(() => {
+    const now: FormKey[] = [], go: FormKey[] = [], friend: FormKey[] = [];
+    const later = new Map<string, FormKey[]>();
+    for (const r of rows) {
+      const st = cardStatus(r, plan);
+      if (st === 'own') continue;
+      if (st === 'now') now.push(r.key);
+      else if (st === 'go') (D.EVOLUTIONS[r.key]?.how.trade || /Pikachu/.test(D.GO_ONLY_REASON[r.key] || '') ? friend : go).push(r.key);
+      else {
+        const m = rowBlocker(r, plan) || '?';
+        (later.get(m) || later.set(m, []).get(m)!).push(r.key);
+      }
+    }
+    // jalons dans l'ordre de l'histoire
+    const order = new Map(D.MILESTONES.map((m, i) => [m.id, i]));
+    const laterList = [...later.entries()].sort((a, b) => (order.get(a[0]) ?? 99) - (order.get(b[0]) ?? 99));
+    return { now, go, friend, later: laterList };
+  }, [rows, plan]);
+
+  const story = { done: D.MILESTONES.filter(m => g.milestones[m.id]).length, total: D.MILESTONES.length };
+  const nextMs = D.MILESTONES.find(m => !g.milestones[m.id]);
+  const mine = save.specimens.filter(x => keys.has(x.form));
+  const kept = mine.filter(x => x.kept);
+  const inHome = kept.filter(x => x.loc === 'home').length;
+  const toHome = kept.filter(x => x.loc === 'lgpe').length;
+  const spares = mine.filter(x => !x.kept && x.loc === 'lgpe').length;
+  const shinies = kept.filter(x => x.shiny).length;
+  const goReady = left.go.filter(k => goSendable(goHave(save, k))).length;
+  const zones = useMemo(() => {
+    const ranked = rankedZones(plan);
+    const open = D.ZONES.filter(z => plan.done.has(z.req));
+    const busy = new Set(ranked.filter(r => r.useful > 0).map(r => r.z.id));
+    return { open: open.length, total: D.ZONES.length, done: open.filter(z => !busy.has(z.id) && !plan.zoneNeeds[z.id]?.locked.length).length, best: ranked[0] };
+  }, [plan]);
+
+  const log = useMemo(() => {
+    const list = save.log.filter(e => e.game === 'lgpe' || e.game === 'go');
+    const catches = list.filter(e => ['catch', 'gift', 'go', 'trade'].includes(e.kind));
+    const perDay = new Map<string, number>();
+    catches.forEach(e => perDay.set(localDay(e.at), (perDay.get(localDay(e.at)) || 0) + 1));
+    const days = new Set(list.map(e => localDay(e.at)));
+    const best = [...perDay.entries()].sort((a, b) => b[1] - a[1])[0];
+    const perForm = new Map<FormKey, number>();
+    catches.filter(e => e.kind === 'catch' && e.form).forEach(e => perForm.set(e.form!, (perForm.get(e.form!) || 0) + 1));
+    const top = [...perForm.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const balls = new Map<string, number>();
+    save.specimens.filter(x => x.loc === 'lgpe' && x.ball).forEach(x => balls.set(x.ball!, (balls.get(x.ball!) || 0) + 1));
+    const ball = [...balls.entries()].sort((a, b) => b[1] - a[1])[0];
+    const first = [...days].sort()[0];
+    return { catches: catches.length, days: days.size, best, top, ball, first, news: catches.filter(e => e.kept).length };
+  }, [save.log, save.specimens]);
+
+  const pct = Math.round(100 * plan.stats.owned / plan.stats.total);
+  const complete = plan.stats.owned === plan.stats.total;
+  const checks: [boolean, string, (() => void) | undefined][] = [
+    [complete, complete ? 'Pokédex Let’s Go complet' : `Pokédex : encore ${plan.stats.total - plan.stats.owned}`, () => setUi({ tab: 'dex', dexFilter: 'todo' })],
+    [toHome === 0, toHome ? `${plural(toHome, 'gardé')} à transférer dans HOME` : 'Tous tes gardés sont dans HOME', () => setUi({ tab: 'boxes' })],
+    [!left.friend.length, left.friend.length ? `${plural(left.friend.length, 'échange')} à faire avec un ami` : 'Rien à faire avec un ami', () => setUi({ tab: 'go' })],
+    [!left.go.length, left.go.length ? `${left.go.length} à amener par le Parc GO${goReady ? ` (${goReady} déjà dans ton GO)` : ''}` : 'Rien à amener depuis GO', () => setUi({ tab: 'go' })]
+  ];
+
+  const Icons = ({ list }: { list: FormKey[] }) => (
+    <div class="icon-row">{list.map(k => <button type="button" class="slot" title={nameOf(k)} aria-label={nameOf(k)} onClick={() => openMon(k)}><BoxIcon k={k} scale={1} /></button>)}</div>
+  );
+
+  return (
+    <div class="bilan">
+      <div class="panel bilan-hero">
+        <Ring pct={pct} size={92}><b>{pct} %</b></Ring>
+        <div class="bilan-hero-text">
+          <span class="eyebrow">Bilan Let’s Go Évoli</span>
+          <span class="home-big">{plan.stats.owned} <small>/ {plan.stats.total}</small></span>
+          <span class="note">Kanto {plan.stats.speciesOwned} / {plan.stats.speciesTotal}{g.showAlola && ` · Alola ${plan.stats.alolaOwned} / ${plan.stats.alolaTotal}`}</span>
+        </div>
+        <div class="bilan-tiles">
+          <Tile n={`${story.done} / ${story.total}`} label="étapes d’histoire" />
+          <Tile n={String(shinies)} label={shinies > 1 ? 'chromatiques gardés' : 'chromatique gardé'} />
+          <Tile n={`${inHome}`} label="déjà dans HOME" />
+          <Tile n={`${zones.done} / ${zones.open}`} label="zones ouvertes vidées" />
+        </div>
+      </div>
+
+      <div class="home-cols">
+        <section class="home-col" aria-label="Ce qu’il reste">
+          <h2 class="h2">Ce qu’il reste</h2>
+          {complete && <p class="banner banner-info"><Icon name="check" /><span>Tout est gardé : bravo ! Il ne reste qu’à tout ranger dans HOME.</span></p>}
+          {left.now.length > 0 && <div class="panel">
+            <div class="bilan-row"><b>Faisables maintenant <span class="pill-n">{left.now.length}</span></b>
+              <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'session' })}>Session</button></div>
+            {zones.best && zones.best.useful > 0 && <p class="note">Le plus rentable : <b>{zones.best.z.name}</b> ({plural(zones.best.useful, 'capture utile', 'captures utiles')}).</p>}
+            <Icons list={left.now} />
+          </div>}
+          {left.later.map(([m, list]) => (
+            <div class="panel">
+              <div class="bilan-row"><b>Après : {milestoneLabel(m)}</b><span class="pill-n">{list.length}</span></div>
+              {m === nextMs?.id && <p class="note">C’est ta prochaine étape{nextMs.hint ? ` · ${nextMs.hint}` : ''}.</p>}
+              <Icons list={list} />
+            </div>
+          ))}
+          {left.friend.length > 0 && <div class="panel">
+            <div class="bilan-row"><b>Avec un ami ({left.friend.length})</b>
+              <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'go' })}>Détails</button></div>
+            <p class="note">Évolutions par échange et exclusifs de Let’s Go Pikachu : une seule séance d’échange règle tout.</p>
+            <Icons list={left.friend} />
+          </div>}
+          {left.go.length > 0 && <div class="panel">
+            <div class="bilan-row"><b>Par le Parc GO ({left.go.length})</b>
+              <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'go' })}>Détails</button></div>
+            <p class="note">{goReady ? `${goReady} déjà dans ton stockage GO.` : save.specimens.some(x => x.loc === 'go') ? 'Aucun dans ton stockage GO pour l’instant.' : 'Importe ton stockage GO pour savoir lesquels tu as déjà.'}</p>
+            <Icons list={left.go} />
+          </div>}
+        </section>
+
+        <section class="home-col" aria-label="Ton parcours">
+          <h2 class="h2">Avant de passer à un autre jeu</h2>
+          <ul class="panel bilan-checks">
+            {checks.map(([ok, text, go]) => (
+              <li class={ok ? 'ok' : ''}>
+                <span class="bilan-check" aria-hidden="true">{ok ? <Icon name="check" size={16} stroke={3} /> : null}</span>
+                <span>{text}</span>
+                {!ok && go && <button type="button" class="btn btn-ghost btn-sm" onClick={go}>Voir</button>}
+              </li>
+            ))}
+            {spares > 0 && <li><span class="bilan-check" aria-hidden="true" /><span>{plural(spares, 'Pokémon en réserve')} dans la boîte : garde ceux qui servent à évoluer ou à échanger, le reste peut être relâché (ou transféré pour ta collection HOME).</span></li>}
+          </ul>
+
+          <h2 class="h2">Ton parcours</h2>
+          <div class="panel bilan-log">
+            {log.catches ? <>
+              <div class="bilan-tiles">
+                <Tile n={String(log.days)} label={log.days > 1 ? 'jours de jeu notés' : 'jour de jeu noté'} />
+                <Tile n={String(log.catches)} label="captures et cadeaux" />
+                <Tile n={String(log.news)} label="nouveaux au Pokédex" />
+                {log.best && <Tile n={String(log.best[1])} label={`meilleure journée (${new Date(log.best[0] + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })})`} />}
+              </div>
+              {log.top.length > 0 && <p class="note">Les plus capturés : {log.top.map(([k, n]) => `${nameOf(k)} ×${n}`).join(' · ')}.</p>}
+              {log.ball && <p class="note">Ball préférée : {BALL_BY_ID[log.ball[0] as keyof typeof BALL_BY_ID]?.name} (×{log.ball[1]}).</p>}
+              {log.first && <p class="note">Premier jour noté : {new Date(log.first + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
+              <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'journal', journalGame: 'lgpe' })}>Ouvrir le journal</button>
+            </> : <p class="note">Le journal se remplit à chaque « +1 » : reviens après une session.</p>}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Tile({ n, label }: { n: string; label: string }) {
+  return <span class="bilan-tile"><b>{n}</b><span>{label}</span></span>;
+}

@@ -16,6 +16,7 @@ import { SOURCES, ZONE_BY_ID, alolaBase, blockingMilestone, encounterKey, isOpen
 import { nameOf } from '../home/forms';
 import { isKept, isShiny, spareCount, tradeIn } from '../core/save';
 import { useApp } from './ctx';
+import { ReportButton } from './Report';
 import { Art, Icon, RatePill } from './bits';
 import { MODE_LABEL } from './text';
 import type { EncMode } from '../games/lgpe/types';
@@ -361,6 +362,7 @@ function ZonePanel({ id, route }: { id: string; route: RouteResult | null }) {
         </div>
       ))}
       </details>
+      <div class="zone-foot"><ReportButton zone={z.id} /></div>
     </div>
   );
 }

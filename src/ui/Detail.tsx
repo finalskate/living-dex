@@ -12,6 +12,7 @@ import { bringBack, changeSpare, evolve, isKept, keptOf, markShiny, sendToHome, 
 import { BALL_BY_ID } from '../core/balls';
 import { BallSelect } from './Journal';
 import { useApp } from './ctx';
+import { ReportButton } from './Report';
 import { Art, BallMark, Icon, RatePill, Sparkles, TypeChips, typeVars } from './bits';
 import { boxPlace, cardStatus, MODE_LABEL, planSteps, type CardStatus } from './text';
 import type { Method } from '../games/lgpe/types';
@@ -162,6 +163,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
                 })}
               </tbody>
             </table>
+            <ReportButton zone={SOURCES[k][0].zone} form={k} label="Une source est fausse ?" />
           </section>
         )}
       </div>

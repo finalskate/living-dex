@@ -27,6 +27,7 @@ import { HomeBar, HomeBoxes, HomeDetail, HomeDex, HomeLegend, HomeSummaryView, T
 import { SearchPalette, useSearchShortcut } from './ui/Search';
 import { HomeImport } from './ui/HomeImport';
 import { Events } from './ui/Events';
+import { Bilan } from './ui/Bilan';
 
 const DEFAULT_UI: UiPrefs = {
   game: 'lgpe', tab: 'session', dexFilter: 'all', dexGroup: 'all', q: '', mon: null, mapZone: null, mapLocked: true, journalGame: 'all',
@@ -393,6 +394,7 @@ function Screen({ tab }: { tab: Tab }) {
     case 'map': return <MapView />;
     case 'dex': return <Dex />;
     case 'boxes': return <Boxes />;
+    case 'bilan': return <><PlusTabs /><Bilan /></>;
     case 'journal': return <><PlusTabs /><Journal /></>;
     case 'go': return <><PlusTabs /><GoView /></>;
     case 'settings': return <><PlusTabs /><Settings /></>;
@@ -406,14 +408,14 @@ function Screen({ tab }: { tab: Tab }) {
 }
 
 /** Sur téléphone, « Plus » regroupe le Journal, Pokémon GO et les Réglages. */
-const PLUS_TABS: [Tab, string][] = [['journal', 'Journal'], ['events', 'Événements'], ['go', 'GO & échanges'], ['himport', 'Import'], ['settings', 'Réglages']];
+const PLUS_TABS: [Tab, string][] = [['bilan', 'Bilan'], ['journal', 'Journal'], ['events', 'Événements'], ['go', 'GO & échanges'], ['himport', 'Import'], ['settings', 'Réglages']];
 const isPlus = (t: Tab) => PLUS_TABS.some(([x]) => x === t);
 function PlusTabs() {
   const { ui, setUi, desktop } = useApp();
   if (desktop) return null;
   return (
     <div class="segmented" role="tablist">
-      {PLUS_TABS.map(([t, label]) => (
+      {PLUS_TABS.filter(([t]) => NAV_BY_TAB[t].view === 'all' || NAV_BY_TAB[t].view === ui.game).map(([t, label]) => (
         <button type="button" role="tab" aria-selected={ui.tab === t} class={ui.tab === t ? 'on' : ''} onClick={() => setUi({ tab: t })}>{label}</button>
       ))}
     </div>
@@ -495,7 +497,7 @@ function MobileShell() {
   const titles: Record<Tab, [string, string]> = {
     session: ['Tu es ici', zone?.name || ''], map: ['Kanto', 'Carte'], dex: ['Pokédex Let’s Go', `${plan.stats.owned} / ${plan.stats.total}`],
     boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: ['Parc GO', 'Pokémon GO'], settings: ['Progression', 'Réglages'],
-    events: ['Jeux, HOME et GO', 'Événements'], himport: ['Avec Gemini', 'Import'],
+    events: ['Jeux, HOME et GO', 'Événements'], himport: ['Avec Gemini', 'Import'], bilan: ['Let’s Go Évoli', 'Bilan'],
     home: ['', ''], transfers: ['', ''], hdex: ['', ''], hboxes: ['', '']
   };
   const [eyebrow, title] = titles[ui.tab];

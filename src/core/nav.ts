@@ -11,7 +11,7 @@
 export type View = 'lgpe' | 'home';
 
 export type Tab =
-  | 'session' | 'map' | 'dex' | 'boxes'               // Let's Go
+  | 'session' | 'map' | 'dex' | 'boxes' | 'bilan'     // Let's Go
   | 'home' | 'transfers' | 'hdex' | 'hboxes'            // HOME
   | 'himport' | 'journal' | 'events' | 'go' | 'settings'; // communs
 
@@ -32,6 +32,7 @@ export const NAV: NavItem[] = [
   { tab: 'map', view: 'lgpe', label: 'Carte', title: 'Carte de Kanto', icon: 'map', words: ['carte', 'plan', 'kanto', 'carte de kanto', 'map', 'itineraire'] },
   { tab: 'dex', view: 'lgpe', label: 'Pokédex', title: 'Pokédex Let’s Go', icon: 'dex', words: ['pokedex', 'dex', 'collection', 'liste', 'pokedex let s go', 'cartes'] },
   { tab: 'boxes', view: 'lgpe', label: 'Boîtes', title: 'Boîtes HOME de Let’s Go', icon: 'boxes', words: ['boites', 'boite', 'rangement', 'cases'] },
+  { tab: 'bilan', view: 'lgpe', label: 'Bilan', title: 'Bilan Let’s Go', icon: 'star', words: ['bilan', 'resume let s go', 'ou j en suis', 'progression', 'statistiques', 'stats', 'ce qu il reste', 'reste a faire'] },
   { tab: 'home', view: 'home', label: 'Résumé', title: 'Pokémon HOME · Résumé', icon: 'home', words: ['home', 'pokemon home', 'resume', 'resume home', 'ecarts'] },
   { tab: 'transfers', view: 'home', label: 'Transferts', title: 'Transferts vers HOME', icon: 'trade', words: ['transferts', 'transfert', 'a transferer', 'transferer'] },
   { tab: 'hdex', view: 'home', label: 'Pokédex', title: 'Pokédex national (HOME)', icon: 'dex', words: ['pokedex', 'dex', 'pokedex national', 'national', 'pokedex home', 'collection'] },

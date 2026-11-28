@@ -10,6 +10,7 @@ import { ALL_KEYS, SOURCES } from '../games/lgpe/engine';
 import { defaultSave, parseImport, setMilestone } from '../core/save';
 import { downloadJson, listSnapshots, type Snapshot } from '../core/store';
 import { useApp } from './ctx';
+import { ReportList } from './Report';
 import { Icon } from './bits';
 import { VoiceSettings } from '../voice/VoiceUI';
 import { gistUrl } from '../core/sync';
@@ -30,6 +31,7 @@ export const SETTINGS_INDEX: { id: string; title: string; keys: string[]; sel: s
   { id: 'copies', title: 'Copies automatiques (restaurer un jour précédent)', keys: ['copies', 'historique', 'restaurer', 'snapshot', 'version precedente'], sel: '#set-copies' },
   { id: 'reset', title: 'Réinitialiser (remise à zéro)', keys: ['reinitialiser', 'remise a zero', 'effacer', 'reset', 'tout effacer'], sel: '#set-reset' },
   { id: 'voix', title: 'Voix : entraîner « Living Dex », sensibilité, pause', keys: ['voix', 'micro', 'mot code', 'entrainer', 'entrainement', 'whisper', 'sensibilite', 'vocal'], sel: '#set-voix' },
+  { id: 'erreurs', title: 'Erreurs signalées (données des zones)', keys: ['erreur', 'erreurs', 'signaler', 'signalement', 'bug', 'faux', 'taux faux', 'correction', 'github'], sel: '#set-erreurs' },
   { id: 'astuces', title: 'Bon à savoir pour HOME', keys: ['astuces', 'conseils', 'evoli partenaire', 'parc go', 'home'], sel: '#set-astuces' }
 ];
 
@@ -103,6 +105,12 @@ export function Settings() {
         <SaveSection />
 
         {desktop && <VoiceSettings />}
+
+        <div class="panel" id="set-erreurs">
+          <h2 class="h2">Erreurs signalées</h2>
+          <p class="note">Les zones et les taux de Let’s Go sont saisis à la main. Si le jeu dit autre chose, signale-le depuis la fiche de la zone (carte) ou du Pokémon : la correction profitera à tous les appareils.</p>
+          <ReportList />
+        </div>
 
         <div class="panel" id="set-astuces">
           <h2 class="h2">Bon à savoir pour HOME</h2>

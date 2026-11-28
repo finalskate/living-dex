@@ -789,3 +789,36 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
 .palette-input .icon-btn { flex: none; }
 .go-ready { color: var(--green-dark); font-weight: 800; }
 .is-desktop .go-ready { color: var(--green); }
+
+/* ----- Bilan Let's Go ----- */
+.bilan { display: flex; flex-direction: column; gap: 16px; }
+.bilan-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; background: var(--navy); color: #fff; border-color: var(--navy-dark); }
+.bilan-hero .eyebrow { color: var(--yellow); }
+.bilan-hero .note { color: rgba(255, 255, 255, 0.78); }
+.bilan-hero-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bilan-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; flex: 1 1 100%; }
+.bilan-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); }
+.bilan-log .bilan-tile { background: var(--slot-bg); }
+.bilan-tile b { font-family: var(--font-title); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bilan-tile span { font-size: 12px; font-weight: 700; opacity: 0.85; }
+.bilan .home-col { display: flex; flex-direction: column; gap: 10px; }
+.bilan-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.bilan-checks { list-style: none; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.bilan-checks li { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.bilan-checks li > span:nth-child(2) { flex: 1; min-width: 0; }
+.bilan-check { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; }
+.bilan-checks li.ok .bilan-check { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
+.bilan-log { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.bilan-log .bilan-tiles { width: 100%; }
+@media (min-width: 960px) { .bilan-hero { flex-wrap: nowrap; } .bilan-tiles { flex: 1 1 auto; } .bilan-hero .bilan-tiles { max-width: 640px; margin-left: auto; } }
+
+/* ----- Signaler une erreur ----- */
+.zone-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+.report-btn { align-self: flex-start; }
+.report-btn .pill-n { margin-left: 4px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.report-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.report-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 14px; background: var(--slot-bg); }
+.report-item.st-fixed { opacity: 0.6; }
+.report-text { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.field .input { min-height: 42px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--row-bg); color: inherit; font: inherit; }
