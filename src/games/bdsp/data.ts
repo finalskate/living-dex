@@ -20,7 +20,9 @@
  *     et déposés dans HOME — un Pokémon venu d'un autre jeu ne compte pas,
  *     un œuf éclos dans DEPS d'un parent importé, si (Nintendo Everything,
  *     janvier 2025). Récompense : Manaphy chromatique.
- * « à vérifier » = repris d'une seule source ou de Diamant / Perle (DS).
+ *   - Points tranchés le 28/11/2026 (réponses Gemini, recoupées avec Serebii /
+ *     Game8 / pokejungle) : Mew et Jirachi, Spiritomb, Heatran, Cresselia,
+ *     Baudrive, Nirondelle / Chuchmur, échanges, objets d'évolution, Tablettes.
  * ========================================================================== */
 
 import gen from './encounters.gen.json';
@@ -46,25 +48,36 @@ const NATIONAL: FormKey[] = Array.from({ length: 493 }, (_, i) => String(i + 1))
 /* --------------------------------------------------------------------------
  * 2. Évolutions : générées, puis règles de Sinnoh et lieux des objets.
  * ------------------------------------------------------------------------ */
-const TRADE_ITEM = 'objet tenu : Grands Souterrains ou Tour de Combat (PCo), à vérifier';
+const ITEM_WHERE: Record<string, string> = {
+  "Roche Royale": "tenue (5 %) par les Tarpaud sauvages : surf, Routes 225, 227 et 228",
+  "Peau Métal":   "une à l’Île de Fer ; sinon tenue (5 %) par Magnéti ou Steelix sauvages",
+  "Écaille Draco": "tenue (5 %) par Hypotrempe, Hypocéan, Minidraco ou Draco sauvages",
+  "Améliorator":  "Tour de Combat (Parc de Combat, après le Pokédex National) : 5 PCo, sans limite ; une offerte à Vestigion après le Parc Rosa Rugosa",
+  "Protecteur":   "un sur la Route 228 ; Tour de Combat (Parc de Combat, après le Pokédex National) : 5 PCo, sans limite",
+  "CD Douteux":   "un sur la Route 225 (Surf) ; Tour de Combat (Parc de Combat, après le Pokédex National) : 5 PCo, sans limite",
+  "Tissu Fauche": "un sur la Route 229, un autre à la Grotte Retour ; Tour de Combat (Parc de Combat, après le Pokédex National) : 5 PCo, sans limite",
+  "Électriseur":  "tenu (5 %) par les Élekid sauvages des Grands Souterrains (Diamant Étincelant seulement)",
+  "Magmariseur":  "tenu (5 %) par les Magby sauvages des Grands Souterrains (Perle Scintillante seulement)"
+};
+const tradeItem = (item: string) => `échange en tenant l’objet — ${ITEM_WHERE[item]}`;
 const EVOLUTIONS: Record<FormKey, Evolution> = {
   ...(evos as Record<FormKey, Evolution>),
   "462": { from: "82", how: { note: "monte d’un niveau au Mont Couronné" } },
   "470": { from: "133", how: { note: "monte d’un niveau près du Rocher Mousse (Forêt Vestigion)" } },
   "471": { from: "133", how: { note: "monte d’un niveau près du Rocher Glacé (Route 217)" } },
-  "186": { from: "61", how: { trade: true, item: "Roche Royale", note: TRADE_ITEM } },
-  "199": { from: "79", how: { trade: true, item: "Roche Royale", note: TRADE_ITEM } },
-  "208": { from: "95", how: { trade: true, item: "Peau Métal", note: TRADE_ITEM } },
-  "212": { from: "123", how: { trade: true, item: "Peau Métal", note: TRADE_ITEM } },
-  "230": { from: "117", how: { trade: true, item: "Écaille Draco", note: TRADE_ITEM } },
-  "233": { from: "137", how: { trade: true, item: "Améliorator", note: TRADE_ITEM } },
+  "186": { from: "61", how: { trade: true, item: "Roche Royale", note: tradeItem("Roche Royale") } },
+  "199": { from: "79", how: { trade: true, item: "Roche Royale", note: tradeItem("Roche Royale") } },
+  "208": { from: "95", how: { trade: true, item: "Peau Métal", note: tradeItem("Peau Métal") } },
+  "212": { from: "123", how: { trade: true, item: "Peau Métal", note: tradeItem("Peau Métal") } },
+  "230": { from: "117", how: { trade: true, item: "Écaille Draco", note: tradeItem("Écaille Draco") } },
+  "233": { from: "137", how: { trade: true, item: "Améliorator", note: tradeItem("Améliorator") } },
   "367": { from: "366", how: { trade: true, item: "Dent Océan", note: "Grotte des Eaux Souterraines (Grands Souterrains)" } },
   "368": { from: "366", how: { trade: true, item: "Écaille Océan", note: "Grotte des Stalactites (Grands Souterrains)" } },
-  "464": { from: "112", how: { trade: true, item: "Protecteur", note: TRADE_ITEM } },
-  "466": { from: "125", how: { trade: true, item: "Électriseur", note: TRADE_ITEM } },
-  "467": { from: "126", how: { trade: true, item: "Magmariseur", note: TRADE_ITEM } },
-  "474": { from: "233", how: { trade: true, item: "CD Douteux", note: TRADE_ITEM } },
-  "477": { from: "356", how: { trade: true, item: "Tissu Fauche", note: TRADE_ITEM } }
+  "464": { from: "112", how: { trade: true, item: "Protecteur", note: tradeItem("Protecteur") } },
+  "466": { from: "125", how: { trade: true, item: "Électriseur", note: tradeItem("Électriseur") } },
+  "467": { from: "126", how: { trade: true, item: "Magmariseur", note: tradeItem("Magmariseur") } },
+  "474": { from: "233", how: { trade: true, item: "CD Douteux", note: tradeItem("CD Douteux") } },
+  "477": { from: "356", how: { trade: true, item: "Tissu Fauche", note: tradeItem("Tissu Fauche") } }
 };
 
 /* --------------------------------------------------------------------------
@@ -130,14 +143,14 @@ const ZONE_DEFS: ZoneDef[] = [
       ["Latias","fixe",null,"Salle du Cœur (Tablette Cœur : après les trois Regi), niv. 70"],["Latios","fixe",null,"Salle du Cœur (Tablette Cœur), niv. 70"],
       ["Kyogre","fixe",null,"Salle des Océans (Tablette Océans), niv. 70"],["Groudon","fixe",null,"Salle des Continents (Tablette Continents), niv. 70"],
       ["Rayquaza","fixe",null,"Salle des Cieux (Tablette Cieux), niv. 70"],["Mewtwo","fixe",null,"Salle Génétique (Tablette Génétique), niv. 70"]],
-    info:"Au bout de la Route 221. Tablettes : 1 Éclat Étrange L ou 3 Éclats Étranges S chacune (fouilles des Grands Souterrains), chez le premier vendeur du parc. Océans, Continents, Cieux, Génétique : après le trio de Kanto (Perle) ou de Johto (Diamant) — à vérifier." },
+    info:"Au bout de la Route 221. Tablettes : 1 Éclat Étrange L ou 3 Éclats Étranges S chacune (fouilles des Grands Souterrains), chez le premier vendeur du parc. Ordre : d'abord Regirock, Regice et Registeel ; puis Raikou, Entei et Suicune (Diamant Étincelant) ou Artikodin, Électhor et Sulfura (Perle Scintillante) ; ensuite Océans, Continents, Cieux et Génétique. Une tablette est consommée même si le Pokémon n'est pas capturé." },
   // ---- ouest : Féli-Cité, Joliberges ----------------------------------------------
   { id:"route-218", name:"Route 218", kind:"route", req:"surf", x:195, y:640, areas:["sinnoh-route-218-area"] },
   { id:"joliberges", name:"Joliberges", kind:"ville", req:"surf", lp:"l", x:95, y:625, areas:["canalave-city-area"] },
   { id:"ile-de-fer", name:"Île de Fer", kind:"grotte", req:"mine", lp:"r", x:40, y:545, areas:["iron-island-area","iron-island-1f","iron-island-b1f-left","iron-island-b1f-right","iron-island-b2f-right","iron-island-b2f-left","iron-island-b3f"],
     extra: () => [["Riolu","cadeau",null,"Œuf offert par Armand après la Team Galaxie (fond de l'île)"]] },
   { id:"pleine-lune", name:"Île Pleine Lune", kind:"route", req:"national", lp:"r", x:45, y:455, areas:[],
-    extra: () => [["Cresselia","fixe",null,"Au cœur de l'île (bateau de Joliberges), puis erre dans Sinnoh — à vérifier dans le remake"]] },
+    extra: () => [["Cresselia","fixe",null,"Au cœur de l'île (bateau de Joliberges) : elle s'enfuit, puis erre dans Sinnoh au niv. 50 (suis-la avec la Pokémontre)"]] },
   // ---- Charbourg ---------------------------------------------------------------
   { id:"route-203", name:"Route 203", kind:"route", req:"felicite", x:365, y:640, areas:["sinnoh-route-203-area"] },
   { id:"entree-charbourg", name:"Entrée Charbourg", kind:"grotte", req:"felicite", lp:"t", x:420, y:640, areas:["oreburgh-gate-1f","oreburgh-gate-b1f"], info:"CT Éclate-Roc ici (utilisable avec le Badge Charbon)." },
@@ -148,24 +161,26 @@ const ZONE_DEFS: ZoneDef[] = [
       ["Amonita","fossile",null,`Nautile (${FOSSIL})`,["explorakit","national"]],["Kabuto","fossile",null,`Dôme (${FOSSIL})`,["explorakit","national"]],
       ["Ptéra","fossile",null,`Vieil Ambre (${FOSSIL})`,["explorakit","national"]],["Lilia","fossile",null,`Fossile Racine (${FOSSIL})`,["explorakit","national"]],
       ["Anorith","fossile",null,`Fossile Griffe (${FOSSIL})`,["explorakit","national"]],
-      ["Abra","echange",null,"Maison au nord-ouest : donne un Machoc (à vérifier dans le remake)",[],undefined,"Machoc"]] },
+      ["Abra","echange",null,"Tu donnes un Machoc : jeune fille de l'immeuble à l'ouest de la Boutique, Abra niv. 9 (Baie Oran)",[],undefined,"Machoc"]] },
   { id:"mine-charbourg", name:"Mine de Charbourg", kind:"grotte", req:"felicite", lp:"b", x:525, y:680, areas:["oreburgh-mine-1f","oreburgh-mine-b1f"] },
   // ---- Floraville, Vestigion ----------------------------------------------------
   { id:"route-204-sud", name:"Route 204 (sud)", kind:"route", req:"felicite", x:290, y:580, areas:["sinnoh-route-204-south-towards-jubilife-city"] },
   { id:"chemin-rocheux", name:"Chemin Rocheux", kind:"grotte", req:"charbon", lp:"l", x:240, y:550, areas:["ravaged-path-area"] },
   { id:"route-204-nord", name:"Route 204 (nord)", kind:"route", req:"charbon", x:290, y:525, areas:["sinnoh-route-204-north-towards-floaroma-town"] },
-  { id:"floraville", name:"Floraville", kind:"ville", req:"charbon", lp:"l", x:290, y:480, areas:[], info:"Miel : la boutique de fleurs et le Pré de Floraville (Arbres à Miel)." },
+  { id:"floraville", name:"Floraville", kind:"ville", req:"charbon", lp:"l", x:290, y:480, areas:[], info:"Miel : la boutique de fleurs et le Pré de Floraville (Arbres à Miel).",
+    extra: () => [["Mew","cadeau",null,"Dame âgée au sud-ouest, si une sauvegarde de Let’s Go Pikachu / Évoli est sur la console (niv. 1, jamais chromatique)"],
+      ["Jirachi","cadeau",null,"Vieil homme au même endroit, si une sauvegarde d’Épée / Bouclier est sur la console (niv. 5, jamais chromatique)"]] },
   { id:"pre-floraville", name:"Pré de Floraville", kind:"route", req:"charbon", lp:"l", x:235, y:470, areas:["floaroma-meadow-area"] },
   { id:"route-205-sud", name:"Route 205 (sud)", kind:"route", req:"charbon", x:345, y:490, areas:["sinnoh-route-205-south-towards-floaroma-town"] },
   { id:"eoliennes", name:"Les Éoliennes", kind:"route", req:"charbon", lp:"b", x:400, y:520, areas:["valley-windworks-area"],
-    extra: () => [["Baudrive","fixe",null,"Devant le bâtiment, le vendredi, après avoir chassé la Team Galaxie — à vérifier dans le remake"]] },
+    extra: () => [["Baudrive","fixe",null,"Devant le bâtiment, le vendredi seulement (niv. 22), à partir du vendredi qui suit la victoire contre Mars"]] },
   { id:"forge-fuego", name:"Forge Fuego", kind:"route", req:"surf", lp:"l", x:300, y:430, areas:["fuego-ironworks-area"] },
   { id:"foret-vestigion", name:"Forêt Vestigion", kind:"route", req:"charbon", lp:"t", x:395, y:430, areas:["eterna-forest-area"], info:"Rocher Mousse : Évoli y évolue en Phyllali." },
   { id:"vieux-chateau", name:"Vieux Château", kind:"grotte", req:"foret", lp:"l", x:350, y:395, areas:["old-chateau-entrance","old-chateau-dining-room","old-chateau-2f-private-room","old-chateau-2f","old-chateau-2f-leftmost-room","old-chateau-2f-left-room","old-chateau-2f-middle-room","old-chateau-2f-right-room","old-chateau-2f-rightmost-room"],
     extra: () => [["Motisma","fixe",null,"La nuit, dans la télé (étage, pièce du centre gauche)",["national"]]] },
   { id:"route-205-est", name:"Route 205 (est)", kind:"route", req:"charbon", x:435, y:385, areas:["sinnoh-route-205-east-towards-eterna-city"] },
   { id:"vestigion", name:"Vestigion", kind:"ville", req:"charbon", lp:"t", x:475, y:370, areas:["eterna-city-area"],
-    extra: () => [["Pijako","echange",null,"Résidence Vestigion : donne un Mustébouée (à vérifier dans le remake)",[],undefined,"Mustébouée"]] },
+    extra: () => [["Pijako","echange",null,"Tu donnes un Mustébouée : rez-de-chaussée de l'immeuble à l'est de la Boutique, Pijako niv. 15",[],undefined,"Mustébouée"]] },
   { id:"route-211-ouest", name:"Route 211 (ouest)", kind:"route", req:"charbon", x:525, y:360, areas:["sinnoh-route-211-west-towards-eterna-city"] },
   { id:"route-206", name:"Route 206", kind:"route", req:"velo", x:475, y:455, areas:["sinnoh-route-206-area"] },
   { id:"grotte-reveche", name:"Grotte Revèche", kind:"grotte", req:"velo", lp:"l", x:430, y:470, areas:["wayward-cave-1f","wayward-cave-b1f"] },
@@ -182,7 +197,7 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: () => [["Évoli","cadeau",null,"Offert par Bonnie (maison à côté du Centre Pokémon)",["national"]],
                   ["Ptiravi","cadeau",null,"Œuf offert par un Montagnard (porte ouest)"]] },
   { id:"route-209", name:"Route 209", kind:"route", req:"velo", x:700, y:465, areas:["sinnoh-route-209-area"],
-    extra: () => [["Spiritomb","fixe",null,"Tour de Méditation : Clé de Voûte remise en place + 32 personnes rencontrées dans les Grands Souterrains (à vérifier dans le remake). Sinon : un Spiritomb venu de HOME pond à la Pension, l'œuf éclos ici compte"]] },
+    extra: () => [["Spiritomb","fixe",null,"Tour de Méditation : remets la Clé de Voûte (Route 208, Bonaugure par Surf, ou fouilles), puis parle à 32 personnes différentes dans les Grands Souterrains (hors Montagnards ; faisable seul), niv. 25. Sinon : un Spiritomb venu de HOME pond à la Pension, l'œuf éclos ici compte"]] },
   { id:"tour-perdue", name:"Tour Perdue", kind:"grotte", req:"velo", lp:"b", x:650, y:455, areas:["lost-tower-1f","lost-tower-2f","lost-tower-3f","lost-tower-4f","lost-tower-5f"] },
   { id:"bonville", name:"Bonville", kind:"ville", req:"velo", lp:"r", x:720, y:405, areas:[], info:"Pension (œufs)." },
   { id:"ruines-bonville", name:"Ruines de Bonville", kind:"grotte", req:"velo", lp:"l", x:670, y:395, areas:range('solaceon-ruins-',['2f','1f','b1f-a','b1f-b','b1f-c','b2f-a','b2f-b','b2f-c','b3f-a','b3f-b','b3f-c','b3f-d','b3f-e','b4f-a','b4f-b','b4f-c','b4f-d','b5f']) },
@@ -219,18 +234,18 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"lac-savoir", name:"Lac Savoir", kind:"route", req:"glacon", lp:"t", x:470, y:85, areas:["lake-acuity-area"],
     extra: () => [["Créhelf","fixe",null,"Au fond du lac, niv. 50",["galaxie"]]] },
   { id:"frimapic", name:"Frimapic", kind:"ville", req:"mine", lp:"l", x:320, y:95, areas:["snowpoint-city-area"],
-    extra: () => [["Spectrum","echange",null,"Maison au nord-ouest : donne un Charmina (il tient une Pierre Stase : il n'évolue pas) — à vérifier dans le remake",[],undefined,"Charmina"]] },
+    extra: () => [["Spectrum","echange",null,"Tu donnes un Charmina : Marlène, maison au nord-ouest, Spectrum niv. 33 (il tient une Pierre Stase : retire-la pour qu'il évolue à l'échange)",[],undefined,"Charmina"]] },
   { id:"temple-frimapic", name:"Temple Frimapic", kind:"grotte", req:"national", lp:"l", x:255, y:70, areas:range('snowpoint-temple-',['1f','b1f','b2f','b3f','b4f','b5f']),
     extra: () => [["Regigigas","fixe",null,"Au fond, avec Regirock, Regice et Registeel dans l'équipe (Parc Rosa Rugosa)"]] },
   // ---- Zone de Combat (après le Pokédex National, bateau de Frimapic) ------------
   { id:"aire-combat", name:"Aire de Combat", kind:"ville", req:"national", lp:"b", x:770, y:190, areas:[], info:"Méga Canne : pêcheur de l'Aire de Combat." },
   { id:"route-225", name:"Route 225", kind:"route", req:"national", x:800, y:125, areas:["sinnoh-route-225-area"] },
   { id:"route-226", name:"Route 226", kind:"route", req:"national", x:930, y:95, areas:["sinnoh-sea-route-226-area"],
-    extra: () => [["Magicarpe","echange",null,"Maison sur l'île : donne un Écayon (à vérifier dans le remake)",[],undefined,"Écayon"]] },
+    extra: () => [["Magicarpe","echange",null,"Tu donnes un Écayon : maison de l'îlot central (Surf), Magicarpe niv. 45 (Baie Prine)",[],undefined,"Écayon"]] },
   { id:"zone-survie", name:"Zone de Survie", kind:"ville", req:"national", lp:"t", x:865, y:75, areas:[] },
   { id:"route-227", name:"Route 227", kind:"route", req:"national", x:725, y:125, areas:["sinnoh-route-227-area"] },
   { id:"mont-abrupt", name:"Mont Abrupt", kind:"grotte", req:"national", lp:"t", x:700, y:65, areas:["stark-mountain-area","stark-mountain-entrance","stark-mountain-inside"],
-    extra: () => [["Heatran","fixe",null,"Au fond, après l'aventure du Mont Abrupt avec Cornil (Zone de Survie), niv. 70 — à vérifier dans le remake"]] },
+    extra: () => [["Heatran","fixe",null,"Accompagne Cornil au fond du mont (Pierre Magma), parle-lui à la Zone de Survie, puis reviens dans la dernière salle, niv. 70"]] },
   { id:"route-228", name:"Route 228", kind:"route", req:"national", x:850, y:170, areas:["sinnoh-route-228-area"] },
   { id:"route-229", name:"Route 229", kind:"route", req:"national", x:915, y:165, areas:["sinnoh-route-229-area"] },
   { id:"aire-detente", name:"Aire de Détente", kind:"ville", req:"national", lp:"t", x:965, y:140, areas:["resort-area-area"] },
@@ -346,13 +361,11 @@ const ZONE_ACCESS_TEXT: Record<string, Record<string, string>> = {
  * 6. Cas particuliers, pierres et objets d'évolution.
  * ------------------------------------------------------------------------ */
 const SPECIAL: Record<FormKey, string> = {
-  "151": "Mew : offert quand une sauvegarde de Let’s Go Pikachu / Évoli est sur la console (Mew ne peut pas être chromatique). Où et quand on le reçoit : à vérifier.",
-  "385": "Jirachi : offert quand une sauvegarde d’Épée / Bouclier est sur la console. Où et quand on le reçoit : à vérifier.",
   "491": "Darkrai : Carte Membre (Cadeau Mystère d’avril 2022), événement terminé. Un Darkrai venu d’un autre jeu ne compte pas pour ce jeu.",
   "492": "Shaymin : Lettre du Prof (Cadeau Mystère de 2022), événement terminé. Un Shaymin venu d’un autre jeu ne compte pas pour ce jeu.",
   "490": "Manaphy : l’œuf offert au lancement n’est plus distribué. Il ne compte pas pour la récompense de HOME (Manaphy chromatique), qui ne demande que les 150 autres.",
-  "276": "Nirondelle : aucune source trouvée dans les tables du remake (sur DS, seulement le Parc des Amis). À vérifier : Grands Souterrains, essaim ? Sinon : un Nirondelle venu de HOME pond à la Pension, l’œuf éclos ici compte.",
-  "293": "Chuchmur : aucune source trouvée dans les tables du remake (sur DS, seulement le Parc des Amis). À vérifier : Grands Souterrains, essaim ? Sinon : un Chuchmur venu de HOME pond à la Pension, l’œuf éclos ici compte.",
+  "276": "Nirondelle : jamais sauvage dans ce jeu. Attrape un Hélédelle (Poké Radar, Route 213) et fais-le pondre à la Pension : l’œuf donne Nirondelle.",
+  "293": "Chuchmur : jamais sauvage dans ce jeu. Attrape un Ramboum (Poké Radar, Mont Couronné extérieur) et fais-le pondre à la Pension : l’œuf donne Chuchmur.",
   "489": "Phione : fais pondre à la Pension un Manaphy venu de HOME (de Légendes Arceus, par exemple) : l’œuf éclos dans ce jeu donne Phione, et il compte."
 };
 const DIG = 'fouilles des Grands Souterrains (murs scintillants)';
@@ -363,12 +376,12 @@ const STONES: Record<string, Stone> = {
   "Pierre Plante": { price:null, req:"explorakit", free:DIG, spots:[] },
   "Pierre Lune":   { price:null, req:"explorakit", free:DIG, spots:[] },
   "Pierre Soleil": { price:null, req:"explorakit", free:DIG, spots:[] },
-  "Pierre Éclat":  { price:null, req:"explorakit", free:`une dans la Grotte Spacieuse (nord-est) ; ${DIG}, à vérifier`, spots:[{ zone:"gs-spacieuse", note:"au nord-est de la cachette" }] },
-  "Pierre Nuit":   { price:null, req:"explorakit", free:`une dans la Caverne du Marais Sans Fond ; ${DIG}, à vérifier`, spots:[{ zone:"gs-marais", note:"dans la cachette" }] },
-  "Pierre Aube":   { price:null, req:"explorakit", free:`une dans la Grotte du Blizzard (en bas à droite) ; ${DIG}, à vérifier`, spots:[{ zone:"gs-blizzard", note:"en bas à droite de la cachette" }] },
-  "Pierre Ovale":  { price:null, req:"explorakit", free:`${DIG}, à vérifier`, spots:[] },
-  "Griffe Rasoir": { price:null, req:"national", free:"Tour de Combat (PCo) ou Grands Souterrains, à vérifier", spots:[] },
-  "Croc Rasoir":   { price:null, req:"national", free:"Tour de Combat (PCo) ou Grands Souterrains, à vérifier", spots:[] }
+  "Pierre Éclat":  { price:null, req:"explorakit", free:"pas dans les fouilles : une au sol dans la Grotte Spacieuse (nord-est), deux en surface (Île de Fer, Route 228) ; sans limite : talent Ramassage", spots:[{ zone:"gs-spacieuse", note:"au sol, au nord-est de la cachette" },{ zone:"ile-de-fer", note:"au sol" },{ zone:"route-228", note:"au sol" }] },
+  "Pierre Nuit":   { price:null, req:"explorakit", free:"pas dans les fouilles : une au sol dans la Caverne du Marais Sans Fond, deux en surface (Hangar Galaxie, Route Victoire après la Ligue) ; sans limite : talent Ramassage", spots:[{ zone:"gs-marais", note:"au sol, dans la cachette" },{ zone:"route-victoire", note:"au sol, après la Ligue" }] },
+  "Pierre Aube":   { price:null, req:"explorakit", free:"pas dans les fouilles : une au sol dans la Grotte du Blizzard, deux en surface (Mont Couronné par Surf depuis Unionpolis, Route 225 par Escalade) ; sans limite : talent Ramassage", spots:[{ zone:"gs-blizzard", note:"au sol, dans la cachette" },{ zone:"route-225", note:"au sol, Escalade" }] },
+  "Pierre Ovale":  { price:null, req:"explorakit", free:`une à la Tour Perdue ; sans limite : ${DIG}`, spots:[{ zone:"tour-perdue", note:"au sol" }] },
+  "Griffe Rasoir": { price:null, req:"ligue", free:"une sur la Route 224 (Surf), deux sur la Route Victoire ; Tour de Combat (Parc de Combat, après le Pokédex National) : 5 PCo, sans limite", spots:[{ zone:"route-224", note:"au sol, Surf" },{ zone:"route-victoire", note:"au sol" },{ zone:"aire-combat", note:"Tour de Combat, 5 PCo" }] },
+  "Croc Rasoir":   { price:null, req:"national", free:"un au sol au Parc de Combat ; Tour de Combat (Parc de Combat, après le Pokédex National) : 5 PCo, sans limite", spots:[{ zone:"aire-combat", note:"Parc de Combat : un au sol, puis 5 PCo à la Tour de Combat" }] }
 };
 
 /* --------------------------------------------------------------------------
@@ -458,7 +471,7 @@ export function bdspData(version: BdspVersion): GameData {
     away: {
       method: 'Avec un ami (échange)', badge: 'Avec un ami', reason: `Pas faisable seul dans ${title}`,
       steps: () => [
-        'Échange avec un ami : Salle Union (Centre Pokémon), en local ou en ligne avec un code à convenir',
+        'Échange avec un ami : Salle Union (Centre Pokémon), en local ou en ligne avec un code de 8 chiffres à convenir',
         `Ou attrape-le dans une sauvegarde ${other} et fais-le passer par HOME : il vient du même jeu, il compte`
       ]
     },

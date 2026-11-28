@@ -33,3 +33,19 @@ describe('DEPS : exclusivités', () => {
     expect(bdspData('perle').AWAY_REASON['484']).toBeUndefined(); // Palkia : dans Perle
   });
 });
+
+describe('DEPS : réponses Gemini intégrées', () => {
+  const E = createEngine(bdspData('diamant'));
+  it('Mew et Jirachi sont des cadeaux de Floraville', () => {
+    for (const k of ['151', '385']) {
+      expect(E.SOURCES[k].some(s => s.zone === 'floraville' && s.mode === 'cadeau')).toBe(true);
+      expect(E.D.SPECIAL[k]).toBeUndefined();
+    }
+  });
+  it('échange de Charbourg : on donne Machoc, on reçoit Abra', () => {
+    expect(E.SOURCES['63'].find(s => s.mode === 'echange')?.give).toBe('66');
+  });
+  it('plus aucun « à vérifier » dans les notes', () => {
+    expect(JSON.stringify(E.D)).not.toMatch(/à vérifier/i);
+  });
+});
