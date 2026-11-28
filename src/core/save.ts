@@ -18,9 +18,32 @@ import type { Channel, GameId } from './games';
 import type { BallId } from './balls';
 
 export type { GameId } from './games';
-/** Où est le Pokémon : la boîte d'un jeu, HOME, ou le stockage de Pokémon GO
- *  (importé ; jamais « gardé » : c'est une source, pas une case du living dex). */
-export type Loc = GameId | 'home' | 'go';
+/** Identifiant d'une sauvegarde (SaveSlot). La toute première partie de
+ *  Let's Go garde l'id historique 'lgpe' : aucune donnée à convertir. */
+export type SlotId = string;
+/** Où est le Pokémon : la boîte d'une SAUVEGARDE de jeu (son id), HOME, ou le
+ *  stockage de Pokémon GO (importé ; jamais « gardé » : c'est une source, pas
+ *  une case du living dex). */
+export type Loc = SlotId | 'home' | 'go';
+
+/**
+ * Une sauvegarde de jeu : jeu + version + étiquette (compte Switch, « 2e
+ * partie »…) + DLC possédés. Plusieurs par jeu ; un seul HOME les reçoit
+ * toutes. « Recommencer » archive l'ancienne et en ouvre une neuve.
+ */
+export interface SaveSlot {
+  id: SlotId;
+  game: GameId;
+  version: string;
+  label: string;
+  dlc: string[];
+  started?: string;     // ISO (date de début, si connue)
+  archived?: string;    // ISO : partie effacée / recommencée
+  /** Pokédex du jeu : formes enregistrées dans CETTE sauvegarde (restent
+   *  enregistrées même après un transfert vers HOME). Sert à déduire le
+   *  Charme Chroma, jamais demandé. */
+  reg: Record<FormKey, true>;
+}
 
 export interface Specimen {
   id: string;
@@ -34,6 +57,8 @@ export interface Specimen {
   ivs?: Partial<Record<'pv' | 'att' | 'def' | 'ats' | 'dfs' | 'vit', number>>;
   /** Détails lus dans HOME (import Gemini) : affichés dans la fiche. */
   info?: SpecInfo;
+  /** Sauvegarde d'origine (où il a été obtenu) : suit le Pokémon dans HOME. */
+  from?: SlotId;
 }
 
 export interface SpecInfo {
@@ -66,6 +91,8 @@ export interface LogEntry {
   id: string;
   at: string;          // ISO
   game: Channel;
+  /** Sauvegarde concernée (quand il y en a plusieurs pour un jeu). */
+  slot?: SlotId;
   kind: LogKind;
   form?: FormKey;
   from?: FormKey;      // évolution / échange : forme de départ
@@ -110,7 +137,12 @@ export interface SaveData {
   specimens: Specimen[];
   /** Formes déjà enregistrées dans le Pokédex de HOME (même si reparties). */
   homeSeen: Record<FormKey, boolean>;
-  games: { lgpe: LgpeProgress };
+  /** Tes sauvegardes de jeu (Réglages → Mes sauvegardes). */
+  slots: SaveSlot[];
+  /** Sauvegarde jouée en ce moment, par jeu. */
+  active: Partial<Record<GameId, SlotId>>;
+  /** Progression de chaque sauvegarde Let's Go, par id de sauvegarde. */
+  games: Record<SlotId, LgpeProgress>;
   log: LogEntry[];
   /** Événements / distributions déjà récupérés : id → date (ISO). */
   eventsGot: Record<string, string>;
@@ -122,7 +154,10 @@ export interface SaveData {
 let seq = 0;
 export const newId = () => Date.now().toString(36) + (seq++).toString(36) + Math.random().toString(36).slice(2, 6);
 
-const LGPE_DEFAULT: LgpeProgress = {
+/** La partie Let's Go suivie depuis le début (id historique 'lgpe'). */
+const FIRST_SLOT: Omit<SaveSlot, 'reg'> = { id: 'lgpe', game: 'lgpe', version: 'evoli', label: 'Sauvegarde 1', dlc: [] };
+
+export const LGPE_DEFAULT: LgpeProgress = {
   milestones: {}, gifts: {}, choices: {}, method: {}, showAlola: true, zone: 'bourg-palette', importNotice: false,
   combo: null, lure: false, charm: false, ball: null
 };
@@ -132,10 +167,13 @@ const LGPE_DEFAULT: LgpeProgress = {
  * qui ne peut pas aller dans HOME) et la progression jusqu'à la Grotte Sombre.
  */
 export function defaultSave(): SaveData {
+  const specimens: Specimen[] = IMPORTED_FROM_XLSX.map(n => ({ id: newId(), form: String(n), loc: 'lgpe', kept: true, from: 'lgpe' }));
   return {
     v: 2,
-    specimens: IMPORTED_FROM_XLSX.map(n => ({ id: newId(), form: String(n), loc: 'lgpe', kept: true })),
+    specimens,
     homeSeen: {},
+    slots: [{ ...FIRST_SLOT, reg: Object.fromEntries(specimens.map(x => [x.form, true])) }],
+    active: { lgpe: 'lgpe' },
     games: {
       lgpe: {
         ...LGPE_DEFAULT,
@@ -150,11 +188,94 @@ export function defaultSave(): SaveData {
   };
 }
 
+/* ----- Sauvegardes ----------------------------------------------------------- */
+
+/** Sauvegarde jouée pour ce jeu (Let's Go : toujours une). */
+export function activeSlot(s: SaveData, game: GameId = 'lgpe'): SlotId {
+  const id = s.active?.[game];
+  if (id && s.slots?.some(x => x.id === id && !x.archived)) return id;
+  return s.slots?.find(x => x.game === game && !x.archived)?.id || (game === 'lgpe' ? 'lgpe' : '');
+}
+/** Id de la sauvegarde Let's Go jouée (= `loc` de ses Pokémon). */
+export const lgId = (s: SaveData) => activeSlot(s, 'lgpe');
+/** Progression de la sauvegarde Let's Go jouée. */
+export const lg = (s: SaveData): LgpeProgress => s.games[lgId(s)] || (s.games[lgId(s)] = { ...LGPE_DEFAULT });
+export const slotById = (s: SaveData, id: SlotId) => s.slots.find(x => x.id === id);
+export const slotsOf = (s: SaveData, game: GameId) => s.slots.filter(x => x.game === game);
+/** La forme est enregistrée dans le Pokédex de cette sauvegarde. */
+export function register(s: SaveData, slot: SlotId, form: FormKey) {
+  const x = slotById(s, slot);
+  if (x) x.reg[form] = true;
+}
+/** Charme Chroma de Let's Go : les 150 de Kanto enregistrés (sans Mew, Meltan, Melmetal). */
+export function lgpeCharm(s: SaveData, slot = lgId(s)): { done: number; total: number; has: boolean } {
+  const reg = slotById(s, slot)?.reg || {};
+  let done = 0;
+  for (let n = 1; n <= 150; n++) if (reg[String(n)]) done++;
+  return { done, total: 150, has: done === 150 };
+}
+
+export interface NewSlot { game: GameId; version: string; label: string; dlc?: string[]; started?: string }
+/** Ajoute une sauvegarde ; la première d'un jeu devient la sauvegarde jouée. */
+export function addSlot(s: SaveData, o: NewSlot): SaveSlot {
+  const slot: SaveSlot = { id: `${o.game}-${newId()}`, game: o.game, version: o.version, label: o.label.trim() || 'Sauvegarde', dlc: o.dlc || [], reg: {} };
+  if (o.started) slot.started = o.started;
+  s.slots.push(slot);
+  if (o.game === 'lgpe') s.games[slot.id] = { ...LGPE_DEFAULT };
+  const cur = s.active[o.game];
+  if (!cur || !slotById(s, cur) || slotById(s, cur)!.archived) s.active[o.game] = slot.id;
+  return slot;
+}
+export function setActiveSlot(s: SaveData, id: SlotId) {
+  const x = slotById(s, id);
+  if (x && !x.archived) s.active[x.game] = id;
+}
+/** Pokémon encore dans la boîte d'une sauvegarde (perdus si on l'efface). */
+export const slotSpecimens = (s: SaveData, id: SlotId) => s.specimens.filter(x => x.loc === id);
+/**
+ * « Recommencer » : la partie est effacée dans le jeu. L'ancienne sauvegarde
+ * est archivée (son Pokédex reste dans l'historique), ce qui restait dans sa
+ * boîte disparaît (ce qui est dans HOME y reste), une sauvegarde neuve prend
+ * la suite (même jeu, version, étiquette et DLC). Renvoie la nouvelle.
+ */
+export function restartSlot(s: SaveData, id: SlotId): SaveSlot | undefined {
+  const old = slotById(s, id);
+  if (!old) return;
+  archiveSlot(s, id);
+  const fresh = addSlot(s, { game: old.game, version: old.version, label: old.label, dlc: [...old.dlc], started: new Date().toISOString() });
+  s.active[old.game] = fresh.id;
+  return fresh;
+}
+/** Archive une sauvegarde (partie effacée) : sa boîte est vidée. */
+export function archiveSlot(s: SaveData, id: SlotId) {
+  const old = slotById(s, id);
+  if (!old) return;
+  old.archived = new Date().toISOString();
+  s.specimens = s.specimens.filter(x => x.loc !== id);
+  if (s.active[old.game] === id) {
+    const next = s.slots.find(x => x.game === old.game && !x.archived);
+    if (next) s.active[old.game] = next.id; else delete s.active[old.game];
+  }
+}
+/** Supprime une sauvegarde déclarée par erreur (vide, jamais jouée). */
+export function deleteSlot(s: SaveData, id: SlotId): boolean {
+  const old = slotById(s, id);
+  if (!old || slotSpecimens(s, id).length || s.log.some(e => e.slot === id)) return false;
+  if (old.game === 'lgpe' && (id === 'lgpe' || !slotsOf(s, 'lgpe').some(x => !x.archived && x.id !== id))) return false;
+  s.slots = s.slots.filter(x => x.id !== id);
+  delete s.games[id];
+  if (s.active[old.game] === id) {
+    const next = s.slots.find(x => x.game === old.game && !x.archived);
+    if (next) s.active[old.game] = next.id; else delete s.active[old.game];
+  }
+  return true;
+}
+
 /* ----- Lectures dérivées ---------------------------------------------------- */
 
 export const keptOf = (s: SaveData, form: FormKey) => s.specimens.find(x => x.form === form && x.kept);
 export const isKept = (s: SaveData, form: FormKey) => !!keptOf(s, form);
-export const spareCount = (s: SaveData, form: FormKey, loc: Loc = 'lgpe') =>
+export const spareCount = (s: SaveData, form: FormKey, loc: Loc = lgId(s)) =>
   s.specimens.filter(x => x.form === form && !x.kept && x.loc === loc).length;
 
 export function ownedMap(s: SaveData): Record<FormKey, boolean> {
@@ -162,7 +283,7 @@ export function ownedMap(s: SaveData): Record<FormKey, boolean> {
   s.specimens.forEach(x => { if (x.kept) o[x.form] = true; });
   return o;
 }
-export function spareMap(s: SaveData, loc: Loc = 'lgpe'): Record<FormKey, number> {
+export function spareMap(s: SaveData, loc: Loc = lgId(s)): Record<FormKey, number> {
   const o: Record<FormKey, number> = {};
   s.specimens.forEach(x => { if (!x.kept && x.loc === loc) o[x.form] = (o[x.form] || 0) + 1; });
   return o;
@@ -178,11 +299,14 @@ export function logEvent(s: SaveData, e: Omit<LogEntry, 'id' | 'at'> & { at?: st
 
 /* ----- Mutations ------------------------------------------------------------ */
 
-function add(s: SaveData, form: FormKey, kept: boolean, loc: Loc = 'lgpe', at?: string): Specimen {
+function add(s: SaveData, form: FormKey, kept: boolean, loc: Loc = lgId(s), at?: string): Specimen {
   const sp: Specimen = { id: newId(), form, loc, kept, at: at || new Date().toISOString() };
+  if (loc !== 'home' && loc !== 'go') { sp.from = loc; register(s, loc, form); }
   s.specimens.push(sp);
   return sp;
 }
+/** Ligne de journal d'une action dans la sauvegarde Let's Go jouée. */
+const lgLog = (s: SaveData): { game: 'lgpe'; slot?: SlotId } => (s.slots.length > 1 ? { game: 'lgpe', slot: lgId(s) } : { game: 'lgpe' });
 const remove = (s: SaveData, id: string) => { s.specimens = s.specimens.filter(x => x.id !== id); };
 
 export interface CatchOpts {
@@ -196,11 +320,11 @@ export interface CatchOpts {
 /** Une capture : gardée si la forme manque, sinon en réserve. */
 export function catchOne(s: SaveData, form: FormKey, o: CatchOpts = {}): Specimen {
   const kind = o.kind || 'catch';
-  const g = s.games.lgpe;
-  const sp = add(s, form, !isKept(s, form), 'lgpe', o.at);
+  const g = lg(s);
+  const sp = add(s, form, !isKept(s, form), lgId(s), o.at);
   const ball = o.ball === undefined ? (kind === 'catch' ? g.ball : null) : o.ball;
   if (ball) sp.ball = ball;
-  logEvent(s, { at: sp.at, game: kind === 'go' ? 'go' : 'lgpe', kind, form, spec: sp.id, kept: sp.kept });
+  logEvent(s, { at: sp.at, ...lgLog(s), ...(kind === 'go' ? { game: 'go' as const } : {}), kind, form, spec: sp.id, kept: sp.kept });
   // Combo : seulement les captures sauvages notées « maintenant ».
   if (kind === 'catch' && !o.at) g.combo = g.combo?.form === form ? { form, n: g.combo.n + 1 } : { form, n: 1 };
   if (o.shiny) markShiny(s, sp.id);
@@ -212,7 +336,7 @@ export function toggleKept(s: SaveData, form: FormKey): boolean {
   const k = keptOf(s, form);
   if (k) { remove(s, k.id); return false; }
   // Une réserve existe ? On la promeut plutôt que d'en créer une nouvelle.
-  const spare = s.specimens.find(x => x.form === form && !x.kept && x.loc === 'lgpe');
+  const spare = s.specimens.find(x => x.form === form && !x.kept && x.loc === lgId(s));
   if (spare) spare.kept = true; else add(s, form, true);
   return true;
 }
@@ -220,7 +344,7 @@ export function toggleKept(s: SaveData, form: FormKey): boolean {
 export function changeSpare(s: SaveData, form: FormKey, delta: number) {
   if (delta > 0) for (let i = 0; i < delta; i++) add(s, form, false);
   else for (let i = 0; i < -delta; i++) {
-    const sp = s.specimens.find(x => x.form === form && !x.kept && x.loc === 'lgpe');
+    const sp = s.specimens.find(x => x.form === form && !x.kept && x.loc === lgId(s));
     if (sp) remove(s, sp.id);
   }
 }
@@ -232,13 +356,14 @@ export function changeSpare(s: SaveData, form: FormKey, delta: number) {
  */
 export function evolve(s: SaveData, from: FormKey, to: FormKey, fromSpare: boolean) {
   const sp = fromSpare
-    ? s.specimens.find(x => x.form === from && !x.kept && x.loc === 'lgpe')
+    ? s.specimens.find(x => x.form === from && !x.kept && x.loc === lgId(s))
     : keptOf(s, from);
   if (!sp) return;
   const toKept = isKept(s, to);
   sp.form = to;
   sp.kept = !toKept;
-  logEvent(s, { game: 'lgpe', kind: 'evolve', form: to, from, spec: sp.id, kept: sp.kept });
+  if (sp.loc !== 'home' && sp.loc !== 'go') register(s, sp.loc, to);
+  logEvent(s, { ...lgLog(s), kind: 'evolve', form: to, from, spec: sp.id, kept: sp.kept });
 }
 
 /**
@@ -246,12 +371,13 @@ export function evolve(s: SaveData, from: FormKey, to: FormKey, fromSpare: boole
  * la réserve de `raw` devient `target`.
  */
 export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey) {
-  const sp = s.specimens.find(x => x.form === raw && !x.kept && x.loc === 'lgpe');
+  const sp = s.specimens.find(x => x.form === raw && !x.kept && x.loc === lgId(s));
   if (!sp) return;
   const toKept = isKept(s, target);
   sp.form = target;
   sp.kept = !toKept;
-  logEvent(s, { game: 'lgpe', kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept });
+  register(s, sp.loc, target);
+  logEvent(s, { ...lgLog(s), kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept });
 }
 
 /**
@@ -260,29 +386,30 @@ export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey) {
  * Renvoie le message du toast (dit si le gardé est parti).
  */
 export function tradeIn(s: SaveData, give: FormKey, get: FormKey): string {
-  const spare = s.specimens.find(x => x.form === give && !x.kept && x.loc === 'lgpe');
+  const spare = s.specimens.find(x => x.form === give && !x.kept && x.loc === lgId(s));
   const k = keptOf(s, give);
-  const sp = spare || (k?.loc === 'lgpe' ? k : undefined);
+  const sp = spare || (k?.loc === lgId(s) ? k : undefined);
   if (sp) remove(s, sp.id);
   const got = add(s, get, !isKept(s, get));
-  logEvent(s, { game: 'lgpe', kind: 'trade', form: get, from: give, spec: got.id, kept: got.kept });
+  logEvent(s, { ...lgLog(s), kind: 'trade', form: get, from: give, spec: got.id, kept: got.kept });
   const what = got.kept ? 'gardé ✓' : 'en réserve (pour évoluer)';
   return sp && !spare ? `${nameOf(get)} reçu, ${what} · ton ${nameOf(give)} gardé est parti : à recapturer`
     : `${nameOf(get)} reçu, ${what}`;
 }
 
-/** Envoie les spécimens gardés de ces formes dans HOME (Let's Go ↔ HOME est réversible). */
-export function sendToHome(s: SaveData, forms: FormKey[]) {
+/** Envoie les spécimens gardés de ces formes dans HOME (depuis la sauvegarde
+ *  Let's Go jouée ; « Remettre » ne sert qu'à corriger une erreur de saisie). */
+export function sendToHome(s: SaveData, forms: FormKey[], from: SlotId = lgId(s)) {
   const set = new Set(forms);
   let n = 0;
   s.specimens.forEach(x => {
-    if (x.kept && x.loc === 'lgpe' && set.has(x.form)) { x.loc = 'home'; s.homeSeen[x.form] = true; n++; }
+    if (x.kept && x.loc === from && set.has(x.form)) { x.loc = 'home'; s.homeSeen[x.form] = true; n++; }
   });
   if (n) logEvent(s, { game: 'home', kind: 'home', n, form: n === 1 ? forms[0] : undefined });
 }
 export function bringBack(s: SaveData, form: FormKey) {
   const k = s.specimens.find(x => x.form === form && x.kept && x.loc === 'home');
-  if (k) k.loc = 'lgpe';
+  if (k) k.loc = k.from && slotById(s, k.from) && !slotById(s, k.from)!.archived ? k.from : lgId(s);
 }
 
 /* ----- HOME : saisie de la collection ------------------------------------- */
@@ -295,7 +422,7 @@ export function bringBack(s: SaveData, form: FormKey) {
 export function homeAdd(s: SaveData, form: FormKey) {
   const k = keptOf(s, form);
   if (k?.loc === 'home') return;
-  if (k) { sendToHome(s, [form]); return; }
+  if (k) { if (k.loc !== 'go') sendToHome(s, [form], k.loc); return; }
   s.specimens.push({ id: newId(), form, loc: 'home', kept: true });
   s.homeSeen[form] = true;
 }
@@ -324,8 +451,8 @@ export function homeCycle(s: SaveData, form: FormKey): 'home' | 'seen' | 'missin
 }
 
 export function setMilestone(s: SaveData, id: string, on: boolean, label: string) {
-  s.games.lgpe.milestones[id] = on;
-  if (on) logEvent(s, { game: 'lgpe', kind: 'milestone', text: label });
+  lg(s).milestones[id] = on;
+  if (on) logEvent(s, { ...lgLog(s), kind: 'milestone', text: label });
   else s.log = s.log.filter(e => !(e.kind === 'milestone' && e.text === label));
 }
 
@@ -401,7 +528,8 @@ export function fromV1(v1: any): SaveData {
   Object.entries(v1.owned || {}).forEach(([k, v]) => { if (v) add(s, conv(k), true); });
   Object.entries(v1.spare || {}).forEach(([k, n]) => { for (let i = 0; i < Number(n); i++) add(s, conv(k), false); });
   s.specimens.forEach(x => { delete x.at; }); // date inconnue
-  const g = s.games.lgpe;
+  s.slots[0].reg = Object.fromEntries(s.specimens.map(x => [x.form, true]));
+  const g = lg(s);
   g.milestones = { ...(v1.milestones || {}) };
   g.gifts = Object.fromEntries(Object.entries(v1.gifts || {}).map(([id, v]) => [id.replace(/:a(\d+)$/, ':$1-alola'), !!v]));
   g.choices = { ...(v1.choices || {}) };
@@ -422,13 +550,35 @@ export function parseImport(json: any): SaveData {
 /** Complète une sauvegarde d'une version antérieure avec les champs récents. */
 export function migrate(s: SaveData): SaveData {
   const d = defaultSave();
+  const log = Array.isArray(s.log) ? s.log : [];
+  const slots: SaveSlot[] = Array.isArray(s.slots) && s.slots.length
+    ? s.slots.map(x => ({ ...x, dlc: x.dlc || [], reg: x.reg || {} }))
+    : [{ ...FIRST_SLOT, reg: legacyReg(s, log) }];
+  const games: Record<SlotId, LgpeProgress> = { ...(s.games || {}) };
+  slots.filter(x => x.game === 'lgpe').forEach(x => {
+    games[x.id] = { ...LGPE_DEFAULT, ...(s.games?.[x.id] || (x.id === 'lgpe' ? d.games.lgpe : {})) };
+  });
   return {
     ...d, ...s,
     homeSeen: s.homeSeen || {},
-    games: { lgpe: { ...LGPE_DEFAULT, ...(s.games?.lgpe || d.games.lgpe) } },
-    log: Array.isArray(s.log) ? s.log : [],
+    slots,
+    active: { lgpe: slots.find(x => x.game === 'lgpe' && !x.archived)?.id || 'lgpe', ...(s.active || {}) },
+    games,
+    log,
     eventsGot: s.eventsGot || {},
     reports: Array.isArray(s.reports) ? s.reports : [],
     meta: { ...d.meta, ...(s.meta || {}) }
   };
+}
+
+/**
+ * Pokédex de la 1re partie Let's Go, reconstitué pour une sauvegarde d'avant
+ * les sauvegardes multiples : ce qui est dans sa boîte, ce que son journal a
+ * vu passer, et les gardés de HOME (ce que l'appli comptait déjà « à toi »).
+ */
+function legacyReg(s: SaveData, log: LogEntry[]): Record<FormKey, true> {
+  const reg: Record<FormKey, true> = {};
+  (s.specimens || []).forEach(x => { if (x.loc === 'lgpe' || (x.loc === 'home' && x.kept)) reg[x.form] = true; });
+  log.forEach(e => { if (e.game === 'lgpe' && e.form && e.kind !== 'milestone') reg[e.form] = true; });
+  return reg;
 }

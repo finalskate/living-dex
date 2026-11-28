@@ -8,7 +8,7 @@ import { useMemo } from 'preact/hooks';
 import { nameOf, numLabel, type FormKey } from '../home/forms';
 import { useApp, type DexFilter } from './ctx';
 import { Art, BallMark, Icon, Sparkles, TypeChips, typeVars } from './bits';
-import { isShiny } from '../core/save';
+import { lg, isShiny } from '../core/save';
 import { boxPlace, cardInfo, cardStatus, matchesQuery, type CardStatus } from './text';
 import { Detail } from './Detail';
 import type { Row } from '../games/lgpe/types';
@@ -21,7 +21,7 @@ const show = (f: DexFilter, s: CardStatus, shiny: boolean) =>
 
 export function Dex({ embedded }: { embedded?: boolean }) {
   const { plan, ui, setUi, save, desktop } = useApp();
-  const showAlola = save.games.lgpe.showAlola;
+  const showAlola = lg(save).showAlola;
 
   const cards = useMemo(() => plan.rows.map(r => ({ r, s: cardStatus(r, plan), sh: isShiny(save, r.key) })), [plan, save]);
   const inGroup = (r: Row) => ui.dexGroup === 'all' || (ui.dexGroup === 'alola') === r.alola;

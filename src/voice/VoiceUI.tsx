@@ -18,6 +18,7 @@ import { Icon } from '../ui/bits';
 import { COMMANDS, interpret, whisperPrompt } from './commands';
 import { openPalette } from '../ui/Search';
 
+import { lg } from '../core/save';
 const URL = 'ws://127.0.0.1:5181';
 const RETRY_MS = 10000;
 const POS_TARGET = 20;      // « Living Dex » à enregistrer (conseillé)
@@ -126,7 +127,7 @@ export function VoiceProvider({ children, undoLast, openSearch }: { children: Co
   // Whisper reconnaît mieux les noms qu'on lui annonce : ceux de la zone et les cibles.
   useEffect(() => {
     if (conn === 'on') ws.current?.send(JSON.stringify({ type: 'prompt', prompt: whisperPrompt(api) }));
-  }, [conn, api.save.games.lgpe.zone, api.plan]);
+  }, [conn, lg(api.save).zone, api.plan]);
 
   // Pendant la transcription : « Je réfléchis » (le service n'envoie rien entre les deux).
   useEffect(() => {

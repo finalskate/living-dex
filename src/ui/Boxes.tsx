@@ -5,17 +5,17 @@
  * ========================================================================== */
 
 import { nameOf, numLabel, dexNum } from '../home/forms';
-import { sendToHome } from '../core/save';
+import { lgId, lg, sendToHome } from '../core/save';
 import { useApp } from './ctx';
 import { BoxIcon, Icon } from './bits';
 import { boxLayout } from './text';
 
 export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
   const { save, act, openMon, desktop } = useApp();
-  const boxes = boxLayout(save.games.lgpe.showAlola);
+  const boxes = boxLayout(lg(save).showAlola);
   const where = (k: string) => {
     const sp = save.specimens.find(x => x.form === k && x.kept);
-    return sp ? sp.loc : null;
+    return sp ? (sp.loc === 'home' ? 'home' : sp.loc === lgId(save) ? 'lgpe' : 'other') : null;
   };
   const all = boxes.flat();
   const inHome = all.filter(k => where(k) === 'home').length;

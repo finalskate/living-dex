@@ -28,6 +28,7 @@ import { cardStatus } from './text';
 import { SETTINGS_INDEX } from './Settings';
 import { dayTitle, entryText, localDay } from './Journal';
 
+import { lg } from '../core/save';
 const LGPE = new Set(ALL_KEYS);
 const ORD = ['premier', 'deuxième', 'troisième', 'quatrième', 'cinquième', 'sixième', 'septième', 'huitième', 'neuvième'];
 const LGPE_LABEL = { own: 'gardé', now: 'faisable maintenant', go: 'via GO', later: 'plus tard' } as const;
@@ -45,7 +46,7 @@ export const openPalette: { pick: ((n: number) => string) | null } = { pick: nul
 function buildItems(api: AppApi, extra: { undoLast: () => boolean; openHelp?: () => void }): SearchItem[] {
   const { save, plan, ui, desktop } = api;
   const items: SearchItem[] = [];
-  const g = save.games.lgpe;
+  const g = lg(save);
 
   // Écrans (et jeux)
   NAV.forEach(n => items.push({

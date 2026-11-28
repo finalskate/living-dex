@@ -7,10 +7,11 @@ import { useEffect, useState } from 'preact/hooks';
 import { nameOf } from '../home/forms';
 import * as D from '../games/lgpe/data';
 import { ALL_KEYS, SOURCES } from '../games/lgpe/engine';
-import { defaultSave, parseImport, setMilestone } from '../core/save';
+import { lg, defaultSave, parseImport, setMilestone } from '../core/save';
 import { downloadJson, listSnapshots, type Snapshot } from '../core/store';
 import { useApp } from './ctx';
 import { ReportList } from './Report';
+import { Saves } from './Saves';
 import { Icon } from './bits';
 import { VoiceSettings } from '../voice/VoiceUI';
 import { gistUrl } from '../core/sync';
@@ -20,6 +21,7 @@ import { gistUrl } from '../core/sync';
  * à montrer (sélecteur CSS). Garder en phase avec les `id` ci-dessous.
  */
 export const SETTINGS_INDEX: { id: string; title: string; keys: string[]; sel: string }[] = [
+  { id: 'parties', title: 'Mes sauvegardes (jeux, versions, comptes, DLC)', keys: ['sauvegardes', 'parties', 'partie', 'compte', 'comptes', 'version', 'versions', 'dlc', 'recommencer', 'nouvelle partie', 'mes jeux', 'ajouter un jeu'], sel: '#set-parties' },
   { id: 'jalons', title: 'Jalons de l’histoire', keys: ['badges', 'arene', 'progression', 'histoire', 'debloquer'], sel: '#set-jalons' },
   { id: 'choix', title: 'Choix uniques (fossile, Dojo)', keys: ['fossile', 'amonita', 'kabuto', 'dojo', 'kicklee', 'tygnon', 'choix'], sel: '#set-choix' },
   { id: 'cadeaux', title: 'Cadeaux reçus', keys: ['cadeau', 'cadeaux', 'offert', 'starter', 'starters'], sel: '#set-cadeaux' },
@@ -37,7 +39,7 @@ export const SETTINGS_INDEX: { id: string; title: string; keys: string[]; sel: s
 
 export function Settings() {
   const { save, act, plan, desktop } = useApp();
-  const g = save.games.lgpe;
+  const g = lg(save);
 
   const gifts: { key: string; giftId: string; zone: string; note: string }[] = [];
   ALL_KEYS.forEach(k => SOURCES[k].filter(s => s.mode === 'cadeau').forEach(s => {
@@ -47,7 +49,7 @@ export function Settings() {
   const choice = (grp: string, opts: [string, string][]) => (
     <select value={g.choices[grp] || ''} onChange={e => {
       const v = (e.target as HTMLSelectElement).value;
-      act(d => { if (v) d.games.lgpe.choices[grp] = v; else delete d.games.lgpe.choices[grp]; });
+      act(d => { if (v) lg(d).choices[grp] = v; else delete lg(d).choices[grp]; });
     }}>
       <option value="">Pas encore choisi</option>
       {opts.map(([v, l]) => <option value={v}>{l}</option>)}
@@ -71,6 +73,8 @@ export function Settings() {
       </div>
 
       <div class="stack">
+        <Saves />
+
         <div class="panel" id="set-choix">
           <h2 class="h2">Choix uniques</h2>
           <div class="field"><span>Fossile pris au Mont Sélénite</span>{choice('fossile-ms', [['138', 'Nautile (Amonita)'], ['140', 'Fossile Dôme (Kabuto)']])}</div>
@@ -87,7 +91,7 @@ export function Settings() {
               <label class="check-row" data-gift={x.giftId}>
                 <input type="checkbox" checked={!!g.gifts[x.giftId]} onChange={e => {
                   const on = (e.target as HTMLInputElement).checked;
-                  act(d => { if (on) d.games.lgpe.gifts[x.giftId] = true; else delete d.games.lgpe.gifts[x.giftId]; });
+                  act(d => { if (on) lg(d).gifts[x.giftId] = true; else delete lg(d).gifts[x.giftId]; });
                 }} />
                 <span><b>{nameOf(x.key)}</b> — {x.zone}<span class="note"> · {x.note}</span></span>
               </label>
@@ -98,7 +102,7 @@ export function Settings() {
         <div class="panel" id="set-affichage">
           <h2 class="h2">Affichage</h2>
           <label class="check-row"><input type="checkbox" checked={g.showAlola} onChange={e => {
-            const on = (e.target as HTMLInputElement).checked; act(d => { d.games.lgpe.showAlola = on; });
+            const on = (e.target as HTMLInputElement).checked; act(d => { lg(d).showAlola = on; });
           }} /> <span>Inclure les 18 formes d’Alola</span></label>
         </div>
 

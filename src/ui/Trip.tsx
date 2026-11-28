@@ -8,6 +8,7 @@ import { stepText, type dayTour, type RouteResult, type RouteStep } from '../gam
 import { useApp } from './ctx';
 import { Icon } from './bits';
 
+import { lg } from '../core/save';
 /** Tracé d'un passage. Les souterrains sont courbés pour ne pas passer « sur »
  *  la ville qu'ils évitent (Safrania) ; même courbe dans les deux sens. */
 export function linkD(a: string, b: string, via?: string): string {
@@ -75,7 +76,7 @@ export function RouteBox({ route, from }: { route: RouteResult; from: string }) 
 export function TourPanel({ stops, onClose }: { stops: ReturnType<typeof dayTour>; onClose: () => void }) {
   const { act, save, setUi } = useApp();
   const total = stops.reduce((n, s) => n + s.useful, 0);
-  const first = stops.find(s => s.zone !== save.games.lgpe.zone);
+  const first = stops.find(s => s.zone !== lg(save).zone);
   const idx = first ? stops.indexOf(first) : -1;
   return (
     <div class="panel zone-panel tour-panel">
@@ -101,7 +102,7 @@ export function TourPanel({ stops, onClose }: { stops: ReturnType<typeof dayTour
         ))}
       </ol>
       {first && (
-        <button type="button" class="btn btn-yellow" onClick={() => act(d => { d.games.lgpe.zone = first.zone; }, `Tu es ici : ${ZONE_BY_ID[first.zone].name}`)}>
+        <button type="button" class="btn btn-yellow" onClick={() => act(d => { lg(d).zone = first.zone; }, `Tu es ici : ${ZONE_BY_ID[first.zone].name}`)}>
           Je suis à l’arrêt {idx + 1} ({ZONE_BY_ID[first.zone].name})
         </button>
       )}

@@ -8,7 +8,7 @@ import * as D from '../games/lgpe/data';
 import {
   SOURCES, METHOD_LABELS, blockingMilestone, evolvesTo, familyOf, howText, isOpen, milestoneLabel
 } from '../games/lgpe/engine';
-import { bringBack, changeSpare, evolve, isKept, keptOf, markShiny, sendToHome, setBall, spareCount, toggleKept } from '../core/save';
+import { lg, bringBack, changeSpare, evolve, isKept, keptOf, markShiny, sendToHome, setBall, spareCount, toggleKept } from '../core/save';
 import { BALL_BY_ID } from '../core/balls';
 import { BallSelect } from './Journal';
 import { useApp } from './ctx';
@@ -31,7 +31,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
   const steps = row.owned
     ? [`Gardé : il compte pour le Pokédex de HOME`, `${boxPlace(k)}${kept?.loc === 'home' ? ' · déjà dans HOME' : ' · encore dans Let’s Go'}`]
     : planSteps(row, plan);
-  const g = save.games.lgpe;
+  const g = lg(save);
   const evos = evolvesTo(k);
 
   return (
@@ -63,7 +63,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
               <span class="sr">Méthode</span>
               <select value={g.method[k] || ''} onChange={e => {
                 const v = (e.target as HTMLSelectElement).value as Method | '';
-                act(d => { if (v) d.games.lgpe.method[k] = v; else delete d.games.lgpe.method[k]; });
+                act(d => { if (v) lg(d).method[k] = v; else delete lg(d).method[k]; });
               }}>
                 <option value="">Méthode auto ({METHOD_LABELS[(row.forced ? row.auto : row.method)!]})</option>
                 {row.options.map(m => <option value={m}>{METHOD_LABELS[m]}</option>)}

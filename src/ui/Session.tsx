@@ -8,7 +8,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
 import * as D from '../games/lgpe/data';
 import { ZONE_BY_ID, isOpen, milestoneLabel, MILESTONE_INDEX } from '../games/lgpe/engine';
-import { catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, type SaveData } from '../core/save';
+import { lg, lgId, lgpeCharm, catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, type SaveData } from '../core/save';
 import { townTrades, type TownTrade } from '../games/lgpe/trades';
 import { zoneTips, type Tip } from '../games/lgpe/tips';
 import { BallSelect } from './Journal';
@@ -41,7 +41,7 @@ export function nextMilestone(plan: Plan) {
 
 export function Session() {
   const { save, plan, act, openMon, desktop, catchMon } = useApp();
-  const g = save.games.lgpe;
+  const g = lg(save);
   const zone = ZONE_BY_ID[g.zone] || D.ZONES[0];
   const zn = plan.zoneNeeds[zone.id];
   const zoneOpen = plan.done.has(zone.req);
@@ -80,6 +80,7 @@ export function Session() {
   return (
     <div class="session">
       {g.importNotice && <ImportNotice />}
+      {save.slots.find(x => x.id === lgId(save))?.version === 'pikachu' && <PikachuNotice />}
       <section class="session-grid" aria-label="Session de jeu">
         <div class="panel here">
           <div class="here-head">
@@ -107,7 +108,7 @@ export function Session() {
             ))}
             {gifts.map(x => (
               <ActionRow key={'g' + x.key} k={x.key} icon="gift" title={`${nameOf(x.key)} en cadeau`} text={x.src!.note}
-                label="Reçu" onDo={() => act(d => { d.games.lgpe.gifts[x.src!.giftId!] = true; catchOne(d, x.key, { kind: 'gift' }); }, `${nameOf(x.key)} reçu ✓`)} />
+                label="Reçu" onDo={() => act(d => { lg(d).gifts[x.src!.giftId!] = true; catchOne(d, x.key, { kind: 'gift' }); }, `${nameOf(x.key)} reçu ✓`)} />
             ))}
             {trades.map(t => <TradeRow t={t} />)}
             {bonus.length > 0 && <span class="eyebrow bonus-title">Si tu les croises (prévus autrement)</span>}
@@ -154,7 +155,7 @@ export function Session() {
           </div>
           {next && desktop && <NextMilestone next={next} onDone={setUnlocked} />}
           {alt && (
-            <button type="button" class="panel alt-card" onClick={() => act(d => { d.games.lgpe.zone = alt.z.id; }, `Tu es ici : ${alt.z.name}`)}>
+            <button type="button" class="panel alt-card" onClick={() => act(d => { lg(d).zone = alt.z.id; }, `Tu es ici : ${alt.z.name}`)}>
               <span class="eyebrow">Aussi rentable</span>
               <span class="h3">{alt.z.name} · {alt.useful} cible{alt.useful > 1 ? 's' : ''}</span>
               <span class="alt-mons">
@@ -195,11 +196,15 @@ export function Session() {
  */
 function HuntBar() {
   const { save, act } = useApp();
-  const g = save.games.lgpe;
+  const g = lg(save);
   const c = g.combo;
   const n = c?.n || 0;
-  const odds = shinyOdds(n, g.lure, g.charm);
-  const setN = (v: number) => act(d => { const x = d.games.lgpe; x.combo = v > 0 && x.combo ? { ...x.combo, n: v } : null; });
+  // Charme Chroma : déduit du Pokédex de la partie (150 de Kanto). Le bouton ne
+  // sert plus qu'à corriger si l'appli n'a pas tout vu (Pokédex rempli avant elle).
+  const dex = lgpeCharm(save);
+  const charm = dex.has || g.charm;
+  const odds = shinyOdds(n, g.lure, charm);
+  const setN = (v: number) => act(d => { const x = lg(d); x.combo = v > 0 && x.combo ? { ...x.combo, n: v } : null; });
   return (
     <div class="huntbar" aria-label="Combo et Ball">
       <span class="hunt-combo" title="Combo de captures : même espèce à la suite. Ajuste-le si tu as raté ou fui une capture.">
@@ -213,9 +218,13 @@ function HuntBar() {
         <span class={'odds' + (n >= 31 ? ' odds-max' : '')} title="Chances qu’une apparition soit chromatique">✨ 1/{odds}</span>
       </span>
       <span class="hunt-opts">
-        <button type="button" class={'chip' + (g.lure ? ' chip-on' : '')} aria-pressed={g.lure} onClick={() => act(d => { d.games.lgpe.lure = !g.lure; })}>Parfum</button>
-        <button type="button" class={'chip' + (g.charm ? ' chip-on' : '')} aria-pressed={g.charm} onClick={() => act(d => { d.games.lgpe.charm = !g.charm; })}>Charme Chroma</button>
-        <BallSelect value={g.ball} label="Ball utilisée pour les prochains +1" onChange={b => act(d => { d.games.lgpe.ball = b; })} />
+        <button type="button" class={'chip' + (g.lure ? ' chip-on' : '')} aria-pressed={g.lure} onClick={() => act(d => { lg(d).lure = !g.lure; })}>Parfum</button>
+        {dex.has
+          ? <span class="chip chip-on chip-static" title="Déduit : les 150 de Kanto sont dans le Pokédex de cette partie">Charme Chroma ✓</span>
+          : <button type="button" class={'chip' + (g.charm ? ' chip-on' : '')} aria-pressed={g.charm}
+              title={`Déduit du Pokédex : ${dex.done}/150 de Kanto enregistrés. Appuie seulement si tu l’as déjà (Pokédex rempli avant l’appli).`}
+              onClick={() => act(d => { lg(d).charm = !g.charm; })}>Charme Chroma{g.charm ? '' : ` · ${dex.done}/150`}</button>}
+        <BallSelect value={g.ball} label="Ball utilisée pour les prochains +1" onChange={b => act(d => { lg(d).ball = b; })} />
       </span>
     </div>
   );
@@ -238,7 +247,7 @@ function BestZones({ ranked, current, reason }: { ranked: ReturnType<typeof rank
             <span class="note">{r.useful} capture{r.useful > 1 ? 's' : ''} utile{r.useful > 1 ? 's' : ''} · à {hops(r.z.id)} étape{hops(r.z.id) > 1 ? 's' : ''} · {r.n.open.slice(0, 4).map(x => x.name).join(', ')}</span>
           </div>
           <span class="best-mons">{r.n.open.slice(0, 3).map(x => <Art k={x.key} size={40} alt="" />)}</span>
-          <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { d.games.lgpe.zone = r.z.id; }, `Tu es ici : ${r.z.name}`)}>J’y vais</button>
+          <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { lg(d).zone = r.z.id; }, `Tu es ici : ${r.z.name}`)}>J’y vais</button>
         </div>
       ))}
     </div>
@@ -321,7 +330,7 @@ function ActionRow(p: { k: FormKey; icon: string; title: string; text: string; l
 function NextMilestone({ next, onDone }: { next: NonNullable<ReturnType<typeof nextMilestone>>; onDone: (id: string) => void }) {
   const { act, save } = useApp();
   const where = next.m.where ? ZONE_BY_ID[next.m.where] : null;
-  const here = where && save.games.lgpe.zone === where.id;
+  const here = where && lg(save).zone === where.id;
   return (
     <div class="panel milestone-card">
       <svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" class="badge-ico"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#ffcb05" stroke="currentColor" stroke-width="1.4" /><circle cx="12" cy="12" r="3.5" fill="#fff" stroke="currentColor" stroke-width="1.4" /></svg>
@@ -332,7 +341,7 @@ function NextMilestone({ next, onDone }: { next: NonNullable<ReturnType<typeof n
         {where && <span class="note milestone-where"><Icon name="pin" size={14} /> À faire : {where.name}</span>}
         <div class="milestone-actions">
           {where && !here && (
-            <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { d.games.lgpe.zone = where.id; }, `Tu es ici : ${where.name}`)}>
+            <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { lg(d).zone = where.id; }, `Tu es ici : ${where.name}`)}>
               J’y vais
             </button>
           )}
@@ -383,12 +392,12 @@ function Prepare() {
  */
 function ZonePicker({ onClose, ranked, milestone }: { onClose: () => void; ranked: ReturnType<typeof rankedZones>; milestone?: string }) {
   const { act, save, setUi, plan } = useApp();
-  const pick = (id: string) => { act(d => { d.games.lgpe.zone = id; }, `Tu es ici : ${ZONE_BY_ID[id].name}`); onClose(); };
+  const pick = (id: string) => { act(d => { lg(d).zone = id; }, `Tu es ici : ${ZONE_BY_ID[id].name}`); onClose(); };
   const fresh = milestone ? ranked.filter(r => r.z.req === milestone) : [];
   const freshEmpty = milestone ? D.ZONES.filter(z => z.req === milestone && !fresh.some(r => r.z.id === z.id)) : [];
   const others = ranked.filter(r => !fresh.some(f => f.z.id === r.z.id));
   const rest = D.ZONES.filter(z => !ranked.some(r => r.z.id === z.id));
-  const cur = save.games.lgpe.zone;
+  const cur = lg(save).zone;
   const curName = ZONE_BY_ID[cur]?.name ?? '';
   const byId = new Map(ranked.map(r => [r.z.id, r]));
   const hops = (id: string) => findRoute(cur, id, plan.done)?.steps.length ?? 0;
@@ -507,13 +516,23 @@ function Around({ cur, curName, byId, onPick }: { cur: string; curName: string; 
   );
 }
 
+/** Partie Pikachu : les tables de rencontre saisies sont celles d'Évoli. */
+function PikachuNotice() {
+  return (
+    <div class="banner">
+      <Icon name="warn" />
+      <span>Partie <b>Pikachu</b> : les rencontres affichées sont encore celles d’Évoli. Les exclusivités de chaque version (Sabelette, Mystherbe, Caninos… côté Pikachu) seront saisies avec les données des versions ; d’ici là, note tes captures normalement.</span>
+    </div>
+  );
+}
+
 function ImportNotice() {
   const { act } = useApp();
   return (
     <div class="banner">
       <Icon name="warn" />
       <span>J’ai pré-rempli tes Pokémon gardés depuis ton tableur ({D.IMPORTED_FROM_XLSX.length} cases, sans ton Évoli partenaire qui ne compte pas pour HOME) et ta progression jusqu’à la Grotte Sombre. Vérifie dans ta boîte : un Pokémon coché que tu as fait évoluer depuis doit être décoché. Si tu utilisais la v1, importe plutôt son export JSON (Réglages).</span>
-      <button type="button" class="btn btn-sm btn-yellow" onClick={() => act((d: SaveData) => { d.games.lgpe.importNotice = false; })}>C’est vérifié</button>
+      <button type="button" class="btn btn-sm btn-yellow" onClick={() => act((d: SaveData) => { lg(d).importNotice = false; })}>C’est vérifié</button>
     </div>
   );
 }

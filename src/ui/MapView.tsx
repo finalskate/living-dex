@@ -14,7 +14,7 @@ import { rankedZones } from './Session';
 import * as D from '../games/lgpe/data';
 import { SOURCES, ZONE_BY_ID, alolaBase, blockingMilestone, encounterKey, isOpen, milestoneLabel } from '../games/lgpe/engine';
 import { nameOf } from '../home/forms';
-import { isKept, isShiny, spareCount, tradeIn } from '../core/save';
+import { lg, isKept, isShiny, spareCount, tradeIn } from '../core/save';
 import { useApp } from './ctx';
 import { loadPref, savePref } from '../core/store';
 import { ReportButton } from './Report';
@@ -187,8 +187,8 @@ function usePanZoom(mobile: boolean, focus?: { x: number; y: number }) {
 
 export function MapView() {
   const { plan, ui, setUi, save, desktop } = useApp();
-  const zoneId = ui.mapZone || save.games.lgpe.zone;
-  const hereId = save.games.lgpe.zone;
+  const zoneId = ui.mapZone || lg(save).zone;
+  const hereId = lg(save).zone;
   const zn = plan.zoneNeeds;
   const isZoneOpen = (id: string) => plan.done.has(ZONE_BY_ID[id].req);
   const visible = (id: string) => ui.mapLocked || isZoneOpen(id);
@@ -302,7 +302,7 @@ function ZonePanel({ id, route }: { id: string; route: RouteResult | null }) {
     const src = SOURCES[key].find(s => s.zone === z.id && s.mode === e[1]);
     if (src) (groups[e[1]] = groups[e[1]] || []).push({ key, src });
   });
-  const here = save.games.lgpe.zone === z.id;
+  const here = lg(save).zone === z.id;
   // les captures s'enregistrent seulement pour les modes « attrapables »
   const catchable = (m: EncMode) => !['cadeau', 'echange', 'achat'].includes(m);
 
@@ -314,12 +314,12 @@ function ZonePanel({ id, route }: { id: string; route: RouteResult | null }) {
           {open ? <span class="badge badge-now">accessible</span> : <span class="lock"><Icon name="lock" size={14} /> {milestoneLabel(z.req)}</span>}
         </div>
         <button type="button" class={here ? 'btn btn-ok btn-sm' : 'btn btn-yellow btn-sm'} disabled={here}
-          onClick={() => { act(d => { d.games.lgpe.zone = z.id; }, `Tu es ici : ${z.name}`); setUi({ tab: 'session' }); }}>
+          onClick={() => { act(d => { lg(d).zone = z.id; }, `Tu es ici : ${z.name}`); setUi({ tab: 'session' }); }}>
           {here ? 'Tu es ici' : 'Je suis ici'}
         </button>
       </div>
       {z.info && <p class="note">{z.info}</p>}
-      {route && <RouteBox route={route} from={save.games.lgpe.zone} />}
+      {route && <RouteBox route={route} from={lg(save).zone} />}
       <span class="eyebrow">À attraper ici</span>
       {n.open.length
         ? <ul class="mini-targets">

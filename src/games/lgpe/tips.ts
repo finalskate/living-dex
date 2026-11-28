@@ -18,6 +18,7 @@ import type { Plan } from './types';
 import type { SaveData } from '../../core/save';
 import type { TownTrade } from './trades';
 
+import { lg } from '../../core/save';
 /** Zone de la boutique de pierres (Centre Commercial). */
 export const SHOP_ZONE = 'celadopole';
 
@@ -78,7 +79,7 @@ export function zoneTips(zone: string, plan: Plan, save: SaveData, town: TownTra
       text: `${r.name} n'apparaît qu'à ${r.rate} % ici, mais si tu en attrapes un, enchaîne la même espèce : le combo augmente fortement ses apparitions (jusqu'à environ 1 sur 2 au combo 31). Attraper une autre espèce, même sa pré-évolution, ou laisser fuir casse le combo.`
     });
   }
-  const got = save.games.lgpe.gifts;
+  const got = lg(save).gifts;
   const seen = new Set<string>();
   Object.entries(SOURCES).forEach(([k, srcs]) => srcs.forEach(src => {
     if (src.zone === zone && src.mode === 'cadeau' && src.giftId && got[src.giftId] && !seen.has(src.giftId)) {

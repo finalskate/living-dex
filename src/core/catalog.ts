@@ -1,0 +1,198 @@
+/* ==========================================================================
+ * core/catalog.ts — Catalogue des jeux (3DS → Switch 2) et interface d'un module
+ * --------------------------------------------------------------------------
+ * Un JEU (« module ») décrit ce qui est commun à tout le monde : ses versions
+ * et leurs exclusivités, ses DLC, ses Pokédex, la forme de son monde, son lien
+ * avec HOME, ses échanges, ses récompenses. Les données détaillées (zones,
+ * rencontres, jalons…) vivent dans src/games/<id>/ quand le jeu est construit
+ * (`ready`). Les autres sont déjà décrits ici : on peut y déclarer ses
+ * sauvegardes et le Pokédex HOME du jeu se suit déjà depuis HOME.
+ *
+ * Une SAUVEGARDE (core/save.ts, SaveSlot) = jeu + version + étiquette (compte
+ * Switch, « 2e partie »…) + DLC possédés. Plusieurs sauvegardes par jeu, un
+ * seul HOME qui les reçoit toutes.
+ *
+ * `check` = règle reprise de mémoire ou d'une seule source : à revérifier au
+ * moment de construire le jeu (affiché « à vérifier » dans l'appli).
+ * ========================================================================== */
+
+export type GameId =
+  | 'vc1' | 'vc2' | 'xy' | 'oras' | 'sm' | 'usum'
+  | 'lgpe' | 'frlg' | 'swsh' | 'bdsp' | 'pla' | 'sv' | 'za';
+
+/** Lien avec HOME : aller-retour (Switch récents), aller simple, ou via Pokémon Bank (3DS). */
+export type HomeLink = 'aller-retour' | 'aller-simple' | 'bank' | 'transporter';
+/** Forme du monde : routes reliées, grandes zones + camps, monde ouvert, zones dans une ville. */
+export type World = 'routes' | 'zones' | 'ouvert' | 'ville';
+
+export interface Version { id: string; name: string; color: string }
+export interface Dlc { id: string; name: string; /** sous-Pokédex HOME débloqué (nom de partie dans dexes.gen.json) */ dexPart?: string }
+
+export interface Rule { text: string; check?: boolean }
+
+export interface GameModule {
+  id: GameId;
+  name: string;
+  short: string;
+  platform: '3ds' | 'switch';
+  gen: number;
+  year: number;
+  versions: Version[];
+  dlc: Dlc[];
+  world: World;
+  worldNote?: string;
+  /** Reproduction (pension) possible : sinon, une évolution = un spécimen capturé. */
+  breeding: boolean;
+  home: HomeLink;
+  /** Échanges : en ligne avec un code ? `mirror` = code communautaire d'un échange
+   *  miroir (on échange la même espèce, les deux évoluent), à partir du n° national. */
+  trade: { online: boolean; code?: string; mirror?: (dexNum: number) => string; note?: string };
+  /** Pokédex de HOME correspondant (id dans core/dexes) — s'il existe. */
+  homeDex?: string;
+  /** Charme Chroma : se DÉDUIT du Pokédex du jeu, jamais demandé. */
+  charm?: Rule;
+  /** Récompense de HOME quand le Pokédex du jeu y est complet. */
+  homeReward?: Rule;
+  /** Particularités utiles (décalage horaire de Lune…). */
+  notes?: string[];
+  /** Module construit dans l'appli (carte, plan, session…). */
+  ready: boolean;
+  color: string;
+  aliases: string[];
+}
+
+const pad4 = (n: number) => String(n).padStart(4, '0');
+
+export const GAMES: GameModule[] = [
+  {
+    id: 'vc1', name: 'Rouge / Bleu / Jaune (Console virtuelle)', short: 'RBJ', platform: '3ds', gen: 1, year: 2016,
+    versions: [{ id: 'rouge', name: 'Rouge', color: '#e3350d' }, { id: 'bleu', name: 'Bleu', color: '#3a7bd5' }, { id: 'jaune', name: 'Jaune', color: '#f2c200' }],
+    dlc: [], world: 'routes', breeding: false, home: 'transporter',
+    trade: { online: false, note: 'Câble link virtuel : deux 3DS côte à côte.' },
+    notes: ['Poké Transporter → Pokémon Bank → HOME, sans retour.'],
+    ready: false, color: '#b8433a', aliases: ['rouge', 'bleu', 'jaune', 'console virtuelle']
+  },
+  {
+    id: 'vc2', name: 'Or / Argent / Cristal (Console virtuelle)', short: 'OAC', platform: '3ds', gen: 2, year: 2017,
+    versions: [{ id: 'or', name: 'Or', color: '#c9a227' }, { id: 'argent', name: 'Argent', color: '#9aa4b1' }, { id: 'cristal', name: 'Cristal', color: '#5fb3d9' }],
+    dlc: [], world: 'routes', breeding: true, home: 'transporter',
+    trade: { online: false, note: 'Câble link virtuel : deux 3DS côte à côte.' },
+    notes: ['Poké Transporter → Pokémon Bank → HOME, sans retour.'],
+    ready: false, color: '#b08d2e', aliases: ['or', 'argent', 'cristal']
+  },
+  {
+    id: 'xy', name: 'X / Y', short: 'X/Y', platform: '3ds', gen: 6, year: 2013,
+    versions: [{ id: 'x', name: 'X', color: '#2a6fdb' }, { id: 'y', name: 'Y', color: '#d8333f' }],
+    dlc: [], world: 'routes', breeding: true, home: 'bank',
+    trade: { online: true, note: 'Entre amis (PSS), GTS, Échange miracle ; pas d’échange par code.' },
+    charm: { text: 'Pokédex national complet (attrapés)', check: true },
+    ready: false, color: '#2a6fdb', aliases: ['x', 'y', 'x et y', 'kalos', 'illumis']
+  },
+  {
+    id: 'oras', name: 'Rubis Oméga / Saphir Alpha', short: 'ROSA', platform: '3ds', gen: 6, year: 2014,
+    versions: [{ id: 'rubis', name: 'Rubis Oméga', color: '#c7283b' }, { id: 'saphir', name: 'Saphir Alpha', color: '#2457b8' }],
+    dlc: [], world: 'routes', breeding: true, home: 'bank',
+    trade: { online: true, note: 'Entre amis (PSS), GTS, Échange miracle.' },
+    charm: { text: 'Pokédex de Hoenn complet (attrapés)', check: true },
+    ready: false, color: '#a23a52', aliases: ['rubis', 'saphir', 'rubis omega', 'saphir alpha', 'hoenn', 'rosa']
+  },
+  {
+    id: 'sm', name: 'Soleil / Lune', short: 'S/L', platform: '3ds', gen: 7, year: 2016,
+    versions: [{ id: 'soleil', name: 'Soleil', color: '#f0a020' }, { id: 'lune', name: 'Lune', color: '#5b6fd6' }],
+    dlc: [], world: 'routes', breeding: true, home: 'bank',
+    trade: { online: true, note: 'Festival Plaza : amis, GTS, Échange miracle.' },
+    charm: { text: 'Pokédex d’Alola complet (attrapés)', check: true },
+    notes: ['Lune a 12 h de décalage : le jour du jeu est la nuit réelle.', 'Un Pokémon de 7G ne peut pas redescendre en 6G (Bank).'],
+    ready: false, color: '#f0a020', aliases: ['soleil', 'lune', 'soleil et lune', 'alola']
+  },
+  {
+    id: 'usum', name: 'Ultra-Soleil / Ultra-Lune', short: 'USUL', platform: '3ds', gen: 7, year: 2017,
+    versions: [{ id: 'ultra-soleil', name: 'Ultra-Soleil', color: '#f07a20' }, { id: 'ultra-lune', name: 'Ultra-Lune', color: '#7b4fd6' }],
+    dlc: [], world: 'routes', breeding: true, home: 'bank',
+    trade: { online: true, note: 'Festival Plaza : amis, GTS, Échange miracle.' },
+    charm: { text: 'Pokédex d’Alola complet (attrapés)', check: true },
+    notes: ['Ultra-Lune a 12 h de décalage.', 'Ultra-Brèches : sources aléatoires de légendaires.'],
+    ready: false, color: '#c45a2a', aliases: ['ultra soleil', 'ultra lune', 'usul', 'usum']
+  },
+  {
+    id: 'lgpe', name: 'Let’s Go Pikachu / Évoli', short: 'Let’s Go', platform: 'switch', gen: 7, year: 2018,
+    versions: [{ id: 'pikachu', name: 'Pikachu', color: '#f2c200' }, { id: 'evoli', name: 'Évoli', color: '#c98a4b' }],
+    dlc: [], world: 'routes', breeding: false, home: 'aller-simple',
+    trade: { online: true, code: '3 icônes de Pokémon', note: 'Échange en ligne : code de 3 icônes à convenir avec ton ami (pas de code communautaire connu).' },
+    homeDex: 'lgpe',
+    charm: { text: 'Les 150 Pokémon de Kanto enregistrés (sans Mew, Meltan, Melmetal)' },
+    homeReward: { text: 'Meltan chromatique (Pokédex Let’s Go complet dans HOME)', check: true },
+    ready: true, color: '#c98a4b', aliases: ['lets go', 'let s go', 'let\'s go', 'evoli', 'pikachu', 'let\'s go evoli', 'let\'s go pikachu']
+  },
+  {
+    id: 'frlg', name: 'Rouge Feu / Vert Feuille', short: 'RFVF', platform: 'switch', gen: 3, year: 2026,
+    versions: [{ id: 'rouge-feu', name: 'Rouge Feu', color: '#e3350d' }, { id: 'vert-feuille', name: 'Vert Feuille', color: '#3aa55d' }],
+    dlc: [], world: 'routes', breeding: true, home: 'aller-simple',
+    trade: { online: false, note: 'À préciser quand le jeu sera construit.' },
+    homeDex: 'frlg',
+    ready: false, color: '#e3350d', aliases: ['rouge feu', 'rouge', 'vert feuille', 'rfvf']
+  },
+  {
+    id: 'swsh', name: 'Épée / Bouclier', short: 'É/B', platform: 'switch', gen: 8, year: 2019,
+    versions: [{ id: 'epee', name: 'Épée', color: '#2f8fd8' }, { id: 'bouclier', name: 'Bouclier', color: '#d8336b' }],
+    dlc: [{ id: 'isolarmure', name: 'L’Île Solitaire de l’Armure', dexPart: 'Isolarmure' }, { id: 'couronneige', name: 'Les Terres Enneigées de la Couronne', dexPart: 'Couronneige' }],
+    world: 'routes', worldNote: 'routes + Terres Sauvages (raids, météo)', breeding: true, home: 'aller-retour',
+    trade: { online: true, code: '8 chiffres', mirror: n => `${pad4(n)} ${pad4(n)}`, note: 'Échange par code (8 chiffres).' },
+    homeDex: 'swsh',
+    charm: { text: 'Pokédex de Galar complet (attrapés)', check: true },
+    homeReward: { text: 'Keldeo chromatique (Galar + Isolarmure + Couronneige dans HOME)', check: true },
+    ready: false, color: '#5a6fd8', aliases: ['epee', 'bouclier', 'epee et bouclier', 'galar']
+  },
+  {
+    id: 'bdsp', name: 'Diamant Étincelant / Perle Scintillante', short: 'DEPS', platform: 'switch', gen: 8, year: 2021,
+    versions: [{ id: 'diamant', name: 'Diamant Étincelant', color: '#5a8fd8' }, { id: 'perle', name: 'Perle Scintillante', color: '#d87aa0' }],
+    dlc: [], world: 'routes', worldNote: 'routes + Grands Souterrains', breeding: true, home: 'aller-retour',
+    trade: { online: true, note: 'Échange en ligne avec mot de passe (à préciser).' },
+    homeDex: 'bdsp',
+    charm: { text: 'Pokédex national du jeu complet (attrapés)', check: true },
+    homeReward: { text: 'Manaphy chromatique (Pokédex du jeu complet dans HOME)', check: true },
+    ready: false, color: '#8a7fd0', aliases: ['diamant', 'perle', 'diamant etincelant', 'perle scintillante', 'sinnoh', 'deps']
+  },
+  {
+    id: 'pla', name: 'Légendes Pokémon : Arceus', short: 'Arceus', platform: 'switch', gen: 8, year: 2022,
+    versions: [{ id: 'arceus', name: 'Arceus', color: '#c9b37a' }],
+    dlc: [], world: 'zones', worldNote: 'grandes zones avec camps, apparitions massives', breeding: false, home: 'aller-retour',
+    trade: { online: true, code: 'code', mirror: n => `${pad4(n)} ${pad4(n)}`, note: 'Échange en ligne par code (à préciser).' },
+    homeDex: 'pla',
+    charm: { text: 'Pokédex de Hisui complet (toutes les entrées au niveau de recherche 10)', check: true },
+    homeReward: { text: 'Amovénus chromatique (Pokédex de Hisui complet dans HOME, fabuleux compris)', check: true },
+    ready: false, color: '#a8925a', aliases: ['arceus', 'legendes arceus', 'hisui']
+  },
+  {
+    id: 'sv', name: 'Écarlate / Violet', short: 'É/V', platform: 'switch', gen: 9, year: 2022,
+    versions: [{ id: 'ecarlate', name: 'Écarlate', color: '#d8333f' }, { id: 'violet', name: 'Violet', color: '#7b3fc7' }],
+    dlc: [{ id: 'masque', name: 'Le Masque Turquoise', dexPart: 'Septentria' }, { id: 'disque', name: 'Le Disque Indigo', dexPart: 'Myrtille' }],
+    world: 'ouvert', worldNote: 'monde ouvert, raids Téracristal, apparitions massives', breeding: true, home: 'aller-retour',
+    trade: { online: true, code: '8 chiffres', mirror: n => `${pad4(n)} ${pad4(n)}`, note: 'Poké Portail → Échange par code. Convention de la communauté : n° du Pokédex national deux fois (Spectrum → 0093 0093).' },
+    homeDex: 'sv',
+    charm: { text: 'Pokédex de Paldea complet (attrapés)', check: true },
+    homeReward: { text: 'Meloetta chromatique (Paldea + Septentria + Myrtille dans HOME)', check: true },
+    ready: false, color: '#a8365f', aliases: ['ecarlate', 'violet', 'ecarlate et violet', 'paldea']
+  },
+  {
+    id: 'za', name: 'Légendes Pokémon : Z-A', short: 'Z-A', platform: 'switch', gen: 9, year: 2025,
+    versions: [{ id: 'za', name: 'Z-A', color: '#3fbf8a' }],
+    dlc: [{ id: 'dlc', name: 'DLC (Extra Illumis)', dexPart: 'Extra Illumis' }],
+    world: 'ville', worldNote: 'zones sauvages dans Illumis', breeding: false, home: 'aller-retour',
+    trade: { online: true, code: 'code', note: 'À préciser quand le jeu sera construit.' },
+    homeDex: 'za',
+    charm: { text: 'Pokédex d’Illumis complet', check: true },
+    homeReward: { text: 'Récompense HOME à vérifier', check: true },
+    ready: false, color: '#3fbf8a', aliases: ['z a', 'za', 'legendes z a', 'illumis', 'lumiose']
+  }
+];
+
+export const GAME_BY_ID = Object.fromEntries(GAMES.map(g => [g.id, g])) as Record<GameId, GameModule>;
+export const versionName = (g: GameId, v: string) => GAME_BY_ID[g]?.versions.find(x => x.id === v)?.name || v;
+
+export const HOME_LINK_TEXT: Record<HomeLink, string> = {
+  'aller-retour': 'HOME aller-retour : passe d’une version à l’autre par HOME',
+  'aller-simple': 'Vers HOME sans retour : entre deux sauvegardes, il faut échanger (deux consoles)',
+  bank: 'Pokémon Bank → HOME sans retour ; Bank fait passer d’une version à l’autre',
+  transporter: 'Poké Transporter → Bank → HOME, sans retour'
+};

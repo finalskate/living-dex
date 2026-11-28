@@ -4,7 +4,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Ctx, useApp, type AppApi, type Tab, type ToastAction, type UiPrefs } from './ui/ctx';
-import { catchOne, markShiny, ownedMap, spareMap, type SaveData } from './core/save';
+import { lg, lgId, catchOne, markShiny, ownedMap, spareMap, type SaveData } from './core/save';
+import { versionName } from './core/catalog';
 import { nameOf } from './home/forms';
 import { downloadJson, flush, loadPref, persist, savePref } from './core/store';
 import { connect as syncConnect, disconnect as syncDisconnect, loadConf, syncOnce, type SyncConf, type SyncStatus } from './core/sync';
@@ -184,7 +185,7 @@ export function App({ initial }: { initial: SaveData }) {
   const remember = (prev: SaveData) => { history.current = [...history.current, prev].slice(-30); };
 
   const plan = useMemo(() => {
-    const g = save.games.lgpe;
+    const g = lg(save);
     return computePlan({
       owned: ownedMap(save), spare: spareMap(save), method: g.method, milestones: g.milestones,
       gifts: g.gifts, choices: g.choices, showAlola: g.showAlola
@@ -424,10 +425,18 @@ function PlusTabs() {
 
 /* ----- Sélecteur de jeu ------------------------------------------------------ */
 const VIEWS: View[] = ['lgpe', 'home'];
+/** Nom affiché d'un jeu : Let's Go + la version jouée (+ l'étiquette s'il y a plusieurs parties). */
+function viewName(save: SaveData, v: View): string {
+  if (v !== 'lgpe') return CHANNEL_BY_ID[v].name;
+  const live = save.slots.filter(x => x.game === 'lgpe' && !x.archived);
+  const slot = live.find(x => x.id === lgId(save));
+  if (!slot) return CHANNEL_BY_ID.lgpe.name;
+  return `Let’s Go ${versionName('lgpe', slot.version)}${live.length > 1 ? ` · ${slot.label}` : ''}`;
+}
 function GameSwitcher() {
-  const { ui, setGame } = useApp();
+  const { ui, setGame, save } = useApp();
   const [open, setOpen] = useState(false);
-  const cur = CHANNEL_BY_ID[ui.game];
+  const cur = { ...CHANNEL_BY_ID[ui.game], name: viewName(save, ui.game) };
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.switcher')) setOpen(false); };
@@ -443,7 +452,7 @@ function GameSwitcher() {
         <div class="switcher-menu" role="menu" onClick={() => setOpen(false)}>
           {VIEWS.map(v => (
             <button type="button" role="menuitem" class={ui.game === v ? 'on' : ''} aria-current={ui.game === v} onClick={() => setGame(v)}>
-              <span class="game-dot" style={{ background: CHANNEL_BY_ID[v].color }} />{CHANNEL_BY_ID[v].name}
+              <span class="game-dot" style={{ background: CHANNEL_BY_ID[v].color }} />{viewName(save, v)}
             </button>
           ))}
           {UPCOMING.map(u => (
@@ -493,7 +502,7 @@ function TopBar() {
 function MobileShell() {
   const { ui, plan, save, openSearch } = useApp();
   const pct = Math.round(100 * plan.stats.owned / plan.stats.total);
-  const zone = ZONE_BY_ID[save.games.lgpe.zone];
+  const zone = ZONE_BY_ID[lg(save).zone];
   const titles: Record<Tab, [string, string]> = {
     session: ['Tu es ici', zone?.name || ''], map: ['Kanto', 'Carte'], dex: ['Pokédex Let’s Go', `${plan.stats.owned} / ${plan.stats.total}`],
     boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: ['Parc GO', 'Pokémon GO'], settings: ['Progression', 'Réglages'],

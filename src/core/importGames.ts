@@ -17,7 +17,7 @@
 
 import { FORMS, type FormKey } from '../home/forms';
 import { ALL_KEYS } from '../games/lgpe/engine';
-import { keptOf, logEvent, newId, type SaveData, type Specimen } from './save';
+import { keptOf, lgId, logEvent, newId, register, type SaveData, type Specimen } from './save';
 import type { ImportRow, ParsedImport } from './importHome';
 
 export type GameTarget = 'lgpe' | 'go';
@@ -69,7 +69,8 @@ export function planGameImport(s: SaveData, p: ParsedImport, target: GameTarget,
   ok.forEach(r => { const k = r.match.key!; (rows.get(k) || rows.set(k, []).get(k)!).push(r); });
   const nums = ok.map(r => FORMS[r.match.key!].n);
   const range: [number, number] | null = nums.length ? [Math.min(...nums), Math.max(...nums)] : null;
-  const mine = s.specimens.filter(x => x.loc === target);
+  const loc = target === 'lgpe' ? lgId(s) : 'go';
+  const mine = s.specimens.filter(x => x.loc === loc);
   const inRange = (k: FormKey) => !!range && FORMS[k]?.n >= range[0] && FORMS[k]?.n <= range[1];
   const forms = new Set<FormKey>([...rows.keys(), ...(replace ? mine.filter(x => inRange(x.form)).map(x => x.form) : [])]);
 
@@ -92,7 +93,7 @@ export function planGameImport(s: SaveData, p: ParsedImport, target: GameTarget,
     if (target === 'lgpe') {
       const kept = keptOf(s, k);
       if (!kept && after > 0) newKept.push(k);
-      if (kept?.loc === 'lgpe' && after === 0) lostKept.push(k);
+      if (kept?.loc === loc && after === 0) lostKept.push(k);
     }
   }
   diffs.sort((a, b) => FORMS[a.key].n - FORMS[b.key].n || a.key.localeCompare(b.key));
@@ -102,9 +103,10 @@ export function planGameImport(s: SaveData, p: ParsedImport, target: GameTarget,
 /** Applique un import préparé. Renvoie le message du toast. */
 export function applyGameImport(s: SaveData, plan: GamePlan): string {
   const L = plan.target;
+  const loc = L === 'lgpe' ? lgId(s) : 'go';
   for (const d of plan.diffs) {
     const read = plan.rows.get(d.key) || [];
-    let have = s.specimens.filter(x => x.loc === L && x.form === d.key);
+    let have = s.specimens.filter(x => x.loc === loc && x.form === d.key);
     // 1. retirer ce qui n'y est plus
     if (have.length > d.after) {
       const gone = new Set([...have].sort((a, b) => removeRank(a) - removeRank(b)).slice(0, have.length - d.after).map(x => x.id));
@@ -115,7 +117,8 @@ export function applyGameImport(s: SaveData, plan: GamePlan): string {
     const extra = read.slice(have.length);
     for (let i = have.length; i < d.after; i++) {
       const r = extra[i - have.length];
-      const sp: Specimen = { id: newId(), form: d.key, loc: L, kept: false };
+      const sp: Specimen = { id: newId(), form: d.key, loc, kept: false };
+      if (L === 'lgpe') { sp.from = loc; register(s, loc, d.key); }
       if (r?.ball) sp.ball = r.ball;
       if (r && Object.keys(r.info).length > 1) sp.info = r.info;
       s.specimens.push(sp);
@@ -137,7 +140,7 @@ export function applyGameImport(s: SaveData, plan: GamePlan): string {
       const kept = keptOf(s, d.key);
       const shiny = have.find(x => x.shiny && !x.kept);
       if (!kept && have.length) (have.find(x => x.shiny) || have[0]).kept = true;
-      else if (kept && kept.loc === 'lgpe' && !kept.shiny && shiny) { kept.kept = false; shiny.kept = true; }
+      else if (kept && kept.loc === loc && !kept.shiny && shiny) { kept.kept = false; shiny.kept = true; }
     }
   }
   const r = plan.range;

@@ -12,10 +12,11 @@
 
 import { FORMS, dexNum, type FormKey } from '../home/forms';
 import type { SaveData } from './save';
-import { CHANNELS, type GameId } from './games';
+import { CHANNELS, CHANNEL_BY_ID, type GameId } from './games';
 import { gameKeys } from '../ui/text';
 import { ALL_DEXES, dexProgress, type DexProgress } from './dexes';
 
+import { lg } from './save';
 export type HomeState = 'home' | 'transfer' | 'seen' | 'missing';
 
 export const HOME_STATE_LABEL: Record<HomeState, string> = {
@@ -51,7 +52,7 @@ export interface HomeSummary {
   registered: number;
   counts: Record<HomeState, number>;
   /** Écart 1 par jeu d'origine. */
-  transferBy: { game: GameId; name: string; n: number }[];
+  transferBy: { game: GameId; slot: string; name: string; n: number }[];
   /** Pokédex de chaque jeu suivi, vu depuis HOME. */
   perGame: { game: GameId; name: string; inHome: number; total: number }[];
   /** Pokédex de jeu et de région de HOME. */
@@ -63,12 +64,15 @@ export function homeSummary(s: SaveData, st = homeStates(s)): HomeSummary {
   NATIONAL_KEYS.forEach(k => { counts[st[k]]++; });
   const registered = NATIONAL_KEYS.filter(k => st[k] === 'home' || st[k] === 'seen' || s.homeSeen[k]).length;
   const games = CHANNELS.filter(c => c.id !== 'home' && c.id !== 'go' && c.ready) as { id: GameId; name: string }[];
-  const transferBy = games.map(g => ({
-    game: g.id, name: g.name,
-    n: new Set(s.specimens.filter(x => x.kept && x.loc === g.id && st[x.form] === 'transfer').map(x => x.form)).size
+  // Écart 1 par sauvegarde (plusieurs parties d'un même jeu : une ligne chacune).
+  const several = (g: GameId) => s.slots.filter(x => x.game === g && !x.archived).length > 1;
+  const transferBy = s.slots.filter(x => !x.archived && games.some(g => g.id === x.game)).map(x => ({
+    game: x.game, slot: x.id,
+    name: several(x.game) ? `${CHANNEL_BY_ID[x.game].name} · ${x.label}` : CHANNEL_BY_ID[x.game].name,
+    n: new Set(s.specimens.filter(sp => sp.kept && sp.loc === x.id && st[sp.form] === 'transfer').map(sp => sp.form)).size
   }));
   const perGame = games.map(g => {
-    const keys = g.id === 'lgpe' ? gameKeys(s.games.lgpe.showAlola) : [];
+    const keys = g.id === 'lgpe' ? gameKeys(lg(s).showAlola) : [];
     return { game: g.id, name: g.name, inHome: keys.filter(k => st[k] === 'home').length, total: keys.length };
   });
   return { total: NATIONAL_KEYS.length, registered, counts, transferBy, perGame, dexes: ALL_DEXES.map(d => dexProgress(d, st)) };

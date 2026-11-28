@@ -20,11 +20,12 @@ import { cardStatus, gameKeys, rowBlocker } from './text';
 import { localDay } from './Journal';
 import { rankedZones } from './Session';
 
+import { lgId, lg } from '../core/save';
 const plural = (n: number, one: string, many = one + 's') => `${n} ${n > 1 ? many : one}`;
 
 export function Bilan() {
   const { save, plan, setUi, openMon } = useApp();
-  const g = save.games.lgpe;
+  const g = lg(save);
   const keys = useMemo(() => new Set(gameKeys(g.showAlola)), [g.showAlola]);
   const rows = plan.rows.filter(r => keys.has(r.key));
 
@@ -52,8 +53,9 @@ export function Bilan() {
   const mine = save.specimens.filter(x => keys.has(x.form));
   const kept = mine.filter(x => x.kept);
   const inHome = kept.filter(x => x.loc === 'home').length;
-  const toHome = kept.filter(x => x.loc === 'lgpe').length;
-  const spares = mine.filter(x => !x.kept && x.loc === 'lgpe').length;
+  const here = lgId(save);
+  const toHome = kept.filter(x => x.loc === here).length;
+  const spares = mine.filter(x => !x.kept && x.loc === here).length;
   const shinies = kept.filter(x => x.shiny).length;
   const goReady = left.go.filter(k => goSendable(goHave(save, k))).length;
   const zones = useMemo(() => {
@@ -64,7 +66,7 @@ export function Bilan() {
   }, [plan]);
 
   const log = useMemo(() => {
-    const list = save.log.filter(e => e.game === 'lgpe' || e.game === 'go');
+    const list = save.log.filter(e => (e.game === 'lgpe' && (!e.slot || e.slot === here)) || e.game === 'go');
     const catches = list.filter(e => ['catch', 'gift', 'go', 'trade'].includes(e.kind));
     const perDay = new Map<string, number>();
     catches.forEach(e => perDay.set(localDay(e.at), (perDay.get(localDay(e.at)) || 0) + 1));
@@ -74,7 +76,7 @@ export function Bilan() {
     catches.filter(e => e.kind === 'catch' && e.form).forEach(e => perForm.set(e.form!, (perForm.get(e.form!) || 0) + 1));
     const top = [...perForm.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
     const balls = new Map<string, number>();
-    save.specimens.filter(x => x.loc === 'lgpe' && x.ball).forEach(x => balls.set(x.ball!, (balls.get(x.ball!) || 0) + 1));
+    save.specimens.filter(x => x.loc === here && x.ball).forEach(x => balls.set(x.ball!, (balls.get(x.ball!) || 0) + 1));
     const ball = [...balls.entries()].sort((a, b) => b[1] - a[1])[0];
     const first = [...days].sort()[0];
     return { catches: catches.length, days: days.size, best, top, ball, first, news: catches.filter(e => e.kept).length };

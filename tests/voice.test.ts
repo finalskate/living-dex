@@ -28,7 +28,7 @@ describe('commandes vocales', () => {
     expect(understand('je suis sur la route douze')).toMatchObject({ id: 'zone', m: { value: 'route-12' } });
     expect(understand('je suis à Carmin sur Mer')).toMatchObject({ id: 'zone', m: { value: 'carmin' } });
     expect(understand('ouvre la carte')).toMatchObject({ id: 'tab', m: { value: 'map' } });
-    expect(understand('change de jeu Rouge Feu')).toMatchObject({ id: 'game', m: { value: 'soon:Rouge Feu' } });
+    expect(understand('change de jeu Rouge Feu')).toMatchObject({ id: 'game', m: { value: 'soon:Rouge Feu / Vert Feuille' } });
     expect(understand('passe sur HOME')).toMatchObject({ id: 'game', m: { value: 'home' } });
     expect(understand('combo cassé')).toMatchObject({ id: 'combo', m: { n: 0 } });
     expect(understand('aide').id).toBe('help');

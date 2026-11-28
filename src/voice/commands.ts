@@ -14,7 +14,7 @@ import { nameOf, type FormKey } from '../home/forms';
 import { ALL_KEYS, ZONE_BY_ID, alolaBase } from '../games/lgpe/engine';
 import { TRADE_SOURCES } from '../games/lgpe/trades';
 import * as D from '../games/lgpe/data';
-import { catchOne, markShiny, tradeIn } from '../core/save';
+import { lg, catchOne, markShiny, tradeIn } from '../core/save';
 import { BALL_BY_ID, ballsFor, type BallId } from '../core/balls';
 import { CHANNELS, UPCOMING } from '../core/games';
 import { NAV, NAV_BY_TAB, viewOf, type Tab } from '../core/nav';
@@ -108,9 +108,9 @@ export const COMMANDS: VoiceCommand[] = [
       return { n: n ? Number(n[1]) : 0 };
     },
     run: (m, c) => {
-      const cur = c.api.save.games.lgpe.combo;
+      const cur = lg(c.api.save).combo;
       if (m.n && !cur) return 'Pas de combo en cours.';
-      c.api.act(d => { d.games.lgpe.combo = m.n && cur ? { ...cur, n: m.n } : null; });
+      c.api.act(d => { lg(d).combo = m.n && cur ? { ...cur, n: m.n } : null; });
       return m.n ? `Combo à ${m.n}.` : 'Combo remis à zéro.';
     }
   },
@@ -120,7 +120,7 @@ export const COMMANDS: VoiceCommand[] = [
       if (!/^(j utilise|je lance|ball en main|en main|je prends)\b/.test(t)) return null;
       return findBest(t, BALL_CANDS, 0.75);
     },
-    run: (m, c) => { c.api.act(d => { d.games.lgpe.ball = m.value; }); return `${BALL_BY_ID[m.value as BallId].name} pour les prochaines captures.`; }
+    run: (m, c) => { c.api.act(d => { lg(d).ball = m.value; }); return `${BALL_BY_ID[m.value as BallId].name} pour les prochaines captures.`; }
   },
   {
     id: 'game', title: 'Changer de jeu', examples: ['passe sur HOME', 'change de jeu : Let’s Go'],
@@ -167,7 +167,7 @@ export const COMMANDS: VoiceCommand[] = [
     },
     run: (m, c) => {
       const z = ZONE_BY_ID[m.value];
-      c.api.act(d => { d.games.lgpe.zone = z.id; }, `Tu es ici : ${z.name}`);
+      c.api.act(d => { lg(d).zone = z.id; }, `Tu es ici : ${z.name}`);
       const n = c.api.plan.zoneNeeds[z.id]?.open.length || 0;
       return `${z.name}. ${n ? `${n} capture${n > 1 ? 's' : ''} utile${n > 1 ? 's' : ''} ici.` : 'Rien d’utile ici.'}`;
     }
@@ -276,7 +276,7 @@ export function interpret(raw: string, ctx: VoiceCtx): { id: string | null; repl
 
 /** Indice pour Whisper : les noms qu'il risque d'entendre maintenant (zone, cibles). */
 export function whisperPrompt(api: AppApi): string {
-  const zone = ZONE_BY_ID[api.save.games.lgpe.zone];
+  const zone = ZONE_BY_ID[lg(api.save).zone];
   const names = new Set<string>();
   zone?.enc.forEach(e => names.add(e[0]));
   api.plan.captureList.slice(0, 40).forEach(c => names.add(c.name));

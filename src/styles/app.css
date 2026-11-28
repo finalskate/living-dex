@@ -822,3 +822,21 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
 .report-item.st-fixed { opacity: 0.6; }
 .report-text { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .field .input { min-height: 42px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--row-bg); color: inherit; font: inherit; }
+
+/* ----- Réglages → Mes sauvegardes ------------------------------------------ */
+.saves-game { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.saves-game-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.saves-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.saves-slot { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--row-bg); }
+.saves-slot.on { border-color: var(--yellow); }
+.saves-slot-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.saves-slot-name { min-width: 0; overflow-wrap: anywhere; }
+.saves-rules { margin-top: 8px; }
+.saves-form { display: flex; flex-direction: column; gap: 8px; }
+.saves-add { margin-top: 14px; padding: 12px; border-radius: 14px; border: 1px dashed var(--line); }
+.saves-confirm { display: flex; flex-direction: column; gap: 6px; }
+.saves-archived { margin-top: 12px; }
+.saves-archived summary { cursor: pointer; font-weight: 700; }
+.saves .btn-sm { align-self: flex-start; }
+.saves > .btn { margin-top: 14px; }
+.saves .field { align-items: flex-start; text-align: left; }

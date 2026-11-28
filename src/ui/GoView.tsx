@@ -2,11 +2,12 @@
 
 import { nameOf, numLabel, dexNum } from '../home/forms';
 import * as D from '../games/lgpe/data';
-import { catchOne, isKept, spareCount } from '../core/save';
+import { lg, lgId, catchOne, isKept, spareCount } from '../core/save';
 import { ALL_KEYS } from '../games/lgpe/engine';
 import { useApp } from './ctx';
 import { goHave, goHaveText, goSendable, leaveGo } from '../core/importGames';
 import { Art, Icon, typeVars } from './bits';
+import { GAME_BY_ID } from '../core/catalog';
 
 export function GoView() {
   const { plan, act, openMon, save, setUi } = useApp();
@@ -53,37 +54,48 @@ export function GoView() {
 }
 
 /**
- * « À faire avec quelqu'un » : tout ce qu'une seule séance d'échange avec un
- * ami règle d'un coup (évolutions par échange, exclusivités Pikachu). C'est
- * l'alternative au Parc GO pour les mêmes Pokémon.
+ * « À faire avec quelqu'un » : tout ce qu'une seule séance d'échange règle
+ * d'un coup (évolutions par échange, exclusivités de l'autre version). L'ami
+ * a en général les mêmes jeux ; sinon, sa Switch empruntée suffit (deux
+ * consoles côte à côte). Évolution par échange = ÉCHANGE MIROIR : chacun
+ * donne la même espèce, les deux évoluent (code communautaire si le jeu en a).
+ * Exclusivités : si tu as une partie de l'autre version, elles viennent de là.
  */
 function WithFriend() {
   const { save, openMon, plan } = useApp();
-  const showAlola = save.games.lgpe.showAlola;
+  const g = GAME_BY_ID.lgpe;
+  const showAlola = lg(save).showAlola;
   const evo = ALL_KEYS.filter(k => D.EVOLUTIONS[k]?.how.trade && !isKept(save, k) && (showAlola || !k.endsWith('-alola')));
   const excl = Object.keys(D.GO_ONLY_REASON).filter(k => /Pikachu/.test(D.GO_ONLY_REASON[k]) && !isKept(save, k) && (showAlola || !k.endsWith('-alola')));
   if (!evo.length && !excl.length) return null;
+  const playingPika = save.slots.find(x => x.id === lgId(save))?.version === 'pikachu';
+  const pika = playingPika ? undefined : save.slots.find(x => x.game === 'lgpe' && x.version === 'pikachu' && !x.archived);
+  const code = (from: string) => g.trade.mirror ? `code ${g.trade.mirror(dexNum(from))}` : null;
   return (
     <div class="panel friend">
       <h2 class="h2">À faire avec quelqu’un</h2>
-      <p class="note">Une seule séance d’échange avec un ami qui a Let’s Go (Pikachu de préférence) règle tout ça, sans passer par GO.</p>
+      <p class="note">Ton ami a sûrement Let’s Go : une seule séance d’échange règle tout ça, sans passer par GO. Sinon, emprunte sa Switch (deux consoles côte à côte).</p>
       {evo.length > 0 && <>
-        <span class="h4">Évolutions par échange · il te le renvoie évolué</span>
+        <span class="h4">Évolutions par échange · échange miroir</span>
+        <p class="note">Vous échangez chacun la même espèce : les deux évoluent, et vous gardez chacun le vôtre évolué. {g.trade.note}</p>
         <ul class="friend-list">
           {evo.map(k => {
             const from = D.EVOLUTIONS[k].from;
-            const have = isKept(save, from) || spareCount(save, from) > 0;
+            const spare = spareCount(save, from);
+            const have = isKept(save, from) || spare > 0;
+            const c = code(from);
             return (
               <li><button type="button" class="friend-item" onClick={() => openMon(k)}>
                 <Art k={from} size={40} alt="" /><Icon name="trade" size={16} /><Art k={k} size={40} alt="" />
-                <span><b>{nameOf(k)}</b><span class="note">{have ? `envoie ton ${nameOf(from)}${spareCount(save, from) ? ' (réserve)' : ''}` : `il te faut d’abord un ${nameOf(from)}`}</span></span>
+                <span><b>{nameOf(k)}</b><span class="note">{have ? `${nameOf(from)} contre ${nameOf(from)}${spare ? ' (ta réserve)' : ''}` : `il te faut d’abord un ${nameOf(from)}`}{c ? ` · ${c}` : ''}</span></span>
               </button></li>
             );
           })}
         </ul>
       </>}
       {excl.length > 0 && <>
-        <span class="h4">Exclusifs Let’s Go Pikachu · demande-les à l’ami</span>
+        <span class="h4">{playingPika ? 'Exclusifs Pikachu · à attraper dans cette partie' : pika ? `Exclusifs Pikachu · dans ta partie « ${pika.label} »` : 'Exclusifs Let’s Go Pikachu · demande-les à l’ami'}</span>
+        {pika && <p class="note">Attrape-les dans ta partie Pikachu, puis échange-les entre tes deux parties (deux consoles : Let’s Go → HOME est sans retour, HOME ne peut pas servir de relais).</p>}
         <ul class="friend-list">
           {excl.map(k => (
             <li><button type="button" class="friend-item" onClick={() => openMon(k)}>
