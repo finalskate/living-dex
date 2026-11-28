@@ -1,52 +1,79 @@
 /* ==========================================================================
- * HomeImport — Importer sa collection HOME avec Gemini
+ * HomeImport — Importer avec Gemini : HOME (boîtes, Pokédex), Let's Go, GO
  * --------------------------------------------------------------------------
  * 1) Copier les consignes, 2) les donner à Gemini avec la vidéo / les
- * captures de HOME, 3) coller sa réponse, 4) relire, 5) importer.
+ * captures, 3) coller sa réponse, 4) relire, 5) importer.
  * Rien n'est appliqué sans relecture ; « Annuler » dans la bulle défait tout.
  * ========================================================================== */
 
 import { useMemo, useState } from 'preact/hooks';
-import { FORMS, nameOf, numLabel } from '../home/forms';
+import { FORMS, nameOf, numLabel, type FormKey } from '../home/forms';
 import { applyImport, GEMINI_PROMPT_BOXES, GEMINI_PROMPT_DEX, parseImport, planImport, type ImportRow } from '../core/importHome';
+import { applyGameImport, GEMINI_PROMPT_GO, GEMINI_PROMPT_LGPE, planGameImport, type GamePlan } from '../core/importGames';
 import { BALL_BY_ID } from '../core/balls';
-import { useApp } from './ctx';
+import { useApp, type ImportKind } from './ctx';
 import { BoxIcon, Icon } from './bits';
 
-type Kind = 'boxes' | 'dex';
+type Kind = ImportKind;
 
-const STEPS: Record<Kind, string[]> = {
-  boxes: [
-    'Dans HOME sur ton téléphone, ouvre tes boîtes triées par n° du Pokédex.',
-    'Lance l’enregistrement de l’écran, puis fais défiler le résumé de chaque Pokémon (bouton « Résumé », flèches pour passer au suivant). Tu peux t’arrêter où tu veux : on importe par morceaux.',
-    'Dans l’appli Gemini, joins la vidéo et colle les consignes ci-dessous.',
-    'Copie la réponse de Gemini (le tableau) et colle-la ici.'
-  ],
-  dex: [
-    'Dans HOME, ouvre le Pokédex national (grille avec les numéros).',
-    'Fais des captures d’écran en descendant (ou une vidéo).',
-    'Dans l’appli Gemini, joins-les et colle les consignes ci-dessous.',
-    'Copie la réponse de Gemini et colle-la ici.'
-  ]
-};
+const KINDS: { id: Kind; label: string; title: string; prompt: string; steps: string[] }[] = [
+  {
+    id: 'boxes', label: 'HOME · mes Pokémon', title: 'Tes boîtes Pokémon HOME', prompt: GEMINI_PROMPT_BOXES, steps: [
+      'Dans HOME sur ton téléphone, ouvre tes boîtes triées par n° du Pokédex.',
+      'Lance l’enregistrement de l’écran, puis fais défiler le résumé de chaque Pokémon (bouton « Résumé », flèches pour passer au suivant). Pour les IV, affiche aussi le Juge : Gemini recopie ses appréciations. Tu peux t’arrêter où tu veux : on importe par morceaux.',
+      'Dans l’appli Gemini, joins la vidéo et colle les consignes ci-dessous.',
+      'Copie la réponse de Gemini (le tableau) et colle-la ici.'
+    ]
+  },
+  {
+    id: 'dex', label: 'HOME · Pokédex', title: 'Ton Pokédex HOME', prompt: GEMINI_PROMPT_DEX, steps: [
+      'Dans HOME, ouvre le Pokédex national (grille avec les numéros).',
+      'Fais des captures d’écran en descendant (ou une vidéo).',
+      'Dans l’appli Gemini, joins-les et colle les consignes ci-dessous.',
+      'Copie la réponse de Gemini et colle-la ici.'
+    ]
+  },
+  {
+    id: 'lgpe', label: 'Let’s Go · ma boîte', title: 'Ta Boîte Pokémon de Let’s Go', prompt: GEMINI_PROMPT_LGPE, steps: [
+      'Dans Let’s Go, ouvre la Boîte Pokémon et trie-la par numéro.',
+      'Fais des captures d’écran (bouton Capture de la manette) en descendant, ou une vidéo. Tu peux t’arrêter où tu veux : seuls les numéros vus sont touchés.',
+      'Envoie-les sur ton téléphone (Album → Envoyer vers un smartphone), joins-les dans Gemini et colle les consignes ci-dessous.',
+      'Copie la réponse de Gemini et colle-la ici. Sans IV : tous ne partiront pas dans HOME.'
+    ]
+  },
+  {
+    id: 'go', label: 'GO · mon stockage', title: 'Ton stockage Pokémon GO', prompt: GEMINI_PROMPT_GO, steps: [
+      'Dans Pokémon GO, ouvre tes Pokémon et trie-les par numéro.',
+      'Fais des captures d’écran en descendant (ou une vidéo).',
+      'Dans l’appli Gemini, joins-les et colle les consignes ci-dessous.',
+      'Copie la réponse de Gemini et colle-la ici. Sans IV : ils changent au transfert vers HOME.'
+    ]
+  }
+];
 
 export function HomeImport() {
-  const { save, act, openMon, toast } = useApp();
-  const [kind, setKind] = useState<Kind>('boxes');
+  const { save, act, openMon, toast, ui, setUi } = useApp();
+  const kind: Kind = ui.importKind || 'boxes';
+  const K = KINDS.find(x => x.id === kind)!;
+  const game = kind === 'lgpe' || kind === 'go' ? kind : null;
   const [text, setText] = useState('');
   const [replace, setReplace] = useState(true);
   const [skip, setSkip] = useState<Set<number>>(new Set());
-  const prompt = kind === 'boxes' ? GEMINI_PROMPT_BOXES : GEMINI_PROMPT_DEX;
+  const setKind = (k: Kind) => { setUi({ importKind: k }); setSkip(new Set()); };
+  const prompt = K.prompt;
 
   const parsed = useMemo(() => text.trim() ? parseImport(text) : null, [text]);
   const kept = useMemo(() => parsed && { ...parsed, rows: parsed.rows.filter(r => !skip.has(r.line)) }, [parsed, skip]);
-  const plan = useMemo(() => kept && !kept.error ? planImport(save, kept, replace) : null, [kept, save, replace]);
+  const plan = useMemo(() => kept && !kept.error && !game ? planImport(save, kept, replace) : null, [kept, save, replace, game]);
+  const gplan = useMemo(() => kept && !kept.error && game ? planGameImport(save, kept, game, replace) : null, [kept, save, replace, game]);
 
   const copy = () => navigator.clipboard?.writeText(prompt).then(() => toast('Consignes copiées : colle-les dans Gemini'), () => toast('Copie impossible : sélectionne le texte à la main'));
   const openFile = (f: File | undefined) => { if (f) f.text().then(t => { setText(t); setSkip(new Set()); }); };
   const doImport = () => {
-    if (!kept || !plan) return;
-    act(d => applyImport(d, planImport(d, kept, replace)));
+    if (!kept) return;
+    if (game) act(d => applyGameImport(d, planGameImport(d, kept, game, replace)));
+    else if (plan) act(d => applyImport(d, planImport(d, kept, replace)));
+    else return;
     setText(''); setSkip(new Set());
   };
   const toggleSkip = (line: number) => setSkip(s => { const n = new Set(s); n.has(line) ? n.delete(line) : n.add(line); return n; });
@@ -54,13 +81,13 @@ export function HomeImport() {
   return (
     <div class="import-view">
       <div class="panel">
-        <h1 class="h1">Importer ta collection HOME</h1>
-        <p class="note">Gemini regarde HOME à ta place et rend un tableau ; l’appli le vérifie (nom ↔ numéro), te montre les changements, puis importe. Tout reste sur ton appareil.</p>
-        <div class="segmented" role="tablist" aria-label="Que veux-tu importer ?">
-          <button type="button" role="tab" aria-selected={kind === 'boxes'} class={kind === 'boxes' ? 'on' : ''} onClick={() => setKind('boxes')}>Mes Pokémon (boîtes)</button>
-          <button type="button" role="tab" aria-selected={kind === 'dex'} class={kind === 'dex' ? 'on' : ''} onClick={() => setKind('dex')}>Mon Pokédex HOME</button>
+        <h1 class="h1">Importer avec Gemini</h1>
+        <p class="note">Gemini regarde tes écrans à ta place et rend un tableau ; l’appli le vérifie (nom ↔ numéro), te montre les changements, puis importe. Tout reste sur ton appareil.</p>
+        <div class="chips import-kinds" role="tablist" aria-label="Que veux-tu importer ?">
+          {KINDS.map(x => <button type="button" role="tab" aria-selected={kind === x.id} class={'chip' + (kind === x.id ? ' chip-on' : '')} onClick={() => setKind(x.id)}>{x.label}</button>)}
         </div>
-        <ol class="import-steps">{STEPS[kind].map(s => <li>{s}</li>)}</ol>
+        <h2 class="h3">{K.title}</h2>
+        <ol class="import-steps">{K.steps.map(s => <li>{s}</li>)}</ol>
         <details class="import-prompt">
           <summary><span class="h4">Consignes pour Gemini</span></summary>
           <pre>{prompt}</pre>
@@ -83,6 +110,9 @@ export function HomeImport() {
         </div>
         {parsed?.error && <p class="banner"><Icon name="warn" /><span>{parsed.error}</span></p>}
       </div>
+
+      {parsed && !parsed.error && gplan && <GameReview plan={gplan} replace={replace} setReplace={setReplace} rows={kept!.rows.length}
+        onToggle={toggleSkip} skipRows={parsed.rows.filter(r => skip.has(r.line))} onImport={doImport} openMon={openMon} />}
 
       {parsed && !parsed.error && plan && (
         <div class="panel import-review">
@@ -157,5 +187,63 @@ function DoubtRow({ r, skipped, onToggle }: { r: ImportRow; skipped: boolean; on
       <span><b>Ligne {r.line}</b> · {skipped ? 'ignorée' : r.match.why}</span>
       {(k || skipped) && <button type="button" class="btn btn-ghost btn-sm" onClick={onToggle}>{skipped ? 'Reprendre' : 'Ignorer'}</button>}
     </li>
+  );
+}
+
+/** Relecture d'un import Let's Go / GO : ce qui change, espèce par espèce. */
+function GameReview({ plan, replace, setReplace, rows, onToggle, skipRows, onImport, openMon }: {
+  plan: GamePlan; replace: boolean; setReplace: (v: boolean) => void; rows: number;
+  onToggle: (line: number) => void; skipRows: ImportRow[]; onImport: () => void; openMon: (k: FormKey) => void;
+}) {
+  const where = plan.target === 'lgpe' ? 'ta boîte Let’s Go' : 'ton stockage GO';
+  const ups = plan.diffs.filter(d => d.after >= d.before);
+  const downs = plan.diffs.filter(d => d.after < d.before);
+  const doubts = plan.doubts.length + plan.skipped.length + plan.outside.length + skipRows.length;
+  const Diff = ({ d }: { d: GamePlan['diffs'][number] }) => (
+    <button type="button" class="import-diff" title={nameOf(d.key)} onClick={() => openMon(d.key)}>
+      <BoxIcon k={d.key} scale={1} />
+      <span>{d.before} → <b>{d.after}</b>{d.shinyAdd ? ' ✨' : ''}</span>
+    </button>
+  );
+  return (
+    <div class="panel import-review">
+      <h2 class="h2">Relecture</h2>
+      <div class="import-stats">
+        <span><b>{rows}</b> lignes lues</span>
+        <span><b>+{plan.added}</b> ajoutés</span>
+        <span><b>−{plan.removed}</b> retirés</span>
+        {plan.target === 'lgpe' && <span><b>{plan.newKept.length}</b> nouveaux au Pokédex</span>}
+        {plan.doubts.length > 0 && <span class="warn-txt"><b>{plan.doubts.length}</b> à vérifier</span>}
+        {plan.skipped.length + plan.outside.length > 0 && <span class="warn-txt"><b>{plan.skipped.length + plan.outside.length}</b> ignorés</span>}
+      </div>
+      <p class="note">On compare espèce par espèce : ceux déjà notés gardent leur date, leur Ball et leur ligne du journal.
+        {plan.target === 'go' && ' Les Pokémon de GO ne comptent jamais comme « gardés » : l’appli s’en sert pour te dire ce que tu as déjà sous la main (Parc GO, transfert vers HOME).'}</p>
+      {plan.range && (
+        <label class="check-row">
+          <input type="checkbox" checked={replace} onChange={e => setReplace((e.target as HTMLInputElement).checked)} />
+          <span>Le tableau montre <b>tout</b> {where} pour les <b>n° {plan.range[0]} à {plan.range[1]}</b> : retirer ce qui n’y est plus.
+            <span class="note"> Décoché : on ajoute seulement ce qui manque.</span></span>
+        </label>
+      )}
+      {plan.lostKept.length > 0 && (
+        <p class="banner"><Icon name="warn" /><span>Plus dans {where} d’après le tableau, alors qu’ils comptaient pour ton Pokédex : <b>{plan.lostKept.map(nameOf).join(', ')}</b>. Vérifie avant d’importer (relâchés, échangés, ou mal lus ?).</span></p>
+      )}
+      {ups.length > 0 && <><span class="eyebrow">En plus ou changés</span><div class="icon-row">{ups.map(d => <Diff d={d} />)}</div></>}
+      {downs.length > 0 && <><span class="eyebrow">En moins</span><div class="icon-row">{downs.map(d => <Diff d={d} />)}</div></>}
+      {!plan.diffs.length && <p class="empty">Rien ne change : l’appli savait déjà tout ça.</p>}
+      {doubts > 0 && <>
+        <span class="eyebrow">À vérifier</span>
+        <ul class="import-doubts">
+          {plan.outside.map(r => <li class="import-doubt off"><BoxIcon k={r.match.key!} scale={1} /><span><b>Ligne {r.line}</b> · {nameOf(r.match.key!)} n’existe pas dans Let’s Go : ignoré</span></li>)}
+          {[...plan.skipped, ...plan.doubts].map(r => <DoubtRow r={r} skipped={false} onToggle={() => onToggle(r.line)} />)}
+          {skipRows.map(r => <DoubtRow r={r} skipped onToggle={() => onToggle(r.line)} />)}
+        </ul>
+      </>}
+      <div class="sheet-foot">
+        <button type="button" class="btn btn-yellow" disabled={!plan.diffs.length} onClick={onImport}>
+          <Icon name="upload" size={18} /> Importer (+{plan.added} / −{plan.removed})
+        </button>
+      </div>
+    </div>
   );
 }

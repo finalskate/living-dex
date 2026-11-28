@@ -18,7 +18,9 @@ import type { Channel, GameId } from './games';
 import type { BallId } from './balls';
 
 export type { GameId } from './games';
-export type Loc = GameId | 'home';
+/** Où est le Pokémon : la boîte d'un jeu, HOME, ou le stockage de Pokémon GO
+ *  (importé ; jamais « gardé » : c'est une source, pas une case du living dex). */
+export type Loc = GameId | 'home' | 'go';
 
 export interface Specimen {
   id: string;
@@ -48,10 +50,16 @@ export interface SpecInfo {
   notes?: string;     // spécificités (marques, ruban…)
   gmax?: boolean;     // facteur Gigamax
   fav?: boolean;      // favori dans HOME
+  /** Juge de HOME, tel que lu (PV / Atq / Déf / Atq. Spé / Déf. Spé / Vit). */
+  judge?: string;
+  /** Pokémon GO : obscur (à purifier avant tout transfert), costumé, PC. */
+  shadow?: boolean;
+  costume?: boolean;
+  cp?: number;
   src?: 'gemini';
 }
 
-export type LogKind = 'catch' | 'gift' | 'trade' | 'go' | 'evolve' | 'shiny' | 'milestone' | 'home';
+export type LogKind = 'catch' | 'gift' | 'trade' | 'go' | 'evolve' | 'shiny' | 'milestone' | 'home' | 'import';
 
 /** Une ligne du journal. `game` = canal (jeu, HOME, GO) : filtre de la frise. */
 export interface LogEntry {

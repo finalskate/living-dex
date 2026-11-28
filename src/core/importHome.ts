@@ -56,7 +56,7 @@ export function parseCsv(text: string): string[][] {
 
 export type Field =
   | 'num' | 'name' | 'form' | 'gender' | 'lvl' | 'lang' | 'ot' | 'tid' | 'ability' | 'nature' | 'stats'
-  | 'moves' | 'origin' | 'notes' | 'shiny' | 'ball' | 'box' | 'slot' | 'status';
+  | 'moves' | 'origin' | 'notes' | 'shiny' | 'ball' | 'box' | 'slot' | 'status' | 'judge' | 'shadow' | 'costume' | 'cp';
 
 const HEADERS: [Field, RegExp][] = [
   ['num', /^(n|no|num|numero|n dex|no dex|n pokedex|dex|pokedex|#)$|^n\W*(dex|pokedex|national)|numero/],
@@ -77,7 +77,11 @@ const HEADERS: [Field, RegExp][] = [
   ['ball', /^ball$|^poke ?ball$/],
   ['box', /^boite$|^box$/],
   ['slot', /^case$|^slot$|^emplacement/],
-  ['status', /^statut|^etat|^enregistre|^status|^capture/]
+  ['status', /^statut|^etat|^enregistre|^status|^capture/],
+  ['judge', /^juge|^judge|^ivs?$/],
+  ['shadow', /^obscur|^ombre|^shadow/],
+  ['costume', /^costume|^deguis/],
+  ['cp', /^pc$|^cp$|^points de combat/]
 ];
 
 const normHead = (h: string) => normalizeName(h).replace(/[^a-z0-9#]+/g, ' ').trim();
@@ -199,6 +203,10 @@ export function parseImport(text: string): ParsedImport {
       ...(raw.moves && { moves: raw.moves }),
       ...(raw.origin && { origin: raw.origin }),
       ...(raw.notes && { notes: raw.notes }),
+      ...(raw.judge && { judge: raw.judge }),
+      ...(raw.shadow && yes(raw.shadow) && { shadow: true }),
+      ...(raw.costume && yes(raw.costume) && { costume: true }),
+      ...(Number.isFinite(Number.parseInt(raw.cp || '', 10)) && { cp: Number.parseInt(raw.cp!, 10) }),
       ...(/gigamax/i.test(text) && { gmax: true }),
       ...(/\bfavori/i.test(text) && { fav: true })
     };
@@ -257,7 +265,7 @@ export function planImport(s: SaveData, p: ParsedImport, replace = true): Import
 export function applyImport(s: SaveData, plan: ImportPlan): string {
   if (plan.kind === 'dex') {
     plan.added.forEach(a => { s.homeSeen[a.key] = true; });
-    logEvent(s, { game: 'home', kind: 'home', n: plan.added.length, text: 'Import du Pokédex HOME (Gemini)' });
+    logEvent(s, { game: 'home', kind: 'import', n: plan.added.length, text: `Import du Pokédex HOME (Gemini) · ${plan.added.length} enregistrés` });
     return `Pokédex HOME : ${plan.added.length} enregistrés notés (${plan.newForms.length} nouveaux)`;
   }
   const gone = new Set(plan.removed.map(x => x.id));
@@ -280,7 +288,7 @@ export function applyImport(s: SaveData, plan: ImportPlan): string {
   }
   plan.removed.forEach(x => { s.homeSeen[x.form] = true; }); // déjà vus : restent enregistrés
   const r = plan.range;
-  logEvent(s, { game: 'home', kind: 'home', n: plan.added.length, text: `Import des boîtes HOME (Gemini)${r ? ` · n° ${r[0]} à ${r[1]}` : ''}` });
+  logEvent(s, { game: 'home', kind: 'import', n: plan.added.length, text: `Import des boîtes HOME (Gemini) · ${plan.added.length} Pokémon${r ? ` · n° ${r[0]} à ${r[1]}` : ''}` });
   return `${plan.added.length} Pokémon importés dans HOME${plan.newForms.length ? ` · ${plan.newForms.length} nouvelles formes` : ''}`;
 }
 
@@ -291,7 +299,7 @@ export const GEMINI_PROMPT_BOXES = `Tu regardes une vidéo (ou des captures d'é
 Fais la liste de TOUS les Pokémon vus, un par ligne, dans l'ordre, SANS en sauter ni en inventer. Si deux Pokémon identiques se suivent, écris deux lignes.
 
 Réponds UNIQUEMENT par un bloc CSV (séparateur virgule, guillemets autour des cellules qui contiennent une virgule), avec exactement ces colonnes :
-N° Dex,Pokémon,Forme,Sexe,Niv.,Langue,D.O.,N° ID,Talent,Nature,PV / Atq / Déf / Atq. Spé / Déf. Spé / Vit,Attaques,Provenance / Date / Lieu,Chromatique,Ball,"Spécificités (Marque, Gigamax, Favori, etc.)"
+N° Dex,Pokémon,Forme,Sexe,Niv.,Langue,D.O.,N° ID,Talent,Nature,PV / Atq / Déf / Atq. Spé / Déf. Spé / Vit,Juge,Attaques,Provenance / Date / Lieu,Chromatique,Ball,"Spécificités (Marque, Gigamax, Favori, etc.)"
 
 Règles :
 - « Pokémon » = le nom FRANÇAIS officiel de l'espèce (ex. Taupiqueur, M. Mime, Nidoran♀).
@@ -299,6 +307,7 @@ Règles :
 - « N° Dex » = le numéro national sur 4 chiffres (0050 pour Taupiqueur, même d'Alola).
 - « Chromatique » = Oui ou Non (étoile rouge / couleurs différentes = Oui).
 - « Ball » = le nom français de la Ball (Poké Ball, Super Ball, Hyper Ball, Luxe Ball…).
+- « Juge » = seulement si l'écran du Juge est affiché pour ce Pokémon : les 6 appréciations dans l'ordre PV / Atq / Déf / Atq. Spé / Déf. Spé / Vit, séparées par « / », recopiées telles quelles (ex. « Exceptionnel / Très bien / Bien / Pas mal / Exceptionnel / Pas terrible »). Sinon vide.
 - Si une information n'est pas lisible, laisse la cellule vide. Ne devine pas.
 - Si je m'arrête au milieu, liste seulement ce qui a été vu.`;
 

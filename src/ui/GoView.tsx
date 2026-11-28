@@ -5,11 +5,14 @@ import * as D from '../games/lgpe/data';
 import { catchOne, isKept, spareCount } from '../core/save';
 import { ALL_KEYS } from '../games/lgpe/engine';
 import { useApp } from './ctx';
+import { goHave, goHaveText, goSendable, leaveGo } from '../core/importGames';
 import { Art, Icon, typeVars } from './bits';
 
 export function GoView() {
-  const { plan, act, openMon } = useApp();
+  const { plan, act, openMon, save, setUi } = useApp();
   const items = Object.entries(plan.goTodo).sort((a, b) => dexNum(a[0]) - dexNum(b[0]));
+  const goKnown = save.specimens.some(x => x.loc === 'go');
+  const ready = items.filter(([k]) => goSendable(goHave(save, k))).length;
   return (
     <div class="go-view">
       <div class="panel">
@@ -18,7 +21,10 @@ export function GoView() {
           <Icon name="warn" />
           <span>Passe <b>toujours par le Parc GO de Parmanie</b>, jamais par GO → HOME : un Pokémon arrivé dans HOME depuis GO ne peut plus entrer dans Let’s Go. Pour les évolutions par échange (Alakazam, Mackogneur, Grolem, Ectoplasma), amène directement la forme évoluée.</span>
         </div>
-        <p class="note">{plan.stats.goCount} Pokémon à amener. Quand tu l’as attrapé dans le Parc GO, appuie sur « Reçu ».</p>
+        <p class="note">{plan.stats.goCount} Pokémon à amener{goKnown ? ` · ${ready} déjà dans ton stockage GO` : ''}. Quand tu l’as attrapé dans le Parc GO, appuie sur « Reçu ».</p>
+        <div class="chips">
+          <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'himport', importKind: 'go' })}><Icon name="upload" size={16} /> {goKnown ? 'Réimporter' : 'Importer'} mon stockage GO</button>
+        </div>
       </div>
       <WithFriend />
       <span class="eyebrow go-eyebrow">Sinon, via Pokémon GO</span>
@@ -29,8 +35,9 @@ export function GoView() {
             <div class="target-body">
               <div class="target-name"><span class="num">{numLabel(k)}</span><span class="name">{nameOf(k)}</span>{g.count > 1 && <span class="count">×{g.count}</span>}</div>
               <span class="why wrap">{D.GO_ONLY_REASON[k] || 'Pas faisable en solo dans Let’s Go'}{g.for.some(f => f !== k) ? ` · pour ${Array.from(new Set(g.for)).map(nameOf).join(', ')}` : ''}</span>
+              {(() => { const h = goHave(save, k); return h ? <span class={'why wrap' + (goSendable(h) ? ' go-ready' : '')}>{goSendable(h) ? '✓ ' : ''}{goHaveText(h)}</span> : goKnown ? <span class="why">Pas dans ton stockage GO</span> : null; })()}
             </div>
-            <button type="button" class="btn btn-yellow" onClick={() => act(d => { const sp = catchOne(d, k, { kind: 'go' }); return `${nameOf(k)} reçu — ${sp.kept ? 'gardé ✓' : 'en réserve'}`; })}>Reçu</button>
+            <button type="button" class="btn btn-yellow" onClick={() => act(d => { leaveGo(d, k); const sp = catchOne(d, k, { kind: 'go' }); return `${nameOf(k)} reçu — ${sp.kept ? 'gardé ✓' : 'en réserve'}`; })}>Reçu</button>
           </div>
         ))}
         {plan.specialTodo.map(s => (

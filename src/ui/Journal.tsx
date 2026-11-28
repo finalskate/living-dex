@@ -68,11 +68,12 @@ function groupText(g: Group): string {
     case 'evolve': return `${nameOf(e.from!)} a évolué en ${name}${e.kept ? ' · nouveau ✓' : ''}`;
     case 'shiny': return `✨ ${name} chromatique !`;
     case 'milestone': return `Jalon : ${e.text}`;
-    case 'home': return e.n === 1 && e.form ? `${name} transféré dans HOME` : `${e.n} Pokémon transférés dans HOME`;
+    case 'import': return e.text || 'Import';
+    case 'home': return e.text ? e.text : e.n === 1 && e.form ? `${name} transféré dans HOME` : `${e.n} Pokémon transférés dans HOME`;
   }
 }
 const KIND_ICON: Record<LogEntry['kind'], string> = {
-  catch: 'plus', gift: 'gift', go: 'go', trade: 'trade', evolve: 'evolve', shiny: 'sparkle', milestone: 'star', home: 'home'
+  catch: 'plus', gift: 'gift', go: 'go', trade: 'trade', evolve: 'evolve', shiny: 'sparkle', milestone: 'star', home: 'home', import: 'upload'
 };
 
 export function Journal() {

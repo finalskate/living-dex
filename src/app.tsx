@@ -2,7 +2,7 @@
  * app.tsx — État global, navigation et coque (PC « Mix » / téléphone « B »)
  * ========================================================================== */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Ctx, useApp, type AppApi, type Tab, type ToastAction, type UiPrefs } from './ui/ctx';
 import { catchOne, markShiny, ownedMap, spareMap, type SaveData } from './core/save';
 import { nameOf } from './home/forms';
@@ -30,7 +30,7 @@ import { Events } from './ui/Events';
 
 const DEFAULT_UI: UiPrefs = {
   game: 'lgpe', tab: 'session', dexFilter: 'all', dexGroup: 'all', q: '', mon: null, mapZone: null, mapLocked: true, journalGame: 'all',
-  homeFilter: 'all', homeGen: 'all', homeQuick: false, homeDex: 'national', eventsFilter: 'useful'
+  homeFilter: 'all', homeGen: 'all', homeQuick: false, homeDex: 'national', eventsFilter: 'useful', importKind: 'boxes'
 };
 const LGPE_KEYS = new Set(ALL_KEYS);
 /** Un onglet propre à un jeu fait basculer sur ce jeu. */
@@ -50,6 +50,48 @@ function useDesktop() {
     return () => mq.removeEventListener('change', on);
   }, []);
   return d;
+}
+
+/**
+ * Chaque onglet garde son propre niveau de défilement : on le note en continu
+ * et on le remet en revenant sur l'onglet (sinon : en haut). Si la page n'est
+ * pas encore assez longue (images, listes), on réessaie quelques images.
+ */
+function useTabScroll(key: string) {
+  const pos = useRef<Record<string, number>>({});
+  const cur = useRef(key);
+  useEffect(() => {
+    const on = () => { pos.current[cur.current] = scrollY; };
+    addEventListener('scroll', on, { passive: true });
+    return () => removeEventListener('scroll', on);
+  }, []);
+  useLayoutEffect(() => {
+    if (cur.current === key) return;
+    cur.current = key;
+    const want = pos.current[key] || 0;
+    let tries = 0, raf = 0;
+    const go = () => {
+      scrollTo(0, want);
+      if (Math.abs(scrollY - want) > 2 && ++tries < 20) raf = requestAnimationFrame(go);
+    };
+    go();
+    return () => cancelAnimationFrame(raf);
+  }, [key]);
+}
+
+/** Bouton « remonter » : visible dès qu'on a bien défilé. */
+function ToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const on = () => setShow(scrollY > 700);
+    on();
+    addEventListener('scroll', on, { passive: true });
+    return () => removeEventListener('scroll', on);
+  }, []);
+  if (!show) return null;
+  return <button type="button" class="to-top" aria-label="Remonter en haut" title="Remonter en haut"
+    onClick={() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
+    <Icon name="chevron" size={24} stroke={2.6} /></button>;
 }
 
 interface ToastState { msg: string; undo?: SaveData; action?: ToastAction; id: number; ms: number }
@@ -149,6 +191,7 @@ export function App({ initial }: { initial: SaveData }) {
   }, [save]);
 
   useEffect(() => { savePref('ui', { ...ui, q: '' }); }, [ui]);
+  useTabScroll(ui.tab);
   // Montre l'élément demandé dès qu'il est affiché (quelques images au plus).
   useEffect(() => {
     const sel = pendingReveal.current;
@@ -294,6 +337,7 @@ export function App({ initial }: { initial: SaveData }) {
             </div>
           </div>
         )}
+        {!toastState && !(ui.mon && !desktop) && <ToTop />}
         {searchQ !== null && <SearchPalette initial={searchQ} onClose={() => setSearchQ(null)} undoLast={undoLast} />}
         {toastState && (
           <div class="toast" role="status" key={toastState.id} style={{ '--toast-ms': `${toastState.ms}ms` }}>
@@ -356,13 +400,13 @@ function Screen({ tab }: { tab: Tab }) {
     case 'transfers': return <TransfersView />;
     case 'hdex': return <HomeDex />;
     case 'hboxes': return <HomeBoxes />;
-    case 'himport': return <HomeImport />;
+    case 'himport': return <><PlusTabs /><HomeImport /></>;
     case 'events': return <><PlusTabs /><Events /></>;
   }
 }
 
 /** Sur téléphone, « Plus » regroupe le Journal, Pokémon GO et les Réglages. */
-const PLUS_TABS: [Tab, string][] = [['journal', 'Journal'], ['events', 'Événements'], ['go', 'GO & échanges'], ['settings', 'Réglages']];
+const PLUS_TABS: [Tab, string][] = [['journal', 'Journal'], ['events', 'Événements'], ['go', 'GO & échanges'], ['himport', 'Import'], ['settings', 'Réglages']];
 const isPlus = (t: Tab) => PLUS_TABS.some(([x]) => x === t);
 function PlusTabs() {
   const { ui, setUi, desktop } = useApp();
@@ -451,8 +495,8 @@ function MobileShell() {
   const titles: Record<Tab, [string, string]> = {
     session: ['Tu es ici', zone?.name || ''], map: ['Kanto', 'Carte'], dex: ['Pokédex Let’s Go', `${plan.stats.owned} / ${plan.stats.total}`],
     boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: ['Parc GO', 'Pokémon GO'], settings: ['Progression', 'Réglages'],
-    events: ['Jeux, HOME et GO', 'Événements'],
-    home: ['', ''], transfers: ['', ''], hdex: ['', ''], hboxes: ['', ''], himport: ['', '']
+    events: ['Jeux, HOME et GO', 'Événements'], himport: ['Avec Gemini', 'Import'],
+    home: ['', ''], transfers: ['', ''], hdex: ['', ''], hboxes: ['', '']
   };
   const [eyebrow, title] = titles[ui.tab];
   return (
@@ -503,7 +547,7 @@ function BottomNav() {
         const on = ui.tab === t || (t === 'go' && isPlus(ui.tab));
         return (
           <button type="button" class={on ? 'on' : ''} aria-current={on ? 'page' : undefined}
-            onClick={() => setUi({ tab: t === 'go' && isPlus(ui.tab) ? ui.tab : t, mon: null })}>
+            onClick={() => { if (on) scrollTo({ top: 0, behavior: 'smooth' }); setUi({ tab: t === 'go' && isPlus(ui.tab) ? ui.tab : t, mon: null }); }}>
             <Icon name={icon} size={24} stroke={on ? 2.4 : 2} />{label}
           </button>
         );

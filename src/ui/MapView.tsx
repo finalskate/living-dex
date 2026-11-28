@@ -22,7 +22,7 @@ import type { EncMode } from '../games/lgpe/types';
 
 const MODE_ORDER: EncMode[] = ['sol', 'eau', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'fixe', 'cadeau', 'echange', 'fossile', 'achat'];
 const ZOOMS = [1, 1.4, 1.9, 2.5];
-/** Téléphone : 0,5 = toute la carte dans l'écran ; 1 = lisible (départ). */
+/** Téléphone : le 1er cran = toute la carte dans l'encart (« Tout ») ; 1 = lisible (départ). */
 const ZOOMS_MOBILE = [0.5, 1, 1.4, 1.9];
 
 /* ----- Décor ------------------------------------------------------------------ */
@@ -202,13 +202,13 @@ export function MapView() {
             <label class="chk"><input type="checkbox" checked={ui.mapLocked} onChange={e => setUi({ mapLocked: (e.target as HTMLInputElement).checked })} /> Zones pas encore accessibles</label>
             <div class="zoom" role="group" aria-label="Zoom">
               <button type="button" class="icon-btn" onClick={() => zoomTo(zi - 1)} disabled={zi === 0} aria-label="Dézoomer"><Icon name="zoomout" /></button>
-              <span class="zoom-val">{Math.round(zoom * 100)} %</span>
+              <span class="zoom-val">{!desktop && zi === 0 ? 'Tout' : `${Math.round(zoom * 100)} %`}</span>
               <button type="button" class="icon-btn" onClick={() => zoomTo(zi + 1)} disabled={zi === last} aria-label="Zoomer"><Icon name="zoomin" /></button>
             </div>
           </div>
         </div>
         <div class="map-scroll" ref={box}>
-          <svg class="map" viewBox="0 20 1000 830" style={{ '--zoom': zoom }} role="group" aria-label="Carte des zones">
+          <svg class={'map' + (!desktop && zi === 0 ? ' map-fit' : '')} viewBox="0 20 1000 830" style={{ '--zoom': zoom }} role="group" aria-label="Carte des zones">
             <Terrain />
             {D.LINKS.map(l => {
               if (!visible(l.a) || !visible(l.b)) return null;

@@ -25,7 +25,8 @@ export interface UiPrefs {
   mapZone: string | null;  // zone affichée sur la carte
   mapLocked: boolean;      // montrer les zones pas encore accessibles
   journalGame: Channel | 'all'; // filtre du journal (un jeu ou tous)
-  homeFilter: HomeState | 'all';
+  /** 'go' = pas encore dans HOME, mais dans ton stockage GO importé. */
+  homeFilter: HomeState | 'all' | 'go';
   homeGen: number | 'forms' | 'all';
   /** Saisie rapide dans le Pokédex national : un appui = change l'état. */
   homeQuick: boolean;
@@ -33,7 +34,10 @@ export interface UiPrefs {
   homeDex: string;
   /** Événements : filtre (tout, utiles pour moi, GO, jeux & HOME). */
   eventsFilter: 'useful' | 'all' | 'go' | 'games';
+  /** Import Gemini : boîtes HOME, Pokédex HOME, boîte Let's Go, stockage GO. */
+  importKind: ImportKind;
 }
+export type ImportKind = 'boxes' | 'dex' | 'lgpe' | 'go';
 
 export interface AppApi {
   save: SaveData;

@@ -23,6 +23,7 @@ import { cardStatus } from './text';
 import { Boxes } from './Boxes';
 import { BALL_BY_ID } from '../core/balls';
 import { useUsefulCount } from './Events';
+import { goHave, goHaveText } from '../core/importGames';
 
 const LGPE = new Set(ALL_KEYS);
 const LGPE_LABEL = { own: 'gardé', now: 'faisable maintenant', go: 'via Pokémon GO', later: 'plus tard' } as const;
@@ -56,11 +57,12 @@ export function HomeLegend({ sum }: { sum: HomeSummary }) {
 
 /* ----- Résumé ------------------------------------------------------------------ */
 export function HomeSummaryView() {
-  const { setUi, desktop } = useApp();
-  const { sum } = useHome();
+  const { setUi, desktop, save } = useApp();
+  const { sum, st } = useHome();
   const transferText = sum.transferBy.filter(t => t.n).map(t => `${t.name} : ${t.n} gardé${t.n > 1 ? 's' : ''}, pas encore dans HOME`).join(' · ');
   const nothingNoted = sum.counts.home + sum.counts.seen === 0;
   const usefulEvents = useUsefulCount();
+  const goMissing = useMemo(() => new Set(save.specimens.filter(x => x.loc === 'go' && st[x.form] !== 'home').map(x => x.form)).size, [save, st]);
 
   return (
     <div class="home-view">
@@ -82,6 +84,8 @@ export function HomeSummaryView() {
             sub="Évolués, échangés ou renvoyés dans un jeu" onClick={() => setUi({ tab: 'hdex', homeFilter: 'seen' })} />
           <GapCard icon="search" tone="grey" title={`${sum.counts.missing} jamais enregistrés`}
             sub="À obtenir dans un jeu (ou par échange)" onClick={() => setUi({ tab: 'hdex', homeFilter: 'missing' })} />
+          {goMissing > 0 && <GapCard icon="go" tone="blue" title={`${goMissing} pas encore dans HOME, mais dans ton GO`}
+            sub="Transférables de Pokémon GO vers HOME (Let’s Go d’abord s’il en a besoin)" onClick={() => setUi({ tab: 'hdex', homeDex: 'national', homeFilter: 'go' })} />}
           <GapCard icon="calendar" tone="blue" title={usefulEvents ? `${usefulEvents} cadeau${usefulEvents > 1 ? 'x' : ''} en cours pour toi` : 'Événements et codes'}
             sub={usefulEvents ? 'Distributions qui t’apportent un Pokémon manquant' : 'Distributions des jeux, de HOME et de Pokémon GO'} onClick={() => setUi({ tab: 'events', eventsFilter: 'useful' })} />
           {nothingNoted && (
@@ -173,7 +177,7 @@ export function TransfersView() {
 }
 
 /* ----- Pokédex national ----------------------------------------------------------- */
-const FILTERS: [HomeState | 'all', string][] = [['all', 'Tout'], ['home', 'Dans HOME'], ['transfer', 'À transférer'], ['seen', 'Plus en boîte'], ['missing', 'Manquants']];
+const FILTERS: [HomeState | 'all' | 'go', string][] = [['all', 'Tout'], ['home', 'Dans HOME'], ['transfer', 'À transférer'], ['seen', 'Plus en boîte'], ['missing', 'Manquants'], ['go', 'Dans ton GO']];
 const GENS: [string, string][] = [['all', 'Toutes les générations'], ...Array.from({ length: 9 }, (_, i) => [String(i + 1), `Génération ${i + 1}`] as [string, string]), ['forms', 'Formes régionales']];
 
 const matchQ = (k: FormKey, q: string) => {
@@ -215,15 +219,17 @@ function DexSelect() {
 }
 
 export function HomeDex() {
-  const { ui, setUi, desktop } = useApp();
+  const { ui, setUi, desktop, save } = useApp();
   const { st } = useHome();
   const tap = useTap();
   const dex = ui.homeDex !== 'national' ? DEX_BY_ID[ui.homeDex] : undefined;
   /** Dans un Pokédex de jeu, une case = une espèce (état = meilleure forme). */
   const stateOf = (k: FormKey): HomeState => dex ? speciesState(FORMS[k].n, st) : st[k];
   const base = (dex ? dexKeys(dex) : NATIONAL_KEYS.filter(k => ui.homeGen === 'all' || genOf(k) === ui.homeGen)).filter(k => matchQ(k, ui.q));
-  const counts = Object.fromEntries(FILTERS.map(([f]) => [f, f === 'all' ? base.length : base.filter(k => stateOf(k) === f).length]));
-  const list = ui.homeFilter === 'all' ? base : base.filter(k => stateOf(k) === ui.homeFilter);
+  const inGo = useMemo(() => new Set(save.specimens.filter(x => x.loc === 'go').map(x => x.form)), [save]);
+  const keep = (k: FormKey, f: (typeof FILTERS)[number][0]) => f === 'all' || (f === 'go' ? stateOf(k) !== 'home' && inGo.has(k) : stateOf(k) === f);
+  const counts = Object.fromEntries(FILTERS.map(([f]) => [f, base.filter(k => keep(k, f)).length]));
+  const list = base.filter(k => keep(k, ui.homeFilter));
   const selected = ui.mon || list[0];
   /** Numéro dans le Pokédex du jeu (1er sous-Pokédex où l'espèce apparaît). */
   const localNum = useMemo(() => {
@@ -248,7 +254,7 @@ export function HomeDex() {
         </label>
         <div class="filters" role="group" aria-label="Filtrer">
           <DexSelect />
-          {FILTERS.map(([f, label]) => (
+          {FILTERS.filter(([f]) => f !== 'go' || inGo.size).map(([f, label]) => (
             <button type="button" class={'pill' + (ui.homeFilter === f ? ' on' : '')} aria-pressed={ui.homeFilter === f}
               onClick={() => setUi({ homeFilter: f })}>{label} <span class="pill-n">{counts[f]}</span></button>
           ))}
@@ -352,6 +358,7 @@ function HomeSpecimens({ k }: { k: FormKey }) {
               <span class="note">{[i.ot && `D.O. ${i.ot}${i.tid ? ` (${i.tid})` : ''}`, i.lang, i.nature, i.ability].filter(Boolean).join(' · ')}</span>
               {i.origin && <span class="note">{i.origin}</span>}
               {i.moves && <span class="note">{i.moves}</span>}
+              {i.judge && <span class="note"><b>Juge</b> {i.judge}</span>}
             </li>
           );
         })}
@@ -369,6 +376,7 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
   const row = LGPE.has(k) ? plan.rows.find(r => r.key === k) : undefined;
   const name = nameOf(k);
   const gen = genOf(k);
+  const go = goHave(save, k);
 
   return (
     <aside class={'detail' + (kept?.shiny ? ' is-shiny' : '')} style={typeVars(k)} aria-label={`Fiche de ${name}`}>
@@ -425,6 +433,9 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
             <p class="note">Let’s Go Évoli : {LGPE_LABEL[cardStatus(row, plan)]}.</p>
             <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setGame('lgpe', 'dex'); openMon(k); }}>Voir la fiche Let’s Go</button>
           </> : <p class="note">Pas dans les jeux suivis pour l’instant ({typesOf(k).map(t => TYPE_LABEL[t]).join(' / ')}).</p>}
+          {go && <p class="note"><b>Pokémon GO :</b> {goHaveText(go)}.{s !== 'home' && (row && cardStatus(row, plan) !== 'own'
+            ? ' Let’s Go en a encore besoin : passe par le Parc GO d’abord (arrivé dans HOME depuis GO, il ne pourra plus aller dans Let’s Go).'
+            : ' Tu peux le transférer de GO vers HOME' + (go.shadow === go.n ? ' une fois purifié.' : '.'))}</p>}
         </section>
       </div>
     </aside>
