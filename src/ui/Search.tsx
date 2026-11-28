@@ -150,6 +150,7 @@ function commandItem(q: string, api: AppApi, extra: { undoLast: () => boolean; o
 
 export function SearchPalette({ initial, onClose, undoLast }: { initial: string; onClose: () => void; undoLast: () => boolean }) {
   const api = useApp();
+  const desktop = api.desktop;
   const voice = useVoice();
   const [q, setQ] = useState(initial);
   const [sel, setSel] = useState(0);
@@ -210,10 +211,10 @@ export function SearchPalette({ initial, onClose, undoLast }: { initial: string;
         <label class="palette-input">
           <Icon name="search" size={20} />
           <span class="sr">Rechercher partout</span>
-          <input ref={input} type="search" value={q} placeholder="Pokémon, zone, réglage, capture, date… ou « ajoute Rattata »"
+          <input ref={input} type="search" value={q} placeholder={desktop ? 'Pokémon, zone, réglage, capture, date… ou « ajoute Rattata »' : 'Pokémon, zone, réglage…'}
             aria-controls="sr-list" aria-activedescendant={shown.length ? 'sr-' + sel : undefined}
             onInput={e => setQ((e.target as HTMLInputElement).value)} onKeyDown={onKey} />
-          <kbd>Échap</kbd>
+          {desktop ? <kbd>Échap</kbd> : <button type="button" class="icon-btn" onClick={onClose} aria-label="Fermer la recherche"><Icon name="close" /></button>}
         </label>
         <div class="palette-list" id="sr-list" role="listbox" ref={list}>
           {empty ? <>

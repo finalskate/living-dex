@@ -31,8 +31,7 @@ End Function
 If Not ServerUp() Then
   ' Premiere fois sur ce PC : installation des dependances et construction de
   ' la version figee (fenetre visible).
-  If Not fso.FolderExists(dir & "
-ode_modules") Then
+  If Not fso.FolderExists(dir & "\node_modules") Then
     sh.Run "cmd /c cd /d """ & dir & """ && npm install", 1, True
   End If
   If Not fso.FileExists(dir & "\stable\index.html") Then

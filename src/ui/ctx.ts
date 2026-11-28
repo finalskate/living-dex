@@ -7,6 +7,7 @@ import type { Plan } from '../games/lgpe/types';
 import type { FormKey } from '../home/forms';
 import type { Channel } from '../core/games';
 import type { BackupState } from '../core/backup';
+import type { SyncStatus } from '../core/sync';
 import type { HomeState } from '../core/home';
 import type { Tab, View } from '../core/nav';
 
@@ -60,6 +61,9 @@ export interface AppApi {
   /** Sauvegarde automatique dans un dossier (OneDrive). */
   backup: BackupState;
   backupDo: (what: 'choose' | 'resume' | 'now' | 'forget') => void;
+  /** Synchronisation entre appareils (Gist GitHub). */
+  sync: SyncStatus;
+  syncDo: (what: 'connect' | 'now' | 'disconnect', token?: string) => Promise<void>;
 }
 
 export interface ToastAction { label: string; run: () => void }

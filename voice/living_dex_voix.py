@@ -416,6 +416,23 @@ class Service:
         finally:
             self.clients.discard(ws)
 
+    async def quit_when_unused(self):
+        """
+        Appli fermée = plus aucune fenêtre connectée : on libère le micro et le
+        processeur. Délai (LIVING_DEX_VOICE_IDLE, 90 s par défaut) pour un simple
+        rechargement de page ; 3 min de grâce au démarrage (chargement de Whisper).
+        Le raccourci relance le service à la prochaine ouverture.
+        """
+        idle = float(os.environ.get("LIVING_DEX_VOICE_IDLE", "90"))
+        last_seen = time.time() + 180 - idle
+        while True:
+            await asyncio.sleep(5)
+            if self.clients:
+                last_seen = time.time()
+            elif time.time() - last_seen > idle:
+                log("Plus aucune fenêtre Living Dex ouverte : arrêt du service vocal.")
+                os._exit(0)
+
     async def main(self):
         import websockets
         self.loop = asyncio.get_running_loop()
@@ -427,6 +444,7 @@ class Service:
             self.emit(self.state())
 
         asyncio.create_task(announce_ready())
+        asyncio.create_task(self.quit_when_unused())
         # Seule l'appli Living Dex (pages locales) peut se connecter.
         async with websockets.serve(self.handler, "127.0.0.1", PORT, origins=list(ALLOWED_ORIGINS), max_size=2 ** 16):
             log(f"Service vocal prêt sur ws://127.0.0.1:{PORT}")

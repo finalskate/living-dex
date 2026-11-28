@@ -73,7 +73,7 @@ export function Events() {
             Distributions des jeux et de HOME (Serebii) et événements Pokémon GO (LeekDuck), pour le monde et l’Europe.
             {gen && <> Liste du {frDate(gen.toISOString().slice(0, 10), true)}{age! > 0 && ` (il y a ${age} j)`}{from === 'cache' && ' · hors ligne'}.</>}
           </p>
-          {failed.length > 0 && <p class="note warn-txt"><Icon name="warn" size={14} /> {failed.map(s => s.name).join(', ')} : pas joignable à la dernière mise à jour, anciens événements gardés.</p>}
+          {failed.length > 0 && <p class="note warn-txt"><Icon name="warn" size={14} /> {failed.map(s => s.name).join(', ')} : liste de la dernière lecture réussie (ce site refuse parfois les mises à jour automatiques ; ton PC le relit au lancement).</p>}
         </div>
         <button type="button" class="btn btn-ghost btn-sm" disabled={busy} onClick={refresh}><Icon name="undo" size={16} /> {busy ? 'Mise à jour…' : 'Actualiser'}</button>
       </div>

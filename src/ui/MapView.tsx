@@ -22,6 +22,8 @@ import type { EncMode } from '../games/lgpe/types';
 
 const MODE_ORDER: EncMode[] = ['sol', 'eau', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'fixe', 'cadeau', 'echange', 'fossile', 'achat'];
 const ZOOMS = [1, 1.4, 1.9, 2.5];
+/** Téléphone : 0,5 = toute la carte dans l'écran ; 1 = lisible (départ). */
+const ZOOMS_MOBILE = [0.5, 1, 1.4, 1.9];
 
 /* ----- Décor ------------------------------------------------------------------ */
 
@@ -115,9 +117,20 @@ function Terrain() {
 }
 
 /** Zoom par boutons + déplacement à la souris / au doigt (glisser). */
-function usePanZoom() {
+function usePanZoom(mobile: boolean, focus?: { x: number; y: number }) {
+  const zooms = mobile ? ZOOMS_MOBILE : ZOOMS;
   const box = useRef<HTMLDivElement>(null);
-  const [zi, setZi] = useState(0);
+  const [zi, setZi] = useState(mobile ? 1 : 0);
+  // À l'ouverture : la carte est centrée sur « Tu es ici » (sur téléphone, elle
+  // dépasse de l'écran).
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !focus) return;
+    requestAnimationFrame(() => {
+      el.scrollLeft = (focus.x / 1000) * el.scrollWidth - el.clientWidth / 2;
+      el.scrollTop = ((focus.y - 20) / 830) * el.scrollHeight - el.clientHeight / 2;
+    });
+  }, []);
   const drag = useRef<{ x: number; y: number; l: number; t: number; moved: boolean } | null>(null);
   const moved = useRef(false);
   const zoomTo = (next: number) => {
@@ -161,18 +174,18 @@ function usePanZoom() {
       el.removeEventListener('click', click, true);
     };
   }, []);
-  return { box, zoom: ZOOMS[zi], zi, zoomTo };
+  return { box, zoom: zooms[zi], zi, zoomTo, last: zooms.length - 1 };
 }
 
 export function MapView() {
-  const { plan, ui, setUi, save } = useApp();
+  const { plan, ui, setUi, save, desktop } = useApp();
   const zoneId = ui.mapZone || save.games.lgpe.zone;
   const hereId = save.games.lgpe.zone;
   const zn = plan.zoneNeeds;
   const isZoneOpen = (id: string) => plan.done.has(ZONE_BY_ID[id].req);
   const visible = (id: string) => ui.mapLocked || isZoneOpen(id);
-  const { box, zoom, zi, zoomTo } = usePanZoom();
   const here = ZONE_BY_ID[hereId];
+  const { box, zoom, zi, zoomTo, last } = usePanZoom(!desktop, ZONE_BY_ID[zoneId] || here);
   const [tour, setTour] = useState(false);
   // « Je suis ici, je veux aller là » : dès qu'on choisit une autre zone.
   const route = useMemo(() => zoneId !== hereId ? findRoute(hereId, zoneId, plan.done) : null, [zoneId, hereId, plan]);
@@ -190,7 +203,7 @@ export function MapView() {
             <div class="zoom" role="group" aria-label="Zoom">
               <button type="button" class="icon-btn" onClick={() => zoomTo(zi - 1)} disabled={zi === 0} aria-label="Dézoomer"><Icon name="zoomout" /></button>
               <span class="zoom-val">{Math.round(zoom * 100)} %</span>
-              <button type="button" class="icon-btn" onClick={() => zoomTo(zi + 1)} disabled={zi === ZOOMS.length - 1} aria-label="Zoomer"><Icon name="zoomin" /></button>
+              <button type="button" class="icon-btn" onClick={() => zoomTo(zi + 1)} disabled={zi === last} aria-label="Zoomer"><Icon name="zoomin" /></button>
             </div>
           </div>
         </div>
@@ -269,7 +282,7 @@ function CatchBtn({ k, label }: { k: string; label?: string }) {
 }
 
 function ZonePanel({ id, route }: { id: string; route: RouteResult | null }) {
-  const { plan, save, act, openMon, setUi } = useApp();
+  const { plan, save, act, openMon, setUi, desktop } = useApp();
   const z = ZONE_BY_ID[id] || D.ZONES[0];
   const open = plan.done.has(z.req);
   const n = plan.zoneNeeds[z.id];
@@ -313,6 +326,8 @@ function ZonePanel({ id, route }: { id: string; route: RouteResult | null }) {
             ))}
           </ul>
         : <p class="empty">{open ? 'Rien à attraper ici pour l’instant.' : 'Zone pas encore accessible.'}</p>}
+      <details class="zone-all" open={desktop}>
+      <summary class="eyebrow">Toutes les rencontres de la zone ({MODE_ORDER.reduce((n, m) => n + (groups[m]?.length || 0), 0)})</summary>
       {MODE_ORDER.filter(m => groups[m]).map(m => (
         <div class="zone-group">
           <span class="h4">{MODE_LABEL[m]}</span>
@@ -345,6 +360,7 @@ function ZonePanel({ id, route }: { id: string; route: RouteResult | null }) {
           </table>
         </div>
       ))}
+      </details>
     </div>
   );
 }

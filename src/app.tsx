@@ -7,6 +7,7 @@ import { Ctx, useApp, type AppApi, type Tab, type ToastAction, type UiPrefs } fr
 import { catchOne, markShiny, ownedMap, spareMap, type SaveData } from './core/save';
 import { nameOf } from './home/forms';
 import { downloadJson, flush, loadPref, persist, savePref } from './core/store';
+import { connect as syncConnect, disconnect as syncDisconnect, loadConf, syncOnce, type SyncConf, type SyncStatus } from './core/sync';
 import { chooseFolder, daysSinceSafe, forgetFolder, loadBackup, resumeBackup, scheduleBackup, type BackupState } from './core/backup';
 import { ALL_KEYS, computePlan, LOAD_ERRORS, ZONE_BY_ID } from './games/lgpe/engine';
 import { DEFAULT_TAB, NAV_BY_TAB, tabsOf, type View } from './core/nav';
@@ -77,6 +78,60 @@ export function App({ initial }: { initial: SaveData }) {
     });
   }, []);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  /* ----- Synchronisation entre appareils (Gist) ----- */
+  const [sync, setSync] = useState<SyncStatus>({ state: 'off' });
+  const syncConf = useRef<SyncConf | null>(null);
+  const syncTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const syncBusy = useRef(false);
+  const lastSyncAt = useRef<string | undefined>(undefined);
+  const runSync = useCallback(async () => {
+    const conf = syncConf.current;
+    if (!conf || syncBusy.current) return;
+    if (!navigator.onLine) { setSync({ state: 'offline', login: conf.login, lastAt: lastSyncAt.current }); return; }
+    syncBusy.current = true;
+    setSync({ state: 'syncing', login: conf.login, lastAt: lastSyncAt.current });
+    const sent = saveRef.current;
+    try {
+      const { merged, changed } = await syncOnce(conf, sent);
+      lastSyncAt.current = new Date().toISOString();
+      if (changed) {
+        if (saveRef.current === sent) {
+          // Changements venus de l'autre appareil : appliqués sans toast ;
+          // l'historique « annuler » repart de zéro (il ne les connaît pas).
+          history.current = [];
+          setToast(null);
+          saveRef.current = merged;
+          setSave(merged);
+          persist(merged, setSavedOk);
+          scheduleBackup(merged, setBackup);
+        } else {
+          // Une action a eu lieu pendant la synchro : on refait un tour.
+          clearTimeout(syncTimer.current);
+          syncTimer.current = setTimeout(() => runSync(), 1500);
+        }
+      }
+      setSync({ state: 'ok', login: conf.login, gistId: conf.gistId, lastAt: lastSyncAt.current });
+    } catch (e) {
+      const offline = !navigator.onLine || (e as Error)?.name === 'TypeError';
+      setSync(offline ? { state: 'offline', login: conf.login, lastAt: lastSyncAt.current }
+        : { state: 'error', login: conf.login, error: String((e as Error)?.message || e), lastAt: lastSyncAt.current });
+    } finally { syncBusy.current = false; }
+  }, []);
+  const scheduleSync = useCallback((ms = 8000) => {
+    if (!syncConf.current) return;
+    clearTimeout(syncTimer.current);
+    syncTimer.current = setTimeout(() => runSync(), ms);
+  }, [runSync]);
+  useEffect(() => {
+    loadConf().then(c => { if (c) { syncConf.current = c; runSync(); } });
+    const again = () => { if (document.visibilityState === 'visible') scheduleSync(500); };
+    addEventListener('online', again);
+    document.addEventListener('visibilitychange', again);
+    // Téléphone et PC ouverts en même temps : on relit le Gist de temps en temps.
+    const t = setInterval(() => { if (document.visibilityState === 'visible') runSync(); }, 120e3);
+    return () => { removeEventListener('online', again); document.removeEventListener('visibilitychange', again); clearInterval(t); };
+  }, []);
   // Toujours la sauvegarde la plus récente (les boutons d'un toast peuvent
   // être cliqués après d'autres actions : pas de copie périmée).
   const saveRef = useRef(save);
@@ -135,6 +190,7 @@ export function App({ initial }: { initial: SaveData }) {
     setSave(next);
     persist(next, setSavedOk);
     scheduleBackup(next, setBackup);
+    scheduleSync();
   }, []);
 
   const act: AppApi['act'] = (fn, message, action) => {
@@ -181,6 +237,16 @@ export function App({ initial }: { initial: SaveData }) {
     openZone: (id: string) => setUiState(u => ({ ...u, game: 'lgpe', mapZone: id, tab: 'map', mon: desktop ? u.mon : null })),
     toast: msg => showToast(msg),
     backup,
+    sync,
+    syncDo: async (what, token) => {
+      if (what === 'connect' && token) {
+        const conf = await syncConnect(token, saveRef.current);
+        syncConf.current = conf;
+        await runSync();
+        showToast(`Synchronisation active (compte ${conf.login})`);
+      } else if (what === 'now') await runSync();
+      else if (what === 'disconnect') { await syncDisconnect(); syncConf.current = null; setSync({ state: 'off' }); showToast('Synchronisation arrêtée sur cet appareil'); }
+    },
     backupDo: what => {
       const run = what === 'choose' ? chooseFolder() : what === 'resume' ? resumeBackup() : what === 'forget' ? forgetFolder() : Promise.resolve(backup);
       run.then(st => {
@@ -344,8 +410,12 @@ function GameSwitcher() {
 }
 
 function SaveStatus() {
-  const { savedOk } = useApp();
+  const { savedOk, sync } = useApp();
   if (savedOk === false) return <span class="save-status bad"><Icon name="warn" size={16} />Non enregistré</span>;
+  const when = 'lastAt' in sync && sync.lastAt ? new Date(sync.lastAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+  if (sync.state === 'ok') return <span class="save-status" title={`Synchronisé avec ton autre appareil à ${when}`}><Icon name="check" size={16} stroke={2.6} />Synchronisé</span>;
+  if (sync.state === 'offline') return <span class="save-status" title="Hors ligne : enregistré ici, synchronisé au retour du réseau"><Icon name="check" size={16} stroke={2.6} />Enregistré · hors ligne</span>;
+  if (sync.state === 'error') return <span class="save-status bad" title={sync.error}><Icon name="warn" size={16} />Synchro en échec</span>;
   return <span class="save-status"><Icon name="check" size={16} stroke={2.6} />Enregistré</span>;
 }
 
@@ -393,13 +463,13 @@ function MobileShell() {
         <button type="button" class="shell-search" onClick={() => openSearch('')} aria-label="Rechercher partout"><Icon name="search" size={20} stroke={2.6} /></button>
         <GameSwitcher />
       </div>
-      {ui.game === 'home' ? <HomeScreen /> : <div class="screen">
+      {ui.game === 'home' ? <HomeScreen /> : <div class={'screen' + (ui.tab === 'session' ? '' : ' screen-compact')}>
         <div class="screen-text">
           <span class="eyebrow">{eyebrow}</span>
           <span class="screen-title">{title}</span>
           <span class="screen-sub">{plan.stats.toCatchNow} captures faisables · {plan.stats.goCount} via GO</span>
         </div>
-        <Ring pct={pct} size={64}><b>{pct} %</b></Ring>
+        <Ring pct={pct} size={ui.tab === 'session' ? 64 : 44}><b>{pct} %</b></Ring>
       </div>}
     </header>
   );

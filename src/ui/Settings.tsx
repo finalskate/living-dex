@@ -12,6 +12,7 @@ import { downloadJson, listSnapshots, type Snapshot } from '../core/store';
 import { useApp } from './ctx';
 import { Icon } from './bits';
 import { VoiceSettings } from '../voice/VoiceUI';
+import { gistUrl } from '../core/sync';
 
 /**
  * Index des réglages pour la recherche globale : titre, mots-clés et élément
@@ -24,6 +25,7 @@ export const SETTINGS_INDEX: { id: string; title: string; keys: string[]; sel: s
   { id: 'alola', title: 'Inclure les formes d’Alola', keys: ['affichage', 'alola', 'formes', 'regionales'], sel: '#set-affichage' },
   { id: 'export', title: 'Exporter la sauvegarde (JSON)', keys: ['export', 'exporter', 'telecharger', 'json', 'sauvegarde', 'backup'], sel: '#set-export' },
   { id: 'import', title: 'Importer une sauvegarde (JSON)', keys: ['import', 'importer', 'restaurer', 'json', 'v1', 'ancienne appli'], sel: '#set-import' },
+  { id: 'synchro', title: 'Synchroniser PC et téléphone (Gist GitHub)', keys: ['synchro', 'synchroniser', 'telephone', 'android', 'gist', 'github', 'appareils', 'jeton', 'token'], sel: '#set-sync' },
   { id: 'dossier', title: 'Sauvegarde automatique dans un dossier (OneDrive)', keys: ['onedrive', 'dossier', 'automatique', 'sauvegarde', 'backup', 'synchroniser'], sel: '#set-backup' },
   { id: 'copies', title: 'Copies automatiques (restaurer un jour précédent)', keys: ['copies', 'historique', 'restaurer', 'snapshot', 'version precedente'], sel: '#set-copies' },
   { id: 'reset', title: 'Réinitialiser (remise à zéro)', keys: ['reinitialiser', 'remise a zero', 'effacer', 'reset', 'tout effacer'], sel: '#set-reset' },
@@ -116,6 +118,43 @@ export function Settings() {
   );
 }
 
+/** Synchronisation entre appareils par un Gist GitHub (jeton propre à l'appareil). */
+function SyncSettings() {
+  const { sync, syncDo, toast } = useApp();
+  const [token, setToken] = useState('');
+  const [busy, setBusy] = useState(false);
+  const run = (what: 'connect' | 'now' | 'disconnect') => {
+    setBusy(true);
+    syncDo(what, token).then(() => setToken(''), e => toast('Synchro impossible : ' + (e?.message || e))).finally(() => setBusy(false));
+  };
+  const when = 'lastAt' in sync && sync.lastAt ? new Date(sync.lastAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : null;
+  return (
+    <div class="autobackup" id="set-sync">
+      <span class="h4">Synchroniser PC et téléphone</span>
+      {sync.state === 'off' ? <>
+        <p class="note">Tes données passent d’un appareil à l’autre par un <b>Gist GitHub secret</b> (un petit fichier dans ton compte, avec l’historique des versions). Hors ligne, chaque appareil continue seul ; au retour du réseau, les captures des deux côtés sont <b>additionnées</b>, rien n’est écrasé.</p>
+        <ol class="note sync-steps">
+          <li><a href="https://github.com/settings/tokens/new?scopes=gist&description=Living%20Dex" target="_blank" rel="noopener">Crée un jeton GitHub</a> : laisse coché <b>gist</b> seulement, durée « No expiration » (ou 1 an), puis « Generate token ».</li>
+          <li>Colle-le ici, sur chaque appareil (il reste sur l’appareil, jamais dans le Gist).</li>
+        </ol>
+        <div class="sync-form">
+          <input type="password" class="input" autocomplete="off" spellcheck={false} placeholder="ghp_…" value={token} onInput={e => setToken((e.target as HTMLInputElement).value)} aria-label="Jeton GitHub (droit gist)" />
+          <button type="button" class="btn btn-yellow btn-sm" disabled={busy || token.trim().length < 20} onClick={() => run('connect')}>{busy ? 'Connexion…' : 'Connecter'}</button>
+        </div>
+      </> : <>
+        <p class="note">
+          Compte <b>{sync.login}</b> · {sync.state === 'ok' ? `synchronisé le ${when}` : sync.state === 'syncing' ? 'synchronisation…' : sync.state === 'offline' ? `hors ligne${when ? ` (dernière synchro : ${when})` : ''} — ça repartira tout seul` : `erreur : ${sync.error}`}
+          {sync.state === 'ok' && <> · <a href={gistUrl(sync)} target="_blank" rel="noopener">voir le Gist</a></>}
+        </p>
+        <div class="chips">
+          <button type="button" class="btn btn-ghost btn-sm" disabled={busy} onClick={() => run('now')}>Synchroniser maintenant</button>
+          <button type="button" class="btn btn-ghost btn-sm" disabled={busy} onClick={() => run('disconnect')}>Arrêter sur cet appareil</button>
+        </div>
+      </>}
+    </div>
+  );
+}
+
 /** Sauvegarde automatique dans un dossier (OneDrive) : état et boutons. */
 function AutoBackup() {
   const { backup, backupDo } = useApp();
@@ -178,6 +217,7 @@ function SaveSection() {
           : <button type="button" class="btn btn-danger" onClick={() => { setConfirmReset(false); replaceSave(defaultSave(), 'Retour à l’état initial (tableur)'); }}>Confirmer la remise à zéro</button>}
       </div>
       <p class="note">L’import accepte aussi l’export JSON de l’ancienne appli (v1).</p>
+      <SyncSettings />
       <AutoBackup />
       {snaps.length > 0 && (
         <details id="set-copies">
