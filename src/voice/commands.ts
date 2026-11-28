@@ -11,13 +11,12 @@
  * ========================================================================== */
 
 import { nameOf, type FormKey } from '../home/forms';
-import { ALL_KEYS, ZONE_BY_ID, alolaBase } from '../games/lgpe/engine';
-import { TRADE_SOURCES } from '../games/lgpe/trades';
-import * as D from '../games/lgpe/data';
+import { G } from '../games/current';
+import { GAME_VIEWS } from '../core/nav';
 import { lg, catchOne, markShiny, tradeIn } from '../core/save';
 import { BALL_BY_ID, ballsFor, type BallId } from '../core/balls';
 import { CHANNELS, UPCOMING } from '../core/games';
-import { NAV, NAV_BY_TAB, viewOf, type Tab } from '../core/nav';
+import { NAV, NAV_BY_TAB, viewOf, type Tab, type View } from '../core/nav';
 import type { AppApi } from '../ui/ctx';
 import { digits, findBest, norm, stripWake, without, type Candidate } from './parse';
 
@@ -44,7 +43,20 @@ export interface VoiceCommand {
 
 /* ----- Listes connues --------------------------------------------------------- */
 
-const MON_CANDS: Candidate<FormKey>[] = ALL_KEYS.map(k => {
+/* Pokémon, échanges et zones : ceux du jeu affiché (calculés une fois par jeu). */
+const CANDS: Record<string, { mon: Candidate<FormKey>[]; trade: Candidate<FormKey>[]; zone: Candidate<string>[] }> = {};
+function cands() {
+  if (!CANDS[G.id]) {
+    const mon = G.E.ALL_KEYS.map(monCand);
+    CANDS[G.id] = {
+      mon,
+      trade: mon.filter(c => G.E.TRADE_SOURCES.some(t => t.get === c.value)),
+      zone: G.D.ZONES.map(z => ({ value: z.id, names: [z.name, digits(norm(z.name))] }))
+    };
+  }
+  return CANDS[G.id];
+}
+function monCand(k: FormKey): Candidate<FormKey> {
   const n = nameOf(k);
   const names = [n];
   if (k.endsWith('-alola')) { const base = n.replace(/ d[’']Alola$/, ''); names.push(`${base} d alola`, `${base} alola`); }
@@ -52,11 +64,8 @@ const MON_CANDS: Candidate<FormKey>[] = ALL_KEYS.map(k => {
   if (k === '29') names.push('nidoran f', 'nidoran fille');
   if (k === '32') names.push('nidoran m', 'nidoran garcon');
   return { value: k, names };
-});
-/** Formes reçues par échange interne (Taupiqueur d'Alola…). */
-const TRADE_CANDS: Candidate<FormKey>[] = MON_CANDS.filter(c => TRADE_SOURCES.some(t => t.get === c.value));
+}
 const BALL_CANDS: Candidate<BallId>[] = ballsFor('lgpe').map(b => ({ value: b.id, names: [b.name, ...b.aliases.filter(a => /ball|honneur/.test(a))] })); // « ball » exigé : « Mister » ≠ « Master »
-const ZONE_CANDS: Candidate<string>[] = D.ZONES.map(z => ({ value: z.id, names: [z.name, digits(norm(z.name))] }));
 /** Écrans : lus dans le registre commun (core/nav.ts). */
 const TAB_CANDS: Candidate<Tab>[] = NAV.map(n => ({ value: n.tab, names: n.words }));
 
@@ -137,7 +146,7 @@ export const COMMANDS: VoiceCommand[] = [
       if (!m.value) return 'Quel jeu ? Let’s Go Évoli ou Pokémon HOME.';
       if (String(m.value).startsWith('soon:')) return `${String(m.value).slice(5)} arrive bientôt.`;
       const ch = CHANNELS.find(x => x.id === m.value)!;
-      if (ch.id === 'lgpe' || ch.id === 'home') { c.api.setGame(ch.id); return `${ch.name}.`; }
+      if ((GAME_VIEWS as string[]).includes(ch.id) || ch.id === 'home') { c.api.setGame(ch.id as View); return `${ch.name}.`; }
       return `${ch.name} n’a pas encore d’écran à lui : regarde l’onglet GO & échanges.`;
     }
   },
@@ -163,10 +172,10 @@ export const COMMANDS: VoiceCommand[] = [
     id: 'zone', title: 'Dire où tu es', examples: ['je suis à Carmin sur Mer', 'je suis sur la Route 12'],
     match: t => {
       const m = digits(t).match(/^(je suis|on est|je vais|va|j arrive)\s+(a la|a l|au|aux|a|dans la|dans le|dans l|dans|sur la|sur le|sur l|sur|en)?\s*(.+)$/);
-      return m ? findBest(m[3], ZONE_CANDS, 0.72) : null;
+      return m ? findBest(m[3], cands().zone, 0.72) : null;
     },
     run: (m, c) => {
-      const z = ZONE_BY_ID[m.value];
+      const z = G.E.ZONE_BY_ID[m.value];
       c.api.act(d => { lg(d).zone = z.id; }, `Tu es ici : ${z.name}`);
       const n = c.api.plan.zoneNeeds[z.id]?.open.length || 0;
       return `${z.name}. ${n ? `${n} capture${n > 1 ? 's' : ''} utile${n > 1 ? 's' : ''} ici.` : 'Rien d’utile ici.'}`;
@@ -178,15 +187,15 @@ export const COMMANDS: VoiceCommand[] = [
       const m = t.match(/^(?:j ai echange|echange|echanger|j ai fait l echange)(?: d)?(?: un| une| mon| ma)?\s+(.+?)(?:\s+(?:contre|pour)(?: un| une)?\s+(.+))?$/);
       if (!m) return null;
       // On vise la forme d'Alola reçue : « contre X d'Alola », sinon « échange Taupiqueur » → Taupiqueur d'Alola.
-      const got = m[2] ? findBest(m[2], TRADE_CANDS, 0.74) : null;
+      const got = m[2] ? findBest(m[2], cands().trade, 0.74) : null;
       if (got) return got;
-      const give = findBest(m[1], MON_CANDS, 0.78);
-      const t2 = give && TRADE_SOURCES.find(x => x.get === give.value || alolaBase(x.get) === give.value);
+      const give = findBest(m[1], cands().mon, 0.78);
+      const t2 = give && G.E.TRADE_SOURCES.find(x => x.get === give.value || x.src.give === give.value);
       return t2 ? { value: t2.get } : null;
     },
     run: (m, c) => {
       const get = m.value as FormKey;
-      const give = alolaBase(get);
+      const give = G.E.TRADE_SOURCES.find(x => x.get === get)?.src.give || get;
       let msg = '';
       c.api.act(d => (msg = tradeIn(d, give, get)));
       return msg.replace(/ ✓/g, '') + '.';
@@ -209,17 +218,17 @@ export const COMMANDS: VoiceCommand[] = [
       const tab = !onMap ? findBest(target, TAB_CANDS, 0.78) : null;
       // L'écran doit couvrir presque toute la phrase (« la carte » oui, « Rattata de la carte » non).
       if (tab && tab.end - tab.start >= words - 1) return { kind: 'nav', value: tab.value };
-      const zone = findBest(digits(target), ZONE_CANDS, 0.8);
-      const mon = !onMap ? findBest(digits(target), MON_CANDS, 0.8) : null;
+      const zone = findBest(digits(target), cands().zone, 0.8);
+      const mon = !onMap ? findBest(digits(target), cands().mon, 0.8) : null;
       if (mon && (!zone || mon.score >= zone.score)) return { kind: 'mon', value: mon.value };
       if (zone) return { kind: 'zone', value: zone.value };
       return tab ? { kind: 'nav', value: tab.value } : null;
     },
     run: (m, c) => {
       if (m.kind === 'mon') { c.api.openMon(m.value); return `Voici ${nameOf(m.value)}.`; }
-      if (m.kind === 'zone') { c.api.openZone(m.value); return `${ZONE_BY_ID[m.value].name}, sur la carte.`; }
+      if (m.kind === 'zone') { c.api.openZone(m.value); return `${G.E.ZONE_BY_ID[m.value].name}, sur la carte.`; }
       const tab = resolveTab(m.value, c.api.ui.game);
-      c.api.setGame(viewOf(tab, c.api.ui.game), tab);
+      c.api.setGame(viewOf(tab, c.api.ui.game, c.api.ui.lastGame), tab);
       return `${NAV_BY_TAB[tab].title}.`;
     }
   },
@@ -233,7 +242,7 @@ export const COMMANDS: VoiceCommand[] = [
       if (ball) rest = without(rest.replace(/\b(en|avec|une|un|dans)\b/g, ' ').replace(/\s+/g, ' ').trim(), ball);
       const count = rest.match(/^(\d{1,2})\b/);
       if (count) rest = rest.slice(count[0].length).trim();
-      const mon = findBest(rest, MON_CANDS);
+      const mon = findBest(rest, cands().mon);
       return mon ? { key: mon.value, n: Math.min(30, Math.max(1, count ? Number(count[1]) : 1)), shiny, ball: ball?.value ?? null } : null;
     },
     run: (m, c) => {
@@ -256,10 +265,11 @@ export const COMMANDS: VoiceCommand[] = [
  * prend celui du jeu affiché. Un écran propre à l'autre jeu (« transferts »)
  * y fait basculer.
  */
-export function resolveTab(tab: Tab, cur: 'lgpe' | 'home'): Tab {
+export function resolveTab(tab: Tab, cur: View): Tab {
   const n = NAV_BY_TAB[tab];
-  if (n.view === 'all' || n.view === cur) return tab;
-  const twin = NAV.find(x => x.view === cur && x.icon === n.icon && x.words[0] === n.words[0]);
+  const want = cur === 'home' ? 'home' : 'game';
+  if (n.view === 'all' || n.view === want) return tab;
+  const twin = NAV.find(x => x.view === want && x.icon === n.icon && x.words[0] === n.words[0]);
   return twin ? twin.tab : tab;
 }
 
@@ -276,7 +286,7 @@ export function interpret(raw: string, ctx: VoiceCtx): { id: string | null; repl
 
 /** Indice pour Whisper : les noms qu'il risque d'entendre maintenant (zone, cibles). */
 export function whisperPrompt(api: AppApi): string {
-  const zone = ZONE_BY_ID[lg(api.save).zone];
+  const zone = G.E.ZONE_BY_ID[lg(api.save).zone];
   const names = new Set<string>();
   zone?.enc.forEach(e => names.add(e[0]));
   api.plan.captureList.slice(0, 40).forEach(c => names.add(c.name));

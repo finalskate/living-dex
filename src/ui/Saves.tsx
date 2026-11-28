@@ -15,6 +15,7 @@ import {
   type SaveData, type SaveSlot
 } from '../core/save';
 import { ALL_KEYS } from '../games/lgpe/engine';
+import { celebiCount } from './Session';
 import { useApp } from './ctx';
 import { Icon } from './bits';
 
@@ -78,7 +79,7 @@ function SlotRow({ x, g, active, several }: { x: SaveSlot; g: GameModule; active
   const [mode, setMode] = useState<'view' | 'edit' | 'restart'>('view');
   const inBox = slotSpecimens(save, x.id).length;
   const version = g.versions.find(v => v.id === x.version);
-  const dexLine = g.id === 'lgpe' ? lgpeDex(save, x) : `${Object.keys(x.reg).length} au Pokédex`;
+  const dexLine = g.id === 'lgpe' ? lgpeDex(save, x) : g.id === 'frlg' ? `Pokédex ${Object.keys(x.reg).filter(k => Number(k) <= 151).length}/151 · Celebi ${celebiCount(save, x.id)}/150` : `${Object.keys(x.reg).length} au Pokédex`;
   return (
     <li class={'saves-slot' + (active && several ? ' on' : '')}>
       <div class="saves-slot-main">
@@ -140,9 +141,9 @@ function EditSlot({ x, g, onDone }: { x: SaveSlot; g: GameModule; onDone: () => 
   );
 }
 
-function AddSlot({ onDone }: { onDone: () => void }) {
+export function AddSlot({ onDone, game: fixed }: { onDone: () => void; game?: GameId }) {
   const { save, act } = useApp();
-  const [game, setGame] = useState<GameId>('sv');
+  const [game, setGame] = useState<GameId>(fixed || 'sv');
   const g = GAME_BY_ID[game];
   const nth = save.slots.filter(x => x.game === game && !x.archived).length;
   const [version, setVersion] = useState(g.versions[0].id);
@@ -152,12 +153,12 @@ function AddSlot({ onDone }: { onDone: () => void }) {
   return (
     <div class="saves-form saves-add">
       <span class="h4">Nouvelle sauvegarde</span>
-      <label class="field"><span>Jeu</span>
+      {!fixed && <label class="field"><span>Jeu</span>
         <select class="input" value={game} onChange={e => pick((e.target as HTMLSelectElement).value as GameId)}>
           <optgroup label="Switch / Switch 2">{GAMES.filter(x => x.platform === 'switch').map(x => <option value={x.id}>{x.name}</option>)}</optgroup>
           <optgroup label="3DS">{GAMES.filter(x => x.platform === '3ds').map(x => <option value={x.id}>{x.name}</option>)}</optgroup>
         </select>
-      </label>
+      </label>}
       <SlotFields g={g} label={label} setLabel={setLabel} version={version} setVersion={setVersion} dlc={dlc} setDlc={setDlc} placeholder={nth ? `Compte ${nth + 1}` : 'Compte 1'} />
       {!g.ready && <p class="note">Le module de ce jeu n’est pas encore construit : la partie est notée, et son Pokédex se suit déjà depuis HOME.</p>}
       <div class="chips">
@@ -165,7 +166,7 @@ function AddSlot({ onDone }: { onDone: () => void }) {
           act(d => { addSlot(d, { game, version, label: label || (nth ? `Compte ${nth + 1}` : 'Compte 1'), dlc }); }, `${g.short} ${versionName(game, version)} ajouté`);
           onDone();
         }}>Ajouter</button>
-        <button type="button" class="btn btn-ghost btn-sm" onClick={onDone}>Annuler</button>
+        {!fixed && <button type="button" class="btn btn-ghost btn-sm" onClick={onDone}>Annuler</button>}
       </div>
     </div>
   );

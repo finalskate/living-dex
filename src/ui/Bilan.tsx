@@ -1,5 +1,5 @@
 /* ==========================================================================
- * Bilan — Let's Go Évoli d'un coup d'œil
+ * Bilan — le jeu en cours d'un coup d'œil (Let's Go, Rouge Feu…)
  * --------------------------------------------------------------------------
  * Où tu en es (Pokédex, histoire, chromatiques, HOME), ce qu'il reste et
  * pourquoi (faisable maintenant / après un jalon / GO ou un ami), ce que dit
@@ -10,17 +10,17 @@
 
 import { useMemo } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
-import * as D from '../games/lgpe/data';
-import { milestoneLabel } from '../games/lgpe/engine';
+import { G } from '../games/current';
 import { BALL_BY_ID } from '../core/balls';
 import { goHave, goSendable } from '../core/importGames';
 import { useApp } from './ctx';
 import { BoxIcon, Icon, Ring } from './bits';
 import { cardStatus, gameKeys, rowBlocker } from './text';
 import { localDay } from './Journal';
-import { rankedZones } from './Session';
+import { rankedZones, celebiCount } from './Session';
 
-import { lgId, lg } from '../core/save';
+import { lgId, lg, inBoxMap } from '../core/save';
+const milestoneLabel = (id: string) => G.E.milestoneLabel(id);
 const plural = (n: number, one: string, many = one + 's') => `${n} ${n > 1 ? many : one}`;
 
 export function Bilan() {
@@ -32,24 +32,28 @@ export function Bilan() {
   const left = useMemo(() => {
     const now: FormKey[] = [], go: FormKey[] = [], friend: FormKey[] = [];
     const later = new Map<string, FormKey[]>();
+    const box = inBoxMap(save);
+    const lgpe = G.D.game === 'lgpe';
     for (const r of rows) {
-      const st = cardStatus(r, plan);
+      const st = cardStatus(r, plan, box);
       if (st === 'own') continue;
       if (st === 'now') now.push(r.key);
-      else if (st === 'go') (D.EVOLUTIONS[r.key]?.how.trade || /Pikachu/.test(D.GO_ONLY_REASON[r.key] || '') ? friend : go).push(r.key);
+      else if (st === 'go') (!lgpe || G.D.EVOLUTIONS[r.key]?.how.trade || /Pikachu/.test(G.D.AWAY_REASON[r.key] || '') ? friend : go).push(r.key);
       else {
         const m = rowBlocker(r, plan) || '?';
         (later.get(m) || later.set(m, []).get(m)!).push(r.key);
       }
     }
     // jalons dans l'ordre de l'histoire
-    const order = new Map(D.MILESTONES.map((m, i) => [m.id, i]));
+    const order = new Map(G.D.MILESTONES.map((m, i) => [m.id, i]));
     const laterList = [...later.entries()].sort((a, b) => (order.get(a[0]) ?? 99) - (order.get(b[0]) ?? 99));
     return { now, go, friend, later: laterList };
   }, [rows, plan]);
 
-  const story = { done: D.MILESTONES.filter(m => g.milestones[m.id]).length, total: D.MILESTONES.length };
-  const nextMs = D.MILESTONES.find(m => !g.milestones[m.id]);
+  const story = { done: G.D.MILESTONES.filter(m => g.milestones[m.id]).length, total: G.D.MILESTONES.length };
+  const nextMs = G.D.MILESTONES.find(m => !g.milestones[m.id]);
+  const frlg = G.D.game === 'frlg';
+  const celebi = frlg ? celebiCount(save) : 0;
   const mine = save.specimens.filter(x => keys.has(x.form));
   const kept = mine.filter(x => x.kept);
   const inHome = kept.filter(x => x.loc === 'home').length;
@@ -60,14 +64,14 @@ export function Bilan() {
   const goReady = left.go.filter(k => goSendable(goHave(save, k))).length;
   const zones = useMemo(() => {
     const ranked = rankedZones(plan);
-    const open = D.ZONES.filter(z => plan.done.has(z.req));
+    const open = G.D.ZONES.filter(z => plan.done.has(z.req));
     const busy = new Set(ranked.filter(r => r.useful > 0).map(r => r.z.id));
-    return { open: open.length, total: D.ZONES.length, done: open.filter(z => !busy.has(z.id) && !plan.zoneNeeds[z.id]?.locked.length).length, best: ranked[0] };
+    return { open: open.length, total: G.D.ZONES.length, done: open.filter(z => !busy.has(z.id) && !plan.zoneNeeds[z.id]?.locked.length).length, best: ranked[0] };
   }, [plan]);
 
   const log = useMemo(() => {
-    const list = save.log.filter(e => (e.game === 'lgpe' && (!e.slot || e.slot === here)) || e.game === 'go');
-    const catches = list.filter(e => ['catch', 'gift', 'go', 'trade'].includes(e.kind));
+    const list = save.log.filter(e => (e.game === G.D.game && (!e.slot || e.slot === here)) || (G.D.game === 'lgpe' && e.game === 'go'));
+    const catches = list.filter(e => ['catch', 'gift', 'egg', 'go', 'trade'].includes(e.kind));
     const perDay = new Map<string, number>();
     catches.forEach(e => perDay.set(localDay(e.at), (perDay.get(localDay(e.at)) || 0) + 1));
     const days = new Set(list.map(e => localDay(e.at)));
@@ -85,10 +89,11 @@ export function Bilan() {
   const pct = Math.round(100 * plan.stats.owned / plan.stats.total);
   const complete = plan.stats.owned === plan.stats.total;
   const checks: [boolean, string, (() => void) | undefined][] = [
-    [complete, complete ? 'Pokédex Let’s Go complet' : `Pokédex : encore ${plan.stats.total - plan.stats.owned}`, () => setUi({ tab: 'dex', dexFilter: 'todo' })],
+    ...(frlg ? [[celebi >= 150, celebi >= 150 ? 'Celebi débloqué : les 150 de Kanto sont au Pokédex (réclame-le dans HOME, appli mobile)' : `Celebi : encore ${150 - celebi} de Kanto à enregistrer au Pokédex`, () => setUi({ tab: 'dex', dexFilter: 'todo' })] as [boolean, string, () => void]] : []),
+    [complete, complete ? `${G.D.goal === 'dex' ? 'Pokédex' : 'Living dex'} ${G.D.title} complet` : `${G.D.goal === 'dex' ? 'Pokédex du jeu' : 'Living dex'} : encore ${plan.stats.total - plan.stats.owned}`, () => setUi({ tab: 'dex', dexFilter: 'todo' })],
     [toHome === 0, toHome ? `${plural(toHome, 'gardé')} à transférer dans HOME` : 'Tous tes gardés sont dans HOME', () => setUi({ tab: 'boxes' })],
     [!left.friend.length, left.friend.length ? `${plural(left.friend.length, 'échange')} à faire avec un ami` : 'Rien à faire avec un ami', () => setUi({ tab: 'go' })],
-    [!left.go.length, left.go.length ? `${left.go.length} à amener par le Parc GO${goReady ? ` (${goReady} déjà dans ton GO)` : ''}` : 'Rien à amener depuis GO', () => setUi({ tab: 'go' })]
+    ...(G.D.game === 'lgpe' ? [[!left.go.length, left.go.length ? `${left.go.length} à amener par le Parc GO${goReady ? ` (${goReady} déjà dans ton GO)` : ''}` : 'Rien à amener depuis GO', () => setUi({ tab: 'go' })] as [boolean, string, () => void]] : [])
   ];
 
   const Icons = ({ list }: { list: FormKey[] }) => (
@@ -100,9 +105,9 @@ export function Bilan() {
       <div class="panel bilan-hero">
         <Ring pct={pct} size={92}><b>{pct} %</b></Ring>
         <div class="bilan-hero-text">
-          <span class="eyebrow">Bilan Let’s Go Évoli</span>
+          <span class="eyebrow">Bilan {G.D.title}</span>
           <span class="home-big">{plan.stats.owned} <small>/ {plan.stats.total}</small></span>
-          <span class="note">Kanto {plan.stats.speciesOwned} / {plan.stats.speciesTotal}{g.showAlola && ` · Alola ${plan.stats.alolaOwned} / ${plan.stats.alolaTotal}`}</span>
+          <span class="note">{G.D.mainLabel} {plan.stats.speciesOwned} / {plan.stats.speciesTotal}{g.showAlola && ` · ${G.D.extra.short} ${plan.stats.alolaOwned} / ${plan.stats.alolaTotal}`}{frlg && ` · Celebi ${celebi} / 150`}</span>
         </div>
         <div class="bilan-tiles">
           <Tile n={`${story.done} / ${story.total}`} label="étapes d’histoire" />
@@ -132,7 +137,7 @@ export function Bilan() {
           {left.friend.length > 0 && <div class="panel">
             <div class="bilan-row"><b>Avec un ami ({left.friend.length})</b>
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'go' })}>Détails</button></div>
-            <p class="note">Évolutions par échange et exclusifs de Let’s Go Pikachu : une seule séance d’échange règle tout.</p>
+            <p class="note">{G.D.game === 'lgpe' ? 'Évolutions par échange et exclusifs de Let’s Go Pikachu : une seule séance d’échange règle tout.' : 'Évolutions par échange, exclusifs de l’autre version, starters non choisis : une séance d’échange local règle tout.'}</p>
             <Icons list={left.friend} />
           </div>}
           {left.go.length > 0 && <div class="panel">
@@ -168,7 +173,7 @@ export function Bilan() {
               {log.top.length > 0 && <p class="note">Les plus capturés : {log.top.map(([k, n]) => `${nameOf(k)} ×${n}`).join(' · ')}.</p>}
               {log.ball && <p class="note">Ball préférée : {BALL_BY_ID[log.ball[0] as keyof typeof BALL_BY_ID]?.name} (×{log.ball[1]}).</p>}
               {log.first && <p class="note">Premier jour noté : {new Date(log.first + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
-              <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'journal', journalGame: 'lgpe' })}>Ouvrir le journal</button>
+              <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'journal', journalGame: G.game })}>Ouvrir le journal</button>
             </> : <p class="note">Le journal se remplit à chaque « +1 » : reviens après une session.</p>}
           </div>
         </section>

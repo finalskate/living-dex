@@ -17,7 +17,7 @@
 
 import { FORMS, type FormKey } from '../home/forms';
 import { ALL_KEYS } from '../games/lgpe/engine';
-import { keptOf, lgId, logEvent, newId, register, type SaveData, type Specimen } from './save';
+import { activeSlot, keptOf, logEvent, newId, register, type SaveData, type Specimen } from './save';
 import type { ImportRow, ParsedImport } from './importHome';
 
 export type GameTarget = 'lgpe' | 'go';
@@ -69,7 +69,7 @@ export function planGameImport(s: SaveData, p: ParsedImport, target: GameTarget,
   ok.forEach(r => { const k = r.match.key!; (rows.get(k) || rows.set(k, []).get(k)!).push(r); });
   const nums = ok.map(r => FORMS[r.match.key!].n);
   const range: [number, number] | null = nums.length ? [Math.min(...nums), Math.max(...nums)] : null;
-  const loc = target === 'lgpe' ? lgId(s) : 'go';
+  const loc = target === 'lgpe' ? activeSlot(s, 'lgpe') : 'go';
   const mine = s.specimens.filter(x => x.loc === loc);
   const inRange = (k: FormKey) => !!range && FORMS[k]?.n >= range[0] && FORMS[k]?.n <= range[1];
   const forms = new Set<FormKey>([...rows.keys(), ...(replace ? mine.filter(x => inRange(x.form)).map(x => x.form) : [])]);
@@ -103,7 +103,7 @@ export function planGameImport(s: SaveData, p: ParsedImport, target: GameTarget,
 /** Applique un import préparé. Renvoie le message du toast. */
 export function applyGameImport(s: SaveData, plan: GamePlan): string {
   const L = plan.target;
-  const loc = L === 'lgpe' ? lgId(s) : 'go';
+  const loc = L === 'lgpe' ? activeSlot(s, 'lgpe') : 'go';
   for (const d of plan.diffs) {
     const read = plan.rows.get(d.key) || [];
     let have = s.specimens.filter(x => x.loc === loc && x.form === d.key);

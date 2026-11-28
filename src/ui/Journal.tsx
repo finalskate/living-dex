@@ -12,9 +12,9 @@
 
 import { useMemo, useState } from 'preact/hooks';
 import { keyByName, nameOf, type FormKey } from '../home/forms';
-import { ALL_KEYS } from '../games/lgpe/engine';
+import { G } from '../games/current';
 import { catchOne, redate, setBall, undoSpecimen, type LogEntry } from '../core/save';
-import { CHANNELS, CHANNEL_BY_ID, type Channel } from '../core/games';
+import { CHANNELS, CHANNEL_BY_ID, type Channel, type GameId } from '../core/games';
 import { BALL_BY_ID, ballsFor, type BallId } from '../core/balls';
 import { useApp } from './ctx';
 import { BoxIcon, Icon } from './bits';
@@ -43,7 +43,7 @@ function groupEntries(list: LogEntry[]): Group[] {
   const out: Group[] = [];
   for (const e of list) {
     const last = out[out.length - 1];
-    const same = last && last.game === e.game && last.kind === e.kind && last.form === e.form && ['catch', 'gift', 'go'].includes(e.kind);
+    const same = last && last.game === e.game && last.kind === e.kind && last.form === e.form && ['catch', 'gift', 'egg', 'go'].includes(e.kind);
     if (same) last.entries.push(e);
     else out.push({ key: e.id, game: e.game, kind: e.kind, form: e.form, entries: [e] });
   }
@@ -63,7 +63,8 @@ function groupText(g: Group): string {
   switch (g.kind) {
     case 'catch': return `${name}${n > 1 ? ` ×${n}` : ''} capturé${tail}`;
     case 'gift': return `${name}${n > 1 ? ` ×${n}` : ''} reçu en cadeau${tail}`;
-    case 'go': return `${name}${n > 1 ? ` ×${n}` : ''} arrivé du Parc GO${tail}`;
+    case 'egg': return `${name}${n > 1 ? ` ×${n}` : ''} éclos d’un œuf${tail}`;
+    case 'go': return e.game === 'go' || e.game === 'lgpe' ? `${name}${n > 1 ? ` ×${n}` : ''} arrivé du Parc GO${tail}` : `${name}${n > 1 ? ` ×${n}` : ''} reçu d’un ami (échange)${tail}`;
     case 'trade': return `Échange : ${nameOf(e.from!)} → ${name}`;
     case 'evolve': return `${nameOf(e.from!)} a évolué en ${name}${e.kept ? ' · nouveau ✓' : ''}`;
     case 'shiny': return `✨ ${name} chromatique !`;
@@ -73,7 +74,7 @@ function groupText(g: Group): string {
   }
 }
 const KIND_ICON: Record<LogEntry['kind'], string> = {
-  catch: 'plus', gift: 'gift', go: 'go', trade: 'trade', evolve: 'evolve', shiny: 'sparkle', milestone: 'star', home: 'home', import: 'upload'
+  catch: 'plus', gift: 'gift', egg: 'gift', go: 'go', trade: 'trade', evolve: 'evolve', shiny: 'sparkle', milestone: 'star', home: 'home', import: 'upload'
 };
 
 export function Journal() {
@@ -90,7 +91,7 @@ export function Journal() {
     return [...map.entries()];
   }, [save.log, filter]);
 
-  const catches = save.log.filter(e => (filter === 'all' || e.game === filter) && ['catch', 'gift', 'go', 'trade'].includes(e.kind)).length;
+  const catches = save.log.filter(e => (filter === 'all' || e.game === filter) && ['catch', 'gift', 'egg', 'go', 'trade'].includes(e.kind)).length;
   const lastDay = days[0]?.[0];
   const since = lastDay ? Math.round((dayDate(localDay(new Date().toISOString())).getTime() - dayDate(lastDay).getTime()) / DAY) : null;
 
@@ -135,7 +136,7 @@ function DayCard({ day, entries }: { day: string; entries: LogEntry[] }) {
   const perGame = new Map<Channel, { n: number; news: number; shiny: number }>();
   entries.forEach(e => {
     const s = perGame.get(e.game) || { n: 0, news: 0, shiny: 0 };
-    if (['catch', 'gift', 'go', 'trade'].includes(e.kind)) s.n++;
+    if (['catch', 'gift', 'egg', 'go', 'trade'].includes(e.kind)) s.n++;
     if (e.kept) s.news++;
     if (e.kind === 'shiny') s.shiny++;
     perGame.set(e.game, s);
@@ -163,7 +164,7 @@ function DayCard({ day, entries }: { day: string; entries: LogEntry[] }) {
 function GroupRow({ g }: { g: Group }) {
   const { act, save, openMon } = useApp();
   const [open, setOpen] = useState(false);
-  const editable = ['catch', 'gift', 'go'].includes(g.kind);
+  const editable = ['catch', 'gift', 'egg', 'go'].includes(g.kind);
   const shinyIds = new Set(save.log.filter(e => e.kind === 'shiny').map(e => e.spec));
   return (
     <li class={'tl-row kind-' + g.kind} data-log={g.entries.map(e => e.id).join(' ')}>
@@ -208,7 +209,7 @@ export function BallSelect({ value, onChange, label = 'Ball' }: { value: BallId 
       <span class="sr">{label}</span>
       <select value={value || ''} onChange={e => onChange(((e.target as HTMLSelectElement).value || null) as BallId | null)}>
         <option value="">Ball ?</option>
-        {ballsFor('lgpe').map(b => <option value={b.id}>{b.name}</option>)}
+        {ballsFor(G.D.game as GameId).map(b => <option value={b.id}>{b.name}</option>)}
       </select>
     </label>
   );
@@ -223,7 +224,7 @@ function AddForgotten({ onDone }: { onDone: () => void }) {
   const [shiny, setShiny] = useState(false);
   const [ball, setBallState] = useState<BallId | null>(null);
   const key = keyByName(name);
-  const valid = !!key && ALL_KEYS.includes(key);
+  const valid = !!key && G.E.ALL_KEYS.includes(key);
   function submit(e: Event) {
     e.preventDefault();
     if (!valid) return;
@@ -240,7 +241,7 @@ function AddForgotten({ onDone }: { onDone: () => void }) {
         <label class="field-inline"><span class="sr">Pokémon</span>
           <input list="lgpe-names" placeholder="Nom du Pokémon" value={name} onInput={e => setName((e.target as HTMLInputElement).value)} autoFocus />
         </label>
-        <datalist id="lgpe-names">{ALL_KEYS.map(k => <option value={nameOf(k)} />)}</datalist>
+        <datalist id="lgpe-names">{G.E.ALL_KEYS.map(k => <option value={nameOf(k)} />)}</datalist>
         <input type="date" value={day} max={today} onChange={e => setDay((e.target as HTMLInputElement).value || today)} aria-label="Jour de la capture" />
         <BallSelect value={ball} onChange={setBallState} />
         <label class="chk"><input type="checkbox" checked={shiny} onChange={e => setShiny((e.target as HTMLInputElement).checked)} /> ✨ Shiny</label>

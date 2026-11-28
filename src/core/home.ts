@@ -13,10 +13,10 @@
 import { FORMS, dexNum, type FormKey } from '../home/forms';
 import type { SaveData } from './save';
 import { CHANNELS, CHANNEL_BY_ID, type GameId } from './games';
-import { gameKeys } from '../ui/text';
+import { hasKit, kitFor } from '../games/current';
 import { ALL_DEXES, dexProgress, type DexProgress } from './dexes';
 
-import { lg } from './save';
+import { activeSlot, slotById } from './save';
 export type HomeState = 'home' | 'transfer' | 'seen' | 'missing';
 
 export const HOME_STATE_LABEL: Record<HomeState, string> = {
@@ -72,7 +72,10 @@ export function homeSummary(s: SaveData, st = homeStates(s)): HomeSummary {
     n: new Set(s.specimens.filter(sp => sp.kept && sp.loc === x.id && st[sp.form] === 'transfer').map(sp => sp.form)).size
   }));
   const perGame = games.map(g => {
-    const keys = g.id === 'lgpe' ? gameKeys(lg(s).showAlola) : [];
+    // Pokédex du jeu (sa partie jouée : la version compte pour Rouge Feu / Vert Feuille).
+    const slot = slotById(s, activeSlot(s, g.id));
+    const k = hasKit(g.id) ? kitFor(g.id, slot?.version).E : null;
+    const keys = !k ? [] : s.games[slot?.id || '']?.showAlola !== false ? k.ALL_KEYS : k.SPECIES_KEYS;
     return { game: g.id, name: g.name, inHome: keys.filter(k => st[k] === 'home').length, total: keys.length };
   });
   return { total: NATIONAL_KEYS.length, registered, counts, transferBy, perGame, dexes: ALL_DEXES.map(d => dexProgress(d, st)) };

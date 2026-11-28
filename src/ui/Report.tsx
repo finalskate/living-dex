@@ -10,7 +10,8 @@
 
 import { useState } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
-import { ALL_KEYS, encounterKey, ZONE_BY_ID } from '../games/lgpe/engine';
+import { G, hasKit, kitFor } from '../games/current';
+import { GAME_BY_ID } from '../core/catalog';
 import { newId, type Report, type ReportKind } from '../core/save';
 import { useApp } from './ctx';
 import { Icon } from './bits';
@@ -27,8 +28,8 @@ const REPO = 'https://github.com/finalskate/living-dex/issues/new';
 
 /** Lien d'une issue GitHub pré-remplie (aucune donnée personnelle). */
 export function issueUrl(r: Report): string {
-  const zone = ZONE_BY_ID[r.zone]?.name || r.zone;
-  const title = `[Données Let's Go] ${zone}${r.form ? ` · ${nameOf(r.form)}` : ''} : ${REPORT_KIND[r.kind]}`;
+  const zone = (hasKit(r.game) ? kitFor(r.game).E.ZONE_BY_ID[r.zone]?.name : '') || r.zone;
+  const title = `[Données ${GAME_BY_ID[r.game]?.short || r.game}] ${zone}${r.form ? ` · ${nameOf(r.form)}` : ''} : ${REPORT_KIND[r.kind]}`;
   const body = [
     `**Zone** : ${zone} (\`${r.zone}\`)`,
     r.form ? `**Pokémon** : ${nameOf(r.form)} (\`${r.form}\`)` : '',
@@ -53,12 +54,13 @@ export function ReportButton({ zone, form, label = 'Signaler une erreur' }: { zo
 
 function ReportSheet({ zone, form, onClose }: { zone: string; form?: FormKey; onClose: () => void }) {
   const { act } = useApp();
-  const z = ZONE_BY_ID[zone];
+  const { ALL_KEYS, encounterKey } = G.E;
+  const z = G.E.ZONE_BY_ID[zone];
   const mons = [...new Set(z.enc.map(e => encounterKey(e[0])).filter(Boolean) as FormKey[])];
   const [kind, setKind] = useState<ReportKind>(form ? 'absent' : 'missing');
   const [mon, setMon] = useState<FormKey | ''>(form || '');
   const [text, setText] = useState('');
-  const build = (): Report => ({ id: newId(), at: new Date().toISOString(), game: 'lgpe', zone, ...(mon && { form: mon }), kind, text: text.trim(), status: 'open' });
+  const build = (): Report => ({ id: newId(), at: new Date().toISOString(), game: G.game, zone, ...(mon && { form: mon }), kind, text: text.trim(), status: 'open' });
   const keep = (alsoGithub: boolean) => {
     const r = build();
     if (alsoGithub) window.open(issueUrl(r), '_blank', 'noopener');
@@ -111,7 +113,7 @@ export function ReportList() {
       {list.map(r => (
         <li class={'report-item st-' + r.status}>
           <span class="report-text">
-            <b>{ZONE_BY_ID[r.zone]?.name || r.zone}{r.form ? ` · ${nameOf(r.form)}` : ''}</b>
+            <b>{(hasKit(r.game) ? kitFor(r.game).E.ZONE_BY_ID[r.zone]?.name : '') || r.zone}{r.form ? ` · ${nameOf(r.form)}` : ''}</b>
             <span class="note">{REPORT_KIND[r.kind]}{r.text ? ` — ${r.text}` : ''}</span>
             <span class="note">{new Date(r.at).toLocaleDateString('fr-FR')} · {r.status === 'open' ? 'à envoyer' : r.status === 'sent' ? 'envoyé sur GitHub' : 'corrigé ✓'}</span>
           </span>

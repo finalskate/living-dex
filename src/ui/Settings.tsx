@@ -5,8 +5,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import { nameOf } from '../home/forms';
-import * as D from '../games/lgpe/data';
-import { ALL_KEYS, SOURCES } from '../games/lgpe/engine';
+import { G } from '../games/current';
 import { lg, defaultSave, parseImport, setMilestone } from '../core/save';
 import { downloadJson, listSnapshots, type Snapshot } from '../core/store';
 import { useApp } from './ctx';
@@ -42,7 +41,8 @@ export function Settings() {
   const g = lg(save);
 
   const gifts: { key: string; giftId: string; zone: string; note: string }[] = [];
-  ALL_KEYS.forEach(k => SOURCES[k].filter(s => s.mode === 'cadeau').forEach(s => {
+  const lgpe = G.D.game === 'lgpe';
+  G.E.ALL_KEYS.forEach(k => G.E.SOURCES[k].filter(s => s.mode === 'cadeau').forEach(s => {
     if (!gifts.some(x => x.giftId === s.giftId && x.key === k)) gifts.push({ key: k, giftId: s.giftId!, zone: s.zoneName, note: s.note });
   }));
 
@@ -59,10 +59,10 @@ export function Settings() {
   return (
     <div class="settings">
       <div class="panel" id="set-jalons">
-        <h2 class="h2">Jalons de l’histoire</h2>
+        <h2 class="h2">Jalons de l’histoire · {G.D.title}</h2>
         <p class="note">Coche au fur et à mesure : les zones, cadeaux et captures se débloquent dans le plan.</p>
         <div class="checklist">
-          {D.MILESTONES.map(m => (
+          {G.D.MILESTONES.map(m => (
             <label class="check-row" data-ms={m.id}>
               <input type="checkbox" checked={m.id === 'depart' || plan.done.has(m.id)} disabled={m.id === 'depart'}
                 onChange={e => { const on = (e.target as HTMLInputElement).checked; act(d => { setMilestone(d, m.id, on, m.label); }); }} />
@@ -76,16 +76,22 @@ export function Settings() {
         <Saves />
 
         <div class="panel" id="set-choix">
-          <h2 class="h2">Choix uniques</h2>
+          <h2 class="h2">Choix uniques · {G.D.title}</h2>
+          {!lgpe && <>
+            <div class="field"><span>Starter</span>{choice('starter', [['1', 'Bulbizarre'], ['4', 'Salamèche'], ['7', 'Carapuce']])}</div>
+            <p class="note">Les deux autres : avec un ami (ou ta sauvegarde de l’autre version), puis des œufs à la Pension de l’Île 4 pour leurs évolutions. Ton starter décide aussi du chien légendaire errant.</p>
+          </>}
           <div class="field"><span>Fossile pris au Mont Sélénite</span>{choice('fossile-ms', [['138', 'Nautile (Amonita)'], ['140', 'Fossile Dôme (Kabuto)']])}</div>
-          <p class="note">L’autre fossile, et le 2e de chaque pour Amonistar / Kabutops, viennent de la Caverne Azurée (point scintillant renouvelé chaque jour, après la Ligue).</p>
+          <p class="note">{lgpe ? 'L’autre fossile, et le 2e de chaque pour Amonistar / Kabutops, viennent de la Caverne Azurée (point scintillant renouvelé chaque jour, après la Ligue).'
+            : 'Le 2e de chaque pour Amonistar / Kabutops : un œuf à la Pension de l’Île 4. L’autre fossile : avec un ami.'}</p>
           <div class="field"><span>Dojo de Safrania</span>{choice('dojo', [['106', 'Kicklee'], ['107', 'Tygnon']])}</div>
-          <p class="note">Celui que tu ne prends pas : apparition rare sur la Route Victoire (Kicklee au 1er étage, Tygnon au 2e).</p>
+          <p class="note">{lgpe ? 'Celui que tu ne prends pas : apparition rare sur la Route Victoire (Kicklee au 1er étage, Tygnon au 2e).'
+            : 'Celui que tu ne prends pas : un œuf (Debugant) à la Pension de l’Île 4, qui évolue au niv. 20 selon son Attaque et sa Défense.'}</p>
         </div>
 
         <div class="panel" id="set-cadeaux">
-          <h2 class="h2">Cadeaux reçus</h2>
-          <p class="note">Les starters offerts comptent les captures totales, doublons compris.</p>
+          <h2 class="h2">Cadeaux reçus · {G.D.title}</h2>
+          {lgpe && <p class="note">Les starters offerts comptent les captures totales, doublons compris.</p>}
           <div class="checklist">
             {gifts.map(x => (
               <label class="check-row" data-gift={x.giftId}>
@@ -103,7 +109,7 @@ export function Settings() {
           <h2 class="h2">Affichage</h2>
           <label class="check-row"><input type="checkbox" checked={g.showAlola} onChange={e => {
             const on = (e.target as HTMLInputElement).checked; act(d => { lg(d).showAlola = on; });
-          }} /> <span>Inclure les 18 formes d’Alola</span></label>
+          }} /> <span>Inclure : {G.D.extra.label} ({G.E.ALOLA_KEYS.length})</span></label>
         </div>
 
         <SaveSection />
@@ -112,18 +118,23 @@ export function Settings() {
 
         <div class="panel" id="set-erreurs">
           <h2 class="h2">Erreurs signalées</h2>
-          <p class="note">Les zones et les taux de Let’s Go sont saisis à la main. Si le jeu dit autre chose, signale-le depuis la fiche de la zone (carte) ou du Pokémon : la correction profitera à tous les appareils.</p>
+          <p class="note">Les zones et les taux viennent de sources publiques (Let’s Go : saisis à la main ; Rouge Feu / Vert Feuille : PokéAPI). Si le jeu dit autre chose, signale-le depuis la fiche de la zone (carte) ou du Pokémon : la correction profitera à tous les appareils.</p>
           <ReportList />
         </div>
 
         <div class="panel" id="set-astuces">
           <h2 class="h2">Bon à savoir pour HOME</h2>
-          <ul class="plain-list">
+          {!lgpe ? <ul class="plain-list">
+            <li><b>Sans retour</b> : un Pokémon envoyé de {G.D.title} dans HOME ne revient jamais dans le jeu. Garde dans la partie ce qui sert encore (parents pour les œufs, échanges, évolutions).</li>
+            <li><b>Celebi</b> : offert dans HOME (appli mobile) quand les 150 de Kanto, sans Mew, sont au Pokédex du jeu. Le Pokédex se synchronise en reliant le jeu à HOME : pas besoin de tout transférer, et les deux versions comptent.</li>
+            <li>Échanges : en local sans fil seulement (deux consoles côte à côte), au 1er étage d’un Centre Pokémon. Pas d’échange en ligne.</li>
+            <li>Ticketmystik et Ticketaurora arrivent après le Panthéon : Lugia, Ho-Oh (Roc Nombri) et Deoxys (Île Aurore).</li>
+          </ul> : <ul class="plain-list">
             <li>Ton <b>Évoli partenaire</b> ne peut pas aller dans HOME : capture 4 Évoli sur la Route 17 (Évoli, Aquali, Voltali, Pyroli).</li>
             <li>Pour Pokémon GO, passe <b>toujours par le Parc GO</b>. Un Pokémon envoyé de GO directement dans HOME ne pourra plus entrer dans Let’s Go.</li>
             <li><b>À tester tôt :</b> dépose un Pokémon passé par le Parc GO dans HOME et vérifie qu’il compte bien pour le Pokédex Let’s Go de HOME.</li>
             <li>Les échanges internes (formes d’Alola) sont répétables : il suffit d’avoir l’espèce de Kanto demandée.</li>
-          </ul>
+          </ul>}
         </div>
       </div>
     </div>

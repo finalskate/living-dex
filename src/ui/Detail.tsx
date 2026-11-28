@@ -4,35 +4,36 @@
  * ========================================================================== */
 
 import { nameOf, numLabel, type FormKey } from '../home/forms';
-import * as D from '../games/lgpe/data';
-import {
-  SOURCES, METHOD_LABELS, blockingMilestone, evolvesTo, familyOf, howText, isOpen, milestoneLabel
-} from '../games/lgpe/engine';
-import { lg, bringBack, changeSpare, evolve, isKept, keptOf, markShiny, sendToHome, setBall, spareCount, toggleKept } from '../core/save';
+import { G } from '../games/current';
+import { howText } from '../games/engine';
+import { lg, inBoxMap, toggleReg, bringBack, changeSpare, evolve, isKept, keptOf, markShiny, sendToHome, setBall, spareCount, toggleKept } from '../core/save';
 import { BALL_BY_ID } from '../core/balls';
 import { BallSelect } from './Journal';
 import { useApp } from './ctx';
 import { ReportButton } from './Report';
 import { Art, BallMark, Icon, RatePill, Sparkles, TypeChips, typeVars } from './bits';
 import { boxPlace, cardStatus, MODE_LABEL, planSteps, type CardStatus } from './text';
-import type { Method } from '../games/lgpe/types';
+import type { Method } from '../games/types';
 
-const BADGE: Record<CardStatus, string> = { own: 'Gardé', now: 'À faire maintenant', go: 'Pokémon GO', later: 'Plus tard' };
+const badge = (s: CardStatus) => s === 'go' ? G.D.away.badge : ({ own: G.D.goal === 'dex' ? 'Au Pokédex' : 'Gardé', now: 'À faire maintenant', later: 'Plus tard' } as Record<CardStatus, string>)[s];
 
 export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
   const { plan, save, act, openMon, openZone } = useApp();
+  const { SOURCES, METHOD_LABELS, blockingMilestone, evolvesTo, familyOf, isOpen, milestoneLabel } = G.E;
   const row = plan.rows.find(r => r.key === k);
   if (!row) return null;
-  const status = cardStatus(row, plan);
+  const status = cardStatus(row, plan, inBoxMap(save));
   const kept = keptOf(save, k);
   const spare = spareCount(save, k);
   const fam = familyOf(k);
   const famMissing = fam.filter(x => !isKept(save, x.k)).length;
   const steps = row.owned
-    ? [`Gardé : il compte pour le Pokédex de HOME`, `${boxPlace(k)}${kept?.loc === 'home' ? ' · déjà dans HOME' : ' · encore dans Let’s Go'}`]
+    ? G.D.goal === 'dex' ? [`Enregistré au Pokédex de ta partie : il compte pour Celebi et se synchronise avec HOME`] : [`Gardé : il compte pour le Pokédex de HOME`, `${boxPlace(k)}${kept?.loc === 'home' ? ' · déjà dans HOME' : ` · encore dans ${G.D.title}`}`]
     : planSteps(row, plan);
   const g = lg(save);
   const evos = evolvesTo(k);
+  /** Pokédex du jeu (Rouge Feu) : « fait » = enregistré dans la partie. */
+  const dex = G.D.goal === 'dex';
 
   return (
     <aside class={'detail' + (kept?.shiny ? ' is-shiny' : '')} style={typeVars(k)} aria-label={`Fiche de ${nameOf(k)}`}>
@@ -48,16 +49,23 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
           <h3 class="h1">{nameOf(k)}</h3>
           <div class="chips">
             <TypeChips k={k} dark />
-            <span class={`badge badge-${status}`}>{BADGE[status]}</span>
+            <span class={`badge badge-${status}`}>{badge(status)}</span>
             {kept?.shiny && <span class="badge badge-shiny">✨ Chromatique</span>}
           </div>
         </div>
 
         <div class="detail-actions">
-          <button type="button" class={row.owned ? 'btn btn-ok' : 'btn btn-yellow'} onClick={() => act(d => toggleKept(d, k)
-            ? `${nameOf(k)} gardé ✓` : `${nameOf(k)} retiré des gardés`)}>
-            {row.owned ? <><Icon name="check" stroke={3} /> Gardé</> : 'Marquer comme gardé'}
-          </button>
+          {dex ? (
+            <button type="button" class={row.owned ? 'btn btn-ok' : 'btn btn-yellow'} title="Au Pokédex de ta partie (capturé au moins une fois)" onClick={() => act(d => toggleReg(d, k)
+              ? `${nameOf(k)} au Pokédex ✓` : `${nameOf(k)} retiré du Pokédex`)}>
+              {row.owned ? <><Icon name="check" stroke={3} /> Au Pokédex</> : 'Marquer au Pokédex'}
+            </button>
+          ) : (
+            <button type="button" class={row.owned ? 'btn btn-ok' : 'btn btn-yellow'} onClick={() => act(d => toggleKept(d, k)
+              ? `${nameOf(k)} gardé ✓` : `${nameOf(k)} retiré des gardés`)}>
+              {row.owned ? <><Icon name="check" stroke={3} /> Gardé</> : 'Marquer comme gardé'}
+            </button>
+          )}
           {!row.owned && row.options.length > 1 && (
             <label class="select-wrap">
               <span class="sr">Méthode</span>
@@ -73,7 +81,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
         </div>
 
         <section class="detail-sec">
-          <span class="eyebrow">Plan · {famMissing ? `${famMissing} spécimen${famMissing > 1 ? 's' : ''} à produire dans la lignée` : 'lignée complète'}</span>
+          <span class="eyebrow">Plan · {dex ? (row.owned ? 'au Pokédex de ta partie' : 'à enregistrer au Pokédex') : famMissing ? `${famMissing} spécimen${famMissing > 1 ? 's' : ''} à produire dans la lignée` : 'lignée complète'}</span>
           <ol class="steps">{steps.map((t, i) => <li key={i}><span class="step-n">{i + 1}</span><span>{t}</span></li>)}</ol>
         </section>
 
@@ -105,9 +113,9 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
 
         {kept && (
           <div class="spare-row">
-            <span><b>Emplacement</b> <span class="note">{kept.loc === 'home' ? 'dans HOME' : 'dans la boîte de Let’s Go'}</span></span>
+            <span><b>Emplacement</b> <span class="note">{kept.loc === 'home' ? 'dans HOME' : `dans la boîte de ${G.D.title}`}</span></span>
             {kept.loc === 'home'
-              ? <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${nameOf(k)} revenu dans Let’s Go`)}>Ramener dans Let’s Go</button>
+              ? <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${nameOf(k)} revenu dans ${G.D.title}`)}>Ramener dans {G.D.title}</button>
               : <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { sendToHome(d, [k]); }, `${nameOf(k)} transféré dans HOME`)}><Icon name="home" size={16} /> Transféré dans HOME</button>}
           </div>
         )}
@@ -117,7 +125,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
             <span class="eyebrow">Tu as fait évoluer ce spécimen ?</span>
             <div class="chips">
               {evos.map(e => (
-                <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { evolve(d, k, e.to, false); },
+                <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { evolve(d, k, e.to, dex); },
                   `${nameOf(e.to)} ✓ — il te faut un autre ${nameOf(k)}`)}>→ {nameOf(e.to)} ({howText(e.how)})</button>
               ))}
             </div>
@@ -130,7 +138,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
             <span class="eyebrow">Lignée</span>
             <div class="lineage">
               {fam.map((x, i) => {
-                const e = D.EVOLUTIONS[x.k];
+                const e = G.D.EVOLUTIONS[x.k];
                 const own = isKept(save, x.k);
                 return <>
                   {i > 0 && e && <span class="lin-arrow"><Icon name="arrow" size={16} />{howText(e.how)}</span>}
@@ -143,7 +151,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
           </section>
         )}
 
-        {D.GO_ONLY_REASON[k] && <p class="note">{D.GO_ONLY_REASON[k]} : aucune source dans Let’s Go Évoli.</p>}
+        {G.D.AWAY_REASON[k] && <p class="note">{G.D.AWAY_REASON[k]} : aucune source dans {G.D.title}.</p>}
 
         {SOURCES[k].length > 0 && (
           <section class="detail-sec">

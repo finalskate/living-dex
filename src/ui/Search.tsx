@@ -11,9 +11,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { nameOf, numLabel, TYPE_LABEL, typesOf, FORMS } from '../home/forms';
-import * as D from '../games/lgpe/data';
-import { ALL_KEYS } from '../games/lgpe/engine';
-import { NAV, viewOf } from '../core/nav';
+import { G } from '../games/current';
+import { GAME_VIEWS, NAV, viewOf } from '../core/nav';
 import { CHANNEL_BY_ID } from '../core/games';
 import { BALL_BY_ID } from '../core/balls';
 import { HOME_STATE_LABEL, NATIONAL_KEYS, homeStates } from '../core/home';
@@ -29,9 +28,8 @@ import { SETTINGS_INDEX } from './Settings';
 import { dayTitle, entryText, localDay } from './Journal';
 
 import { lg } from '../core/save';
-const LGPE = new Set(ALL_KEYS);
 const ORD = ['premier', 'deuxième', 'troisième', 'quatrième', 'cinquième', 'sixième', 'septième', 'huitième', 'neuvième'];
-const LGPE_LABEL = { own: 'gardé', now: 'faisable maintenant', go: 'via GO', later: 'plus tard' } as const;
+const GAME_LABEL = { own: 'gardé', now: 'faisable maintenant', go: 'ailleurs', later: 'plus tard' } as const;
 const KIND_WORDS: Record<string, string[]> = {
   catch: ['capture', 'capturé', 'attrapé'], gift: ['cadeau', 'reçu'], go: ['go', 'parc go'], trade: ['échange'],
   evolve: ['évolution', 'évolué'], shiny: ['shiny', 'chromatique'], milestone: ['jalon'], home: ['transfert', 'home']
@@ -51,11 +49,11 @@ function buildItems(api: AppApi, extra: { undoLast: () => boolean; openHelp?: ()
   // Écrans (et jeux)
   NAV.forEach(n => items.push({
     id: 'nav:' + n.tab, group: 'screen', title: n.title, icon: n.icon, keys: [n.label, ...n.words],
-    sub: n.view === 'home' ? 'Pokémon HOME' : n.view === 'lgpe' ? 'Let’s Go Évoli' : 'Tous les jeux',
-    boost: n.view === ui.game || n.view === 'all' ? 0.5 : 0,
-    run: () => api.setGame(viewOf(n.tab, ui.game), n.tab)
+    sub: n.view === 'home' ? 'Pokémon HOME' : n.view === 'game' ? G.D.title : 'Tous les jeux',
+    boost: (n.view === 'home') === (ui.game === 'home') || n.view === 'all' ? 0.5 : 0,
+    run: () => api.setGame(viewOf(n.tab, ui.game, ui.lastGame), n.tab)
   }));
-  items.push({ id: 'game:lgpe', group: 'screen', title: 'Let’s Go Évoli', sub: 'Changer de jeu', icon: 'session', keys: ['lets go', 'evoli', 'jeu', 'changer de jeu'], run: () => api.setGame('lgpe') });
+  GAME_VIEWS.forEach(v => items.push({ id: 'game:' + v, group: 'screen', title: CHANNEL_BY_ID[v].name, sub: 'Changer de jeu', icon: 'session', keys: [...CHANNEL_BY_ID[v].aliases, 'jeu', 'changer de jeu'], run: () => api.setGame(v) }));
 
   // Réglages
   SETTINGS_INDEX.filter(s => desktop || s.id !== 'voix').forEach(s => items.push({
@@ -70,28 +68,28 @@ function buildItems(api: AppApi, extra: { undoLast: () => boolean; openHelp?: ()
     const row = rows.get(k);
     const n = FORMS[k].n;
     const parts = [numLabel(k)];
-    if (row) parts.push('Let’s Go : ' + LGPE_LABEL[cardStatus(row, plan)]);
+    if (row) parts.push(`${G.D.title} : ` + (cardStatus(row, plan) === 'go' ? G.D.away.badge.toLowerCase() : GAME_LABEL[cardStatus(row, plan)]));
     parts.push('HOME : ' + HOME_STATE_LABEL[st[k]].toLowerCase());
     items.push({
       id: 'mon:' + k, group: 'mon', title: nameOf(k), sub: parts.join(' · '), mon: k,
       keys: [String(n), String(n).padStart(3, '0'), ...(k.includes('alola') ? ['alola'] : []), ...typesOf(k).map(t => 'type ' + TYPE_LABEL[t])],
-      boost: ui.game === 'lgpe' && row ? 0.3 : 0,
+      boost: ui.game !== 'home' && row ? 0.3 : 0,
       run: () => api.openMon(k)
     });
   });
 
-  // Zones de Let's Go
-  D.ZONES.forEach(z => {
+  // Zones du jeu en cours
+  G.D.ZONES.forEach(z => {
     const need = plan.zoneNeeds[z.id]?.open.length || 0;
     items.push({
       id: 'zone:' + z.id, group: 'zone', title: z.name, icon: 'pin',
-      sub: `Let’s Go${z.id === g.zone ? ' · tu es ici' : ''}${need ? ` · ${need} capture${need > 1 ? 's' : ''} utile${need > 1 ? 's' : ''}` : ''}`,
+      sub: `${G.D.title}${z.id === g.zone ? ' · tu es ici' : ''}${need ? ` · ${need} capture${need > 1 ? 's' : ''} utile${need > 1 ? 's' : ''}` : ''}`,
       keys: ['zone', 'carte'], run: () => api.openZone(z.id)
     });
   });
 
   // Jalons
-  D.MILESTONES.forEach(m => items.push({
+  G.D.MILESTONES.forEach(m => items.push({
     id: 'ms:' + m.id, group: 'milestone', title: m.label, icon: 'star', keys: ['jalon', ...(m.hint ? [m.hint] : [])],
     sub: `Jalon · ${m.id === 'depart' || plan.done.has(m.id) ? 'fait ✓' : 'à faire'}`,
     run: () => api.reveal('settings', `[data-ms="${m.id}"]`)
@@ -245,4 +243,5 @@ export function useSearchShortcut(open: () => void) {
   }, []);
 }
 
-export const isLgpeForm = (k: string) => LGPE.has(k);
+/** La forme fait partie du jeu affiché (Pokédex du jeu, sinon HOME). */
+export const isLgpeForm = (k: string) => G.E.ALL_KEYS.includes(k);

@@ -1,0 +1,54 @@
+/* ==========================================================================
+ * games/current.ts — Le module de jeu « en cours » (celui qu'on regarde)
+ * --------------------------------------------------------------------------
+ * Un KIT = les données d'un jeu (pour une version) + son moteur + son
+ * itinéraire. L'appli choisit le kit de la sauvegarde jouée (jeu + version)
+ * avant chaque rendu (app.tsx → useKit) ; les écrans communs (Session,
+ * Carte, Pokédex…) lisent `G` au lieu d'importer Let's Go en dur.
+ * `G` est une liaison vivante d'ES module : sa valeur change pour tous.
+ * Les kits sont construits une fois, à la demande.
+ * ========================================================================== */
+
+import { createEngine, type Engine } from './engine';
+import { createRoute, type Router } from './route';
+import type { GameData } from './types';
+import { LGPE } from './lgpe/engine';
+import { LGPE_ROUTE } from './lgpe/route';
+import { frlgData } from './frlg/data';
+import type { GameId } from '../core/catalog';
+
+export interface Kit {
+  /** « lgpe », « frlg:rouge-feu »… */
+  id: string;
+  game: GameId;
+  version: string;
+  D: GameData;
+  E: Engine;
+  R: Router;
+}
+
+const LGPE_KIT: Kit = { id: 'lgpe', game: 'lgpe', version: 'evoli', D: LGPE.D, E: LGPE, R: LGPE_ROUTE };
+const CACHE: Record<string, Kit> = { lgpe: LGPE_KIT };
+
+/** Jeux qui ont un module (carte, plan…). */
+export const KIT_GAMES: GameId[] = ['lgpe', 'frlg'];
+export const hasKit = (g: string): g is GameId => (KIT_GAMES as string[]).includes(g);
+
+/** Kit d'un jeu pour une version (Let's Go : tables d'Évoli pour les deux versions, pour l'instant). */
+export function kitFor(game: GameId, version?: string): Kit {
+  if (game === 'frlg') {
+    const v = version === 'vert-feuille' ? 'vert-feuille' : 'rouge-feu';
+    const id = `frlg:${v}`;
+    if (!CACHE[id]) {
+      const E = createEngine(frlgData(v));
+      CACHE[id] = { id, game, version: v, D: E.D, E, R: createRoute(E) };
+    }
+    return CACHE[id];
+  }
+  return LGPE_KIT;
+}
+
+/** Le kit affiché. */
+export let G: Kit = LGPE_KIT;
+/** Change le kit affiché (appelé par l'appli avant le rendu). */
+export function useKit(k: Kit) { G = k; }

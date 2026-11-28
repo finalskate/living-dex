@@ -127,10 +127,12 @@ export const GAMES: GameModule[] = [
   {
     id: 'frlg', name: 'Rouge Feu / Vert Feuille', short: 'RFVF', platform: 'switch', gen: 3, year: 2026,
     versions: [{ id: 'rouge-feu', name: 'Rouge Feu', color: '#e3350d' }, { id: 'vert-feuille', name: 'Vert Feuille', color: '#3aa55d' }],
-    dlc: [], world: 'routes', breeding: true, home: 'aller-simple',
-    trade: { online: false, note: 'À préciser quand le jeu sera construit.' },
+    dlc: [], world: 'routes', worldNote: 'Kanto + Îles Sevii (Pension de l’Île 4 après la Ligue)', breeding: true, home: 'aller-simple',
+    trade: { online: false, note: 'Échange local sans fil uniquement (deux consoles côte à côte, Centre Pokémon, 1er étage).' },
     homeDex: 'frlg',
-    ready: false, color: '#e3350d', aliases: ['rouge feu', 'rouge', 'vert feuille', 'rfvf']
+    homeReward: { text: 'Celebi (niv. 50) : les 150 de Kanto, sans Mew, au Pokédex du jeu (synchronisé avec HOME, les deux versions comptent)' },
+    notes: ['HOME 4.1.0 (octobre 2026) : vers HOME sans retour.', 'Ticketmystik et Ticketaurora après le Panthéon (Lugia, Ho-Oh, Deoxys).', 'Pas de Charme Chroma (3e génération).'],
+    ready: true, color: '#e3350d', aliases: ['rouge feu', 'vert feuille', 'rfvf', 'rouge feu vert feuille']
   },
   {
     id: 'swsh', name: 'Épée / Bouclier', short: 'É/B', platform: 'switch', gen: 8, year: 2019,

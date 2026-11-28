@@ -3,20 +3,22 @@
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
 import type { SaveData } from '../core/save';
-import type { Plan } from '../games/lgpe/types';
+import type { Plan } from '../games/types';
 import type { FormKey } from '../home/forms';
 import type { Channel } from '../core/games';
 import type { BackupState } from '../core/backup';
 import type { SyncStatus } from '../core/sync';
 import type { HomeState } from '../core/home';
-import type { Tab, View } from '../core/nav';
+import type { GameView, Tab, View } from '../core/nav';
 
-export type { Tab, View } from '../core/nav';
+export type { GameView, Tab, View } from '../core/nav';
 export type DexFilter = 'all' | 'todo' | 'now' | 'go' | 'own' | 'shiny';
 
 export interface UiPrefs {
-  /** Jeu affiché (sélecteur) : Let's Go ou HOME. */
+  /** Jeu affiché (sélecteur) : un module de jeu (Let's Go, Rouge Feu…) ou HOME. */
   game: View;
+  /** Dernier module de jeu affiché (écrans de jeu ouverts depuis HOME). */
+  lastGame: GameView;
   tab: Tab;
   dexFilter: DexFilter;
   dexGroup: 'all' | 'kanto' | 'alola';

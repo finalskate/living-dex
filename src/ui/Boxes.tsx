@@ -1,5 +1,5 @@
 /* ==========================================================================
- * Boxes — le Pokédex Let's Go rangé en boîtes HOME de 30, dans l'ordre.
+ * Boxes — le Pokédex du jeu rangé en boîtes HOME de 30, dans l'ordre.
  * Sert à préparer les transferts : ce qui est gardé dans Let's Go mais pas
  * encore dans HOME est encadré en jaune.
  * ========================================================================== */
@@ -8,19 +8,25 @@ import { nameOf, numLabel, dexNum } from '../home/forms';
 import { lgId, lg, sendToHome } from '../core/save';
 import { useApp } from './ctx';
 import { BoxIcon, Icon } from './bits';
+import { G } from '../games/current';
 import { boxLayout } from './text';
 
 export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
-  const { save, act, openMon, desktop } = useApp();
+  const { save, act, openMon, desktop, plan } = useApp();
   const boxes = boxLayout(lg(save).showAlola);
+  // Rouge Feu → HOME est sans retour : une famille qui doit encore pondre garde son parent dans le jeu.
+  const oneWay = G.D.game !== 'lgpe';
+  const keepInGame = new Set(oneWay ? Object.keys(plan.eggTodo).flatMap(k => G.E.familyOf(k).map(x => x.k)) : []);
   const where = (k: string) => {
     const sp = save.specimens.find(x => x.form === k && x.kept);
     return sp ? (sp.loc === 'home' ? 'home' : sp.loc === lgId(save) ? 'lgpe' : 'other') : null;
   };
   const all = boxes.flat();
   const inHome = all.filter(k => where(k) === 'home').length;
-  const toMove = all.filter(k => where(k) === 'lgpe');
-  const missing = all.length - inHome - toMove.length;
+  const inGame = all.filter(k => where(k) === 'lgpe');
+  const toMove = inGame.filter(k => !keepInGame.has(k));
+  const held = inGame.filter(k => keepInGame.has(k));
+  const missing = all.length - inHome - inGame.length;
 
   return (
     <div class="boxes-view">
@@ -34,6 +40,7 @@ export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
           <span><i class="slot-lgpe" /> à transférer <b>{toMove.length}</b></span>
           <span><i class="slot-missing" /> manquant <b>{missing}</b></span>
         </div>
+        {oneWay && <p class="note"><b>Sans retour :</b> un Pokémon transféré de {G.D.title} vers HOME ne revient jamais dans le jeu.{held.length > 0 && ` ${held.length} gardé${held.length > 1 ? 's' : ''} à laisser dans le jeu pour l’instant : parents pour les œufs (${held.slice(0, 5).map(nameOf).join(', ')}${held.length > 5 ? '…' : ''}).`}</p>}
         {toMove.length > 0 && (
           <button type="button" class="btn btn-yellow" onClick={() => act(d => { sendToHome(d, toMove); }, `${toMove.length} Pokémon notés comme transférés dans HOME`)}>
             <Icon name="home" /> Tout est transféré ({toMove.length})
@@ -44,12 +51,12 @@ export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
       <div class="boxes">
         {boxes.map((box, bi) => {
           const moveHere = box.filter(k => where(k) === 'lgpe');
-          const alola = box[0].includes('-');
+          const alola = G.E.isExtra(box[0]);
           return (
             <section class="panel box" aria-label={`Boîte ${bi + 1}`}>
               <div class="box-head">
                 <span class="h3">Boîte {bi + 1}</span>
-                <span class="note">{alola ? 'Formes d’Alola' : `n° ${String(dexNum(box[0])).padStart(3, '0')} à ${String(dexNum(box[box.length - 1])).padStart(3, '0')}`}</span>
+                <span class="note">{alola && G.D.game === 'lgpe' ? 'Formes d’Alola' : `n° ${String(dexNum(box[0])).padStart(3, '0')} à ${String(dexNum(box[box.length - 1])).padStart(3, '0')}`}</span>
                 {moveHere.length > 0 && (
                   <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { sendToHome(d, moveHere); }, `Boîte ${bi + 1} : ${moveHere.length} transférés`)}>
                     Transférée ({moveHere.length})

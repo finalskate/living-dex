@@ -8,11 +8,10 @@
  * ========================================================================== */
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { dayTour, findRoute, type RouteResult } from '../games/lgpe/route';
+import type { RouteResult } from '../games/route';
 import { RouteBox, TourPanel, TripOverlay, linkD } from './Trip';
 import { rankedZones } from './Session';
-import * as D from '../games/lgpe/data';
-import { SOURCES, ZONE_BY_ID, alolaBase, blockingMilestone, encounterKey, isOpen, milestoneLabel } from '../games/lgpe/engine';
+import { G } from '../games/current';
 import { nameOf } from '../home/forms';
 import { lg, isKept, isShiny, spareCount, tradeIn } from '../core/save';
 import { useApp } from './ctx';
@@ -20,9 +19,12 @@ import { loadPref, savePref } from '../core/store';
 import { ReportButton } from './Report';
 import { Art, Icon, RatePill } from './bits';
 import { MODE_LABEL } from './text';
-import type { EncMode } from '../games/lgpe/types';
+import type { EncMode, Source, Zone } from '../games/types';
 
-const MODE_ORDER: EncMode[] = ['sol', 'eau', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'fixe', 'cadeau', 'echange', 'fossile', 'achat'];
+const isOpen = (a: Source, b: Set<string>) => G.E.isOpen(a, b);
+const milestoneLabel = (id: string) => G.E.milestoneLabel(id);
+
+const MODE_ORDER: EncMode[] = ['sol', 'eau', 'canne', 'super-canne', 'mega-canne', 'eclate-roc', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'fixe', 'cadeau', 'echange', 'fossile', 'achat'];
 const ZOOMS = [1, 1.4, 1.9, 2.5];
 /** Téléphone : le 1er cran = toute la carte dans l'encart (« Tout ») ; 1 = lisible (départ). */
 const ZOOMS_MOBILE = [0.5, 1, 1.4, 1.9];
@@ -75,10 +77,11 @@ const TREES: [number, number, number][] = [ // Forêt de Jade, Parc GO, bois
   [700, 96, 12], [722, 104, 10], [800, 96, 11], [410, 446, 12], [470, 448, 12], [700, 742, 11], [800, 728, 11],
   [212, 644, 10], [290, 644, 10], [205, 404, 12], [300, 470, 12], [380, 484, 12], [690, 250, 11], [610, 520, 10]
 ];
-const VIA_CLASS = { surf: 'sea', tunnel: 'tunnel' } as const;
+const VIA_CLASS = { surf: 'sea', tunnel: 'tunnel', boat: 'sea' } as const;
 
-function Terrain() {
-  return <>
+/** Définitions communes du décor (dégradés, vagues, ombres). */
+function MapDefs() {
+  return (
     <defs>
       <linearGradient id="map-sea" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" style={{ stopColor: 'var(--map-sea-1)' }} /><stop offset="1" style={{ stopColor: 'var(--map-sea-2)' }} />
@@ -96,6 +99,48 @@ function Terrain() {
         <feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".38" />
       </filter>
     </defs>
+  );
+}
+
+/* Îles Sevii (Rouge Feu / Vert Feuille), dans le repère des zones de frlg/data.ts :
+ * Îles 1-3 au nord, 4-5 à l'est, 6-7 au sud-ouest ; Roc Nombri et Île Aurore au large. */
+const SEVII_ISLANDS = [
+  [[220, 40], [360, 50], [385, 140], [362, 250], [352, 330], [300, 412], [222, 402], [200, 320], [262, 232], [228, 120]], // Île 1
+  [[60, 200], [140, 205], [162, 280], [166, 362], [100, 376], [58, 300]],                                                 // Île 2
+  [[418, 250], [522, 248], [545, 300], [482, 372], [420, 372], [398, 320]],                                               // Île 3
+  [[606, 112], [702, 108], [722, 190], [640, 214], [598, 170]],                                                           // Bois Baies
+  [[740, 290], [820, 240], [912, 228], [922, 300], [852, 372], [760, 372]],                                               // Île 4
+  [[650, 520], [760, 468], [842, 500], [822, 600], [802, 684], [720, 672], [660, 602]],                                   // Île 5
+  [[466, 384], [522, 378], [532, 430], [480, 444]],                                                                       // Grotte Perdue
+  [[100, 408], [200, 420], [282, 470], [362, 520], [402, 622], [382, 762], [302, 772], [282, 680], [240, 582], [90, 562], [80, 480]], // Île 6
+  [[108, 614], [172, 608], [176, 666], [114, 672]],                                                                       // Île du Lointain
+  [[480, 628], [562, 618], [622, 700], [662, 790], [602, 832], [560, 772], [500, 702]],                                   // Île 7
+  [[424, 578], [476, 578], [480, 622], [428, 624]],                                                                       // Tour Dresseurs
+  [[868, 68], [932, 66], [938, 122], [874, 126]],                                                                         // Roc Nombri
+  [[888, 734], [952, 732], [958, 788], [894, 792]]                                                                        // Île Aurore
+].map(smooth);
+const SEVII_MOUNTAINS: [number, number, number][] = [[322, 118, 26], [290, 86, 16], [612, 812, 16], [640, 800, 14], [900, 115, 14]];
+const SEVII_TREES: [number, number, number][] = [[640, 150, 14], [672, 140, 12], [660, 182, 11], [212, 486, 12], [150, 456, 13], [176, 436, 10], [250, 520, 10], [770, 500, 10], [800, 530, 9]];
+
+function SeviiTerrain() {
+  return <>
+    <rect x="-200" y="-200" width="1400" height="1200" fill="url(#map-sea)" />
+    <rect x="-200" y="-200" width="1400" height="1200" fill="url(#map-waves)" />
+    <g fill="none" stroke="var(--map-shallow)" stroke-width="16" stroke-linejoin="round">{SEVII_ISLANDS.map(d => <path d={d} />)}</g>
+    {SEVII_ISLANDS.map(d => <path d={d} fill="url(#map-land)" stroke="var(--map-coast)" stroke-width="2.2" filter="url(#map-shadow)" />)}
+    <path d="M308 112l14-30 14 30z" fill="var(--map-volcano)" opacity=".7" />
+    <g class="map-relief">
+      {SEVII_MOUNTAINS.map(([x, y, w]) => <path d={`M${x - w},${y}L${x},${y - w * 1.7}L${x + w},${y}z`} fill="var(--map-mount)" stroke="var(--map-mount-edge)" stroke-width="1.2" stroke-linejoin="round" />)}
+    </g>
+    <g fill="var(--map-tree)" stroke="var(--map-tree-edge)" stroke-width="1">{SEVII_TREES.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}</g>
+  </>;
+}
+
+/** Carte d'une zone (la première du jeu si non précisée). */
+export const mapOf = (z: Zone | undefined) => z?.map || G.D.maps[0].id;
+
+function Terrain() {
+  return <>
     <rect x="-200" y="-200" width="1400" height="1200" fill="url(#map-sea)" />
     <rect x="-200" y="-200" width="1400" height="1200" fill="url(#map-waves)" />
     {/* hauts-fonds autour des côtes */}
@@ -187,25 +232,38 @@ function usePanZoom(mobile: boolean, focus?: { x: number; y: number }) {
 
 export function MapView() {
   const { plan, ui, setUi, save, desktop } = useApp();
-  const zoneId = ui.mapZone || lg(save).zone;
+  const ZONE_BY_ID = G.E.ZONE_BY_ID;
+  const zoneId = ZONE_BY_ID[ui.mapZone || ''] ? ui.mapZone! : lg(save).zone;
   const hereId = lg(save).zone;
   const zn = plan.zoneNeeds;
+  // Carte affichée : celle de la zone choisie (Kanto / Îles Sevii), ou celle choisie à la main.
+  const [mapPick, setMapPick] = useState<string | null>(null);
+  const mapId = mapPick && G.D.maps.some(m => m.id === mapPick) ? mapPick : mapOf(ZONE_BY_ID[zoneId]);
+  const mapDef = G.D.maps.find(m => m.id === mapId) || G.D.maps[0];
+  const onMap = (id: string) => mapOf(ZONE_BY_ID[id]) === mapDef.id;
+  useEffect(() => { setMapPick(null); }, [zoneId]);
   const isZoneOpen = (id: string) => plan.done.has(ZONE_BY_ID[id].req);
   const visible = (id: string) => ui.mapLocked || isZoneOpen(id);
   const here = ZONE_BY_ID[hereId];
   const { box, zoom, zi, zoomTo, last } = usePanZoom(!desktop, ZONE_BY_ID[zoneId] || here);
   const [tour, setTour] = useState(false);
   // « Je suis ici, je veux aller là » : dès qu'on choisit une autre zone.
-  const route = useMemo(() => zoneId !== hereId ? findRoute(hereId, zoneId, plan.done) : null, [zoneId, hereId, plan]);
-  const tourStops = useMemo(() => tour ? dayTour(hereId, rankedZones(plan).map(r => ({ id: r.z.id, useful: r.useful, score: r.score })), plan.done) : [], [tour, hereId, plan]);
+  const route = useMemo(() => zoneId !== hereId ? G.R.findRoute(hereId, zoneId, plan.done) : null, [zoneId, hereId, plan]);
+  const tourStops = useMemo(() => tour ? G.R.dayTour(hereId, rankedZones(plan).map(r => ({ id: r.z.id, useful: r.useful, score: r.score })), plan.done) : [], [tour, hereId, plan]);
   const tripSteps = tour ? tourStops.flatMap(t => t.route.steps) : route?.steps || [];
 
   return (
     <div class="mapview">
       <div class="panel map-panel">
         <div class="map-head">
-          <h1 class="h1">Carte de Kanto</h1>
+          <h1 class="h1">Carte · {mapDef.name}</h1>
           <div class="map-tools">
+            {G.D.maps.length > 1 && (
+              <div class="seg" role="group" aria-label="Carte">
+                {G.D.maps.map(m => <button type="button" class={'chip' + (m.id === mapDef.id ? ' chip-on' : '')} aria-pressed={m.id === mapDef.id}
+                  onClick={() => setMapPick(m.id)}>{m.name}</button>)}
+              </div>
+            )}
             <button type="button" class={'chip' + (tour ? ' chip-on' : '')} aria-pressed={tour} onClick={() => setTour(t => !t)}><Icon name="map" size={16} /> Tournée du jour</button>
             <label class="chk"><input type="checkbox" checked={ui.mapLocked} onChange={e => setUi({ mapLocked: (e.target as HTMLInputElement).checked })} /> Zones pas encore accessibles</label>
             <div class="zoom" role="group" aria-label="Zoom">
@@ -217,17 +275,18 @@ export function MapView() {
         </div>
         <div class="map-scroll" ref={box}>
           <svg class={'map' + (!desktop && zi === 0 ? ' map-fit' : '')} viewBox="0 20 1000 830" style={{ '--zoom': zoom }} role="group" aria-label="Carte des zones">
-            <Terrain />
-            {D.LINKS.map(l => {
-              if (!visible(l.a) || !visible(l.b)) return null;
+            <MapDefs />
+            {mapDef.terrain === 'sevii' ? <SeviiTerrain /> : <Terrain />}
+            {G.D.LINKS.map(l => {
+              if (!visible(l.a) || !visible(l.b) || !onMap(l.a) || !onMap(l.b)) return null;
               const A = ZONE_BY_ID[l.a], B = ZONE_BY_ID[l.b];
               return !l.via || l.via === 'bridge'
                 ? <g class={'road' + (l.via === 'bridge' ? ' bridge' : '')}><line class="road-edge" x1={A.x} y1={A.y} x2={B.x} y2={B.y} /><line class="road-in" x1={A.x} y1={A.y} x2={B.x} y2={B.y} /></g>
                 : <path class={'link-' + VIA_CLASS[l.via]} d={linkD(l.a, l.b, l.via)} fill="none" />;
             })}
-            <TripOverlay steps={tripSteps} stops={tour ? tourStops.map(t => t.zone) : []} />
-            {here && visible(here.id) && <circle class="here-pulse" cx={here.x} cy={here.y} r="16" />}
-            {D.ZONES.filter(z => visible(z.id)).map(z => {
+            <TripOverlay steps={tripSteps.filter(s => onMap(s.from) && onMap(s.to))} stops={(tour ? tourStops.map(t => t.zone) : []).filter(onMap)} />
+            {here && visible(here.id) && onMap(here.id) && <circle class="here-pulse" cx={here.x} cy={here.y} r="16" />}
+            {G.D.ZONES.filter(z => visible(z.id) && onMap(z.id)).map(z => {
               const open = isZoneOpen(z.id);
               const n = zn[z.id];
               const actions = n.open.length + n.gifts.filter(g => g.src && isOpen(g.src, plan.done)).length
@@ -258,7 +317,7 @@ export function MapView() {
                 </g>
               );
             })}
-            {here && visible(here.id) && (
+            {here && visible(here.id) && onMap(here.id) && (
               <g class="here-pin" transform={`translate(${here.x} ${here.y - 18})`} aria-hidden="true">
                 <path d="M0 0c-9-11-14-16-14-23a14 14 0 0 1 28 0c0 7-5 12-14 23z" />
                 <circle cy="-23" r="5.5" />
@@ -291,7 +350,8 @@ function CatchBtn({ k, label }: { k: string; label?: string }) {
 
 function ZonePanel({ id, route }: { id: string; route: RouteResult | null }) {
   const { plan, save, act, openMon, setUi, desktop } = useApp();
-  const z = ZONE_BY_ID[id] || D.ZONES[0];
+  const { SOURCES, encounterKey, blockingMilestone } = G.E;
+  const z = G.E.ZONE_BY_ID[id] || G.D.ZONES[0];
   const open = plan.done.has(z.req);
   const n = plan.zoneNeeds[z.id];
   const countOf = (k: string) => plan.captureList.find(c => c.key === k)?.count || 0;
@@ -354,10 +414,12 @@ function ZonePanel({ id, route }: { id: string; route: RouteResult | null }) {
                     <td>
                       <span class="src-state">
                         {need > 0 ? <span class="badge badge-now">à attraper ×{need}</span>
-                          : isKept(save, key) ? <span class="badge badge-own">gardé ✓{spare > 0 ? ` +${spare}` : ''}</span> : null}
+                          : G.D.goal === 'dex'
+                            ? (plan.rows.find(r => r.key === key)?.owned ? <span class="badge badge-own">au Pokédex ✓</span> : null)
+                            : isKept(save, key) ? <span class="badge badge-own">gardé ✓{spare > 0 ? ` +${spare}` : ''}</span> : null}
                         {so && catchable(src.mode) && <CatchBtn k={key} />}
-                        {so && src.mode === 'echange' && <button type="button" class="btn btn-yellow btn-sm" title={`Tu donnes un ${nameOf(alolaBase(key))}, tu reçois ${nameOf(key)}`}
-                          onClick={() => act(d => tradeIn(d, alolaBase(key), key))}><Icon name="trade" size={14} /> Échangé</button>}
+                        {so && src.mode === 'echange' && src.give && <button type="button" class="btn btn-yellow btn-sm" title={`Tu donnes un ${nameOf(src.give)}, tu reçois ${nameOf(key)}`}
+                          onClick={() => act(d => tradeIn(d, src.give!, key))}><Icon name="trade" size={14} /> Échangé</button>}
                       </span>
                       {!so && <span class="lock"><Icon name="lock" size={13} /> {milestoneLabel(blockingMilestone(src, plan.done)!)}</span>}
                     </td>

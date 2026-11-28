@@ -7,17 +7,21 @@
  * recherche globale lisent toutes ce registre.
  * ========================================================================== */
 
-/** Jeu affiché : un module de jeu, ou HOME. */
-export type View = 'lgpe' | 'home';
+/** Jeu affiché : un module de jeu (Let's Go, Rouge Feu…), ou HOME. */
+export type View = 'lgpe' | 'frlg' | 'home';
+/** Modules de jeu qui ont leurs écrans (Aujourd'hui, Carte, Pokédex…). */
+export type GameView = Exclude<View, 'home'>;
+export const GAME_VIEWS: GameView[] = ['lgpe', 'frlg'];
 
 export type Tab =
-  | 'session' | 'map' | 'dex' | 'boxes' | 'bilan'     // Let's Go
+  | 'session' | 'map' | 'dex' | 'boxes' | 'bilan'     // écrans d'un jeu
   | 'home' | 'transfers' | 'hdex' | 'hboxes'            // HOME
   | 'himport' | 'journal' | 'events' | 'go' | 'settings'; // communs
 
 export interface NavItem {
   tab: Tab;
-  view: View | 'all';
+  /** 'game' = écran du jeu en cours (Let's Go, Rouge Feu…). */
+  view: 'game' | 'home' | 'all';
   /** Libellé court (onglet). */
   label: string;
   /** Titre complet (recherche). */
@@ -28,11 +32,11 @@ export interface NavItem {
 }
 
 export const NAV: NavItem[] = [
-  { tab: 'session', view: 'lgpe', label: 'Aujourd’hui', title: 'Aujourd’hui · Tu es ici', icon: 'session', words: ['aujourd hui', 'session', 'accueil', 'tu es ici', 'ma session', 'page d accueil', 'debut'] },
-  { tab: 'map', view: 'lgpe', label: 'Carte', title: 'Carte de Kanto', icon: 'map', words: ['carte', 'plan', 'kanto', 'carte de kanto', 'map', 'itineraire'] },
-  { tab: 'dex', view: 'lgpe', label: 'Pokédex', title: 'Pokédex Let’s Go', icon: 'dex', words: ['pokedex', 'dex', 'collection', 'liste', 'pokedex let s go', 'cartes'] },
-  { tab: 'boxes', view: 'lgpe', label: 'Boîtes', title: 'Boîtes HOME de Let’s Go', icon: 'boxes', words: ['boites', 'boite', 'rangement', 'cases'] },
-  { tab: 'bilan', view: 'lgpe', label: 'Bilan', title: 'Bilan Let’s Go', icon: 'star', words: ['bilan', 'resume let s go', 'ou j en suis', 'progression', 'statistiques', 'stats', 'ce qu il reste', 'reste a faire'] },
+  { tab: 'session', view: 'game', label: 'Aujourd’hui', title: 'Aujourd’hui · Tu es ici', icon: 'session', words: ['aujourd hui', 'session', 'accueil', 'tu es ici', 'ma session', 'page d accueil', 'debut'] },
+  { tab: 'map', view: 'game', label: 'Carte', title: 'Carte du jeu', icon: 'map', words: ['carte', 'plan', 'kanto', 'carte de kanto', 'map', 'itineraire'] },
+  { tab: 'dex', view: 'game', label: 'Pokédex', title: 'Pokédex du jeu', icon: 'dex', words: ['pokedex', 'dex', 'collection', 'liste', 'pokedex let s go', 'pokedex rouge feu', 'cartes'] },
+  { tab: 'boxes', view: 'game', label: 'Boîtes', title: 'Boîtes HOME du jeu', icon: 'boxes', words: ['boites', 'boite', 'rangement', 'cases'] },
+  { tab: 'bilan', view: 'game', label: 'Bilan', title: 'Bilan du jeu', icon: 'star', words: ['bilan', 'resume let s go', 'ou j en suis', 'progression', 'statistiques', 'stats', 'ce qu il reste', 'reste a faire'] },
   { tab: 'home', view: 'home', label: 'Résumé', title: 'Pokémon HOME · Résumé', icon: 'home', words: ['home', 'pokemon home', 'resume', 'resume home', 'ecarts'] },
   { tab: 'transfers', view: 'home', label: 'Transferts', title: 'Transferts vers HOME', icon: 'trade', words: ['transferts', 'transfert', 'a transferer', 'transferer'] },
   { tab: 'hdex', view: 'home', label: 'Pokédex', title: 'Pokédex national (HOME)', icon: 'dex', words: ['pokedex', 'dex', 'pokedex national', 'national', 'pokedex home', 'collection'] },
@@ -46,12 +50,16 @@ export const NAV: NavItem[] = [
 
 export const NAV_BY_TAB = Object.fromEntries(NAV.map(n => [n.tab, n])) as Record<Tab, NavItem>;
 
+/** L'écran appartient-il à cette vue ? */
+export const inView = (n: NavItem, v: View) => n.view === 'all' || (v === 'home' ? n.view === 'home' : n.view === 'game');
 /** Onglets d'un jeu, dans l'ordre de la barre. */
-export const tabsOf = (v: View) => NAV.filter(n => n.view === v || n.view === 'all');
+export const tabsOf = (v: View) => NAV.filter(n => inView(n, v));
 /** Écran d'arrivée quand on change de jeu. */
-export const DEFAULT_TAB: Record<View, Tab> = { lgpe: 'session', home: 'home' };
+export const DEFAULT_TAB: Record<View, Tab> = { lgpe: 'session', frlg: 'session', home: 'home' };
 /** Jeu auquel appartient un onglet (les communs restent dans le jeu courant). */
-export const viewOf = (t: Tab, cur: View): View => {
+export const viewOf = (t: Tab, cur: View, lastGame: GameView = 'lgpe'): View => {
   const v = NAV_BY_TAB[t].view;
-  return v === 'all' ? cur : v;
+  if (v === 'all') return cur;
+  if (v === 'home') return 'home';
+  return cur === 'home' ? lastGame : cur;
 };

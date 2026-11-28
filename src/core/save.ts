@@ -84,7 +84,7 @@ export interface SpecInfo {
   src?: 'gemini';
 }
 
-export type LogKind = 'catch' | 'gift' | 'trade' | 'go' | 'evolve' | 'shiny' | 'milestone' | 'home' | 'import';
+export type LogKind = 'catch' | 'gift' | 'egg' | 'trade' | 'go' | 'evolve' | 'shiny' | 'milestone' | 'home' | 'import';
 
 /** Une ligne du journal. `game` = canal (jeu, HOME, GO) : filtre de la frise. */
 export interface LogEntry {
@@ -105,6 +105,8 @@ export interface LogEntry {
 /** Combo de captures Let's Go (même espèce à la suite → chances de shiny). */
 export interface Combo { form: FormKey; n: number }
 
+/** Progression d'une sauvegarde de jeu (jalons, cadeaux, zone « Tu es ici »…).
+ *  Combo, Parfum, Charme et Ball en main ne servent qu'à Let's Go. */
 export interface LgpeProgress {
   milestones: Record<string, boolean>;
   gifts: Record<string, boolean>;
@@ -141,7 +143,7 @@ export interface SaveData {
   slots: SaveSlot[];
   /** Sauvegarde jouée en ce moment, par jeu. */
   active: Partial<Record<GameId, SlotId>>;
-  /** Progression de chaque sauvegarde Let's Go, par id de sauvegarde. */
+  /** Progression de chaque sauvegarde (tous jeux), par id de sauvegarde. */
   games: Record<SlotId, LgpeProgress>;
   log: LogEntry[];
   /** Événements / distributions déjà récupérés : id → date (ISO). */
@@ -190,22 +192,47 @@ export function defaultSave(): SaveData {
 
 /* ----- Sauvegardes ----------------------------------------------------------- */
 
-/** Sauvegarde jouée pour ce jeu (Let's Go : toujours une). */
-export function activeSlot(s: SaveData, game: GameId = 'lgpe'): SlotId {
+export type GameProgress = LgpeProgress;
+/**
+ * Jeu « en cours » : celui dont on regarde les écrans. Les opérations de
+ * jeu (capture, évolution, jalon…) s'appliquent à sa sauvegarde jouée.
+ * L'appli le règle avant chaque action (app.tsx) ; Let's Go par défaut.
+ */
+let PLAYING: GameId = 'lgpe';
+export const setPlaying = (g: GameId) => { PLAYING = g; };
+export const playing = () => PLAYING;
+
+/** Sauvegarde jouée pour ce jeu (Let's Go : toujours une ; '' si aucune). */
+export function activeSlot(s: SaveData, game: GameId = PLAYING): SlotId {
   const id = s.active?.[game];
   if (id && s.slots?.some(x => x.id === id && !x.archived)) return id;
   return s.slots?.find(x => x.game === game && !x.archived)?.id || (game === 'lgpe' ? 'lgpe' : '');
 }
-/** Id de la sauvegarde Let's Go jouée (= `loc` de ses Pokémon). */
-export const lgId = (s: SaveData) => activeSlot(s, 'lgpe');
-/** Progression de la sauvegarde Let's Go jouée. */
+/** Id de la sauvegarde jouée du jeu en cours (= `loc` de ses Pokémon). */
+export const lgId = (s: SaveData) => activeSlot(s, PLAYING);
+/** Progression de la sauvegarde jouée du jeu en cours. */
 export const lg = (s: SaveData): LgpeProgress => s.games[lgId(s)] || (s.games[lgId(s)] = { ...LGPE_DEFAULT });
+/** Formes présentes dans la boîte d'une sauvegarde (parents possibles pour un œuf). */
+export function inBoxMap(s: SaveData, slot: SlotId = lgId(s)): Record<FormKey, boolean> {
+  const o: Record<FormKey, boolean> = {};
+  s.specimens.forEach(x => { if (x.loc === slot) o[x.form] = true; });
+  return o;
+}
 export const slotById = (s: SaveData, id: SlotId) => s.slots.find(x => x.id === id);
 export const slotsOf = (s: SaveData, game: GameId) => s.slots.filter(x => x.game === game);
 /** La forme est enregistrée dans le Pokédex de cette sauvegarde. */
 export function register(s: SaveData, slot: SlotId, form: FormKey) {
   const x = slotById(s, slot);
   if (x) x.reg[form] = true;
+}
+/** Coche / décoche une forme au Pokédex de la partie jouée (Pokédex du jeu,
+ *  quand l'appli n'a pas vu la capture). Renvoie le nouvel état. */
+export function toggleReg(s: SaveData, form: FormKey, slot: SlotId = lgId(s)): boolean {
+  const x = slotById(s, slot);
+  if (!x) return false;
+  if (x.reg[form]) { delete x.reg[form]; return false; }
+  x.reg[form] = true;
+  return true;
 }
 /** Charme Chroma de Let's Go : les 150 de Kanto enregistrés (sans Mew, Meltan, Melmetal). */
 export function lgpeCharm(s: SaveData, slot = lgId(s)): { done: number; total: number; has: boolean } {
@@ -221,7 +248,7 @@ export function addSlot(s: SaveData, o: NewSlot): SaveSlot {
   const slot: SaveSlot = { id: `${o.game}-${newId()}`, game: o.game, version: o.version, label: o.label.trim() || 'Sauvegarde', dlc: o.dlc || [], reg: {} };
   if (o.started) slot.started = o.started;
   s.slots.push(slot);
-  if (o.game === 'lgpe') s.games[slot.id] = { ...LGPE_DEFAULT };
+  s.games[slot.id] = { ...LGPE_DEFAULT };
   const cur = s.active[o.game];
   if (!cur || !slotById(s, cur) || slotById(s, cur)!.archived) s.active[o.game] = slot.id;
   return slot;
@@ -305,13 +332,13 @@ function add(s: SaveData, form: FormKey, kept: boolean, loc: Loc = lgId(s), at?:
   s.specimens.push(sp);
   return sp;
 }
-/** Ligne de journal d'une action dans la sauvegarde Let's Go jouée. */
-const lgLog = (s: SaveData): { game: 'lgpe'; slot?: SlotId } => (s.slots.length > 1 ? { game: 'lgpe', slot: lgId(s) } : { game: 'lgpe' });
+/** Ligne de journal d'une action dans la sauvegarde jouée du jeu en cours. */
+const lgLog = (s: SaveData): { game: GameId; slot?: SlotId } => (s.slots.length > 1 ? { game: PLAYING, slot: lgId(s) } : { game: PLAYING });
 const remove = (s: SaveData, id: string) => { s.specimens = s.specimens.filter(x => x.id !== id); };
 
 export interface CatchOpts {
-  /** catch = capture sauvage (compte pour le combo) ; gift/go = reçu. */
-  kind?: 'catch' | 'gift' | 'go';
+  /** catch = capture sauvage (compte pour le combo) ; gift/go = reçu ; egg = éclos. */
+  kind?: 'catch' | 'gift' | 'go' | 'egg';
   at?: string;        // capture oubliée : date choisie
   ball?: BallId | null;
   shiny?: boolean;
@@ -324,9 +351,9 @@ export function catchOne(s: SaveData, form: FormKey, o: CatchOpts = {}): Specime
   const sp = add(s, form, !isKept(s, form), lgId(s), o.at);
   const ball = o.ball === undefined ? (kind === 'catch' ? g.ball : null) : o.ball;
   if (ball) sp.ball = ball;
-  logEvent(s, { at: sp.at, ...lgLog(s), ...(kind === 'go' ? { game: 'go' as const } : {}), kind, form, spec: sp.id, kept: sp.kept });
+  logEvent(s, { at: sp.at, ...lgLog(s), ...(kind === 'go' && PLAYING === 'lgpe' ? { game: 'go' as const } : {}), kind, form, spec: sp.id, kept: sp.kept });
   // Combo : seulement les captures sauvages notées « maintenant ».
-  if (kind === 'catch' && !o.at) g.combo = g.combo?.form === form ? { form, n: g.combo.n + 1 } : { form, n: 1 };
+  if (kind === 'catch' && !o.at && PLAYING === 'lgpe') g.combo = g.combo?.form === form ? { form, n: g.combo.n + 1 } : { form, n: 1 };
   if (o.shiny) markShiny(s, sp.id);
   return sp;
 }
@@ -356,7 +383,7 @@ export function changeSpare(s: SaveData, form: FormKey, delta: number) {
  */
 export function evolve(s: SaveData, from: FormKey, to: FormKey, fromSpare: boolean) {
   const sp = fromSpare
-    ? s.specimens.find(x => x.form === from && !x.kept && x.loc === lgId(s))
+    ? s.specimens.find(x => x.form === from && !x.kept && x.loc === lgId(s)) || s.specimens.find(x => x.form === from && x.loc === lgId(s))
     : keptOf(s, from);
   if (!sp) return;
   const toKept = isKept(s, to);
@@ -368,14 +395,18 @@ export function evolve(s: SaveData, from: FormKey, to: FormKey, fromSpare: boole
 
 /**
  * Chaîne complète depuis une réserve (évolutions et/ou échange interne) :
- * la réserve de `raw` devient `target`.
+ * la réserve de `raw` devient `target` (à défaut, le gardé de la boîte :
+ * Pokédex du jeu). `via` = stades traversés, enregistrés au passage.
  */
-export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey) {
-  const sp = s.specimens.find(x => x.form === raw && !x.kept && x.loc === lgId(s));
+export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey, via: FormKey[] = []) {
+  const sp = s.specimens.find(x => x.form === raw && !x.kept && x.loc === lgId(s))
+    || s.specimens.find(x => x.form === raw && x.kept && x.loc === lgId(s));
   if (!sp) return;
   const toKept = isKept(s, target);
+  if (sp.kept) sp.kept = false; // le gardé part : la forme reste enregistrée au Pokédex de la partie
   sp.form = target;
   sp.kept = !toKept;
+  via.forEach(f => register(s, sp.loc, f));
   register(s, sp.loc, target);
   logEvent(s, { ...lgLog(s), kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept });
 }
@@ -468,7 +499,7 @@ export function markShiny(s: SaveData, id: string, on = true): string {
   // Le journal reflète l'état : une seule ligne « shiny » par spécimen.
   s.log = s.log.filter(e => !(e.kind === 'shiny' && e.spec === id));
   if (!on) return 'Plus chromatique';
-  const catchEntry = s.log.find(e => e.spec === id && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'go'));
+  const catchEntry = s.log.find(e => e.spec === id && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'egg' || e.kind === 'go'));
   logEvent(s, { at: catchEntry?.at, game: catchEntry?.game || 'lgpe', kind: 'shiny', form: sp.form, spec: id });
   if (sp.kept) return '✨ Chromatique gardé !';
   const k = keptOf(s, sp.form);
@@ -497,7 +528,7 @@ export function redate(s: SaveData, entryId: string, at: string) {
   const e = s.log.find(x => x.id === entryId);
   if (!e) return;
   e.at = at;
-  if (e.spec && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'go')) {
+  if (e.spec && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'egg' || e.kind === 'go')) {
     const sp = s.specimens.find(x => x.id === e.spec);
     if (sp) sp.at = at;
     s.log.forEach(x => { if (x.kind === 'shiny' && x.spec === e.spec) x.at = at; });
@@ -555,7 +586,7 @@ export function migrate(s: SaveData): SaveData {
     ? s.slots.map(x => ({ ...x, dlc: x.dlc || [], reg: x.reg || {} }))
     : [{ ...FIRST_SLOT, reg: legacyReg(s, log) }];
   const games: Record<SlotId, LgpeProgress> = { ...(s.games || {}) };
-  slots.filter(x => x.game === 'lgpe').forEach(x => {
+  slots.forEach(x => {
     games[x.id] = { ...LGPE_DEFAULT, ...(s.games?.[x.id] || (x.id === 'lgpe' ? d.games.lgpe : {})) };
   });
   return {

@@ -1,18 +1,21 @@
 /* ==========================================================================
  * ui/text.ts — Libellés dérivés du plan (sans JSX, testables)
+ * Tout passe par G (le jeu affiché) : G.E = moteur, G.D = données.
  * ========================================================================== */
 
 import { nameOf, type FormKey } from '../home/forms';
-import * as D from '../games/lgpe/data';
-import {
-  SOURCES, ALL_KEYS, ALOLA_KEYS, SPECIES_KEYS, blockingMilestone, doableNow, howText, isOpen,
-  milestoneLabel, catchSources
-} from '../games/lgpe/engine';
-import type { EncMode, Plan, Row, Source, Step } from '../games/lgpe/types';
+import { G } from '../games/current';
+import { howText } from '../games/engine';
+import type { EncMode, Plan, Row, Source, Step } from '../games/types';
+
+const blockingMilestone = (s: Source, d: Set<string>) => G.E.blockingMilestone(s, d);
+const isOpen = (s: Source, d: Set<string>) => G.E.isOpen(s, d);
+const milestoneLabel = (id: string) => G.E.milestoneLabel(id);
 
 export const MODE_LABEL: Record<EncMode, string> = {
   sol: 'herbes / sol', eau: 'surf', ciel: 'ciel', rare: 'apparition rare', 'rare-eau': 'rare (surf)',
-  'rare-ciel': 'rare (ciel)', fixe: 'rencontre fixe', cadeau: 'cadeau', echange: 'échange', fossile: 'fossile', achat: 'achat'
+  'rare-ciel': 'rare (ciel)', canne: 'Canne', 'super-canne': 'Super Canne', 'mega-canne': 'Méga Canne', 'eclate-roc': 'Éclate-Roc',
+  fixe: 'rencontre fixe', cadeau: 'cadeau', echange: 'échange', fossile: 'fossile', achat: 'achat', oeuf: 'œuf'
 };
 
 export const isRareMode = (m: EncMode) => m.startsWith('rare');
@@ -29,10 +32,15 @@ export const rateLow = (rate: number | null, mode: EncMode) => isRareMode(mode) 
 /* ----- Statut d'une carte du Pokédex --------------------------------------- */
 export type CardStatus = 'own' | 'now' | 'go' | 'later';
 
-export function cardStatus(row: Row, plan: Plan): CardStatus {
+/** Une étape se fait avec quelqu'un (évolution par échange, avec un ami). */
+export const needsFriend = (row: Row) => !!row.plan?.steps.some(s => s.type === 'evolution' && s.how.trade);
+
+export function cardStatus(row: Row, plan: Plan, inBox?: Record<FormKey, boolean>): CardStatus {
   if (row.owned) return 'own';
-  if (row.method === 'go' || row.method === 'special') return 'go';
-  return doableNow(row, plan) ? 'now' : 'later';
+  if (row.method === 'go' || row.method === 'special' || needsFriend(row)) return 'go';
+  // Rouge Feu… : une chaîne qui part d'un Pokémon reçu d'un ami se fait aussi « avec un ami ».
+  if (G.D.game !== 'lgpe' && row.plan?.via === 'go') return 'go';
+  return G.E.doableNow(row, plan, inBox) ? 'now' : 'later';
 }
 
 /** Jalon qui bloque une cible pas encore faisable. */
@@ -45,12 +53,13 @@ export function rowBlocker(row: Row, plan: Plan): string | null {
   }
   if (p.via === 'cadeau' && p.gift && !isOpen(p.gift, plan.done)) return blockingMilestone(p.gift, plan.done);
   if (p.via === 'fixe' && p.fixed?.length && !p.fixed.some(s => isOpen(s, plan.done))) return blockingMilestone(p.fixed[0], plan.done);
+  if (p.via === 'oeuf' && G.D.breeding && !plan.done.has(G.D.breeding.req)) return G.D.breeding.req;
   for (const st of p.steps) {
     if (st.type === 'echange') {
-      const src = SOURCES[st.to].find(x => x.mode === 'echange');
+      const src = G.E.SOURCES[st.to].find(x => x.mode === 'echange');
       if (src && !isOpen(src, plan.done)) return blockingMilestone(src, plan.done);
-    } else if (st.how.item) {
-      const req = D.STONES[st.how.item]?.req;
+    } else if (st.how.item && !st.how.trade) {
+      const req = G.D.STONES[st.how.item]?.req;
       if (req && !plan.done.has(req)) return req;
     }
   }
@@ -60,19 +69,24 @@ export function rowBlocker(row: Row, plan: Plan): string | null {
 /** Meilleures sources ouvertes, une par zone. */
 export function openSources(key: FormKey, plan: Plan, n = 3): Source[] {
   const seen = new Set<string>();
-  return catchSources(key).filter(s => isOpen(s, plan.done))
+  return G.E.catchSources(key).filter(s => isOpen(s, plan.done))
     .sort((a, b) => (b.rate ?? 0.5) - (a.rate ?? 0.5))
     .filter(s => (seen.has(s.zone) ? false : (seen.add(s.zone), true))).slice(0, n);
 }
 
-const srcShort = (s: Source) => `${s.zoneName} ${rateLabel(s.rate, s.mode)}${s.mode === 'eau' ? ' (surf)' : ''}`;
+const srcShort = (s: Source) => `${s.zoneName} ${rateLabel(s.rate, s.mode)}${s.mode === 'eau' ? ' (surf)'
+  : s.mode.endsWith('canne') || s.mode === 'eclate-roc' ? ` (${MODE_LABEL[s.mode]})` : ''}`;
 
 /** Ligne d'info courte sous le nom d'une carte. */
 export function cardInfo(row: Row, plan: Plan, status: CardStatus, place?: string): string {
-  if (status === 'own') return place || 'Gardé';
+  if (status === 'own') return G.D.goal === 'dex' ? 'Au Pokédex' : place || 'Gardé';
   const p = row.plan;
   if (!p) return '';
-  if (status === 'go') return D.GO_ONLY_REASON[row.key] || (row.method === 'special' ? 'Cas particulier' : 'Via Pokémon GO');
+  if (status === 'go') {
+    const st = p.steps.find(x => x.type === 'evolution' && x.how.trade);
+    if (st) return `${nameOf(st.from)} → échange avec un ami`;
+    return G.D.AWAY_REASON[row.key] || (row.method === 'special' ? 'Cas particulier' : G.D.game === 'lgpe' ? 'Via Pokémon GO' : G.D.away.badge);
+  }
   if (status === 'later') {
     const b = rowBlocker(row, plan);
     return b ? `Plus tard · ${milestoneLabel(b)}` : 'Plus tard';
@@ -81,6 +95,7 @@ export function cardInfo(row: Row, plan: Plan, status: CardStatus, place?: strin
   if (last?.type === 'evolution') return `${nameOf(last.from)} → ${howText(last.how)}`;
   if (last?.type === 'echange') return `Échange · ${last.where}`;
   if (p.via === 'reserve') return 'En réserve : à garder';
+  if (p.via === 'oeuf') return `Œuf · ${G.D.breeding?.where ?? 'Pension'}`;
   if (p.via === 'cadeau') return `Cadeau · ${p.gift?.zoneName ?? ''}`;
   if (p.via === 'fixe') return `Fixe · ${p.fixed?.find(s => isOpen(s, plan.done))?.zoneName ?? ''}`;
   const s = openSources(p.raw, plan, 1)[0];
@@ -89,8 +104,18 @@ export function cardInfo(row: Row, plan: Plan, status: CardStatus, place?: strin
 
 /* ----- Plan détaillé d'une cible -------------------------------------------- */
 export function stepText(st: Step): string {
-  if (st.type === 'evolution') return `Fais évoluer ${nameOf(st.from)} en ${nameOf(st.to)} (${howText(st.how)})`;
-  return `Échange ${nameOf(st.from)} contre ${nameOf(st.to)} au Centre Pokémon de ${st.where}`;
+  if (st.type === 'evolution') {
+    if (st.how.trade) return `Échange ${nameOf(st.from)} avec un ami${st.how.item ? ` (en tenant ${st.how.item})` : ''} : il évolue en ${nameOf(st.to)} et l’ami te le renvoie`;
+    return `Fais évoluer ${nameOf(st.from)} en ${nameOf(st.to)} (${howText(st.how)})`;
+  }
+  return `Échange ${nameOf(st.from)} contre ${nameOf(st.to)} ${G.D.tradePlace(st.where)}`;
+}
+
+/** Œuf : quoi faire pondre et avec quel parent. */
+export function eggText(raw: FormKey): string {
+  const fam = G.E.familyOf(raw).map(x => x.k).filter(k => k !== raw);
+  const parents = fam.length ? `un ${nameOf(fam[0])}${fam.length > 1 ? ' (ou un autre de la famille)' : ''}` : `un ${nameOf(raw)}`;
+  return `Fais pondre un œuf de ${nameOf(raw)} à la ${G.D.breeding?.where ?? 'Pension'} : dépose ${parents} avec Métamorph (ou un partenaire compatible), puis fais éclore l’œuf en marchant`;
 }
 
 export function whereText(key: FormKey, plan: Plan): string {
@@ -112,11 +137,14 @@ export function planSteps(row: Row, plan: Plan): string[] {
     out.push(`Reçois ${nameOf(p.raw)} en cadeau${g ? ` — ${g.zoneName} : ${g.note}` : ''}`);
   } else if (p.via === 'fixe') {
     (p.fixed || []).forEach(s => out.push(`Rencontre fixe — ${s.zoneName} : ${s.note}`));
+  } else if (p.via === 'oeuf') {
+    out.push(eggText(p.raw));
   } else if (p.via === 'go') {
-    const reason = D.GO_ONLY_REASON[p.raw];
-    out.push(`Attrape ${nameOf(p.raw)} dans Pokémon GO${reason ? ` (${reason.toLowerCase()})` : ''}`);
-    out.push('Transfère-le au Parc GO de Parmanie (après la Poké Flûte), puis attrape-le');
-  } else if (p.via === 'special') out.push(D.SPECIAL[row.key]);
+    const reason = G.D.AWAY_REASON[p.raw];
+    if (G.D.game === 'lgpe') out.push(`Attrape ${nameOf(p.raw)} dans Pokémon GO${reason ? ` (${reason.toLowerCase()})` : ''}`);
+    else out.push(`Obtiens ${nameOf(p.raw)} hors de ta partie${reason ? ` (${reason.toLowerCase()})` : ''}`);
+    G.D.away.steps(p.raw).forEach(t => out.push(t));
+  } else if (p.via === 'special') out.push(G.D.SPECIAL[row.key]);
   p.steps.forEach(st => out.push(stepText(st)));
   if (row.note) out.push(row.note);
   return out;
@@ -130,7 +158,7 @@ export function whyText(key: FormKey, forKeys: FormKey[], plan: Plan): string {
   others.forEach(t => {
     const row = plan.rows.find(r => r.key === t);
     const st = row?.plan?.steps.find(s => s.from === key);
-    const how = !st ? '' : st.type === 'evolution' ? ` · ${howText(st.how)}` : ` · échange à ${st.where}`;
+    const how = !st ? '' : st.type === 'evolution' ? ` · ${howText(st.how)}` : ` · échange ${G.D.tradePlace(st.where)}`;
     parts.push(`Pour ${nameOf(t)}${how}`);
   });
   return parts.join(' + ') || 'Utile';
@@ -140,16 +168,24 @@ export function whyText(key: FormKey, forKeys: FormKey[], plan: Plan): string {
 export const BOX_SIZE = 30;
 export function boxLayout(showAlola: boolean): FormKey[][] {
   const boxes: FormKey[][] = [];
-  for (let i = 0; i < SPECIES_KEYS.length; i += BOX_SIZE) boxes.push(SPECIES_KEYS.slice(i, i + BOX_SIZE));
-  if (showAlola) boxes.push(ALOLA_KEYS.slice());
+  const main = G.E.SPECIES_KEYS, extra = G.E.ALOLA_KEYS;
+  for (let i = 0; i < main.length; i += BOX_SIZE) boxes.push(main.slice(i, i + BOX_SIZE));
+  if (showAlola) for (let i = 0; i < extra.length; i += BOX_SIZE) boxes.push(extra.slice(i, i + BOX_SIZE));
   return boxes;
 }
-const POS: Record<FormKey, [number, number]> = {};
-boxLayout(true).forEach((b, bi) => b.forEach((k, si) => { POS[k] = [bi + 1, si + 1]; }));
-export const boxPos = (k: FormKey) => POS[k];
-export const boxPlace = (k: FormKey) => POS[k] ? `Boîte ${POS[k][0]} · case ${POS[k][1]}` : '';
+const POS_BY: Record<string, Record<FormKey, [number, number]>> = {};
+function posMap() {
+  if (!POS_BY[G.id]) {
+    const pos: Record<FormKey, [number, number]> = {};
+    boxLayout(true).forEach((b, bi) => b.forEach((k, si) => { pos[k] = [bi + 1, si + 1]; }));
+    POS_BY[G.id] = pos;
+  }
+  return POS_BY[G.id];
+}
+export const boxPos = (k: FormKey) => posMap()[k];
+export const boxPlace = (k: FormKey) => { const p = posMap()[k]; return p ? `Boîte ${p[0]} · case ${p[1]}` : ''; };
 
-export const gameKeys = (showAlola: boolean) => (showAlola ? ALL_KEYS : SPECIES_KEYS);
+export const gameKeys = (showAlola: boolean) => (showAlola ? G.E.ALL_KEYS : G.E.SPECIES_KEYS);
 
 /** Recherche par nom (sans accents) ou numéro. */
 export function matchesQuery(row: Row, q: string): boolean {

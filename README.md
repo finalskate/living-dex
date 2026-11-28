@@ -1,7 +1,7 @@
 # Living Dex
 
 Appli (PWA, hors ligne, installable sur téléphone) pour compléter les Pokédex de
-Pokémon HOME, jeu par jeu. Premier jeu : **Let's Go Évoli**.
+Pokémon HOME, jeu par jeu. Jeux construits : **Let's Go Évoli** et **Rouge Feu / Vert Feuille** (Kanto + Îles Sevii).
 
 ## En ligne
 
@@ -35,6 +35,8 @@ npm run events     # met à jour les événements (public/events.json)
 | Dossier | Rôle |
 |---|---|
 | `src/home/` | Référentiel des 1025 espèces + formes (noms FR, types, sprites). `pokemon.gen.json` est généré par `npm run data` (PokéAPI, cache dans `scripts/.cache`). |
+| `src/games/` | **Commun à tous les jeux** : `types.ts` (ce qu'un module de jeu fournit : `GameData`), `engine.ts` (moteur du plan : captures, évolutions, cadeaux, échanges, œufs à la Pension, « avec un ami »), `route.ts` (itinéraire, plusieurs cartes, bateau), `trades.ts`, `tips.ts`, `current.ts` (le jeu affiché `G` : les écrans lisent `G.D` / `G.E` / `G.R`). But du plan par jeu : `living` (un gardé par forme, Let's Go) ou `dex` (Pokédex de la partie, Rouge Feu → Celebi : une lignée = un seul Pokémon). |
+| `src/games/frlg/` | Rouge Feu / Vert Feuille : `data.ts` (zones de Kanto et des Îles Sevii, jalons, cadeaux, échanges, fixes, Casino ; tables par version), `encounters.gen.json` (rencontres PokéAPI, `node scripts/fetch-frlg.mjs`). |
 | `src/games/lgpe/` | Let's Go : `data.ts` (zones, taux, cadeaux, jalons — écrit à la main, vérifié), `engine.ts` (moteur porté de la v1, logique inchangée). |
 | `src/core/` | Sauvegarde : un enregistrement par **spécimen** (forme, gardé ou réserve, dans le jeu ou dans HOME). IndexedDB + copie automatique par jour (14 jours) + export/import JSON (accepte l'export de la v1). |
 | `src/ui/` | Écrans (Preact) : Session, Carte, Pokédex + fiche, Boîtes HOME, Pokémon GO, Réglages. |

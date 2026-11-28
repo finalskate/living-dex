@@ -4,14 +4,14 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Ctx, useApp, type AppApi, type Tab, type ToastAction, type UiPrefs } from './ui/ctx';
-import { lg, lgId, catchOne, markShiny, ownedMap, spareMap, type SaveData } from './core/save';
+import { lg, catchOne, markShiny, ownedMap, spareMap, inBoxMap, activeSlot, slotById, setPlaying, type SaveData } from './core/save';
 import { versionName } from './core/catalog';
 import { nameOf } from './home/forms';
 import { downloadJson, flush, loadPref, persist, savePref } from './core/store';
 import { connect as syncConnect, disconnect as syncDisconnect, loadConf, syncOnce, type SyncConf, type SyncStatus } from './core/sync';
 import { chooseFolder, daysSinceSafe, forgetFolder, loadBackup, resumeBackup, scheduleBackup, type BackupState } from './core/backup';
-import { ALL_KEYS, computePlan, LOAD_ERRORS, ZONE_BY_ID } from './games/lgpe/engine';
-import { DEFAULT_TAB, NAV_BY_TAB, tabsOf, type View } from './core/nav';
+import { G, kitFor, useKit } from './games/current';
+import { DEFAULT_TAB, GAME_VIEWS, NAV_BY_TAB, inView, tabsOf, type GameView, type View } from './core/nav';
 import { CHANNEL_BY_ID, UPCOMING } from './core/games';
 import type { FormKey } from './home/forms';
 import { Icon, Pokeball, Ring } from './ui/bits';
@@ -29,18 +29,23 @@ import { SearchPalette, useSearchShortcut } from './ui/Search';
 import { HomeImport } from './ui/HomeImport';
 import { Events } from './ui/Events';
 import { Bilan } from './ui/Bilan';
+import { AddSlot } from './ui/Saves';
 
 const DEFAULT_UI: UiPrefs = {
-  game: 'lgpe', tab: 'session', dexFilter: 'all', dexGroup: 'all', q: '', mon: null, mapZone: null, mapLocked: true, journalGame: 'all',
+  game: 'lgpe', lastGame: 'lgpe', tab: 'session', dexFilter: 'all', dexGroup: 'all', q: '', mon: null, mapZone: null, mapLocked: true, journalGame: 'all',
   homeFilter: 'all', homeGen: 'all', homeQuick: false, homeDex: 'national', eventsFilter: 'useful', importKind: 'boxes'
 };
-const LGPE_KEYS = new Set(ALL_KEYS);
-/** Un onglet propre à un jeu fait basculer sur ce jeu. */
+/** Un onglet propre à un jeu (ou à HOME) fait basculer sur ce jeu. */
 function fixGame(u: UiPrefs): UiPrefs {
-  const v = NAV_BY_TAB[u.tab]?.view;
-  if (!v) return { ...u, tab: DEFAULT_TAB[u.game] };
-  return v !== 'all' && v !== u.game ? { ...u, game: v } : u;
+  if (!(GAME_VIEWS as string[]).includes(u.lastGame)) u = { ...u, lastGame: 'lgpe' };
+  if (u.game !== 'home' && !(GAME_VIEWS as string[]).includes(u.game)) u = { ...u, game: u.lastGame };
+  const n = NAV_BY_TAB[u.tab];
+  if (!n) return { ...u, tab: DEFAULT_TAB[u.game] };
+  if (inView(n, u.game)) return u;
+  return n.view === 'home' ? { ...u, game: 'home' } : { ...u, game: u.lastGame };
 }
+/** Module de jeu « en cours » : le jeu affiché, ou le dernier joué quand on regarde HOME. */
+const gameOf = (u: UiPrefs): GameView => (u.game === 'home' ? u.lastGame : u.game);
 const DESKTOP_MQ = '(min-width: 960px)';
 
 function useDesktop() {
@@ -184,13 +189,25 @@ export function App({ initial }: { initial: SaveData }) {
   const history = useRef<SaveData[]>([]);
   const remember = (prev: SaveData) => { history.current = [...history.current, prev].slice(-30); };
 
+  // Le jeu en cours, AVANT tout le reste : les opérations de sauvegarde (lg,
+  // catchOne…) et les écrans communs (G) le lisent.
+  const gameMod = gameOf(ui);
+  setPlaying(gameMod);
+  const slotId = activeSlot(save, gameMod);
+  const kit = kitFor(gameMod, slotById(save, slotId)?.version);
+  useKit(kit);
   const plan = useMemo(() => {
     const g = lg(save);
-    return computePlan({
-      owned: ownedMap(save), spare: spareMap(save), method: g.method, milestones: g.milestones,
-      gifts: g.gifts, choices: g.choices, showAlola: g.showAlola
+    // Pokédex du jeu (Rouge Feu) : fait = enregistré dans la partie ; tout ce qui est en boîte peut évoluer.
+    const dex = kit.D.goal === 'dex';
+    const box: Record<string, number> = {};
+    if (dex) save.specimens.forEach(x => { if (x.loc === slotId) box[x.form] = (box[x.form] || 0) + 1; });
+    return kit.E.computePlan({
+      owned: dex ? Object.fromEntries(Object.keys(slotById(save, slotId)?.reg || {}).map(k => [k, true])) : ownedMap(save),
+      spare: dex ? box : spareMap(save), method: g.method, milestones: g.milestones,
+      gifts: g.gifts, choices: g.choices, showAlola: g.showAlola, inBox: inBoxMap(save)
     });
-  }, [save]);
+  }, [save, kit, slotId]);
 
   useEffect(() => { savePref('ui', { ...ui, q: '' }); }, [ui]);
   useTabScroll(ui.tab);
@@ -250,7 +267,8 @@ export function App({ initial }: { initial: SaveData }) {
 
   const setGame = (g: View, tab?: Tab) => setUiState(u => {
     const t = tab ?? (NAV_BY_TAB[u.tab].view === 'all' ? u.tab : DEFAULT_TAB[g]);
-    return { ...u, game: g, tab: t, mon: g === u.game ? u.mon : null, q: g === u.game ? u.q : '' };
+    const lastGame = g === 'home' ? u.lastGame : g;
+    return { ...u, game: g, lastGame, tab: t, mon: g === u.game ? u.mon : null, q: g === u.game ? u.q : '', mapZone: lastGame === u.lastGame ? u.mapZone : null };
   });
   const api: AppApi = {
     save, plan, ui, desktop, savedOk,
@@ -263,8 +281,11 @@ export function App({ initial }: { initial: SaveData }) {
       let id = '';
       const shiny: ToastAction = { label: '✨ Shiny', run: () => act(d => `${nameOf(k)} — ${markShiny(d, id)}`) };
       act(d => {
+        const wasReg = !!slotById(d, activeSlot(d))?.reg[k];
         const sp = catchOne(d, k);
         id = sp.id;
+        // Pokédex du jeu (Rouge Feu) : ce qui compte, c'est l'enregistrement.
+        if (G.D.goal === 'dex') return `${nameOf(k)} capturé — ${wasReg ? 'déjà au Pokédex' : 'nouveau au Pokédex ✓'}`;
         return `${nameOf(k)} capturé — ${sp.kept ? 'gardé ✓' : 'en réserve'}`;
       }, undefined, shiny);
       return id;
@@ -272,14 +293,14 @@ export function App({ initial }: { initial: SaveData }) {
     replaceSave: (d, message) => { const prev = saveRef.current; remember(prev); commit(structuredClone(d)); showToast(message, prev); },
     // Fiche : dans HOME si on y est (ou si le Pokémon n'est pas dans Let's Go), sinon dans Let's Go.
     openMon: (k: FormKey) => setUiState(u => {
-      const game: View = u.game === 'home' || !LGPE_KEYS.has(k) ? 'home' : 'lgpe';
+      const game: View = u.game === 'home' || !kitFor(gameOf(u), slotById(saveRef.current, activeSlot(saveRef.current, gameOf(u)))?.version).E.ALL_KEYS.includes(k) ? 'home' : gameOf(u);
       const shared = NAV_BY_TAB[u.tab].view === 'all';
       let tab = u.tab;
-      if (game === 'lgpe') tab = desktop ? (u.tab === 'dex' || u.tab === 'session' ? u.tab : 'dex') : (game !== u.game && !shared ? 'dex' : u.tab);
+      if (game !== 'home') tab = desktop ? (u.tab === 'dex' || u.tab === 'session' ? u.tab : 'dex') : (game !== u.game && !shared ? 'dex' : u.tab);
       else tab = desktop ? 'hdex' : (game !== u.game && !shared ? 'hdex' : u.tab);
       return { ...u, mon: k, game, tab, q: tab === 'hdex' && u.tab !== 'hdex' ? '' : u.q };
     }),
-    openZone: (id: string) => setUiState(u => ({ ...u, game: 'lgpe', mapZone: id, tab: 'map', mon: desktop ? u.mon : null })),
+    openZone: (id: string) => setUiState(u => ({ ...u, game: gameOf(u), mapZone: id, tab: 'map', mon: desktop ? u.mon : null })),
     toast: msg => showToast(msg),
     backup,
     sync,
@@ -325,15 +346,15 @@ export function App({ initial }: { initial: SaveData }) {
         {desktop && <div class="blobs" aria-hidden="true"><i /><i /><i /></div>}
         {desktop ? <TopBar /> : <MobileShell />}
         <SafetyBanner />
-        {LOAD_ERRORS.length > 0 && <div class="banner banner-error"><b>Données incohérentes :</b> {LOAD_ERRORS.join(' · ')}</div>}
+        {G.E.LOAD_ERRORS.length > 0 && <div class="banner banner-error"><b>Données incohérentes :</b> {G.E.LOAD_ERRORS.join(' · ')}</div>}
         <main class="main" id="main">
-          <Screen tab={ui.tab} />
+          {ui.game !== 'home' && !slotId && NAV_BY_TAB[ui.tab].view === 'game' ? <NoSave game={ui.game} /> : <Screen tab={ui.tab} />}
         </main>
         {!desktop && <BottomNav />}
         {!desktop && ui.mon && (
           <div class="sheet-backdrop sheet-full" onClick={e => { if (e.target === e.currentTarget) api.setUi({ mon: null }); }}>
             <div class="sheet sheet-detail" role="dialog" aria-label="Fiche Pokémon">
-              {ui.game === 'home' || !LGPE_KEYS.has(ui.mon)
+              {ui.game === 'home' || !G.E.ALL_KEYS.includes(ui.mon) || !slotId
                 ? <HomeDetail k={ui.mon} onClose={() => api.setUi({ mon: null })} />
                 : <Detail k={ui.mon} onClose={() => api.setUi({ mon: null })} />}
             </div>
@@ -388,6 +409,18 @@ function SafetyBanner() {
   );
 }
 
+/** Un jeu sans sauvegarde déclarée : on la crée (version, compte) avant tout. */
+function NoSave({ game }: { game: GameView }) {
+  const g = CHANNEL_BY_ID[game];
+  return (
+    <div class="panel no-save">
+      <h1 class="h1">{g.name}</h1>
+      <p class="note">Déclare ta partie pour commencer : la version (les exclusivités en dépendent) et le compte. Tu pourras en ajouter d’autres dans Réglages → Mes sauvegardes.</p>
+      <AddSlot game={game} onDone={() => {}} />
+    </div>
+  );
+}
+
 function Screen({ tab }: { tab: Tab }) {
   const { desktop } = useApp();
   switch (tab) {
@@ -416,7 +449,7 @@ function PlusTabs() {
   if (desktop) return null;
   return (
     <div class="segmented" role="tablist">
-      {PLUS_TABS.filter(([t]) => NAV_BY_TAB[t].view === 'all' || NAV_BY_TAB[t].view === ui.game).map(([t, label]) => (
+      {PLUS_TABS.filter(([t]) => inView(NAV_BY_TAB[t], ui.game)).map(([t, label]) => (
         <button type="button" role="tab" aria-selected={ui.tab === t} class={ui.tab === t ? 'on' : ''} onClick={() => setUi({ tab: t })}>{label}</button>
       ))}
     </div>
@@ -424,14 +457,15 @@ function PlusTabs() {
 }
 
 /* ----- Sélecteur de jeu ------------------------------------------------------ */
-const VIEWS: View[] = ['lgpe', 'home'];
-/** Nom affiché d'un jeu : Let's Go + la version jouée (+ l'étiquette s'il y a plusieurs parties). */
+const VIEWS: View[] = [...GAME_VIEWS, 'home'];
+/** Nom affiché d'un jeu : le jeu + la version jouée (+ l'étiquette s'il y a plusieurs parties). */
 function viewName(save: SaveData, v: View): string {
-  if (v !== 'lgpe') return CHANNEL_BY_ID[v].name;
-  const live = save.slots.filter(x => x.game === 'lgpe' && !x.archived);
-  const slot = live.find(x => x.id === lgId(save));
-  if (!slot) return CHANNEL_BY_ID.lgpe.name;
-  return `Let’s Go ${versionName('lgpe', slot.version)}${live.length > 1 ? ` · ${slot.label}` : ''}`;
+  if (v === 'home') return CHANNEL_BY_ID[v].name;
+  const live = save.slots.filter(x => x.game === v && !x.archived);
+  const slot = live.find(x => x.id === activeSlot(save, v));
+  if (!slot) return CHANNEL_BY_ID[v].name;
+  const ver = versionName(v, slot.version);
+  return `${v === 'lgpe' ? `Let’s Go ${ver}` : ver}${live.length > 1 ? ` · ${slot.label}` : ''}`;
 }
 function GameSwitcher() {
   const { ui, setGame, save } = useApp();
@@ -502,11 +536,12 @@ function TopBar() {
 function MobileShell() {
   const { ui, plan, save, openSearch } = useApp();
   const pct = Math.round(100 * plan.stats.owned / plan.stats.total);
-  const zone = ZONE_BY_ID[lg(save).zone];
+  const zone = G.E.ZONE_BY_ID[lg(save).zone];
+  const lgpe = G.D.game === 'lgpe';
   const titles: Record<Tab, [string, string]> = {
-    session: ['Tu es ici', zone?.name || ''], map: ['Kanto', 'Carte'], dex: ['Pokédex Let’s Go', `${plan.stats.owned} / ${plan.stats.total}`],
-    boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: ['Parc GO', 'Pokémon GO'], settings: ['Progression', 'Réglages'],
-    events: ['Jeux, HOME et GO', 'Événements'], himport: ['Avec Gemini', 'Import'], bilan: ['Let’s Go Évoli', 'Bilan'],
+    session: ['Tu es ici', zone?.name || ''], map: [lgpe ? 'Kanto' : 'Kanto · Îles Sevii', 'Carte'], dex: [`Pokédex ${G.D.title}`, `${plan.stats.owned} / ${plan.stats.total}`],
+    boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: lgpe ? ['Parc GO', 'Pokémon GO'] : ['Avec un ami', 'Échanges'], settings: ['Progression', 'Réglages'],
+    events: ['Jeux, HOME et GO', 'Événements'], himport: ['Avec Gemini', 'Import'], bilan: [G.D.title, 'Bilan'],
     home: ['', ''], transfers: ['', ''], hdex: ['', ''], hboxes: ['', '']
   };
   const [eyebrow, title] = titles[ui.tab];
@@ -522,7 +557,7 @@ function MobileShell() {
         <div class="screen-text">
           <span class="eyebrow">{eyebrow}</span>
           <span class="screen-title">{title}</span>
-          <span class="screen-sub">{plan.stats.toCatchNow} captures faisables · {plan.stats.goCount} via GO</span>
+          <span class="screen-sub">{plan.stats.toCatchNow} captures faisables · {plan.stats.goCount} {lgpe ? 'via GO' : 'avec un ami'}</span>
         </div>
         <Ring pct={pct} size={ui.tab === 'session' ? 64 : 44}><b>{pct} %</b></Ring>
       </div>}
@@ -545,8 +580,9 @@ function HomeScreen() {
   );
 }
 
+const GAME_TABS: [Tab, string, string][] = [['session', 'Session', 'session'], ['map', 'Carte', 'map'], ['dex', 'Pokédex', 'dex'], ['boxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']];
 const MOBILE_TABS: Record<View, [Tab, string, string][]> = {
-  lgpe: [['session', 'Session', 'session'], ['map', 'Carte', 'map'], ['dex', 'Pokédex', 'dex'], ['boxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']],
+  lgpe: GAME_TABS, frlg: GAME_TABS,
   home: [['home', 'Résumé', 'home'], ['transfers', 'Transferts', 'trade'], ['hdex', 'Pokédex', 'dex'], ['hboxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']]
 };
 

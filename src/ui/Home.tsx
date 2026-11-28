@@ -16,7 +16,10 @@ import {
 } from '../core/home';
 import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptOf, markShiny, sendToHome } from '../core/save';
 import { DEX_BY_ID, GAME_DEXES, REGION_DEXES, dexKeys, speciesState, type DexProgress } from '../core/dexes';
-import { ALL_KEYS } from '../games/lgpe/engine';
+import { G } from '../games/current';
+import { slotById } from '../core/save';
+import { CHANNEL_BY_ID } from '../core/games';
+import type { GameView } from '../core/nav';
 import { useApp } from './ctx';
 import { Art, BallMark, BoxIcon, Icon, Sparkles, TypeChips, typeVars } from './bits';
 import { cardStatus } from './text';
@@ -25,7 +28,8 @@ import { BALL_BY_ID } from '../core/balls';
 import { useUsefulCount } from './Events';
 import { goHave, goHaveText } from '../core/importGames';
 
-const LGPE = new Set(ALL_KEYS);
+/** La forme fait partie du jeu suivi en ce moment (Let's Go, Rouge Feu…). */
+const LGPE = { has: (k: FormKey) => G.E.ALL_KEYS.includes(k) };
 const LGPE_LABEL = { own: 'gardé', now: 'faisable maintenant', go: 'via Pokémon GO', later: 'plus tard' } as const;
 
 export function useHome() {
@@ -107,7 +111,7 @@ export function HomeSummaryView() {
           )}
           <div class="banner">
             <Icon name="warn" />
-            <span>Let’s Go ↔ HOME marche dans les deux sens. <b>Rouge Feu → HOME sera à sens unique</b> : ne transfère pas un Pokémon dont tu as encore besoin dans le jeu (évolution, Pokédex du jeu).</span>
+            <span>Un Pokémon venu de Let’s Go peut y retourner depuis HOME. <b>Rouge Feu / Vert Feuille → HOME est à sens unique</b> : ne transfère pas un Pokémon dont tu as encore besoin dans le jeu (parent pour les œufs, évolution, échange).</span>
           </div>
         </section>
 
@@ -162,7 +166,7 @@ export function TransfersView() {
   const seen = NATIONAL_KEYS.filter(k => st[k] === 'seen');
   return (
     <div class="transfers">
-      <Boxes title="Transferts depuis Let’s Go" />
+      <Boxes title={`Transferts depuis ${G.D.title}`} />
       {seen.length > 0 && (
         <div class="panel">
           <h2 class="h2">Enregistrés dans HOME, plus en boîte ({seen.length})</h2>
@@ -401,7 +405,7 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
           <span class="eyebrow">Dans HOME</span>
           <p class="note">{{
             home: kept?.loc === 'home' ? 'Dans tes boîtes HOME : il compte pour le living dex.' : '',
-            transfer: 'Gardé dans Let’s Go Évoli, pas encore transféré.',
+            transfer: `Gardé dans ${(kept && slotById(save, kept.loc) && CHANNEL_BY_ID[slotById(save, kept.loc)!.game]?.name) || 'un de tes jeux'}, pas encore transféré.`,
             seen: 'Déjà enregistré au Pokédex de HOME, mais plus dans tes boîtes.',
             missing: 'Jamais enregistré dans HOME.'
           }[s]}</p>
@@ -410,7 +414,7 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
             {(s === 'missing' || s === 'seen') && <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { homeAdd(d, k); }, `${name} noté dans tes boîtes HOME`)}><Icon name="check" size={16} stroke={2.6} /> Il est dans mes boîtes HOME</button>}
             {s === 'missing' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeSetSeen(d, k, true); }, `${name} : enregistré, plus en boîte`)}>Enregistré, mais plus en boîte</button>}
             {s === 'seen' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeSetSeen(d, k, false); }, `${name} : pas enregistré`)}>Pas enregistré en fait</button>}
-            {s === 'home' && LGPE.has(k) && kept?.loc === 'home' && !kept.info && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${name} revenu dans Let’s Go`)}>Ramené dans Let’s Go</button>}
+            {s === 'home' && LGPE.has(k) && kept?.loc === 'home' && !kept.info && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${name} revenu dans ${G.D.title}`)}>Ramené dans {G.D.title}</button>}
             {s === 'home' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeRemove(d, k); }, `${name} : plus dans tes boîtes HOME`)}>Plus dans mes boîtes</button>}
           </div>
         </section>
@@ -430,10 +434,10 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
         <section class="detail-sec">
           <span class="eyebrow">Dans tes jeux</span>
           {row ? <>
-            <p class="note">Let’s Go Évoli : {LGPE_LABEL[cardStatus(row, plan)]}.</p>
-            <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setGame('lgpe', 'dex'); openMon(k); }}>Voir la fiche Let’s Go</button>
+            <p class="note">{G.D.title} : {cardStatus(row, plan) === 'go' ? G.D.away.badge.toLowerCase() : LGPE_LABEL[cardStatus(row, plan)]}.</p>
+            <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setGame(G.game as GameView, 'dex'); openMon(k); }}>Voir la fiche {G.D.title}</button>
           </> : <p class="note">Pas dans les jeux suivis pour l’instant ({typesOf(k).map(t => TYPE_LABEL[t]).join(' / ')}).</p>}
-          {go && <p class="note"><b>Pokémon GO :</b> {goHaveText(go)}.{s !== 'home' && (row && cardStatus(row, plan) !== 'own'
+          {go && <p class="note"><b>Pokémon GO :</b> {goHaveText(go)}.{s !== 'home' && (row && G.D.game === 'lgpe' && cardStatus(row, plan) !== 'own'
             ? ' Let’s Go en a encore besoin : passe par le Parc GO d’abord (arrivé dans HOME depuis GO, il ne pourra plus aller dans Let’s Go).'
             : ' Tu peux le transférer de GO vers HOME' + (go.shadow === go.n ? ' une fois purifié.' : '.'))}</p>}
         </section>

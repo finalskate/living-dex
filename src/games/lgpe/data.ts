@@ -25,7 +25,8 @@
  * ========================================================================== */
 
 import type { FormKey } from '../../home/forms';
-import type { Evolution, Milestone, Zone, Encounter, Stone } from './types';
+import type { Evolution, Milestone, Zone, Encounter, Stone, Link, GameData } from './types';
+export type { Link } from './types';
 
 /* --------------------------------------------------------------------------
  * 1. Pokédex du jeu : 153 espèces (1-151 + Meltan, Melmetal) et 18 formes
@@ -356,7 +357,6 @@ export const ZONES: Zone[] = [
  *  req : jalons exigés EN PLUS de celui de la zone d'arrivée.
  *  oneway : on ne peut aller que de a vers b (corniche).
  *  note : précision affichée dans l'itinéraire. */
-export interface Link { a: string; b: string; via?: 'surf' | 'tunnel' | 'bridge'; req?: string[]; oneway?: boolean; note?: string }
 export const LINKS: Link[] = [
   { a:"bourg-palette", b:"route-1" }, { a:"route-1", b:"jadielle" }, { a:"jadielle", b:"route-22" },
   { a:"route-22", b:"route-23", note:"Les gardes vérifient tes badges" },
@@ -442,3 +442,26 @@ export const STONES: Record<string, Stone> = {
  * SAUF Évoli (ton partenaire ne compte pas pour HOME). À vérifier dans le jeu. */
 export const IMPORTED_FROM_XLSX: number[] = [10,11,12,14,15,16,17,19,20,21,22,23,25,29,30,32,35,37,39,41,42,46,48,50,51,52,54,59,
                             66,74,75,96,98,104,111,113,122,129];
+
+/* --------------------------------------------------------------------------
+ * 8. Le module de jeu, tel que le lit le moteur commun (games/engine.ts).
+ * ------------------------------------------------------------------------ */
+export const AWAY_REASON = GO_ONLY_REASON;
+export const LGPE_DATA: GameData = {
+  game: 'lgpe', version: 'evoli', title: 'Let’s Go Évoli',
+  SPECIES_KEYS, EXTRA_KEYS: ALOLA_KEYS, mainLabel: 'Kanto',
+  extra: { label: 'Formes d’Alola', short: 'Alola', hint: 'Échanges internes dans les Centres Pokémon' },
+  EVOLUTIONS, MILESTONES, ZONES, LINKS, ACCESS_TEXT, ZONE_ACCESS_TEXT, AWAY_REASON, SPECIAL, STONES,
+  shop: { zone: 'celadopole', text: 'Centre Commercial de Céladopole (3e)' },
+  MODE_REQ: { eau: ['navigation'], 'rare-eau': ['navigation'], 'rare-ciel': ['ligue'] },
+  flyMilestone: 'envol', surfMilestone: 'navigation',
+  away: {
+    method: 'Pokémon GO → Parc GO', badge: 'Pokémon GO', reason: 'Pas faisable en solo dans Let’s Go',
+    steps: () => ['Transfère-le au Parc GO de Parmanie (après la Poké Flûte), puis attrape-le']
+  },
+  tradeEvoFriend: false,
+  tradePlace: z => `au Centre Pokémon de ${z}`,
+  maps: [{ id: 'kanto', name: 'Kanto', terrain: 'kanto-lgpe' }],
+  goal: 'living',
+  hunt: true
+};
