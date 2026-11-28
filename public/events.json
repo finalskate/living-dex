@@ -1,22 +1,40 @@
 {
- "generated": "2026-11-28T05:43:53.598Z",
+ "generated": "2026-11-28T14:14:50.001Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-11-28T05:43:53.598Z",
+   "at": "2026-11-28T14:14:50.001Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-11-28T05:43:53.598Z",
+   "at": "2026-11-28T14:14:50.001Z",
    "n": 78
   }
  ],
  "events": [
+  {
+   "id": "go-raidhour20261125",
+   "kind": "go",
+   "title": "Deoxys (Normal, Defense, Attack, and Speed Formes) Raid Hour",
+   "type": "Heure de Raids",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": null,
+   "end": null,
+   "startAt": null,
+   "endAt": null,
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/raidhour20261125/",
+   "source": "leekduck"
+  },
   {
    "id": "sb-1j2crdj",
    "kind": "home",
@@ -103,89 +121,6 @@
    "source": "serebii"
   },
   {
-   "id": "sb-1uefoey",
-   "kind": "home",
-   "title": "Pokémon FireRed & LeafGreen PokéDex Completion Gift",
-   "en": "Celebi",
-   "mons": [
-    {
-     "n": 251,
-     "lvl": 50
-    }
-   ],
-   "games": [
-    "Pokémon HOME"
-   ],
-   "start": "2026-10-01",
-   "end": null,
-   "method": "Code",
-   "region": "global",
-   "link": "https://www.serebii.net/events/2026.shtml",
-   "source": "serebii"
-  },
-  {
-   "id": "sb-v9q3g0",
-   "kind": "gift",
-   "title": "Pokémon Legends Z-A - Shiny Distributions",
-   "en": "Xerneas",
-   "mons": [
-    {
-     "n": 716,
-     "shiny": true,
-     "lvl": 100
-    }
-   ],
-   "games": [
-    "Légendes Z-A"
-   ],
-   "start": "2026-11-12",
-   "end": "2027-01-07",
-   "method": "Code",
-   "region": "global",
-   "link": "https://www.serebii.net/events/2026.shtml",
-   "source": "serebii"
-  },
-  {
-   "id": "sb-1hsh20w",
-   "kind": "gift",
-   "title": "Pokémon Legends Z-A - Shiny Distributions",
-   "en": "Yveltal",
-   "mons": [
-    {
-     "n": 717,
-     "shiny": true,
-     "lvl": 100
-    }
-   ],
-   "games": [
-    "Légendes Z-A"
-   ],
-   "start": "2026-12-10",
-   "end": "2027-02-04",
-   "method": "Code",
-   "region": "global",
-   "link": "https://www.serebii.net/events/2026.shtml",
-   "source": "serebii"
-  },
-  {
-   "id": "go-raidhour20261125",
-   "kind": "go",
-   "title": "Deoxys (Normal, Defense, Attack, and Speed Formes) Raid Hour",
-   "type": "Heure de Raids",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": null,
-   "end": null,
-   "startAt": null,
-   "endAt": null,
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/raidhour20261125/",
-   "source": "leekduck"
-  },
-  {
    "id": "go-season-24-twilight-trails",
    "kind": "go",
    "title": "Twilight Trails",
@@ -222,6 +157,27 @@
    "source": "leekduck"
   },
   {
+   "id": "sb-1uefoey",
+   "kind": "home",
+   "title": "Pokémon FireRed & LeafGreen PokéDex Completion Gift",
+   "en": "Celebi",
+   "mons": [
+    {
+     "n": 251,
+     "lvl": 50
+    }
+   ],
+   "games": [
+    "Pokémon HOME"
+   ],
+   "start": "2026-10-01",
+   "end": null,
+   "method": "Code",
+   "region": "global",
+   "link": "https://www.serebii.net/events/2026.shtml",
+   "source": "serebii"
+  },
+  {
    "id": "go-go-pass-november-2026",
    "kind": "go",
    "title": "GO Pass: November",
@@ -238,6 +194,28 @@
    "region": "global",
    "link": "https://leekduck.com/events/go-pass-november-2026/",
    "source": "leekduck"
+  },
+  {
+   "id": "sb-v9q3g0",
+   "kind": "gift",
+   "title": "Pokémon Legends Z-A - Shiny Distributions",
+   "en": "Xerneas",
+   "mons": [
+    {
+     "n": 716,
+     "shiny": true,
+     "lvl": 100
+    }
+   ],
+   "games": [
+    "Légendes Z-A"
+   ],
+   "start": "2026-11-12",
+   "end": "2027-01-07",
+   "method": "Code",
+   "region": "global",
+   "link": "https://www.serebii.net/events/2026.shtml",
+   "source": "serebii"
   },
   {
    "id": "go-shadow-tornadus-incarnate-forme-in-shadow-raids-november-16-2026",
@@ -724,6 +702,28 @@
    "region": "global",
    "link": "https://leekduck.com/events/pokemon-champions-celebration-5-star-raid-battles-december-2026/",
    "source": "leekduck"
+  },
+  {
+   "id": "sb-1hsh20w",
+   "kind": "gift",
+   "title": "Pokémon Legends Z-A - Shiny Distributions",
+   "en": "Yveltal",
+   "mons": [
+    {
+     "n": 717,
+     "shiny": true,
+     "lvl": 100
+    }
+   ],
+   "games": [
+    "Légendes Z-A"
+   ],
+   "start": "2026-12-10",
+   "end": "2027-02-04",
+   "method": "Code",
+   "region": "global",
+   "link": "https://www.serebii.net/events/2026.shtml",
+   "source": "serebii"
   },
   {
    "id": "go-pokemonspotlighthour2026-12-10",
