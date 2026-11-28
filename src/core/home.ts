@@ -116,6 +116,21 @@ export function celebiCount(s: SaveData, slot?: string) {
   }
   return done.size;
 }
+/**
+ * Récompense de HOME pour le Pokédex d'un jeu (Celebi, Manaphy chromatique…) :
+ * espèces de `keys` venues de ce jeu et déjà passées dans HOME (parties du
+ * jeu), et celles gardées dans le jeu, pas encore déposées.
+ */
+export function homeDexProgress(s: SaveData, game: string, keys: Set<string>, slot?: string) {
+  const done = new Set<string>(), wait = new Set<string>();
+  for (const x of s.specimens) {
+    if (!keys.has(x.form) || originGame(s, x) !== game) continue;
+    if (slot && (x.from ?? x.loc) !== slot) continue;
+    if (slotById(s, x.loc)?.game !== game) done.add(x.form); else wait.add(x.form);
+  }
+  return { done: done.size, waiting: [...wait].filter(k => !done.has(k)).length, total: keys.size };
+}
+
 /** Gardés dans Rouge Feu, pas encore transférés (pour Celebi). */
 export function celebiWaiting(s: SaveData) {
   const done = new Set<string>(), wait = new Set<string>();

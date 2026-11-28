@@ -20,6 +20,9 @@ export interface Milestone { id: string; label: string; hint: string; where?: st
 export type EncMode =
   | 'sol' | 'eau' | 'ciel' | 'rare' | 'rare-eau' | 'rare-ciel'
   | 'canne' | 'super-canne' | 'mega-canne' | 'eclate-roc'
+  /* Diamant Étincelant / Perle Scintillante : Poké Radar, essaims, Arbres à Miel,
+   * cachettes des Grands Souterrains, Pokémon du jour (Grand Marais, Jardin Trophée). */
+  | 'radar' | 'essaim' | 'miel' | 'souterrain' | 'quotidien'
   | 'fixe' | 'cadeau' | 'echange' | 'fossile' | 'achat' | 'oeuf';
 
 /** [nom FR, mode, taux %, note?, jalons en plus?, groupe de cadeaux?, échange : nom du Pokémon à donner?] */
@@ -34,10 +37,11 @@ export interface Zone {
 }
 
 /** Passage entre deux zones. via : surf | tunnel (souterrain, grotte de
- *  passage) | bridge (pont / jetée) | boat (bateau, entre deux cartes) ;
+ *  passage) | bridge (pont / jetée) | boat (bateau, entre deux cartes) |
+ *  descente (vers une carte souterraine : Grands Souterrains) ;
  *  absent = à pied. req : jalons exigés EN PLUS de celui de la zone
  *  d'arrivée. oneway : de a vers b seulement. note : précision affichée. */
-export interface Link { a: string; b: string; via?: 'surf' | 'tunnel' | 'bridge' | 'boat'; req?: string[]; oneway?: boolean; note?: string }
+export interface Link { a: string; b: string; via?: 'surf' | 'tunnel' | 'bridge' | 'boat' | 'descente'; req?: string[]; oneway?: boolean; note?: string }
 
 /** Pierre évolutive : prix à la boutique (null = pas en vente), jalon pour
  *  l'acheter, endroits où la ramasser (texte + zones structurées). */

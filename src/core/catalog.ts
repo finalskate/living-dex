@@ -151,11 +151,12 @@ export const GAMES: GameModule[] = [
     id: 'bdsp', name: 'Diamant Étincelant / Perle Scintillante', short: 'DEPS', platform: 'switch', gen: 8, year: 2021,
     versions: [{ id: 'diamant', name: 'Diamant Étincelant', color: '#5a8fd8' }, { id: 'perle', name: 'Perle Scintillante', color: '#d87aa0' }],
     dlc: [], world: 'routes', worldNote: 'routes + Grands Souterrains', breeding: true, home: 'aller-retour',
-    trade: { online: true, note: 'Échange en ligne avec mot de passe (à préciser).' },
+    trade: { online: true, code: 'code de liaison', note: 'Salle Union (Centre Pokémon) : échange en local ou en ligne avec un code à convenir ; Échange miracle à la Station MEM (Féli-Cité). Pas de GTS.' },
     homeDex: 'bdsp',
-    charm: { text: 'Pokédex national du jeu complet (attrapés)', check: true },
-    homeReward: { text: 'Manaphy chromatique (Pokédex du jeu complet dans HOME)', check: true },
-    ready: false, color: '#8a7fd0', aliases: ['diamant', 'perle', 'diamant etincelant', 'perle scintillante', 'sinnoh', 'deps']
+    charm: { text: 'Pokédex National complet, fabuleux exclus (maison de la Rive du Lac Courage) ; dans ce jeu, il n’agit pas sur les rencontres sauvages' },
+    homeReward: { text: 'Manaphy chromatique : les 150 de Sinnoh (sans Manaphy) attrapés ou éclos dans DEPS et transférés dans HOME (un Pokémon venu d’un autre jeu ne compte pas ; les deux versions comptent)' },
+    notes: ['HOME aller-retour : un œuf pondu dans DEPS par un parent venu de HOME compte pour ce jeu.', 'Arceus : sauvegarde de Légendes Arceus ; Mew : sauvegarde de Let’s Go ; Jirachi : sauvegarde d’Épée / Bouclier.', 'Parc Rosa Rugosa (après la Ligue) : les légendaires de Kanto, Johto et Hoenn.'],
+    ready: true, color: '#8a7fd0', aliases: ['diamant', 'perle', 'diamant etincelant', 'perle scintillante', 'sinnoh', 'deps']
   },
   {
     id: 'pla', name: 'Légendes Pokémon : Arceus', short: 'Arceus', platform: 'switch', gen: 8, year: 2022,

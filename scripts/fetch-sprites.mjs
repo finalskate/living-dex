@@ -37,7 +37,9 @@ const SETS = {
   frlg: [161, 162, 165, 166, 167, 168, 169, 172, 173, 174, 175, 176, 177, 178, 183, 184, 187, 188, 189, 193, 194, 195,
     198, 200, 201, 202, 206, 211, 214, 215, 218, 219, 220, 221, 223, 224, 225, 226, 227, 231, 232, 236, 237, 238,
     239, 240, 242, 243, 244, 245, 246, 247, 248, 249, 250, 386,
-    182, 186, 199, 208, 212, 230, 233].map(String)
+    182, 186, 199, 208, 212, 230, 233].map(String),
+  // Diamant Étincelant / Perle Scintillante : tout le Pokédex national jusqu'à 493 (src/games/bdsp/data.ts).
+  bdsp: Array.from({ length: 493 }, (_, i) => String(i + 1))
 };
 
 const gen = JSON.parse(await readFile(join(ROOT, 'src', 'home', 'pokemon.gen.json'), 'utf8'));

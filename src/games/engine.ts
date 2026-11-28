@@ -26,7 +26,8 @@ import type {
   CaptureNeed, GiftTodo, TradeTodo, FixedTodo, ZoneNeeds, Zone
 } from './types';
 
-export const WILD_MODES = new Set<EncMode>(['sol', 'eau', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'canne', 'super-canne', 'mega-canne', 'eclate-roc']);
+export const WILD_MODES = new Set<EncMode>(['sol', 'eau', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'canne', 'super-canne', 'mega-canne', 'eclate-roc',
+  'radar', 'essaim', 'miel', 'souterrain', 'quotidien']);
 
 export const isAlola = (k: FormKey) => k.endsWith('-alola');
 /** Espèce de Kanto correspondant à une forme d'Alola : "26-alola" → "26". */
@@ -45,7 +46,7 @@ export function howText(how: EvoHow): string {
   if (how.item) return how.item + extra;
   if (how.friend) return `bonheur${extra}`;
   if (how.candy) return 'bonbons (GO)';
-  return '?';
+  return how.note || '?';
 }
 
 export type Engine = ReturnType<typeof createEngine>;

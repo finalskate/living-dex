@@ -14,13 +14,15 @@ export interface BallInfo { id: BallId; name: string; color: string; games: Game
 
 /** Balls de 3e génération qu'on trouve aussi dans Rouge Feu / Vert Feuille. */
 const FRLG_BALLS = ['safari', 'filet', 'scuba', 'faiblo', 'bis', 'chrono', 'luxe'];
+/** Diamant Étincelant / Perle Scintillante : celles de Rouge Feu + 4e génération. */
+const BDSP_BALLS = [...FRLG_BALLS, 'soin', 'rapide', 'sombre', 'memoire'];
 
 export const BALLS: BallInfo[] = [
-  { id: 'poke', name: 'Poké Ball', color: '#e3350d', games: ['lgpe', 'frlg'], aliases: ['poke ball', 'pokeball', 'poke'] },
-  { id: 'super', name: 'Super Ball', color: '#3a7bd5', games: ['lgpe', 'frlg'], aliases: ['super ball', 'superball', 'super'] },
-  { id: 'hyper', name: 'Hyper Ball', color: '#f2c200', games: ['lgpe', 'frlg'], aliases: ['hyper ball', 'hyperball', 'hyper'] },
-  { id: 'master', name: 'Master Ball', color: '#8a3fc7', games: ['lgpe', 'frlg'], aliases: ['master ball', 'masterball', 'master'] },
-  { id: 'honor', name: 'Honor Ball', color: '#f4f4f4', games: ['lgpe', 'frlg'], aliases: ['honor ball', 'honorball', 'honneur', 'honor'] },
+  { id: 'poke', name: 'Poké Ball', color: '#e3350d', games: ['lgpe', 'frlg', 'bdsp'], aliases: ['poke ball', 'pokeball', 'poke'] },
+  { id: 'super', name: 'Super Ball', color: '#3a7bd5', games: ['lgpe', 'frlg', 'bdsp'], aliases: ['super ball', 'superball', 'super'] },
+  { id: 'hyper', name: 'Hyper Ball', color: '#f2c200', games: ['lgpe', 'frlg', 'bdsp'], aliases: ['hyper ball', 'hyperball', 'hyper'] },
+  { id: 'master', name: 'Master Ball', color: '#8a3fc7', games: ['lgpe', 'frlg', 'bdsp'], aliases: ['master ball', 'masterball', 'master'] },
+  { id: 'honor', name: 'Honor Ball', color: '#f4f4f4', games: ['lgpe', 'frlg', 'bdsp'], aliases: ['honor ball', 'honorball', 'honneur', 'honor'] },
   // Autres jeux (import de la collection HOME ; certaines aussi dans Rouge Feu) : pas proposées dans Let's Go.
   ...([
     ['safari', 'Safari Ball', '#6a8f3a'], ['filet', 'Filet Ball', '#3aa0a0'], ['scuba', 'Scuba Ball', '#2f7fd0'],
@@ -32,7 +34,7 @@ export const BALLS: BallInfo[] = [
     ['speed', 'Speed Ball', '#f0b020'], ['parc', 'Parc Ball', '#f0d040'], ['competition', 'Compète Ball', '#e0a040'],
     ['reve', 'Rêve Ball', '#f0a0d0'], ['ultra', 'Ultra Ball', '#3a3a8a'], ['bizarre', 'Bizarre Ball', '#8a6ab0'],
     ['origine', 'Origine Ball', '#d0d0d0'], ['go', 'GO Ball', '#3a7bd5']
-  ] as [string, string, string][]).map(([id, name, color]) => ({ id, name, color, games: (FRLG_BALLS.includes(id) ? ['frlg'] : []) as GameId[], aliases: [name.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')] }))
+  ] as [string, string, string][]).map(([id, name, color]) => ({ id, name, color, games: [...(FRLG_BALLS.includes(id) ? ['frlg'] : []), ...(BDSP_BALLS.includes(id) ? ['bdsp'] : [])] as GameId[], aliases: [name.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')] }))
 ];
 export const BALL_BY_ID = Object.fromEntries(BALLS.map(b => [b.id, b])) as Record<BallId, BallInfo>;
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');

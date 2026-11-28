@@ -9,7 +9,8 @@ import { nameOf, type FormKey } from '../home/forms';
 import { IMPORTED_FROM_XLSX } from '../games/lgpe/data';
 import { G } from '../games/current';
 import { lg, lgId, lgpeCharm, catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, inBoxMap, type SaveData } from '../core/save';
-import { celebiCount, celebiWaiting } from '../core/home';
+import { celebiCount, celebiWaiting, homeDexProgress } from '../core/home';
+import { DEX_BY_ID } from '../core/dexes';
 import { townTrades, type TownTrade } from '../games/trades';
 import { zoneTips, type Tip } from '../games/tips';
 import { BallSelect } from './Journal';
@@ -165,6 +166,7 @@ export function Session() {
               {g.showAlola && <div class="pbar"><div><span>{G.D.extra.label}</span><b>{plan.stats.alolaOwned} / {plan.stats.alolaTotal}</b></div>
                 <Bar value={plan.stats.alolaOwned} total={plan.stats.alolaTotal} color="var(--alola)" /></div>}
               {G.D.game === 'frlg' && <CelebiBar />}
+              {G.D.game === 'bdsp' && <ManaphyBar />}
               {shinyCount(save) > 0 && <span class="note shiny-count">✨ {shinyCount(save)} chromatique{shinyCount(save) > 1 ? 's' : ''}</span>}
             </div>
           </div>
@@ -267,6 +269,20 @@ function CelebiBar() {
     <div class="pbar" title="HOME ne lit pas le Pokédex de la partie : seuls les Pokémon transférés depuis Rouge Feu / Vert Feuille comptent">
       <div><span>Celebi (HOME) · 150 de Kanto transférés{w ? ` · ${w} prêts à transférer` : ''}</span><b>{n} / 150</b></div>
       <Bar value={n} total={150} color="var(--ok, #3aa55d)" />
+    </div>
+  );
+}
+
+/** Diamant / Perle : Manaphy chromatique quand les 150 de Sinnoh (sans Manaphy),
+ *  attrapés ou éclos dans le jeu, sont passés par HOME. */
+const SINNOH_150 = new Set(DEX_BY_ID.bdsp.parts[0].species.filter(n => n !== 490).map(String));
+function ManaphyBar() {
+  const { save } = useApp();
+  const p = homeDexProgress(save, 'bdsp', SINNOH_150);
+  return (
+    <div class="pbar" title="Seuls comptent les Pokémon attrapés ou éclos dans Diamant Étincelant / Perle Scintillante et déposés dans HOME">
+      <div><span>Manaphy chromatique (HOME) · 150 de Sinnoh déposés{p.waiting ? ` · ${p.waiting} prêts à déposer` : ''}</span><b>{p.done} / {p.total}</b></div>
+      <Bar value={p.done} total={p.total} color="var(--ok, #3aa55d)" />
     </div>
   );
 }
@@ -564,7 +580,7 @@ function Around({ cur, curName, byId, onPick }: { cur: string; curName: string; 
   const { plan } = useApp();
   const list = G.R.neighbors(cur, plan.done).sort((a, b) => Number(b.open) - Number(a.open) || (byId.get(b.id)?.useful ?? 0) - (byId.get(a.id)?.useful ?? 0));
   if (!list.length) return null;
-  const VIA: Record<string, string> = { surf: 'en surfant', tunnel: 'par le souterrain', bridge: 'par le pont', walk: '' };
+  const VIA: Record<string, string> = { surf: 'en surfant', tunnel: 'par le souterrain', bridge: 'par le pont', descente: 'par les Grands Souterrains', walk: '' };
   return (
     <>
       <span class="eyebrow">Autour de {curName}</span>

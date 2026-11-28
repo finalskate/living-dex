@@ -19,30 +19,20 @@ import { loadPref, savePref } from '../core/store';
 import { ReportButton } from './Report';
 import { Art, Icon, RatePill } from './bits';
 import { MODE_LABEL } from './text';
+import { smooth } from './smooth';
+import { SinnohTerrain, UndergroundTerrain } from './MapSinnoh';
 import type { EncMode, Source, Zone } from '../games/types';
 
 const isOpen = (a: Source, b: Set<string>) => G.E.isOpen(a, b);
 const milestoneLabel = (id: string) => G.E.milestoneLabel(id);
 
-const MODE_ORDER: EncMode[] = ['sol', 'eau', 'canne', 'super-canne', 'mega-canne', 'eclate-roc', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'fixe', 'cadeau', 'echange', 'fossile', 'achat'];
+const MODE_ORDER: EncMode[] = ['sol', 'eau', 'canne', 'super-canne', 'mega-canne', 'eclate-roc', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'radar', 'essaim', 'miel', 'quotidien', 'souterrain', 'fixe', 'cadeau', 'echange', 'fossile', 'achat'];
 const ZOOMS = [1, 1.4, 1.9, 2.5];
 /** Téléphone : le 1er cran = toute la carte dans l'encart (« Tout ») ; 1 = lisible (départ). */
 const ZOOMS_MOBILE = [0.5, 1, 1.4, 1.9];
 
 /* ----- Décor ------------------------------------------------------------------ */
 
-/** Courbe fermée lissée (Catmull-Rom → Bézier) passant par les points. */
-function smooth(pts: number[][]): string {
-  const n = pts.length;
-  let d = `M${pts[0][0]},${pts[0][1]}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0]},${p2[1]}`;
-  }
-  return d + 'Z';
-}
 
 /* Côtes de Kanto, dans le repère des zones (data.ts) : la géographie suit la
  * vraie carte. Carmin sur Mer est un port au fond d'une baie ouverte à l'est
@@ -77,7 +67,7 @@ const TREES: [number, number, number][] = [ // Forêt de Jade, Parc GO, bois
   [700, 96, 12], [722, 104, 10], [800, 96, 11], [410, 446, 12], [470, 448, 12], [700, 742, 11], [800, 728, 11],
   [212, 644, 10], [290, 644, 10], [205, 404, 12], [300, 470, 12], [380, 484, 12], [690, 250, 11], [610, 520, 10]
 ];
-const VIA_CLASS = { surf: 'sea', tunnel: 'tunnel', boat: 'sea' } as const;
+const VIA_CLASS = { surf: 'sea', tunnel: 'tunnel', boat: 'sea', descente: 'tunnel' } as const;
 
 /** Définitions communes du décor (dégradés, vagues, ombres). */
 function MapDefs() {
@@ -276,7 +266,7 @@ export function MapView() {
         <div class="map-scroll" ref={box}>
           <svg class={'map' + (!desktop && zi === 0 ? ' map-fit' : '')} viewBox="0 20 1000 830" style={{ '--zoom': zoom }} role="group" aria-label="Carte des zones">
             <MapDefs />
-            {mapDef.terrain === 'sevii' ? <SeviiTerrain /> : <Terrain />}
+            {mapDef.terrain === 'sevii' ? <SeviiTerrain /> : mapDef.terrain === 'sinnoh' ? <SinnohTerrain /> : mapDef.terrain === 'souterrains' ? <UndergroundTerrain /> : <Terrain />}
             {G.D.LINKS.map(l => {
               if (!visible(l.a) || !visible(l.b) || !onMap(l.a) || !onMap(l.b)) return null;
               const A = ZONE_BY_ID[l.a], B = ZONE_BY_ID[l.b];
