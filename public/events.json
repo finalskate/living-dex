@@ -1,27 +1,27 @@
 {
- "generated": "2026-11-28T14:14:50.001Z",
+ "generated": "2026-11-29T14:18:04.216Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-11-28T14:14:50.001Z",
+   "at": "2026-11-29T14:18:04.216Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-11-28T14:14:50.001Z",
-   "n": 78
+   "at": "2026-11-29T14:18:04.216Z",
+   "n": 76
   }
  ],
  "events": [
   {
-   "id": "go-raidhour20261125",
+   "id": "go-clefable-super-mega-raid-day-2026",
    "kind": "go",
-   "title": "Deoxys (Normal, Defense, Attack, and Speed Formes) Raid Hour",
-   "type": "Heure de Raids",
+   "title": "Clefable Super Mega Raid Day",
+   "type": "Journée Raids",
    "mons": [],
    "games": [
     "Pokémon GO"
@@ -32,7 +32,7 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/raidhour20261125/",
+   "link": "https://leekduck.com/events/clefable-super-mega-raid-day-2026/",
    "source": "leekduck"
   },
   {
@@ -319,24 +319,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/mega-metagross-in-mega-raids-november-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-clefable-super-mega-raid-day-2026",
-   "kind": "go",
-   "title": "Clefable Super Mega Raid Day",
-   "type": "Journée Raids",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-11-28",
-   "end": "2026-11-28",
-   "startAt": "2026-11-28T14:00:00.000",
-   "endAt": "2026-11-28T17:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/clefable-super-mega-raid-day-2026/",
    "source": "leekduck"
   },
   {
