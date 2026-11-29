@@ -23,6 +23,8 @@ export type EncMode =
   /* Diamant Étincelant / Perle Scintillante : Poké Radar, essaims, Arbres à Miel,
    * cachettes des Grands Souterrains, Pokémon du jour (Grand Marais, Jardin Trophée). */
   | 'radar' | 'essaim' | 'miel' | 'souterrain' | 'quotidien'
+  /* Épée / Bouclier : Raids Dynamax (antres), Aventure Dynamax (Grand Antre), arbres à baies. */
+  | 'raid' | 'aventure' | 'baie'
   | 'fixe' | 'cadeau' | 'echange' | 'fossile' | 'achat' | 'oeuf';
 
 /** [nom FR, mode, taux %, note?, jalons en plus?, groupe de cadeaux?, échange : nom du Pokémon à donner?] */
@@ -38,10 +40,10 @@ export interface Zone {
 
 /** Passage entre deux zones. via : surf | tunnel (souterrain, grotte de
  *  passage) | bridge (pont / jetée) | boat (bateau, entre deux cartes) |
- *  descente (vers une carte souterraine : Grands Souterrains) ;
+ *  descente (vers une carte souterraine : Grands Souterrains) | train ;
  *  absent = à pied. req : jalons exigés EN PLUS de celui de la zone
  *  d'arrivée. oneway : de a vers b seulement. note : précision affichée. */
-export interface Link { a: string; b: string; via?: 'surf' | 'tunnel' | 'bridge' | 'boat' | 'descente'; req?: string[]; oneway?: boolean; note?: string }
+export interface Link { a: string; b: string; via?: 'surf' | 'tunnel' | 'bridge' | 'boat' | 'descente' | 'train'; req?: string[]; oneway?: boolean; note?: string }
 
 /** Pierre évolutive : prix à la boutique (null = pas en vente), jalon pour
  *  l'acheter, endroits où la ramasser (texte + zones structurées). */
@@ -168,7 +170,9 @@ export interface GameData {
   /** Évolutions par échange : faisables avec un ami (aller-retour) plutôt qu'inaccessibles. */
   tradeEvoFriend: boolean;
   /** Reproduction : jalon de la Pension, zone, formes qui ne pondent pas. */
-  breeding?: { req: string; zone: string; where: string; noEgg: FormKey[] };
+  breeding?: { req: string; zone: string; where: string; noEgg: FormKey[];
+    /** Les formes régionales de base pondent leur forme (Épée / Bouclier : Miaouss de Galar…). */
+    regionalEggs?: boolean };
   /** Échange interne : texte du lieu (« au Centre Pokémon de … »). */
   tradePlace: (zoneName: string) => string;
   maps: MapDef[];

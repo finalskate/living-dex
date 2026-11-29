@@ -194,7 +194,7 @@ export function App({ initial }: { initial: SaveData }) {
   const gameMod = gameOf(ui);
   setPlaying(gameMod);
   const slotId = activeSlot(save, gameMod);
-  const kit = kitFor(gameMod, slotById(save, slotId)?.version);
+  const kit = kitFor(gameMod, slotById(save, slotId)?.version, slotById(save, slotId)?.dlc);
   useKit(kit);
   const plan = useMemo(() => {
     const g = lg(save);
@@ -293,7 +293,7 @@ export function App({ initial }: { initial: SaveData }) {
     replaceSave: (d, message) => { const prev = saveRef.current; remember(prev); commit(structuredClone(d)); showToast(message, prev); },
     // Fiche : dans HOME si on y est (ou si le Pokémon n'est pas dans Let's Go), sinon dans Let's Go.
     openMon: (k: FormKey) => setUiState(u => {
-      const game: View = u.game === 'home' || !kitFor(gameOf(u), slotById(saveRef.current, activeSlot(saveRef.current, gameOf(u)))?.version).E.ALL_KEYS.includes(k) ? 'home' : gameOf(u);
+      const game: View = u.game === 'home' || !(sl => kitFor(gameOf(u), sl?.version, sl?.dlc))(slotById(saveRef.current, activeSlot(saveRef.current, gameOf(u)))).E.ALL_KEYS.includes(k) ? 'home' : gameOf(u);
       const shared = NAV_BY_TAB[u.tab].view === 'all';
       let tab = u.tab;
       if (game !== 'home') tab = desktop ? (u.tab === 'dex' || u.tab === 'session' ? u.tab : 'dex') : (game !== u.game && !shared ? 'dex' : u.tab);
@@ -582,7 +582,7 @@ function HomeScreen() {
 
 const GAME_TABS: [Tab, string, string][] = [['session', 'Session', 'session'], ['map', 'Carte', 'map'], ['dex', 'Pokédex', 'dex'], ['boxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']];
 const MOBILE_TABS: Record<View, [Tab, string, string][]> = {
-  lgpe: GAME_TABS, frlg: GAME_TABS, bdsp: GAME_TABS,
+  lgpe: GAME_TABS, frlg: GAME_TABS, bdsp: GAME_TABS, swsh: GAME_TABS,
   home: [['home', 'Résumé', 'home'], ['transfers', 'Transferts', 'trade'], ['hdex', 'Pokédex', 'dex'], ['hboxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']]
 };
 

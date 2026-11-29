@@ -29,7 +29,8 @@ describe('commandes vocales', () => {
     expect(understand('je suis à Carmin sur Mer')).toMatchObject({ id: 'zone', m: { value: 'carmin' } });
     expect(understand('ouvre la carte')).toMatchObject({ id: 'tab', m: { value: 'map' } });
     expect(understand('change de jeu Rouge Feu')).toMatchObject({ id: 'game', m: { value: 'frlg' } });
-    expect(understand('change de jeu Épée')).toMatchObject({ id: 'game', m: { value: 'soon:Épée / Bouclier' } });
+    expect(understand('change de jeu Épée')).toMatchObject({ id: 'game', m: { value: 'swsh' } });
+    expect(understand('change de jeu Écarlate')).toMatchObject({ id: 'game', m: { value: 'soon:Écarlate / Violet' } });
     expect(understand('passe sur HOME')).toMatchObject({ id: 'game', m: { value: 'home' } });
     expect(understand('combo cassé')).toMatchObject({ id: 'combo', m: { n: 0 } });
     expect(understand('aide').id).toBe('help');

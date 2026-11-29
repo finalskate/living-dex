@@ -27,11 +27,13 @@ import type {
 } from './types';
 
 export const WILD_MODES = new Set<EncMode>(['sol', 'eau', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'canne', 'super-canne', 'mega-canne', 'eclate-roc',
-  'radar', 'essaim', 'miel', 'souterrain', 'quotidien']);
+  'radar', 'essaim', 'miel', 'souterrain', 'quotidien', 'raid', 'aventure', 'baie']);
 
 export const isAlola = (k: FormKey) => k.endsWith('-alola');
 /** Espèce de Kanto correspondant à une forme d'Alola : "26-alola" → "26". */
 export const alolaBase = (k: FormKey) => k.split('-')[0];
+/** Forme régionale (Alola, Galar…) : « 52-galar ». */
+const isRegionalForm = (k: FormKey) => k.includes('-');
 
 export const METHOD_LABELS_BASE: Record<Method, string> = {
   capture: 'Capture', cadeau: 'Cadeau', fixe: 'Rencontre fixe', echange: 'Échange interne',
@@ -103,7 +105,8 @@ export function createEngine(D: GameData) {
   const rootOf = (k: FormKey): FormKey => { let b = k; while (D.EVOLUTIONS[b] && IN_GAME.has(D.EVOLUTIONS[b].from)) b = D.EVOLUTIONS[b].from; return b; };
   const NO_EGG = new Set(D.breeding?.noEgg || []);
   /** Peut-on obtenir cette forme en œuf ? (c'est la base de sa famille, et elle se reproduit) */
-  const eggable = (k: FormKey) => !!D.breeding && rootOf(k) === k && !NO_EGG.has(k) && !isAlola(k);
+  const eggable = (k: FormKey) => !!D.breeding && rootOf(k) === k && !NO_EGG.has(k)
+    && (!isRegionalForm(k) || (!!D.breeding.regionalEggs && !D.EVOLUTIONS[alolaBase(k)]));
   /** Membres d'une famille (pour savoir si un parent est en boîte). */
   const FAMILY: Record<FormKey, FormKey[]> = {};
   ALL_KEYS.forEach(k => { (FAMILY[rootOf(k)] ||= []).push(k); });

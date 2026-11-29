@@ -21,12 +21,13 @@ import { Art, Icon, RatePill } from './bits';
 import { MODE_LABEL } from './text';
 import { smooth } from './smooth';
 import { SinnohTerrain, UndergroundTerrain } from './MapSinnoh';
+import { ArmorTerrain, GalarTerrain, TundraTerrain, WildTerrain } from './MapGalar';
 import type { EncMode, Source, Zone } from '../games/types';
 
 const isOpen = (a: Source, b: Set<string>) => G.E.isOpen(a, b);
 const milestoneLabel = (id: string) => G.E.milestoneLabel(id);
 
-const MODE_ORDER: EncMode[] = ['sol', 'eau', 'canne', 'super-canne', 'mega-canne', 'eclate-roc', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'radar', 'essaim', 'miel', 'quotidien', 'souterrain', 'fixe', 'cadeau', 'echange', 'fossile', 'achat'];
+const MODE_ORDER: EncMode[] = ['sol', 'eau', 'canne', 'super-canne', 'mega-canne', 'eclate-roc', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'radar', 'essaim', 'miel', 'quotidien', 'souterrain', 'baie', 'raid', 'aventure', 'fixe', 'cadeau', 'echange', 'fossile', 'achat'];
 const ZOOMS = [1, 1.4, 1.9, 2.5];
 /** Téléphone : le 1er cran = toute la carte dans l'encart (« Tout ») ; 1 = lisible (départ). */
 const ZOOMS_MOBILE = [0.5, 1, 1.4, 1.9];
@@ -67,7 +68,13 @@ const TREES: [number, number, number][] = [ // Forêt de Jade, Parc GO, bois
   [700, 96, 12], [722, 104, 10], [800, 96, 11], [410, 446, 12], [470, 448, 12], [700, 742, 11], [800, 728, 11],
   [212, 644, 10], [290, 644, 10], [205, 404, 12], [300, 470, 12], [380, 484, 12], [690, 250, 11], [610, 520, 10]
 ];
-const VIA_CLASS = { surf: 'sea', tunnel: 'tunnel', boat: 'sea', descente: 'tunnel' } as const;
+/** Décor d'une carte, choisi par `terrain` (GameData.maps). */
+function MapTerrain({ terrain }: { terrain: string }) {
+  const T = ({ sevii: SeviiTerrain, sinnoh: SinnohTerrain, souterrains: UndergroundTerrain, galar: GalarTerrain, sauvages: WildTerrain,
+    isolarmure: ArmorTerrain, couronneige: TundraTerrain } as Record<string, () => preact.JSX.Element>)[terrain] || Terrain;
+  return <T />;
+}
+const VIA_CLASS = { surf: 'sea', tunnel: 'tunnel', boat: 'sea', descente: 'tunnel', train: 'tunnel' } as const;
 
 /** Définitions communes du décor (dégradés, vagues, ombres). */
 function MapDefs() {
@@ -266,7 +273,7 @@ export function MapView() {
         <div class="map-scroll" ref={box}>
           <svg class={'map' + (!desktop && zi === 0 ? ' map-fit' : '')} viewBox="0 20 1000 830" style={{ '--zoom': zoom }} role="group" aria-label="Carte des zones">
             <MapDefs />
-            {mapDef.terrain === 'sevii' ? <SeviiTerrain /> : mapDef.terrain === 'sinnoh' ? <SinnohTerrain /> : mapDef.terrain === 'souterrains' ? <UndergroundTerrain /> : <Terrain />}
+            <MapTerrain terrain={mapDef.terrain} />
             {G.D.LINKS.map(l => {
               if (!visible(l.a) || !visible(l.b) || !onMap(l.a) || !onMap(l.b)) return null;
               const A = ZONE_BY_ID[l.a], B = ZONE_BY_ID[l.b];

@@ -143,9 +143,9 @@ export const GAMES: GameModule[] = [
     world: 'routes', worldNote: 'routes + Terres Sauvages (raids, météo)', breeding: true, home: 'aller-retour',
     trade: { online: true, code: '8 chiffres', mirror: n => `${pad4(n)} ${pad4(n)}`, note: 'Échange par code (8 chiffres).' },
     homeDex: 'swsh',
-    charm: { text: 'Pokédex de Galar complet (attrapés)', check: true },
-    homeReward: { text: 'Keldeo chromatique (Galar + Isolarmure + Couronneige dans HOME)', check: true },
-    ready: false, color: '#5a6fd8', aliases: ['epee', 'bouclier', 'epee et bouclier', 'galar']
+    charm: { text: 'Pokédex de Galar complet (attrapés), à l’hôtel de Ludester', check: true },
+    homeReward: { text: 'Keldeo chromatique : Galar + Isolarmure + Couronneige complets dans HOME avec des Pokémon marqués Galar (attrapés ou éclos dans Épée / Bouclier et leurs DLC), Zarude exclu' },
+    ready: true, color: '#5a6fd8', aliases: ['epee', 'bouclier', 'epee et bouclier', 'galar']
   },
   {
     id: 'bdsp', name: 'Diamant Étincelant / Perle Scintillante', short: 'DEPS', platform: 'switch', gen: 8, year: 2021,

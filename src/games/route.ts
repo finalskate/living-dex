@@ -10,7 +10,7 @@
 
 import type { Engine } from './engine';
 
-export type Via = 'walk' | 'surf' | 'tunnel' | 'bridge' | 'fly' | 'boat' | 'descente';
+export type Via = 'walk' | 'surf' | 'tunnel' | 'bridge' | 'fly' | 'boat' | 'descente' | 'train';
 export interface Need { id: string; text: string; done: boolean }
 export interface RouteStep { from: string; to: string; via: Via; needs: Need[]; note?: string }
 export interface RouteResult { steps: RouteStep[]; needs: Need[]; missing: Need[]; ok: boolean; cost: number }
@@ -23,7 +23,7 @@ export type Router = ReturnType<typeof createRoute>;
 
 export function createRoute(E: Engine) {
   const { D, ZONE_BY_ID, MILESTONE_INDEX, milestoneLabel } = E;
-  const COST: Record<Via, number> = { walk: 1, bridge: 1, tunnel: 1.3, surf: 1.5, fly: 2.5, boat: 3, descente: 1.5 };
+  const COST: Record<Via, number> = { walk: 1, bridge: 1, tunnel: 1.3, surf: 1.5, fly: 2.5, boat: 3, descente: 1.5, train: 2.5 };
   const LOCKED = 1000;
 
   interface Edge { to: string; via: Via; req: string[]; note?: string }
@@ -95,6 +95,7 @@ export function createRoute(E: Engine) {
       case 'tunnel': return `Passe sous terre jusqu’à ${n}`;
       case 'bridge': return `Traverse le pont jusqu’à ${n}`;
       case 'boat': return `Prends le bateau jusqu’à ${n}`;
+      case 'train': return `Prends le train jusqu’à ${n}`;
       case 'descente': return ZONE_BY_ID[s.to].map ? `Descends dans ${n} (Explorakit)` : `Remonte à la surface à ${n}`;
       default: return ZONE_BY_ID[s.to].kind === 'grotte' ? `Entre dans ${n}` : `Va à ${n}`;
     }
@@ -154,7 +155,7 @@ export function createRoute(E: Engine) {
     const n = r.steps.length;
     const head = `à ${n} étape${n > 1 ? 's' : ''}`;
     if (n === 1) return `${head}, juste à côté`;
-    const names = r.steps.map(s => (s.via === 'fly' ? '✈ ' : s.via === 'surf' ? '🌊 ' : s.via === 'boat' ? '⛴ ' : s.via === 'descente' ? '⛏ ' : '') + ZONE_BY_ID[s.to].name);
+    const names = r.steps.map(s => (s.via === 'fly' ? '✈ ' : s.via === 'surf' ? '🌊 ' : s.via === 'boat' ? '⛴ ' : s.via === 'train' ? '🚆 ' : s.via === 'descente' ? '⛏ ' : '') + ZONE_BY_ID[s.to].name);
     return `${head} : ` + (names.length > max ? `${names.slice(0, max - 1).join(' → ')} → … → ${names[names.length - 1]}` : names.join(' → '));
   }
 

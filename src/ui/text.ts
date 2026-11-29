@@ -16,7 +16,8 @@ export const MODE_LABEL: Record<EncMode, string> = {
   sol: 'herbes / sol', eau: 'surf', ciel: 'ciel', rare: 'apparition rare', 'rare-eau': 'rare (surf)',
   'rare-ciel': 'rare (ciel)', canne: 'Canne', 'super-canne': 'Super Canne', 'mega-canne': 'Méga Canne', 'eclate-roc': 'Éclate-Roc',
   fixe: 'rencontre fixe', cadeau: 'cadeau', echange: 'échange', fossile: 'fossile', achat: 'achat', oeuf: 'œuf',
-  radar: 'Poké Radar', essaim: 'essaim', miel: 'Arbre à Miel', souterrain: 'Grands Souterrains', quotidien: 'Pokémon du jour'
+  radar: 'Poké Radar', essaim: 'essaim', miel: 'Arbre à Miel', souterrain: 'Grands Souterrains', quotidien: 'Pokémon du jour',
+  raid: 'Raid Dynamax', aventure: 'Aventure Dynamax', baie: 'arbre à baies'
 };
 
 export const isRareMode = (m: EncMode) => m.startsWith('rare');

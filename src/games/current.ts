@@ -16,6 +16,7 @@ import { LGPE } from './lgpe/engine';
 import { LGPE_ROUTE } from './lgpe/route';
 import { frlgData } from './frlg/data';
 import { bdspData } from './bdsp/data';
+import { swshData } from './swsh/data';
 import type { GameId } from '../core/catalog';
 
 export interface Kit {
@@ -32,11 +33,12 @@ const LGPE_KIT: Kit = { id: 'lgpe', game: 'lgpe', version: 'evoli', D: LGPE.D, E
 const CACHE: Record<string, Kit> = { lgpe: LGPE_KIT };
 
 /** Jeux qui ont un module (carte, plan…). */
-export const KIT_GAMES: GameId[] = ['lgpe', 'frlg', 'bdsp'];
+export const KIT_GAMES: GameId[] = ['lgpe', 'frlg', 'bdsp', 'swsh'];
 export const hasKit = (g: string): g is GameId => (KIT_GAMES as string[]).includes(g);
 
-/** Kit d'un jeu pour une version (Let's Go : tables d'Évoli pour les deux versions, pour l'instant). */
-export function kitFor(game: GameId, version?: string): Kit {
+/** Kit d'un jeu pour une version (Let's Go : tables d'Évoli pour les deux versions, pour l'instant).
+ *  `dlc` : DLC cochés dans la sauvegarde (Épée / Bouclier) ; absent = tous (noms de zones…). */
+export function kitFor(game: GameId, version?: string, dlc?: string[]): Kit {
   if (game === 'frlg') {
     const v = version === 'vert-feuille' ? 'vert-feuille' : 'rouge-feu';
     const id = `frlg:${v}`;
@@ -51,6 +53,16 @@ export function kitFor(game: GameId, version?: string): Kit {
     const id = `bdsp:${v}`;
     if (!CACHE[id]) {
       const E = createEngine(bdspData(v));
+      CACHE[id] = { id, game, version: v, D: E.D, E, R: createRoute(E) };
+    }
+    return CACHE[id];
+  }
+  if (game === 'swsh') {
+    const v = version === 'bouclier' ? 'bouclier' : 'epee';
+    const d = (dlc ?? ['isolarmure', 'couronneige']).filter(x => x === 'isolarmure' || x === 'couronneige').sort();
+    const id = `swsh:${v}:${d.join('+')}`;
+    if (!CACHE[id]) {
+      const E = createEngine(swshData(v, d));
       CACHE[id] = { id, game, version: v, D: E.D, E, R: createRoute(E) };
     }
     return CACHE[id];

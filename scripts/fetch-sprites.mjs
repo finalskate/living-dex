@@ -39,7 +39,16 @@ const SETS = {
     239, 240, 242, 243, 244, 245, 246, 247, 248, 249, 250, 386,
     182, 186, 199, 208, 212, 230, 233].map(String),
   // Diamant Étincelant / Perle Scintillante : tout le Pokédex national jusqu'à 493 (src/games/bdsp/data.ts).
-  bdsp: Array.from({ length: 493 }, (_, i) => String(i + 1))
+  bdsp: Array.from({ length: 493 }, (_, i) => String(i + 1)),
+  // Épée / Bouclier : les trois Pokédex de HOME (Galar, Isolarmure, Couronneige) + le groupe « en plus » (src/games/swsh/data.ts).
+  swsh: [
+    ...JSON.parse(await readFile(join(ROOT, 'src', 'home', 'dexes.gen.json'), 'utf8')).dexes.find(d => d.id === 'swsh').parts.flatMap(p => p.species).map(String),
+    ...['52', '77', '78', '79', '80', '83', '110', '122', '144', '145', '146', '199', '222', '263', '264', '554', '555', '562', '618'].map(n => `${n}-galar`),
+    ...['26', '27', '28', '37', '38', '50', '51', '52', '53', '103', '105'].map(n => `${n}-alola`),
+    ...[150, 243, 244, 245, 249, 250, 253, 254, 256, 257, 259, 260, 380, 381, 382, 383, 384, 480, 481, 482, 483, 484, 485, 486, 487, 488,
+      641, 642, 643, 644, 645, 646, 647, 716, 717, 718, 722, 723, 724, 725, 726, 727, 728, 729, 730, 785, 786, 787, 788, 789, 790, 791, 792,
+      793, 794, 795, 796, 797, 798, 799, 800, 803, 804, 805, 806].map(String)
+  ]
 };
 
 const gen = JSON.parse(await readFile(join(ROOT, 'src', 'home', 'pokemon.gen.json'), 'utf8'));
@@ -66,7 +75,7 @@ async function one(k) {
   const art = gen.forms[k]?.art ?? Number.parseInt(k, 10);
   const normal = await fetchCached(`${BASE}/other/official-artwork/${art}.png`, `art-${art}.png`);
   const shiny = await fetchCached(`${BASE}/other/official-artwork/shiny/${art}.png`, `shiny-${art}.png`);
-  const icon = await fetchCached(`${BASE}/versions/generation-vii/icons/${art}.png`, `icon-${art}.png`);
+  const icon = await iconFor(art);
   if (!normal || !shiny || !icon) { missing.push(k); return; }
   const webp = img => sharp(img).resize(SIZE, SIZE, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 84, alphaQuality: 90 }).toBuffer();
   await writeFile(join(OUT, 'art', `${k}.webp`), await webp(normal));
@@ -76,14 +85,17 @@ async function one(k) {
   icons.push(k);
   if (++i % 25 === 0) console.log(`${i} / ${keys.length + iconOnly.length}`);
 }
+/** Icône de boîte Gen VII ; après la Gen VII, sprite de face rogné dans un cadre 40×30. */
+async function iconFor(art) {
+  const icon = await fetchCached(`${BASE}/versions/generation-vii/icons/${art}.png`, `icon-${art}.png`);
+  if (icon) return icon;
+  const front = await fetchCached(`${BASE}/${art}.png`, `front-${art}.png`);
+  return front ? sharp(front).trim().resize(40, 30, { fit: 'contain', kernel: 'nearest', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer() : null;
+}
 /** Icône seule (formes des autres jeux, pour le Pokédex national de HOME). */
 async function iconOne(k) {
   const art = gen.forms[k]?.art ?? Number.parseInt(k, 10);
-  let icon = await fetchCached(`${BASE}/versions/generation-vii/icons/${art}.png`, `icon-${art}.png`);
-  if (!icon) {
-    const front = await fetchCached(`${BASE}/${art}.png`, `front-${art}.png`);
-    if (front) icon = await sharp(front).trim().resize(40, 30, { fit: 'contain', kernel: 'nearest', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
-  }
+  const icon = await iconFor(art);
   if (!icon) { missing.push(k); return; }
   await writeFile(join(OUT, 'icon', `${k}.png`), icon);
   icons.push(k);

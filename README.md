@@ -1,7 +1,7 @@
 # Living Dex
 
 Appli (PWA, hors ligne, installable sur téléphone) pour compléter les Pokédex de
-Pokémon HOME, jeu par jeu. Jeux construits : **Let's Go Évoli** et **Rouge Feu / Vert Feuille** (Kanto + Îles Sevii).
+Pokémon HOME, jeu par jeu. Jeux construits : **Let's Go Évoli**, **Rouge Feu / Vert Feuille** (Kanto + Îles Sevii), **Diamant Étincelant / Perle Scintillante** et **Épée / Bouclier** (+ Isolarmure et Couronneige).
 
 ## En ligne
 
@@ -38,6 +38,7 @@ npm run events     # met à jour les événements (public/events.json)
 | `src/games/` | **Commun à tous les jeux** : `types.ts` (ce qu'un module de jeu fournit : `GameData`), `engine.ts` (moteur du plan : captures, évolutions, cadeaux, échanges, œufs à la Pension, « avec un ami »), `route.ts` (itinéraire, plusieurs cartes, bateau), `trades.ts`, `tips.ts`, `current.ts` (le jeu affiché `G` : les écrans lisent `G.D` / `G.E` / `G.R`). But du plan par jeu : `living` (un gardé par forme, Let's Go) ou `dex` (Pokédex de la partie, Rouge Feu → Celebi : une lignée = un seul Pokémon). |
 | `src/games/frlg/` | Rouge Feu / Vert Feuille : `data.ts` (zones de Kanto et des Îles Sevii, jalons, cadeaux, échanges, fixes, Casino ; tables par version), `encounters.gen.json` (rencontres PokéAPI, `node scripts/fetch-frlg.mjs`). |
 | `src/games/bdsp/` | Diamant Étincelant / Perle Scintillante : `data.ts` (Sinnoh, jalons, cadeaux, fixes, Parc Rosa Rugosa ; tables par version), `underground.ts` (18 cachettes des Grands Souterrains, Poképédia), `encounters.gen.json` (tables de Diamant / Perle sans la 2e fente GBA, `node scripts/fetch-bdsp.mjs`), `evolutions.gen.json` (`node scripts/fetch-evos.mjs bdsp brilliant-diamond-shining-pearl 493`). Décor des cartes : `src/ui/MapSinnoh.tsx`. |
+| `src/games/swsh/` | Épée / Bouclier + DLC : `data.ts` (Galar, Terres Sauvages, Isolarmure, Couronneige ; jalons et **plafond de capture par badge** déduit du niveau des Pokémon ; dons, échanges, fixes ; DLC selon la sauvegarde ; Keldeo chromatique), `encounters.gen.json` (PokéAPI : herbes, visibles, errants, eau, pêche, arbres à baies, **météo**, Raids Dynamax par antre, Aventure Dynamax ; `node scripts/fetch-swsh.mjs`), `evolutions.gen.json` (`node scripts/fetch-evos.mjs swsh sword-shield 898`, formes de Galar corrigées dans `data.ts`). Décor des cartes : `src/ui/MapGalar.tsx`. |
 | `src/games/lgpe/` | Let's Go : `data.ts` (zones, taux, cadeaux, jalons — écrit à la main, vérifié), `engine.ts` (moteur porté de la v1, logique inchangée). |
 | `src/core/` | Sauvegarde : un enregistrement par **spécimen** (forme, gardé ou réserve, dans le jeu ou dans HOME). IndexedDB + copie automatique par jour (14 jours) + export/import JSON (accepte l'export de la v1). |
 | `src/ui/` | Écrans (Preact) : Session, Carte, Pokédex + fiche, Boîtes HOME, Pokémon GO, Réglages. |

@@ -76,7 +76,7 @@ export function homeSummary(s: SaveData, st = homeStates(s)): HomeSummary {
   const perGame = games.map(g => {
     // Pokédex du jeu (sa partie jouée : la version compte pour Rouge Feu / Vert Feuille).
     const slot = slotById(s, activeSlot(s, g.id));
-    const k = hasKit(g.id) ? kitFor(g.id, slot?.version).E : null;
+    const k = hasKit(g.id) ? kitFor(g.id, slot?.version, slot?.dlc).E : null;
     const keys = !k ? [] : s.games[slot?.id || '']?.showAlola !== false ? k.ALL_KEYS : k.SPECIES_KEYS;
     const want = new Set(keys);
     const home = new Set<FormKey>(), wait = new Set<FormKey>();
@@ -121,12 +121,14 @@ export function celebiCount(s: SaveData, slot?: string) {
  * espèces de `keys` venues de ce jeu et déjà passées dans HOME (parties du
  * jeu), et celles gardées dans le jeu, pas encore déposées.
  */
-export function homeDexProgress(s: SaveData, game: string, keys: Set<string>, slot?: string) {
+export function homeDexProgress(s: SaveData, game: string, keys: Set<string>, slot?: string, bySpecies = false) {
   const done = new Set<string>(), wait = new Set<string>();
   for (const x of s.specimens) {
-    if (!keys.has(x.form) || originGame(s, x) !== game) continue;
+    // bySpecies : une forme compte pour son espèce (Miaouss de Galar → Miaouss), comme dans HOME.
+    const k = bySpecies ? x.form.split('-')[0] : x.form;
+    if (!keys.has(k) || originGame(s, x) !== game) continue;
     if (slot && (x.from ?? x.loc) !== slot) continue;
-    if (slotById(s, x.loc)?.game !== game) done.add(x.form); else wait.add(x.form);
+    if (slotById(s, x.loc)?.game !== game) done.add(k); else wait.add(k);
   }
   return { done: done.size, waiting: [...wait].filter(k => !done.has(k)).length, total: keys.size };
 }

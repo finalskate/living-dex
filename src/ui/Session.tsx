@@ -10,6 +10,7 @@ import { IMPORTED_FROM_XLSX } from '../games/lgpe/data';
 import { G } from '../games/current';
 import { lg, lgId, lgpeCharm, catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, inBoxMap, type SaveData } from '../core/save';
 import { celebiCount, celebiWaiting, homeDexProgress } from '../core/home';
+import { KELDEO_KEYS } from '../games/swsh/data';
 import { DEX_BY_ID } from '../core/dexes';
 import { townTrades, type TownTrade } from '../games/trades';
 import { zoneTips, type Tip } from '../games/tips';
@@ -167,6 +168,7 @@ export function Session() {
                 <Bar value={plan.stats.alolaOwned} total={plan.stats.alolaTotal} color="var(--alola)" /></div>}
               {G.D.game === 'frlg' && <CelebiBar />}
               {G.D.game === 'bdsp' && <ManaphyBar />}
+              {G.D.game === 'swsh' && <KeldeoBar />}
               {shinyCount(save) > 0 && <span class="note shiny-count">✨ {shinyCount(save)} chromatique{shinyCount(save) > 1 ? 's' : ''}</span>}
             </div>
           </div>
@@ -282,6 +284,19 @@ function ManaphyBar() {
   return (
     <div class="pbar" title="Seuls comptent les Pokémon attrapés ou éclos dans Diamant Étincelant / Perle Scintillante et déposés dans HOME">
       <div><span>Manaphy chromatique (HOME) · 150 de Sinnoh déposés{p.waiting ? ` · ${p.waiting} prêts à déposer` : ''}</span><b>{p.done} / {p.total}</b></div>
+      <Bar value={p.done} total={p.total} color="var(--ok, #3aa55d)" />
+    </div>
+  );
+}
+
+/** Épée / Bouclier : Keldeo chromatique quand Galar + Isolarmure + Couronneige
+ *  (Zarude exclu), marqués Galar, sont dans HOME. Une forme compte pour son espèce. */
+function KeldeoBar() {
+  const { save } = useApp();
+  const p = homeDexProgress(save, 'swsh', KELDEO_KEYS, undefined, true);
+  return (
+    <div class="pbar" title="Seuls comptent les Pokémon attrapés ou éclos dans Épée / Bouclier (et leurs DLC) et déposés dans HOME ; Zarude ne compte pas">
+      <div><span>Keldeo chromatique (HOME) · Galar, Isolarmure, Couronneige déposés{p.waiting ? ` · ${p.waiting} prêts à déposer` : ''}</span><b>{p.done} / {p.total}</b></div>
       <Bar value={p.done} total={p.total} color="var(--ok, #3aa55d)" />
     </div>
   );
@@ -580,7 +595,7 @@ function Around({ cur, curName, byId, onPick }: { cur: string; curName: string; 
   const { plan } = useApp();
   const list = G.R.neighbors(cur, plan.done).sort((a, b) => Number(b.open) - Number(a.open) || (byId.get(b.id)?.useful ?? 0) - (byId.get(a.id)?.useful ?? 0));
   if (!list.length) return null;
-  const VIA: Record<string, string> = { surf: 'en surfant', tunnel: 'par le souterrain', bridge: 'par le pont', descente: 'par les Grands Souterrains', walk: '' };
+  const VIA: Record<string, string> = { surf: 'en surfant', tunnel: 'par le souterrain', bridge: 'par le pont', descente: 'par les Grands Souterrains', train: 'en train', walk: '' };
   return (
     <>
       <span class="eyebrow">Autour de {curName}</span>
