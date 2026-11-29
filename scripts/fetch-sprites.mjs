@@ -48,6 +48,13 @@ const SETS = {
     ...[150, 243, 244, 245, 249, 250, 253, 254, 256, 257, 259, 260, 380, 381, 382, 383, 384, 480, 481, 482, 483, 484, 485, 486, 487, 488,
       641, 642, 643, 644, 645, 646, 647, 716, 717, 718, 722, 723, 724, 725, 726, 727, 728, 729, 730, 785, 786, 787, 788, 789, 790, 791, 792,
       793, 794, 795, 796, 797, 798, 799, 800, 803, 804, 805, 806].map(String)
+  ],
+  // Écarlate / Violet : les trois Pokédex de HOME (Paldea, Septentria, Myrtille) + formes régionales et légendaires du groupe « en plus » (src/games/sv/data.ts).
+  sv: [
+    ...JSON.parse(await readFile(join(ROOT, 'src', 'home', 'dexes.gen.json'), 'utf8')).dexes.find(d => d.id === 'sv').parts.flatMap(p => p.species).map(String),
+    '128-paldea-combat', '128-paldea-blaze', '128-paldea-aqua', '194-paldea', '211-hisui',
+    ...['27', '28', '37', '38', '50', '51', '74', '75', '76', '88', '89', '103'].map(n => `${n}-alola`), '79-galar', '80-galar', '199-galar',
+    ...[144, 145, 146, 243, 244, 245, 249, 250, 380, 381, 382, 383, 384, 638, 639, 640, 643, 644, 646, 648, 791, 792, 800, 891, 896, 897].map(String)
   ]
 };
 

@@ -28,8 +28,11 @@ export function rateLabel(rate: number | null, mode: EncMode): string {
   if (mode === 'fossile') return 'fossile';
   // Cachettes : estimation (on voit 5 à 10 Pokémon à la fois).
   if (mode === 'souterrain' && typeof rate === 'number') return `≈ ${rate} %`;
+  // Monde ouvert (Écarlate / Violet) : pas de taux publiés, fréquence déduite des cases où il apparaît.
+  if (G.D.rateWords && typeof rate === 'number' && WILD_WORDS.has(mode)) return rate >= 30 ? 'fréquent' : rate >= 12 ? 'courant' : 'peu fréquent';
   return typeof rate === 'number' ? `${rate} %` : '—';
 }
+const WILD_WORDS = new Set<EncMode>(['sol', 'eau', 'ciel']);
 /** Taux « faible » : à signaler en rouge. */
 export const rateLow = (rate: number | null, mode: EncMode) => isRareMode(mode) || (typeof rate === 'number' && rate < 5);
 

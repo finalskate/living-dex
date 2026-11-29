@@ -22,6 +22,7 @@ import { MODE_LABEL } from './text';
 import { smooth } from './smooth';
 import { SinnohTerrain, UndergroundTerrain } from './MapSinnoh';
 import { ArmorTerrain, GalarTerrain, TundraTerrain, WildTerrain } from './MapGalar';
+import { KitakamiTerrain, PaldeaTerrain, TerariumTerrain } from './MapSv';
 import type { EncMode, Source, Zone } from '../games/types';
 
 const isOpen = (a: Source, b: Set<string>) => G.E.isOpen(a, b);
@@ -71,7 +72,8 @@ const TREES: [number, number, number][] = [ // Forêt de Jade, Parc GO, bois
 /** Décor d'une carte, choisi par `terrain` (GameData.maps). */
 function MapTerrain({ terrain }: { terrain: string }) {
   const T = ({ sevii: SeviiTerrain, sinnoh: SinnohTerrain, souterrains: UndergroundTerrain, galar: GalarTerrain, sauvages: WildTerrain,
-    isolarmure: ArmorTerrain, couronneige: TundraTerrain } as Record<string, () => preact.JSX.Element>)[terrain] || Terrain;
+    isolarmure: ArmorTerrain, couronneige: TundraTerrain,
+    paldea: PaldeaTerrain, septentria: KitakamiTerrain, terarium: TerariumTerrain } as Record<string, () => preact.JSX.Element>)[terrain] || Terrain;
   return <T />;
 }
 const VIA_CLASS = { surf: 'sea', tunnel: 'tunnel', boat: 'sea', descente: 'tunnel', train: 'tunnel' } as const;

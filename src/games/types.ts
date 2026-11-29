@@ -190,4 +190,7 @@ export interface GameData {
   askChoice?: string[];
   /** Barre de chasse (combo, Parfum, Charme Chroma) : Let's Go seulement. */
   hunt: boolean;
+  /** Taux sauvages estimés (monde ouvert, Écarlate / Violet) : affichés en mots
+   *  (« fréquent », « courant », « peu fréquent ») plutôt qu'en %. */
+  rateWords?: boolean;
 }

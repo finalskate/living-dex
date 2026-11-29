@@ -8,10 +8,10 @@
  * ========================================================================== */
 
 /** Jeu affiché : un module de jeu (Let's Go, Rouge Feu…), ou HOME. */
-export type View = 'lgpe' | 'frlg' | 'bdsp' | 'swsh' | 'home';
+export type View = 'lgpe' | 'frlg' | 'bdsp' | 'swsh' | 'sv' | 'home';
 /** Modules de jeu qui ont leurs écrans (Aujourd'hui, Carte, Pokédex…). */
 export type GameView = Exclude<View, 'home'>;
-export const GAME_VIEWS: GameView[] = ['lgpe', 'frlg', 'bdsp', 'swsh'];
+export const GAME_VIEWS: GameView[] = ['lgpe', 'frlg', 'bdsp', 'swsh', 'sv'];
 
 export type Tab =
   | 'session' | 'map' | 'dex' | 'boxes' | 'bilan'     // écrans d'un jeu
@@ -55,7 +55,7 @@ export const inView = (n: NavItem, v: View) => n.view === 'all' || (v === 'home'
 /** Onglets d'un jeu, dans l'ordre de la barre. */
 export const tabsOf = (v: View) => NAV.filter(n => inView(n, v));
 /** Écran d'arrivée quand on change de jeu. */
-export const DEFAULT_TAB: Record<View, Tab> = { lgpe: 'session', frlg: 'session', bdsp: 'session', swsh: 'session', home: 'home' };
+export const DEFAULT_TAB: Record<View, Tab> = { lgpe: 'session', frlg: 'session', bdsp: 'session', swsh: 'session', sv: 'session', home: 'home' };
 /** Jeu auquel appartient un onglet (les communs restent dans le jeu courant). */
 export const viewOf = (t: Tab, cur: View, lastGame: GameView = 'lgpe'): View => {
   const v = NAV_BY_TAB[t].view;

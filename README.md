@@ -1,7 +1,7 @@
 # Living Dex
 
 Appli (PWA, hors ligne, installable sur téléphone) pour compléter les Pokédex de
-Pokémon HOME, jeu par jeu. Jeux construits : **Let's Go Évoli**, **Rouge Feu / Vert Feuille** (Kanto + Îles Sevii), **Diamant Étincelant / Perle Scintillante** et **Épée / Bouclier** (+ Isolarmure et Couronneige).
+Pokémon HOME, jeu par jeu. Jeux construits : **Let's Go Évoli**, **Rouge Feu / Vert Feuille** (Kanto + Îles Sevii), **Diamant Étincelant / Perle Scintillante**, **Épée / Bouclier** (+ Isolarmure et Couronneige) et **Écarlate / Violet** (+ Le Masque Turquoise et Le Disque Indigo).
 
 ## En ligne
 
@@ -39,6 +39,7 @@ npm run events     # met à jour les événements (public/events.json)
 | `src/games/frlg/` | Rouge Feu / Vert Feuille : `data.ts` (zones de Kanto et des Îles Sevii, jalons, cadeaux, échanges, fixes, Casino ; tables par version), `encounters.gen.json` (rencontres PokéAPI, `node scripts/fetch-frlg.mjs`). |
 | `src/games/bdsp/` | Diamant Étincelant / Perle Scintillante : `data.ts` (Sinnoh, jalons, cadeaux, fixes, Parc Rosa Rugosa ; tables par version), `underground.ts` (18 cachettes des Grands Souterrains, Poképédia), `encounters.gen.json` (tables de Diamant / Perle sans la 2e fente GBA, `node scripts/fetch-bdsp.mjs`), `evolutions.gen.json` (`node scripts/fetch-evos.mjs bdsp brilliant-diamond-shining-pearl 493`). Décor des cartes : `src/ui/MapSinnoh.tsx`. |
 | `src/games/swsh/` | Épée / Bouclier + DLC : `data.ts` (Galar, Terres Sauvages, Isolarmure, Couronneige ; jalons et **plafond de capture par badge** déduit du niveau des Pokémon ; dons, échanges, fixes ; DLC selon la sauvegarde ; Keldeo chromatique), `encounters.gen.json` (PokéAPI : herbes, visibles, errants, eau, pêche, arbres à baies, **météo**, Raids Dynamax par antre, Aventure Dynamax ; `node scripts/fetch-swsh.mjs`), `evolutions.gen.json` (`node scripts/fetch-evos.mjs swsh sword-shield 898`, formes de Galar corrigées dans `data.ts`). Décor des cartes : `src/ui/MapGalar.tsx`. |
+| `src/games/sv/` | Écarlate / Violet + DLC : `data.ts` (Paldea, Septentria, Zone Terarium ; monde ouvert : pas de plafond de capture, l’eau après le Titan de la Nage ; jalons = badges comptés + Titans ; légendaires du Gourmet, Fléaux, Paradoxe ; Meloetta chromatique), `encounters.gen.json` (**Serebii Pokéarth**, PokéAPI n’a pas la 9e génération : Pokémon de chaque lieu, tables par case de 250 × 250 avec niveaux / biomes / heures / exclusivités, fixes, objets au sol, repères ; positions des lieux d’après les Pokémon fixes ; `node scripts/fetch-sv.mjs`, cache `scripts/.cache/serebii`), `evolutions.gen.json` (`node scripts/fetch-evos.mjs sv scarlet-violet 1025`). Fréquence affichée en mots (pas de taux publiés). Décor des cartes **tiré des cases** (terre, lacs, cratère, forêts, neige, désert) : `src/ui/MapSv.tsx`. |
 | `src/games/lgpe/` | Let's Go : `data.ts` (zones, taux, cadeaux, jalons — écrit à la main, vérifié), `engine.ts` (moteur porté de la v1, logique inchangée). |
 | `src/core/` | Sauvegarde : un enregistrement par **spécimen** (forme, gardé ou réserve, dans le jeu ou dans HOME). IndexedDB + copie automatique par jour (14 jours) + export/import JSON (accepte l'export de la v1). |
 | `src/ui/` | Écrans (Preact) : Session, Carte, Pokédex + fiche, Boîtes HOME, Pokémon GO, Réglages. |

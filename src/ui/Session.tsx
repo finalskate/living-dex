@@ -11,6 +11,7 @@ import { G } from '../games/current';
 import { lg, lgId, lgpeCharm, catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, inBoxMap, type SaveData } from '../core/save';
 import { celebiCount, celebiWaiting, homeDexProgress } from '../core/home';
 import { KELDEO_KEYS } from '../games/swsh/data';
+import { MELOETTA_KEYS } from '../games/sv/data';
 import { DEX_BY_ID } from '../core/dexes';
 import { townTrades, type TownTrade } from '../games/trades';
 import { zoneTips, type Tip } from '../games/tips';
@@ -169,6 +170,7 @@ export function Session() {
               {G.D.game === 'frlg' && <CelebiBar />}
               {G.D.game === 'bdsp' && <ManaphyBar />}
               {G.D.game === 'swsh' && <KeldeoBar />}
+              {G.D.game === 'sv' && <MeloettaBar />}
               {shinyCount(save) > 0 && <span class="note shiny-count">✨ {shinyCount(save)} chromatique{shinyCount(save) > 1 ? 's' : ''}</span>}
             </div>
           </div>
@@ -297,6 +299,19 @@ function KeldeoBar() {
   return (
     <div class="pbar" title="Seuls comptent les Pokémon attrapés ou éclos dans Épée / Bouclier (et leurs DLC) et déposés dans HOME ; Zarude ne compte pas">
       <div><span>Keldeo chromatique (HOME) · Galar, Isolarmure, Couronneige déposés{p.waiting ? ` · ${p.waiting} prêts à déposer` : ''}</span><b>{p.done} / {p.total}</b></div>
+      <Bar value={p.done} total={p.total} color="var(--ok, #3aa55d)" />
+    </div>
+  );
+}
+
+/** Écarlate / Violet : Meloetta chromatique quand Paldea + Septentria + les 240
+ *  premiers de Myrtille, marqués Paldea, sont dans HOME. Une forme compte pour son espèce. */
+function MeloettaBar() {
+  const { save } = useApp();
+  const p = homeDexProgress(save, 'sv', MELOETTA_KEYS, undefined, true);
+  return (
+    <div class="pbar" title="Seuls comptent les Pokémon attrapés ou éclos dans Écarlate / Violet (et leurs DLC) et déposés dans HOME ; Serpente-Eau, Vert-de-Fer et Pêchaminus ne comptent pas">
+      <div><span>Meloetta chromatique (HOME) · Paldea, Septentria, Myrtille déposés{p.waiting ? ` · ${p.waiting} prêts à déposer` : ''}</span><b>{p.done} / {p.total}</b></div>
       <Bar value={p.done} total={p.total} color="var(--ok, #3aa55d)" />
     </div>
   );

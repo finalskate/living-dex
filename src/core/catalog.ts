@@ -175,9 +175,9 @@ export const GAMES: GameModule[] = [
     world: 'ouvert', worldNote: 'monde ouvert, raids Téracristal, apparitions massives', breeding: true, home: 'aller-retour',
     trade: { online: true, code: '8 chiffres', mirror: n => `${pad4(n)} ${pad4(n)}`, note: 'Poké Portail → Échange par code. Convention de la communauté : n° du Pokédex national deux fois (Spectrum → 0093 0093).' },
     homeDex: 'sv',
-    charm: { text: 'Pokédex de Paldea complet (attrapés)', check: true },
-    homeReward: { text: 'Meloetta chromatique (Paldea + Septentria + Myrtille dans HOME)', check: true },
-    ready: false, color: '#a8365f', aliases: ['ecarlate', 'violet', 'ecarlate et violet', 'paldea']
+    charm: { text: 'Pokédex de Paldea complet (Pokémon attrapés), à montrer au professeur de biologie de l’Académie', check: true },
+    homeReward: { text: 'Meloetta chromatique : Paldea + Septentria + les 240 premiers de Myrtille complets dans HOME avec des Pokémon marqués Paldea (attrapés ou éclos dans Écarlate / Violet et leurs DLC) ; Serpente-Eau, Vert-de-Fer et Pêchaminus exclus' },
+    ready: true, color: '#a8365f', aliases: ['ecarlate', 'violet', 'ecarlate et violet', 'paldea']
   },
   {
     id: 'za', name: 'Légendes Pokémon : Z-A', short: 'Z-A', platform: 'switch', gen: 9, year: 2025,
