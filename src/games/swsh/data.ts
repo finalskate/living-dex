@@ -23,7 +23,10 @@
  *     Épée / Bouclier ou leurs DLC), Zarude exclu (pokemon.com, Game8,
  *     Bulbapedia). Récompenses des Taupiqueur d'Alola : PokéAPI, recoupé
  *     avec pokejungle / HyperX.
- *   - Points marqués « à vérifier » : réponses de Gemini attendues.
+ *   - Objets, raids, fossiles, cadeaux, Régiona, Regigigas, Spiritomb :
+ *     réponses de Gemini (29/11/2026, d'après Poképédia, Serebii,
+ *     Bulbapedia) : PCo à Kickenham, Trou Brothers, plus de Rocher Mousse
+ *     ni Glacé (Pierres Plante et Glace), seuils des Raids par badge.
  * ========================================================================== */
 
 import gen from './encounters.gen.json';
@@ -69,19 +72,20 @@ const EXTRA: FormKey[] = [
 /* --------------------------------------------------------------------------
  * 2. Évolutions : générées, puis formes de Galar et règles d'Épée / Bouclier.
  * ------------------------------------------------------------------------ */
+const PCO = 'Centre Pokémon de Kickenham, vendeuse de la Ligue à droite du comptoir : 10 PCo (PCo gagnés à la Tour de Combat, après la Ligue)';
 const ITEM_WHERE: Record<string, string> = {
-  "Roche Royale":  "Tour de Combat (Winscor, après la Ligue) contre des PCo, ou tenue par des Pokémon sauvages (à vérifier)",
-  "Peau Métal":    "Tour de Combat (Winscor, après la Ligue) contre des PCo ; tenue par des Magnéti / Mélokrik sauvages (à vérifier)",
-  "Écaille Draco": "Tour de Combat (Winscor, après la Ligue) contre des PCo (à vérifier)",
-  "Améliorator":   "Tour de Combat (Winscor, après la Ligue) contre des PCo (à vérifier)",
-  "Bel’Écaille":   "Tour de Combat (Winscor, après la Ligue) contre des PCo ; une au sol à Skifford (à vérifier)",
-  "Protecteur":    "Tour de Combat (Winscor, après la Ligue) contre des PCo (à vérifier)",
-  "Électriseur":   "Tour de Combat (Winscor, après la Ligue) contre des PCo (à vérifier)",
-  "Magmariseur":   "Tour de Combat (Winscor, après la Ligue) contre des PCo (à vérifier)",
-  "CD Douteux":    "Tour de Combat (Winscor, après la Ligue) contre des PCo (à vérifier)",
-  "Tissu Fauche":  "Tour de Combat (Winscor, après la Ligue) contre des PCo (à vérifier)",
-  "Sachet Senteur":"Tour de Combat (Winscor, après la Ligue) contre des PCo (à vérifier)",
-  "Chantibonbon":  "Tour de Combat (Winscor, après la Ligue) contre des PCo (à vérifier)"
+  "Roche Royale":  "pas en vente contre des PCo ; NigoMix 3000 (Dojo, Isolarmure), marchand de Watts de la Pente Enneigée (offre du jour, Couronneige), tenue par des Têtarte / Tartard / Tarpaud / Brutalibré sauvages",
+  "Peau Métal":    "pas en vente contre des PCo ; Trou Brothers (Prairie Entre-Ponts, contre des Watts), Bonnes affaires d’Old Chister (5 % des jours), tenue par des Archéodong sauvages (5 %)",
+  "Écaille Draco": "pas en vente contre des PCo ; au sol sur la petite île à l’ouest de la Plaine des Efforts (Isolarmure) et à la Croisée Trois-Voies (Couronneige), NigoMix 3000, tenue par des Hypocéan sauvages (5 %)",
+  "Améliorator":   "pas en vente contre des PCo ; au sol à la Plaine des Efforts (Isolarmure), NigoMix 3000",
+  "Bel’Écaille":   "pas en vente contre des PCo ; dans l’eau du Lac Milobellus Sud (elle réapparaît), sur l’eau de la Route 2, au Lac Poké Ball (Couronneige, au pied d’un arbre à l’ouest de la rivière)",
+  "Protecteur":    `${PCO} ; au sol sur la petite île à l’est de la Route 9 (Vélo aquatique) et aux Sables de Kudsac (Isolarmure), Bonnes affaires d’Old Chister (7 % des jours), NigoMix 3000`,
+  "Électriseur":   "pas en vente contre des PCo ; au Repos du Géant (Couronneige, au pied d’un arbre devant l’étang du plateau), marchand de Watts de la Pente Enneigée (offre du jour), parfois tenu par des Pokémon sauvages (5 %)",
+  "Magmariseur":   "pas en vente contre des PCo ; aux Galeries Monte-Pic (Couronneige, sur la gauche, vers la Pente Enneigée), marchand de Watts de la Pente Enneigée (offre du jour)",
+  "CD Douteux":    "pas en vente contre des PCo ; sur une toute petite île de la Mer Eau-Hisse au sud-est de la gare (Isolarmure), NigoMix 3000",
+  "Tissu Fauche":  `${PCO} ; quête de la Lettre Jaunie (une fillette de Kickenham), Bonnes affaires d’Old Chister (7 % des jours)`,
+  "Sachet Senteur":`${PCO} ; récompense au hasard des Cafés de Combat (Motorby, Kickenham, Winscor : un combat par jour et par café)`,
+  "Chantibonbon":  `${PCO} ; récompense au hasard des Cafés de Combat (Motorby, Kickenham, Winscor : un combat par jour et par café)`
 };
 const tradeItem = (item: string) => `échange en tenant l’objet — ${ITEM_WHERE[item]}`;
 const ALL_KEYS = new Set([...MAIN, ...EXTRA]);
@@ -95,8 +99,8 @@ const EVOLUTIONS: Record<FormKey, Evolution> = {
   // Formes de Galar
   "863": { from: "52-galar", how: { lvl: 28 } },
   "78-galar": { from: "77-galar", how: { lvl: 40 } },
-  "80-galar": { from: "79-galar", how: { item: "Bracelet Galarica" } },
-  "199-galar": { from: "79-galar", how: { item: "Couronne Galarica" } },
+  "80-galar": { from: "79-galar", how: { item: "Bracelet Galanoa" } },
+  "199-galar": { from: "79-galar", how: { item: "Couronne Galanoa" } },
   "865": { from: "83-galar", how: { note: "trois coups critiques dans un même combat (Canarticho de Galar), puis monte d’un niveau ou attends la fin du combat" } },
   "110-galar": { from: "109", how: { lvl: 35, note: "en Galar, Smogo donne Smogogo de Galar" } },
   "122-galar": { from: "439", how: { note: "monte d’un niveau en connaissant Copie (en Galar, Mime Jr. donne M. Mime de Galar)" } },
@@ -112,10 +116,8 @@ const EVOLUTIONS: Record<FormKey, Evolution> = {
   "38-alola": { from: "37-alola", how: { item: "Pierre Glace" } },
   "51-alola": { from: "50-alola", how: { lvl: 26 } },
   "53-alola": { from: "52-alola", how: { friend: true } },
-  // Galar
-  "470": { from: "133", how: { note: "monte d’un niveau près du Rocher Mousse (lieu à vérifier)" } },
-  "471": { from: "133", how: { note: "monte d’un niveau près du Rocher Glacé (lieu à vérifier)" } },
-  "869": { from: "868", how: { item: "Fraise en Sucre", note: "tiens un Sucre (Fraise en Sucre…) et fais tourner ton personnage sur lui-même (stick gauche) : la forme dépend du Sucre, de l’heure et du sens" } },
+  // Galar (Phyllali / Givrali : pas de Rocher Mousse ni Glacé, Pierres Plante et Glace, déjà générées)
+  "869": { from: "868", how: { item: "Fraise en Sucre", note: "tiens un Sucre (Fraise, Baie, Cœur, Fleur, Trèfle, Étoile ou Ruban en Sucre) et fais tourner ton personnage sur lui-même (stick gauche) : la forme dépend du Sucre, de l’heure et du sens" } },
   "892": { from: "891", how: { note: "Tour des Ténèbres (Shifours Poing Final) ou Tour de l’Eau (Shifours Mille Poings), Isolarmure : une seule par partie" } },
   "186": { from: "61", how: { trade: true, item: "Roche Royale", note: tradeItem("Roche Royale") } },
   "199": { from: "79", how: { trade: true, item: "Roche Royale", note: tradeItem("Roche Royale") } },
@@ -144,17 +146,18 @@ const BASE_MILESTONES: Milestone[] = [
   { id:"b2",        label:"Badge Eau (Skifford)",                    hint:"Capture jusqu’au niv. 30 ; Mine de Galar n° 2", where:"skifford" },
   { id:"b3",        label:"Badge Feu (Motorby)",                     hint:"Capture jusqu’au niv. 35 ; nord des Terres Sauvages, Kickenham, Route 6 ; Raids 3★", where:"motorby" },
   { id:"b4",        label:"4e badge : Combat (Épée) ou Spectre (Bouclier), Old Chister", hint:"Capture jusqu’au niv. 40 ; Forêt de Lumirinth", where:"old-chister" },
-  { id:"b5",        label:"Badge Fée (Corrifey)",                    hint:"Capture jusqu’au niv. 45 ; Routes 7 et 8 ; Raids 4★", where:"corrifey" },
-  { id:"b6",        label:"6e badge : Roche (Épée) ou Glace (Bouclier), Ludester", hint:"Capture jusqu’au niv. 50 ; Route 9", where:"ludester" },
+  { id:"b5",        label:"Badge Fée (Corrifey)",                    hint:"Capture jusqu’au niv. 45 ; Routes 7 et 8", where:"corrifey" },
+  { id:"b6",        label:"6e badge : Roche (Épée) ou Glace (Bouclier), Ludester", hint:"Capture jusqu’au niv. 50 ; Route 9 ; Raids 4★ (les 2★ disparaissent ; les 1★ ont disparu au 4e badge)", where:"ludester" },
   { id:"veloeau",   label:"Vélo Rotom aquatique (Route 9)",           hint:"L’eau partout : lacs des Terres Sauvages, Baie de Ludester", where:"route-9" },
   { id:"b7",        label:"Badge Ténèbres (Smashings)",               hint:"Capture jusqu’au niv. 55", where:"smashings" },
-  { id:"b8",        label:"Badge Dragon (Kickenham)",                 hint:"Plus de limite de niveau ; Route 10, Winscor", where:"kickenham" },
-  { id:"ligue",     label:"Maître de la Ligue (Winscor)",             hint:"Éthernatos (fin de l’histoire) ; Raids 5★ ; Type:0 (Tour de Combat), Salamèche (chambre de Tarak), Zacian / Zamazenta (après l’histoire de l’après-Ligue)", where:"winscor" }
+  { id:"b8",        label:"Badge Dragon (Kickenham)",                 hint:"Plus de limite de niveau ; Route 10, Winscor ; Raids 5★ (un antre sur trois en 3★, 4★ ou 5★)", where:"kickenham" },
+  { id:"ligue",     label:"Maître de la Ligue (Winscor)",             hint:"Éthernatos (fin de l’histoire) ; PCo (Tour de Combat) ; Type:0 (Tour de Combat), Salamèche (chambre de Tarak), Zacian / Zamazenta (après l’histoire de l’après-Ligue)", where:"winscor" }
 ];
 const ARMOR_MILESTONES: Milestone[] = [
   { id:"isolarmure", label:"Arrivée sur l’Isolarmure (train de Brasswick)", hint:"Pass d’extension ; niveaux adaptés à tes badges ; Taupiqueur d’Alola à chercher", where:"plaine-salutation" },
   { id:"dojo1",     label:"Dojo de la Maîtrise : 1re épreuve",        hint:"Bulbizarre ou Carapuce (un seul au choix)", where:"dojo" },
-  { id:"dojo3",     label:"Dojo de la Maîtrise : 3e épreuve",         hint:"Wushours ; puis les Tours (Shifours)", where:"dojo" }
+  { id:"dojo3",     label:"Dojo de la Maîtrise : 3e épreuve",         hint:"Wushours ; puis les Tours (Shifours)", where:"dojo" },
+  { id:"dojo-fin",  label:"Mustar battu (fin de l’histoire d’Isolarmure)", hint:"Porygon offert par Hortensio au Dojo", where:"dojo" }
 ];
 const TUNDRA_MILESTONES: Milestone[] = [
   { id:"couronneige", label:"Arrivée à Couronneige (train de Brasswick)", hint:"Pass d’extension ; Grand Antre Dynamax (Aventures Dynamax)", where:"plateau-beau-gant" },
@@ -165,8 +168,8 @@ const TUNDRA_MILESTONES: Milestone[] = [
 /** Plafond de capture : niveau maximal avec le jalon. */
 const CAPS: [string, number][] = [['depart', 20], ['b1', 25], ['b2', 30], ['b3', 35], ['b4', 40], ['b5', 45], ['b6', 50], ['b7', 55], ['b8', 999]];
 const capReq = (lv: number) => (CAPS.find(([, c]) => lv <= c) || CAPS[CAPS.length - 1])[0];
-/** Raids : étoiles visibles selon les badges (à vérifier). */
-const STAR_REQ = ['sauvages', 'b1', 'b3', 'b5', 'ligue'];
+/** Raids : badges qui débloquent les antres 1★ à 5★ (1, 3, 6 puis 8 badges). */
+const STAR_REQ = ['sauvages', 'b1', 'b3', 'b6', 'b8'];
 
 /* --------------------------------------------------------------------------
  * 4. Zones. x/y : cartes de MapGalar.tsx (0-1000 × 20-850). `areas` = lieux
@@ -178,7 +181,15 @@ const only = (v: V, want: V, e: Encounter[]): Encounter[] => (v === want ? e : [
 /** Pokémon très forts visibles qui réapparaissent (rencontres « fixes » de PokéAPI qui n'en sont pas). */
 const strong = (name: string, lv: number, more = '', mode: EncMode = 'sol'): Encounter => [name, mode, null, `niv. ${lv} · très fort, visible, il réapparaît${more ? ' · ' + more : ''}`, [capReq(lv)]];
 const raids = (id: string) => [`${id}-raids`];
-const FOSSIL = 'Cara Liss (Route 6) assemble deux fossiles : les Frères Creuseurs (Prairie Entre-Ponts) en déterrent contre des Watts (à vérifier : fossiles plus fréquents selon la version)';
+/** Fossiles : Oiseau et Aileron communs dans Épée, Poisson et Dragon communs dans Bouclier (les autres : très rares, Jumeau précis seulement). */
+const FOSSIL_COMMON: Record<V, string[]> = { ep: ['Oiseau', 'Aileron'], bo: ['Poisson', 'Dragon'] };
+const fossil = (v: V, a: string, b: string) => {
+  const rare = [a, b].filter(f => !FOSSIL_COMMON[v].includes(f));
+  const how = rare.length
+    ? `Fossile${rare.length > 1 ? 's' : ''} ${rare.join(' et ')} très rare${rare.length > 1 ? 's' : ''} dans ta version : Jumeau précis des Trou Brothers (près de la Pension, Prairie Entre-Ponts), un échange avec l’autre version, ou les Raids des antres 196 et 197 de Couronneige`
+    : 'les deux sont communs dans ta version : au sol à la Route 6 et à la Fosse des Sables, offerts au Centre Pokémon d’Old Chister, déterrés par les Trou Brothers (Prairie Entre-Ponts)';
+  return `Fossile ${a} + Fossile ${b}, assemblés par la scientifique de la Route 6 : ${how}`;
+};
 
 const ZONE_DEFS: ZoneDef[] = [
   /* ===== Galar ============================================================= */
@@ -193,9 +204,7 @@ const ZONE_DEFS: ZoneDef[] = [
     info:"Au début, seulement pendant l’histoire ; libre après la Ligue." },
   { id:"route-1", name:"Route 1", kind:"route", req:"depart", x:560, y:758, areas:["galar-route-1-area"] },
   { id:"brasswick", name:"Brasswick", kind:"ville", req:"depart", lp:"r", x:560, y:712, areas:[],
-    extra: () => [["Ramoloss de Galar","fixe",null,"Près de la gare (mise à jour 1.2.0 ; condition à vérifier)",["sauvages"]],
-                  ["Pikachu","cadeau",null,"Au Lieu de rendez-vous, si une sauvegarde de Let’s Go Pikachu est sur la console (lieu à vérifier)",["sauvages"]],
-                  ["Évoli","cadeau",null,"Au Lieu de rendez-vous, si une sauvegarde de Let’s Go Évoli est sur la console (lieu à vérifier)",["sauvages"]]],
+    extra: () => [["Ramoloss de Galar","fixe",null,"Sur le quai de la gare, une fois allé dans les Terres Sauvages (jeu à jour, 1.1.0 ou plus : pas besoin du Pass d’extension) ; scène avec Sophora / Saturnin, il revient tant qu’il n’est pas capturé",["sauvages"]]],
     info:"La gare : trains pour les Terres Sauvages, l’Isolarmure et Couronneige." },
   { id:"route-2", name:"Route 2", kind:"route", req:"depart", lp:"r", x:640, y:735, areas:["galar-route-2-main","galar-route-2-lake","galar-route-2-lakeside"],
     extra: () => [strong("Lokhlass",55,"sur le lac","eau"),strong("Torgamord",50,"sur le lac","eau"),strong("Ixon",50)] },
@@ -218,9 +227,9 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: () => [["Togepi","echange",null,"Tu donnes un Toxizap (niv. 25)",[],undefined,"Toxizap"],
                   ["Éthernatos","fixe",null,"Tour Rose de la Centrale, fin de l’histoire (niv. 60, capture assurée)",["ligue"]]] },
   { id:"route-6", name:"Route 6", kind:"route", req:"b3", lp:"t", x:430, y:360, areas:["galar-route-6-area"],
-    extra: () => [strong("Rongrigou",28),
-      ["Galvagon","fossile",null,`Fossile Oiseau + Fossile Dragon. ${FOSSIL}`],["Galvagla","fossile",null,`Fossile Oiseau + Fossile Dino. ${FOSSIL}`],
-      ["Hydragon","fossile",null,`Fossile Dragon + Fossile Poisson. ${FOSSIL}`],["Hydragla","fossile",null,`Fossile Dino + Fossile Poisson. ${FOSSIL}`]] },
+    extra: v => [strong("Rongrigou",28),
+      ["Galvagon","fossile",null,fossil(v,'Oiseau','Dragon')],["Galvagla","fossile",null,fossil(v,'Oiseau','Aileron')],
+      ["Hydragon","fossile",null,fossil(v,'Poisson','Dragon')],["Hydragla","fossile",null,fossil(v,'Poisson','Aileron')]] },
   { id:"old-chister", name:"Old Chister", kind:"ville", req:"b3", lp:"b", x:330, y:390, areas:["stow-on-side-area"],
     extra: v => [...only(v,'ep',[["Bibichut","echange",null,"Tu donnes un Maracachi (niv. 30)",[],undefined,"Maracachi"]]),
                  ...only(v,'bo',[["Grimalin","echange",null,"Tu donnes un Maracachi (niv. 30)",[],undefined,"Maracachi"]])] },
@@ -238,16 +247,18 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"baie-ludester", name:"Baie de Ludester", kind:"mer", req:"veloeau", lp:"t", x:500, y:70, areas:["galar-route-9-circhester-bay"] },
   { id:"route-9-smashings", name:"Route 9 (abords de Smashings)", kind:"route", req:"veloeau", lp:"t", x:760, y:105, areas:["galar-route-9-outer-spikemuth"] },
   { id:"smashings", name:"Smashings", kind:"ville", req:"veloeau", lp:"r", x:860, y:140, areas:["spikemuth-area"],
-    extra: () => [["M. Mime","echange",null,"Tu donnes un Ixon (niv. 40 ; forme reçue à vérifier)",[],undefined,"Ixon"]] },
+    extra: () => [["M. Mime","echange",null,"Tu donnes un Ixon : gare de Smashings, M. Mime de Kanto « Kantomime » (niv. 40)",[],undefined,"Ixon"]] },
   { id:"route-10-gare", name:"Route 10 (gare)", kind:"route", req:"b8", lp:"r", x:640, y:270, areas:["galar-route-10-near-station"] },
   { id:"route-10", name:"Route 10", kind:"route", req:"b8", lp:"r", x:650, y:185, areas:["galar-route-10-main"], extra: () => [strong("Blizzaroi",55),strong("Polagriffe",55)] },
   { id:"winscor", name:"Winscor", kind:"ville", req:"b8", lp:"l", x:660, y:95, areas:["wyndon-area"],
     extra: () => [["Duralugon","echange",null,"Tu donnes un Beldeneige (niv. 50)",[],undefined,"Beldeneige"],
                   ["Type:0","cadeau",null,"Tour de Combat, après la Ligue (niv. 50)",["ligue"]]],
-    info:"Tour de Combat après la Ligue (PCo)." },
+    info:"Tour de Combat après la Ligue : on y gagne des PCo (à dépenser au Centre Pokémon de Kickenham)." },
 
   /* ===== Terres Sauvages ==================================================== */
   { id:"plaine-verdoyante", name:"Plaine Verdoyante", kind:"route", req:"sauvages", map:"sauvages", lp:"l", x:250, y:730, areas:["rolling-fields-main","rolling-fields-area-2",...raids("rolling-fields")],
+    extra: () => [["Pikachu","cadeau",null,"Gare des Terres Sauvages : un des deux enfants du hall, si une sauvegarde de Let’s Go Pikachu est sur ton profil Switch (Gigamax)",["sauvages"]],
+                  ["Évoli","cadeau",null,"Gare des Terres Sauvages : un des deux enfants du hall, si une sauvegarde de Let’s Go Évoli est sur ton profil Switch (niv. 10, Gigamax)",["sauvages"]]],
     info:"Gare des Terres Sauvages. La météo change chaque jour et d’une zone à l’autre (changer la date de la console la fait changer). Raids : un antre lumineux (pilier de lumière) ; une Pièce Vœu en rallume un." },
   { id:"bois-clairjour", name:"Bois de Clairjour", kind:"route", req:"sauvages", map:"sauvages", lp:"l", x:190, y:580, areas:["dappled-grove-area",...raids("dappled-grove")] },
   { id:"tour-ruines", name:"Tour en ruines", kind:"route", req:"sauvages", map:"sauvages", lp:"l", x:250, y:450, areas:["watchtower-ruins-area",...raids("watchtower-ruins")] },
@@ -259,7 +270,7 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"lac-milobellus-nord", name:"Lac Milobellus Nord", kind:"route", req:"sauvages", map:"sauvages", lp:"r", x:500, y:440, areas:["north-lake-miloch-area",...raids("north-lake-miloch")] },
   { id:"berges-motorby", name:"Berges de Motorby", kind:"route", req:"sauvages", map:"sauvages", lp:"r", x:700, y:560, areas:["motostoke-riverbank-area",...raids("motostoke-riverbank")] },
   { id:"prairie-entre-ponts", name:"Prairie Entre-Ponts", kind:"route", req:"sauvages", map:"sauvages", lp:"r", x:650, y:400, areas:["bridge-field-area",...raids("bridge-field")],
-    info:"Pension des Terres Sauvages et Frères Creuseurs (fossiles, pierres, contre des Watts)." },
+    info:"Pension des Terres Sauvages et Trou Brothers (fossiles, pierres, Peau Métal, contre des Watts) : le Jumeau précis est près de la Pension, le Jumeau endurant plus loin." },
   { id:"plaine-rocheuse", name:"Plaine Rocheuse", kind:"route", req:"sauvages", map:"sauvages", lp:"r", x:830, y:300, areas:["stony-wilderness-main","stony-wilderness-area-2","stony-wilderness-area-3",...raids("stony-wilderness")],
     extra: (_v, dlc) => dlc.has('couronneige') ? [["Électhor de Galar","fixe",null,"Erre dans les Terres Sauvages après la scène de la Butte du Dynarbre (Couronneige) ; il fuit à toute vitesse (niv. 70)",["legendes"]]] : [] },
   { id:"fosse-sables", name:"Fosse des Sables", kind:"route", req:"sauvages", map:"sauvages", lp:"b", x:520, y:270, areas:["dusty-bowl-area",...raids("dusty-bowl")] },
@@ -288,20 +299,20 @@ const ZONE_DEFS: ZoneDef[] = [
       ["Bulbizarre","cadeau",null,"Après la 1re épreuve (un seul au choix, Gigamax)",["dojo1"],"dojo"],
       ["Carapuce","cadeau",null,"Après la 1re épreuve (un seul au choix, Gigamax)",["dojo1"],"dojo"],
       ["Wushours","cadeau",null,"Après la 3e épreuve (niv. 10)",["dojo3"]],
-      ["Porygon","cadeau",null,"Au dojo, après la 3e épreuve (condition à vérifier)",["dojo3"]],
-      // Échanges de formes (lieu exact à vérifier : PokéAPI les range dans « isle-of-armor-caves »)
-      ["Miaouss","echange",null,"Tu donnes un Miaouss de Galar (lieu à vérifier)",[],undefined,"Miaouss de Galar"],
-      ["Smogogo","echange",null,"Tu donnes un Smogogo de Galar (lieu à vérifier)",[],undefined,"Smogogo de Galar"],
-      ["M. Mime","echange",null,"Tu donnes un M. Mime de Galar (lieu à vérifier)",[],undefined,"M. Mime de Galar"],
-      ["Zigzaton","echange",null,"Tu donnes un Zigzaton de Galar (lieu à vérifier)",[],undefined,"Zigzaton de Galar"],
-      ["Limonde","echange",null,"Tu donnes un Limonde de Galar (lieu à vérifier)",[],undefined,"Limonde de Galar"],
-      ["Noadkoko d’Alola","echange",null,"Tu donnes un Noadkoko (lieu à vérifier)",[],undefined,"Noadkoko"],
-      ["Ossatueur d’Alola","echange",null,"Tu donnes un Ossatueur (lieu à vérifier)",[],undefined,"Ossatueur"],
-      ...only(v,'bo',[["Ponyta","echange",null,"Tu donnes un Ponyta de Galar (lieu à vérifier)",[],undefined,"Ponyta de Galar"],
-                      ["Corayon","echange",null,"Tu donnes un Corayon de Galar (lieu à vérifier)",[],undefined,"Corayon de Galar"]]),
-      ...only(v,'ep',[["Canarticho","echange",null,"Tu donnes un Canarticho de Galar (lieu à vérifier)",[],undefined,"Canarticho de Galar"],
-                      ["Darumarond","echange",null,"Tu donnes un Darumarond de Galar (lieu à vérifier)",[],undefined,"Darumarond de Galar"]])],
-    info:"Tours des Ténèbres et de l’Eau : Wushours y évolue (une seule des deux par partie)." },
+      ["Porygon","cadeau",null,"Au Dojo, offert par Hortensio après avoir battu Mustar (fin de l’histoire d’Isolarmure, niv. 25)",["dojo-fin"]],
+      // Échanges de formes : Régiona, PNJ qui change de place chaque jour sur l'Isolarmure.
+      ["Miaouss","echange",null,"Tu donnes un Miaouss de Galar : Régiona (elle change de place chaque jour sur l’Isolarmure ; niv. 15, échange répétable)",[],undefined,"Miaouss de Galar"],
+      ["Smogogo","echange",null,"Tu donnes un Smogogo de Galar : Régiona (elle change de place chaque jour sur l’Isolarmure ; niv. 15, échange répétable)",[],undefined,"Smogogo de Galar"],
+      ["M. Mime","echange",null,"Tu donnes un M. Mime de Galar : Régiona (elle change de place chaque jour sur l’Isolarmure ; niv. 15, échange répétable)",[],undefined,"M. Mime de Galar"],
+      ["Zigzaton","echange",null,"Tu donnes un Zigzaton de Galar : Régiona (elle change de place chaque jour sur l’Isolarmure ; niv. 15, échange répétable)",[],undefined,"Zigzaton de Galar"],
+      ["Limonde","echange",null,"Tu donnes un Limonde de Galar : Régiona (elle change de place chaque jour sur l’Isolarmure ; niv. 15, échange répétable)",[],undefined,"Limonde de Galar"],
+      ["Noadkoko d’Alola","echange",null,"Tu donnes un Noadkoko : Régiona (elle change de place chaque jour sur l’Isolarmure ; niv. 15, échange répétable)",[],undefined,"Noadkoko"],
+      ["Ossatueur d’Alola","echange",null,"Tu donnes un Ossatueur : Régiona (elle change de place chaque jour sur l’Isolarmure ; niv. 15, échange répétable)",[],undefined,"Ossatueur"],
+      ...only(v,'bo',[["Ponyta","echange",null,"Tu donnes un Ponyta de Galar : Régiona (elle change de place chaque jour sur l’Isolarmure ; niv. 15, échange répétable)",[],undefined,"Ponyta de Galar"],
+                      ["Corayon","echange",null,"Tu donnes un Corayon de Galar : Régiona (elle change de place chaque jour sur l’Isolarmure ; niv. 15, échange répétable)",[],undefined,"Corayon de Galar"]]),
+      ...only(v,'ep',[["Canarticho","echange",null,"Tu donnes un Canarticho de Galar : Régiona (elle change de place chaque jour sur l’Isolarmure ; niv. 15, échange répétable)",[],undefined,"Canarticho de Galar"],
+                      ["Darumarond","echange",null,"Tu donnes un Darumarond de Galar : Régiona (elle change de place chaque jour sur l’Isolarmure ; niv. 15, échange répétable)",[],undefined,"Darumarond de Galar"]])],
+    info:"Tours des Ténèbres et de l’Eau : Wushours y évolue (une seule des deux par partie). Régiona (échanges de formes régionales) se promène sur l’île : elle change de place chaque jour." },
   { id:"lande-boldair", name:"Lande Boldair", kind:"route", req:"isolarmure", map:"isolarmure", dlc:"isolarmure", lp:"b", x:560, y:700, areas:["soothing-wetlands-area",...raids("soothing-wetlands")] },
   { id:"foret-flexion", name:"Forêt Flexion", kind:"route", req:"isolarmure", map:"isolarmure", dlc:"isolarmure", lp:"l", x:380, y:610, areas:["forest-of-focus-area",...raids("forest-of-focus")] },
   { id:"plage-epreuve", name:"Plage de l’Épreuve", kind:"route", req:"isolarmure", map:"isolarmure", dlc:"isolarmure", lp:"l", x:250, y:480, areas:["challenge-beach-area",...raids("challenge-beach")] },
@@ -326,7 +337,7 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"plaine-granfroy", name:"Plaine Granfroy", kind:"route", req:"couronneige", map:"couronneige", dlc:"couronneige", lp:"l", x:420, y:620, areas:["frostpoint-field-area",...raids("frostpoint-field")] },
   { id:"repos-geant", name:"Repos du Géant", kind:"route", req:"couronneige", map:"couronneige", dlc:"couronneige", lp:"r", x:540, y:480, areas:["giants-bed-area",...raids("giants-bed")],
     extra: () => [["Viridium","fixe",null,"Après avoir trouvé 50 empreintes de Viridium (mission du Pionnier), niv. 70",["legendes"]],
-                  ["Regigigas","fixe",null,"Temple du Repos du Géant, avec Regirock, Regice, Registeel, Regieleki et Regidrago dans l’équipe, niv. 100 (condition à vérifier)",["legendes"]]] },
+                  ["Regigigas","fixe",null,"Antre inactif du Repos du Géant, avec Regirock, Regice, Registeel, Regieleki et Regidrago dans l’équipe (le 5e vient d’un échange : un seul des deux aux Ruines du Choix) : Raid en solo, niv. 100",["legendes"]]] },
   { id:"ruines-pic-roche", name:"Ruines Pic Roche", kind:"grotte", req:"couronneige", map:"couronneige", dlc:"couronneige", lp:"r", x:470, y:395, areas:[],
     extra: () => [["Regirock","fixe",null,"Mission « Légende des Géants » du Pionnier, niv. 70",["legendes"]]] },
   { id:"ruines-iceberg", name:"Ruines Iceberg", kind:"grotte", req:"couronneige", map:"couronneige", dlc:"couronneige", lp:"l", x:250, y:560, areas:[],
@@ -346,7 +357,7 @@ const ZONE_DEFS: ZoneDef[] = [
                   ["Spectreval","cadeau",null,"Combat : un seul des deux, plante la Graine de Carotte Sombre (niv. 75)",["sylveroy"],"monture"]] },
   { id:"croisee-trois-voies", name:"Croisée Trois-Voies", kind:"route", req:"couronneige", map:"couronneige", dlc:"couronneige", lp:"r", x:700, y:600, areas:["three-point-pass-area",...raids("three-point-pass")] },
   { id:"lac-pokeball", name:"Lac Poké Ball", kind:"route", req:"couronneige", map:"couronneige", dlc:"couronneige", lp:"r", x:800, y:470, areas:["ballimere-lake-area",...raids("ballimere-lake")],
-    extra: () => [["Spiritomb","fixe",null,"Après avoir parlé à 32 joueurs différents dans les Terres Sauvages (connexion : à vérifier), niv. 72",["couronneige"]],
+    extra: () => [["Spiritomb","fixe",null,"Examine la pierre tombale près de la Grotte du Lac, parle à 32 avatars d’autres joueurs dans les Terres Sauvages (en ligne : abonnement Nintendo Switch Online), réexamine la tombe puis recharge la zone ; niv. 72",["couronneige"]],
                   ["Keldeo","fixe",null,"Prépare un curry au camp avec Cobaltium, Terrakium et Viridium dans l’équipe (niv. 65)",["legendes"]]] },
   { id:"grotte-du-lac", name:"Grotte du Lac", kind:"grotte", req:"couronneige", map:"couronneige", dlc:"couronneige", lp:"b", x:885, y:385, areas:["lakeside-cave-area"],
     extra: () => [["Terrakium","fixe",null,"Après avoir trouvé 50 empreintes de Terrakium, niv. 70",["legendes"]]] },
@@ -414,7 +425,7 @@ const LINKS: Link[] = [
 const ACCESS_TEXT: Record<string, string> = {
   depart:"Starter reçu", sauvages:"Terres Sauvages (niv. 20 max)", b1:"Badge Plante (niv. 25 max)", b2:"Badge Eau (niv. 30 max)", b3:"Badge Feu (niv. 35 max)",
   b4:"4e badge (niv. 40 max)", b5:"Badge Fée (niv. 45 max)", b6:"6e badge (niv. 50 max)", veloeau:"Vélo Rotom aquatique", b7:"Badge Ténèbres (niv. 55 max)",
-  b8:"Badge Dragon (plus de limite)", ligue:"Maître de la Ligue", isolarmure:"DLC Isolarmure", dojo1:"1re épreuve du Dojo", dojo3:"3e épreuve du Dojo",
+  b8:"Badge Dragon (plus de limite)", ligue:"Maître de la Ligue", isolarmure:"DLC Isolarmure", dojo1:"1re épreuve du Dojo", dojo3:"3e épreuve du Dojo", "dojo-fin":"Fin de l’histoire d’Isolarmure",
   couronneige:"DLC Couronneige", sylveroy:"Sylveroy capturé", legendes:"Missions légendaires du Pionnier"
 };
 const ZONE_ACCESS_TEXT: Record<string, Record<string, string>> = {
@@ -427,21 +438,45 @@ const ZONE_ACCESS_TEXT: Record<string, Record<string, string>> = {
 const SPECIAL: Record<FormKey, string> = {
   "893": "Zarude : distribué par code (2020-2021), événement terminé. Il ne compte pas pour Keldeo chromatique (HOME)."
 };
-const STONE_FREE = 'Frères Creuseurs (Prairie Entre-Ponts, contre des Watts) et objets brillants au sol des Terres Sauvages (achat : à vérifier)';
-const stone = (req = 'sauvages', free = STONE_FREE, spots: Stone['spots'] = [{ zone: 'prairie-entre-ponts', note: 'Frères Creuseurs (Watts)' }]): Stone => ({ price: null, req, free, spots });
-const STONES: Record<string, Stone> = {
-  "Pierre Feu": stone(), "Pierre Eau": stone(), "Pierre Foudre": stone(), "Pierre Plante": stone(), "Pierre Lune": stone(),
-  "Pierre Soleil": stone(), "Pierre Éclat": stone(), "Pierre Nuit": stone(), "Pierre Aube": stone(), "Pierre Glace": stone(),
-  "Pierre Ovale": stone('sauvages', 'Frères Creuseurs (Prairie Entre-Ponts) ; à vérifier'),
-  "Griffe Rasoir": stone('ligue', 'Tour de Combat (Winscor) contre des PCo (à vérifier)', [{ zone: 'winscor', note: 'Tour de Combat, PCo' }]),
-  "Croc Rasoir": stone('ligue', 'Tour de Combat (Winscor) contre des PCo (à vérifier)', [{ zone: 'winscor', note: 'Tour de Combat, PCo' }]),
-  "Pomme Acidulée": stone('b3', 'Kickenham (à vérifier)', [{ zone: 'kickenham', note: 'à vérifier' }]),
-  "Pomme Sucrée": stone('b3', 'Kickenham (à vérifier)', [{ zone: 'kickenham', note: 'à vérifier' }]),
-  "Théière Fêlée": stone('b3', 'marché d’Old Chister (à vérifier)', [{ zone: 'old-chister', note: 'marché, à vérifier' }]),
-  "Fraise en Sucre": stone('sauvages', 'les Sucres (Fraise en Sucre…) : à vérifier', []),
-  "Bracelet Galarica": stone('isolarmure', 'Isolarmure : fabriqué à partir de Brindilles Galarica (à vérifier)', []),
-  "Couronne Galarica": stone('couronneige', 'Couronneige : fabriquée à partir de Brindilles Galarica (à vérifier)', [])
-};
+/** Trou Brothers : le Jumeau endurant (loin de la Pension) déterre les dix pierres, le Jumeau précis (près de la Pension) seulement Aube, Éclat, Glace, Lune, Nuit et Soleil, plus souvent. */
+const DIG_EASY = 'Trou Brothers (Prairie Entre-Ponts, 500 Watts la fouille) : le Jumeau endurant, le plus loin de la Pension, la déterre souvent';
+const DIG_RARE = 'Trou Brothers (Prairie Entre-Ponts, 500 Watts la fouille) : plutôt le Jumeau précis, près de la Pension (chez l’endurant elle est rare)';
+const OUTRAGE = { zone: 'lac-ouragan', note: 'au sol dans le cercle de pierres dressées à gauche du lac (des pierres cachées y réapparaissent)' };
+const DIG_SPOT = { zone: 'prairie-entre-ponts', note: 'Trou Brothers, contre des Watts' };
+const stone = (dig: string, more = '', spots: Stone['spots'] = []): Stone =>
+  ({ price: null, req: 'sauvages', free: `${dig}${more ? ' ; ' + more : ''} ; pas en vente`, spots: [DIG_SPOT, OUTRAGE, ...spots] });
+const item = (req: string, free: string, spots: Stone['spots'] = []): Stone => ({ price: null, req, free, spots });
+/** Zones où l'on croise des Ptiravi (50 % tiennent une Pierre Ovale). */
+const HAPPINY = ['plaine-salutation', 'lande-boldair', 'foret-flexion', 'plage-epreuve', 'route-epreuve', 'lagune-circulaire', 'ilot-calmeole', 'mer-isolilots'];
+const stonesFor = (v: V): Record<string, Stone> => ({
+  "Pierre Feu": stone(DIG_EASY, 'une au sol aux Berges de Motorby', [{ zone: 'berges-motorby', note: 'au sol' }]),
+  "Pierre Eau": stone(DIG_EASY, 'une au sol sur la Route 2', [{ zone: 'route-2', note: 'au sol' }]),
+  "Pierre Foudre": stone(DIG_EASY, 'une au sol à la Croisée Trois-Voies (Couronneige)', [{ zone: 'croisee-trois-voies', note: 'au sol' }]),
+  "Pierre Plante": stone(DIG_EASY, 'au sol à Greenbury et dans la Forêt Flexion (Isolarmure)', [{ zone: 'greenbury', note: 'au sol' }, { zone: 'foret-flexion', note: 'au sol' }]),
+  "Pierre Soleil": stone('Trou Brothers (Prairie Entre-Ponts, 500 Watts la fouille) : les deux jumeaux la déterrent'),
+  "Pierre Lune": stone(DIG_RARE), "Pierre Éclat": stone(DIG_RARE),
+  "Pierre Glace": stone(DIG_RARE),
+  "Pierre Nuit": stone(DIG_RARE, 'une au sol près des Ruines Iceberg, sur la Pente Enneigée (Couronneige)', [{ zone: 'pente-enneigee', note: 'au sol, près des Ruines Iceberg' }]),
+  "Pierre Aube": stone(DIG_RARE, 'une au sol à la Coiffe du Géant', [{ zone: 'coiffe-geant', note: 'au sol' }]),
+  "Pierre Ovale": item('isolarmure', 'tenue par la moitié des Ptiravi sauvages (Isolarmure : attrape-en un, ou utilise Larcin) ; NigoMix 3000 (Dojo) ; pas en vente',
+    HAPPINY.map(zone => ({ zone, note: 'tenue par un Ptiravi sauvage sur deux' }))),
+  "Griffe Rasoir": item('sauvages', `une au sol à la Fosse des Sables ; ${PCO} ; Bonnes affaires d’Old Chister (3 000 ₽, 7 % des jours) ; tenue par des Bébécaille / Écaïd / Ékaïser sauvages ; au Repos du Géant (Couronneige)`,
+    [{ zone: 'fosse-sables', note: 'une au sol' }, { zone: 'repos-geant', note: 'au sol, au pied d’un arbre à gauche de la sortie est du cimetière' }]),
+  ...(v === 'ep'
+    ? { "Pomme Acidulée": item('b3', 'un jeune homme à l’ouest de Kickenham (près de la sortie) te la donne si tu lui montres un Verpom ; au pied de l’arbre de l’Œil du Lac (Terres Sauvages), de l’îlot de la Lagune Circulaire et d’un arbre au sud-est de la Lande Boldair (Isolarmure)',
+        [{ zone: 'kickenham', note: 'un jeune homme à l’ouest, montre-lui un Verpom' }, { zone: 'oeil-du-lac', note: 'au pied de l’arbre' }]) }
+    : { "Pomme Sucrée": item('b3', 'un jeune homme à l’ouest de Kickenham (près de la sortie) te la donne si tu lui montres un Verpom',
+        [{ zone: 'kickenham', note: 'un jeune homme à l’ouest, montre-lui un Verpom' }]) }),
+  "Théière Fêlée": item('b3', 'une au sol à Old Chister (en haut d’une échelle derrière un bâtiment, près des escaliers de l’Arène) ; Bonnes affaires d’Old Chister (3 000 ₽, 20 % des jours) ; Raids Théffroi ; au Repos du Géant (Couronneige). Théffroi Authentique : Théière Ébréchée (très rare aux Bonnes affaires, Raids, Lac Poké Ball)',
+    [{ zone: 'old-chister', note: 'une au sol (échelle derrière un bâtiment) et parfois aux Bonnes affaires, 3 000 ₽' }]),
+  "Fraise en Sucre": item('sauvages', 'Sucres (Fraise, Baie, Cœur, Fleur, Trèfle) : récompense au hasard des Cafés de Combat de Motorby, Kickenham et Winscor (un combat par jour et par café) ; une Fraise en Sucre au sol à Kickenham ; Étoile et Ruban en Sucre : seulement des anciens événements (Ruban : marchand de Watts de Couronneige)',
+    [{ zone: 'motorby', note: 'Café de Combat : un combat par jour, un Sucre au hasard', daily: true },
+     { zone: 'kickenham', note: 'une Fraise en Sucre au sol (plateau du fond, devant un portail) et le Café de Combat' }]),
+  "Bracelet Galanoa": item('isolarmure', 'une femme sur un îlot rocheux à l’ouest de la Mer Eau-Hisse le fabrique contre 8 Branches Galanoa (ramassées partout sur l’Isolarmure et Couronneige)',
+    [{ zone: 'mer-eau-hisse', note: 'îlot rocheux à l’ouest : une femme fabrique le Bracelet contre 8 Branches Galanoa' }]),
+  "Couronne Galanoa": item('couronneige', 'une vieille femme dans une grotte de la Mer Banquise la fabrique contre 15 Branches Galanoa (ramassées partout sur l’Isolarmure et Couronneige)',
+    [{ zone: 'mer-banquise', note: 'dans une grotte : une vieille femme fabrique la Couronne contre 15 Branches Galanoa' }])
+});
 
 /* --------------------------------------------------------------------------
  * 7. Assemblage par version et DLC.
@@ -565,8 +600,8 @@ export function swshData(version: SwshVersion, dlcList: string[] = []): GameData
     MILESTONES: [...BASE_MILESTONES, ...(dlc.has('isolarmure') ? ARMOR_MILESTONES : []), ...(dlc.has('couronneige') ? TUNDRA_MILESTONES : [])],
     ZONES,
     LINKS: LINKS.filter(l => ZONES.some(z => z.id === l.a) && ZONES.some(z => z.id === l.b)),
-    ACCESS_TEXT, ZONE_ACCESS_TEXT, AWAY_REASON, SPECIAL, STONES,
-    shop: { zone: 'prairie-entre-ponts', text: 'Frères Creuseurs (Prairie Entre-Ponts)' },
+    ACCESS_TEXT, ZONE_ACCESS_TEXT, AWAY_REASON, SPECIAL, STONES: stonesFor(v),
+    shop: { zone: 'prairie-entre-ponts', text: 'Trou Brothers (Prairie Entre-Ponts)' },
     MODE_REQ: { eau: ['veloeau'], raid: ['sauvages'], aventure: ['couronneige'] },
     flyMilestone: 'sauvages', surfMilestone: 'veloeau',
     away: {

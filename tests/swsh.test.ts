@@ -48,4 +48,29 @@ describe('ÉB : exclusivités et DLC', () => {
     expect(E.methodOptions('52-galar')).toContain('oeuf');
     expect(E.methodOptions('26-alola')).not.toContain('oeuf');
   });
+  it('plus aucun « à vérifier » dans les données (les deux versions, avec et sans DLC)', () => {
+    for (const v of ['epee', 'bouclier'] as const) for (const d of [[], ALL]) {
+      const D = swshData(v, d);
+      expect(JSON.stringify([D.ZONES, D.STONES, D.SPECIAL, D.EVOLUTIONS, D.MILESTONES])).not.toMatch(/à vérifier/i);
+    }
+  });
+  it("chaque objet d’évolution non échangé a une source (sinon l’évolution serait bloquée)", () => {
+    for (const v of ['epee', 'bouclier'] as const) {
+      const D = swshData(v, ALL);
+      const missing = Object.entries(D.EVOLUTIONS)
+        .filter(([to, e]) => e.how.item && !e.how.trade && !D.AWAY_REASON[to] && !D.STONES[e.how.item])
+        .map(([to, e]) => `${to}:${e.how.item}`);
+      expect(missing).toEqual([]);
+    }
+  });
+  it('Raids 4★ au 6e badge, 5★ au 8e ; fossiles communs selon la version', () => {
+    const E = createEngine(swshData('epee', ALL));
+    const raid4 = Object.values(E.SOURCES).flat().filter(s => s.mode === 'raid' && /Raid 4/.test(s.note));
+    expect(raid4.length).toBeGreaterThan(0);
+    expect(raid4.every(s => s.req.includes('b6'))).toBe(true);
+    const fos = (v: 'epee' | 'bouclier', k: string) => createEngine(swshData(v, ALL)).SOURCES[k].find(s => s.mode === 'fossile')!.note;
+    expect(fos('epee', '881')).toMatch(/communs/);   // Galvagla : Oiseau + Aileron
+    expect(fos('bouclier', '882')).toMatch(/communs/); // Hydragon : Poisson + Dragon
+    expect(fos('bouclier', '881')).toMatch(/très rares/);
+  });
 });
