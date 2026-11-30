@@ -13,7 +13,7 @@
 import { nameOf, type FormKey } from '../home/forms';
 import { G } from '../games/current';
 import { GAME_VIEWS } from '../core/nav';
-import { lg, catchOne, markShiny, tradeIn } from '../core/save';
+import { lg, catchOne, evolve, markShiny, tradeIn } from '../core/save';
 import { BALL_BY_ID, ballsFor, type BallId } from '../core/balls';
 import { CHANNELS, UPCOMING } from '../core/games';
 import { NAV, NAV_BY_TAB, viewOf, type Tab, type View } from '../core/nav';
@@ -82,6 +82,19 @@ const NAV_VERB = new RegExp('^(?:(?:est ce que )?(?:tu peux |peux tu |tu pourrai
   + '(?:(?:page|ecran|onglet|menu|section|partie|vue)\\s+(?:de |des |du |d )?(?:la |le |les |l )?)?(.+)$');
 /** Phrase réduite au nom d'un écran (« la carte », « réglages »). */
 const BARE_TAB = /^(?:(?:la|le|les|l)\s+)?(.+)$/;
+
+/**
+ * Évolutions (phrases normalisées) : « Rattata a évolué (en Rattatac) »,
+ * « mon Rattata vient d'évoluer », « j'ai fait évoluer Rattata »,
+ * « évolution de Rattata », « Rattata est devenu Rattatac ».
+ * Groupe 1 = celui qui évolue, groupe 2 (facultatif) = ce qu'il devient.
+ */
+const EVO_WORD = '(?:evolue|evoluee|evolues|evoluer|evolu)';
+const EVO_DO = new RegExp(`^(?:j ai |je viens de |je |on a |tu peux )?(?:fait|fais|faire) ${EVO_WORD} (.+?)(?: (?:en|vers) (.+))?$`);
+const EVO_NOUN = /^evolution (?:de |du |d )?(.+?)(?: (?:en|vers) (.+))?$/;
+const EVO_DONE = new RegExp(`^(.+?) (?:(?:a|as|vient d|viens d|vient de|viens de|est|s est|il a|il est) )?${EVO_WORD}(?: (?:en|vers) (.+))?$`);
+const EVO_BECAME = /^(.+?) (?:est devenue?|s est transformee?|se transforme|devient) (?:en )?(.+)$/;
+const listOr = (xs: string[]) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} ou ${xs[xs.length - 1]}` : xs[0];
 
 const SHINY = /\b(shiny|shinies|chromatique|brillant|chroma)\b/;
 const NOT_SHINY = /\bpas (de )?(shiny|chromatique)\b/;
@@ -202,6 +215,46 @@ export const COMMANDS: VoiceCommand[] = [
     }
   },
   {
+    id: 'evolve', title: 'Un Pokémon a évolué', examples: ['Rattata a évolué', 'Évoli a évolué en Aquali', 'j’ai fait évoluer Salamèche en Dracaufeu'],
+    match: t => {
+      const m = t.match(EVO_DO) || t.match(EVO_NOUN) || t.match(EVO_DONE) || t.match(EVO_BECAME);
+      if (!m) return null;
+      const from = findBest(digits(m[1]), cands().mon, 0.76);
+      const to = m[2] ? findBest(digits(m[2]), cands().mon, 0.76) : null;
+      return from || to ? { from: from?.value ?? null, to: to?.value ?? null } : null;
+    },
+    run: (m, c) => {
+      let from: FormKey | null = m.from, to: FormKey | null = m.to;
+      const kids = (k: FormKey) => Object.entries(G.D.EVOLUTIONS).filter(([, e]) => e.from === k).map(([k2]) => k2 as FormKey);
+      if (!from && to) from = G.D.EVOLUTIONS[to]?.from ?? null;
+      if (!from) return `${nameOf(to!)} n’évolue depuis rien dans ce jeu.`;
+      if (!to) {
+        const k = kids(from);
+        if (k.length > 1) return `${nameOf(from)} peut devenir ${listOr(k.map(nameOf))} : dis « ${nameOf(from)} a évolué en ${nameOf(k[0])} ».`;
+        if (k.length === 1) to = k[0];
+        // « Rattatac a évolué » : il n'évolue plus, c'est donc qu'il vient d'apparaître par évolution.
+        else if (G.D.EVOLUTIONS[from]) { to = from; from = G.D.EVOLUTIONS[from].from; }
+        else return `${nameOf(from)} n’évolue pas dans ce jeu.`;
+      }
+      // Chaîne de `from` à `to` (« Salamèche en Dracaufeu » passe par Reptincel).
+      const chain: FormKey[] = [to];
+      while (chain[0] !== from && G.D.EVOLUTIONS[chain[0]]) chain.unshift(G.D.EVOLUTIONS[chain[0]].from);
+      if (chain[0] !== from) return `${nameOf(from)} n’évolue pas en ${nameOf(to)} dans ce jeu.`;
+      const msgs: string[] = [];
+      c.api.act(d => {
+        let id: string | undefined;
+        for (let i = 0; i + 1 < chain.length; i++) {
+          msgs.push(evolve(d, chain[i], chain[i + 1], id));
+          id = d.log[d.log.length - 1]?.spec;
+        }
+        return msgs.join(' · ');
+      });
+      const last = msgs[msgs.length - 1] || '';
+      const lost = msgs[0]?.includes('il te manque de nouveau') ? ` Il te manque de nouveau ${nameOf(from)}.` : '';
+      return `${nameOf(from)} a évolué en ${nameOf(to)}. ${last.includes('nouveau ✓') ? 'Nouveau !' : 'En double.'}${lost}`;
+    }
+  },
+  {
     id: 'tab', title: 'Aller à un écran, une fiche ou une zone', examples: ['montre-moi la carte', 'allons dans les paramètres', 'va au Pokédex', 'montre-moi Rattata', 'montre Azuria sur la carte'],
     match: t => {
       const verb = t.match(NAV_VERB);
@@ -290,5 +343,5 @@ export function whisperPrompt(api: AppApi): string {
   const names = new Set<string>();
   zone?.enc.forEach(e => names.add(e[0]));
   api.plan.captureList.slice(0, 40).forEach(c => names.add(c.name));
-  return `Living Dex, ajoute ${[...names].join(', ')}. Shiny, Super Ball, Hyper Ball, Honor Ball. Annule. Je suis à ${zone?.name || 'Carmin sur Mer'}. Montre-moi la carte. Allons dans les paramètres. Recherche. Pokémon HOME, Pokédex, transferts.`;
+  return `Living Dex, ajoute ${[...names].join(', ')}. Rattata a évolué en Rattatac. Shiny, Super Ball, Hyper Ball, Honor Ball. Annule. Je suis à ${zone?.name || 'Carmin sur Mer'}. Montre-moi la carte. Allons dans les paramètres. Recherche. Pokémon HOME, Pokédex, transferts.`;
 }
