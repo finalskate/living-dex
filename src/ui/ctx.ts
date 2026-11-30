@@ -55,7 +55,8 @@ export interface AppApi {
    *  Renvoie l'id du spécimen créé. */
   catchMon: (k: FormKey) => string;
   replaceSave: (d: SaveData, message: string) => void;
-  openMon: (k: FormKey) => void;
+  /** Fiche d'un Pokémon. `here` = clic depuis le Pokédex lui-même (on ne change pas d'écran). */
+  openMon: (k: FormKey, here?: boolean) => void;
   openZone: (id: string) => void;
   /** Change de jeu (Let's Go / HOME) ; `tab` = écran d'arrivée. */
   setGame: (g: View, tab?: Tab) => void;

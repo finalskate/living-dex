@@ -84,8 +84,8 @@ function Card({ row, status, sel, shiny }: { row: Row; status: CardStatus; sel: 
   const info = cardInfo(row, plan, status, boxPlace(k) + (inHome ? ' · dans HOME' : ''));
   const labels: Record<CardStatus, string> = { own: G.D.goal === 'dex' ? 'au Pokédex' : 'gardé', now: 'faisable maintenant', go: G.D.game === 'lgpe' ? 'via Pokémon GO' : 'avec un ami', later: 'plus tard' };
   return (
-    <button type="button" class={`card card-${status}${shiny ? ' card-shiny' : ''}${sel ? ' sel' : ''}`} style={typeVars(k)}
-      onClick={() => openMon(k)} aria-label={`${nameOf(k)}, ${labels[status]}${shiny ? ', chromatique' : ''}`}>
+    <button type="button" class={`card card-${status}${shiny ? ' card-shiny' : ''}${sel ? ' sel' : ''}`} style={typeVars(k)} data-mon={k}
+      onClick={() => openMon(k, true)} aria-label={`${nameOf(k)}, ${labels[status]}${shiny ? ', chromatique' : ''}`}>
       <div class="card-win">
         <BallMark class="card-ball" />
         <span class="card-num">{numLabel(k)}</span>

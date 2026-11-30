@@ -292,13 +292,21 @@ export function App({ initial }: { initial: SaveData }) {
     },
     replaceSave: (d, message) => { const prev = saveRef.current; remember(prev); commit(structuredClone(d)); showToast(message, prev); },
     // Fiche : dans HOME si on y est (ou si le Pokémon n'est pas dans Let's Go), sinon dans Let's Go.
-    openMon: (k: FormKey) => setUiState(u => {
+    // Sur PC, « voir la fiche » mène toujours au Pokédex (et y montre la carte),
+    // sauf un clic fait dans le Pokédex lui-même (`here`) : on reste où l'on est.
+    openMon: (k: FormKey, here?: boolean) => setUiState(u => {
       const game: View = u.game === 'home' || !(sl => kitFor(gameOf(u), sl?.version, sl?.dlc))(slotById(saveRef.current, activeSlot(saveRef.current, gameOf(u)))).E.ALL_KEYS.includes(k) ? 'home' : gameOf(u);
       const shared = NAV_BY_TAB[u.tab].view === 'all';
       let tab = u.tab;
-      if (game !== 'home') tab = desktop ? (u.tab === 'dex' || u.tab === 'session' ? u.tab : 'dex') : (game !== u.game && !shared ? 'dex' : u.tab);
+      if (game !== 'home') tab = desktop ? (here ? u.tab : 'dex') : (game !== u.game && !shared ? 'dex' : u.tab);
       else tab = desktop ? 'hdex' : (game !== u.game && !shared ? 'hdex' : u.tab);
-      return { ...u, mon: k, game, tab, q: tab === 'hdex' && u.tab !== 'hdex' ? '' : u.q };
+      const jump = desktop && !here;
+      if (jump && tab === 'dex') pendingReveal.current = `.card[data-mon="${k}"]`;
+      return {
+        ...u, mon: k, game, tab,
+        q: jump || (tab === 'hdex' && u.tab !== 'hdex') ? '' : u.q,
+        dexFilter: jump && tab === 'dex' ? 'all' : u.dexFilter, dexGroup: jump && tab === 'dex' ? 'all' : u.dexGroup
+      };
     }),
     openZone: (id: string) => setUiState(u => ({ ...u, game: gameOf(u), mapZone: id, tab: 'map', mon: desktop ? u.mon : null })),
     toast: msg => showToast(msg),

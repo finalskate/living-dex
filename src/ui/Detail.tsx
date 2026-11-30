@@ -142,7 +142,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
                 const own = isKept(save, x.k);
                 return <>
                   {i > 0 && e && <span class="lin-arrow"><Icon name="arrow" size={16} />{howText(e.how)}</span>}
-                  <button type="button" class={'lin-mon' + (own ? ' own' : '') + (x.k === k ? ' cur' : '')} onClick={() => openMon(x.k)}>
+                  <button type="button" class={'lin-mon' + (own ? ' own' : '') + (x.k === k ? ' cur' : '')} onClick={() => openMon(x.k, true)}>
                     <Art k={x.k} size={54} alt="" /><span>{nameOf(x.k)}</span>
                   </button>
                 </>;

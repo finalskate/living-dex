@@ -228,7 +228,7 @@ function useTap() {
   const { ui, act, openMon } = useApp();
   return (k: FormKey) => ui.homeQuick
     ? act(d => `${nameOf(k)} : ${HOME_STATE_LABEL[homeCycle(d, k)].toLowerCase()}`)
-    : openMon(k);
+    : openMon(k, ui.tab === 'hdex');
 }
 
 /** Choix du Pokédex : national (toutes les formes), par jeu, par région. */
