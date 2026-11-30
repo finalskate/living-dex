@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COMMANDS, interpret } from '../src/voice/commands';
-import { catchOne, defaultSave, isKept, type SaveData } from '../src/core/save';
+import { bagCount, catchOne, defaultSave, isKept, setBag, type SaveData } from '../src/core/save';
 import { norm, stripWake } from '../src/voice/parse';
 
 /** Quelle commande reconnaît la phrase, et avec quoi. */
@@ -101,5 +101,54 @@ describe('« machin a évolué »', () => {
     expect(save.log.filter(e => e.kind === 'evolve').map(e => e.form)).toEqual(['20', '5', '6']);
     // Seule la forme évoluée est dite : elle vient d'apparaître par évolution.
     expect(interpret('Rattatac a évolué', ctx).reply).toContain('Rattata a évolué en Rattatac');
+  });
+
+  it('une évolution par pierre dite à voix haute retire la pierre du sac', () => {
+    const save = defaultSave(); save.specimens = [];
+    const api = { save, act: (f: (d: SaveData) => unknown) => f(save) } as any;
+    const ctx = { api, undoLast: () => false, openHelp: () => {}, openSearch: () => {} };
+    catchOne(save, '133'); catchOne(save, '133');
+    setBag(save, 'Pierre Eau', 2);
+    expect(interpret('Évoli a évolué en Aquali', ctx).reply).toContain('Sac : −1 Pierre Eau');
+    expect(bagCount(save, 'Pierre Eau')).toBe(1);
+    expect(save.log.at(-1)).toMatchObject({ kind: 'evolve', form: '134', items: ['Pierre Eau'] });
+    // Sac vide : l'évolution est notée quand même, et on le dit.
+    catchOne(save, '133');
+    setBag(save, 'Pierre Foudre', 0);
+    expect(interpret('Évoli a évolué en Voltali', ctx).reply).toContain('Sac : pas de Pierre Foudre');
+  });
+});
+
+/* Transcriptions RÉELLES de Whisper (journal du service vocal, 30/11/2026) : ce qu'il a écrit → ce qu'il fallait comprendre. */
+describe('transcriptions réelles mal écrites', () => {
+  const ctx = () => {
+    const save = defaultSave(); save.specimens = [];
+    const api = { save, act: (f: (d: SaveData) => unknown) => f(save) } as any;
+    return { api, undoLast: () => false, openHelp: () => {}, openSearch: () => {} };
+  };
+  it('captures : le nom est retrouvé au son', () => {
+    const cases: [string, string][] = [
+      ['Un fantôme minus avec une Hyper Ball.', '92'], ['J’ai capturé un fantôme NUS avec une Hyper Ball.', '92'],
+      ['J’attrape un oslet avec Hyper Ball.', '104'], ['J’ai attrapé un Oslay avec une Hyper Ball.', '104'],
+      ['J’ai capturé un support effic niveau 13 avec une Super Ball.', '96'], ['Et j’ai capturé un SOPORIFIC NIVAW 15 avec une Super Ball.', '96'],
+      ['Boosty Floir attrapé avec Super Ball.', '70'], ['Ajoute sac de noeuf en Honor Ball.', '114'], ['J’ai attrapé un X-langue.', '108'], ['Ajoute Kokia.', '90']
+    ];
+    for (const [raw, key] of cases) expect(understand(raw), raw).toMatchObject({ id: 'add', m: { key } });
+  });
+  it('évolutions : Nidoran sans précision, ordre inversé, Alola collé', () => {
+    expect(understand('Nidoran masculin à évoluer.')).toMatchObject({ id: 'evolve', m: { from: '32' } });
+    expect(understand('Nidorino évolué depuis Nidoran.')).toMatchObject({ id: 'evolve', m: { from: '32', to: '33' } });
+    expect(understand('Toupiqueur Dalola a évolué.')).toMatchObject({ id: 'evolve', m: { from: '50-alola' } });
+    expect(understand('Carapus a évolué en Carabaf.')).toMatchObject({ id: 'evolve', m: { from: '7', to: '8' } });
+  });
+  it('« … a évolué » mal compris ne devient jamais une capture', () => {
+    expect(understand('À quoi qu’a évolué ?').id).not.toBe('add');
+  });
+  it('la phrase affichée porte les noms corrigés, et seulement eux', () => {
+    expect(interpret('Boosty Floor, attrapé avec Hyper Ball.', ctx()).text).toBe('Boustiflor, attrapé avec Hyper Ball.');
+    expect(interpret('Carapus a évolué en Carabaf.', ctx()).text).toBe('Carapuce a évolué en Carabaffe.');
+    expect(interpret('Topicur Dalola a évolué.', ctx()).text).toBe("Taupiqueur d'Alola a évolué.");
+    expect(interpret('Nidorino évolué depuis Nidoran.', ctx()).text).toBe('Nidorino évolué depuis Nidoran♂.');
+    expect(interpret('bla bla bla', ctx()).text).toBe('bla bla bla');
   });
 });

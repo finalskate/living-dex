@@ -448,6 +448,12 @@ const stone = (dig: string, more = '', spots: Stone['spots'] = []): Stone =>
 const item = (req: string, free: string, spots: Stone['spots'] = []): Stone => ({ price: null, req, free, spots });
 /** Zones où l'on croise des Ptiravi (50 % tiennent une Pierre Ovale). */
 const HAPPINY = ['plaine-salutation', 'lande-boldair', 'foret-flexion', 'plage-epreuve', 'route-epreuve', 'lagune-circulaire', 'ilot-calmeole', 'mer-isolilots'];
+/* Objets à tenir pendant un échange (réponses Gemini du 30/11/2026) : lieux
+ * fréquents, sans ce que Gemini lui-même ne garantissait pas. */
+const BARGAIN = 'Bonnes affaires d’Old Chister (3 000 ₽, certains jours seulement)';
+const PCO_SPOT = { zone: 'kickenham', note: 'Centre Pokémon : vendeuse de la Ligue, 10 PCo (après la Ligue)' };
+const BARGAIN_SPOT = { zone: 'old-chister', note: 'Bonnes affaires : 3 000 ₽, certains jours seulement' };
+const nigo = (type: string) => `NigoMix 3000 (Dojo, Isolarmure) : recette de type ${type}`;
 const stonesFor = (v: V): Record<string, Stone> => ({
   "Pierre Feu": stone(DIG_EASY, 'une au sol aux Berges de Motorby', [{ zone: 'berges-motorby', note: 'au sol' }]),
   "Pierre Eau": stone(DIG_EASY, 'une au sol sur la Route 2', [{ zone: 'route-2', note: 'au sol' }]),
@@ -465,8 +471,35 @@ const stonesFor = (v: V): Record<string, Stone> => ({
   ...(v === 'ep'
     ? { "Pomme Acidulée": item('b3', 'un jeune homme à l’ouest de Kickenham (près de la sortie) te la donne si tu lui montres un Verpom ; au pied de l’arbre de l’Œil du Lac (Terres Sauvages), de l’îlot de la Lagune Circulaire et d’un arbre au sud-est de la Lande Boldair (Isolarmure)',
         [{ zone: 'kickenham', note: 'un jeune homme à l’ouest, montre-lui un Verpom' }, { zone: 'oeil-du-lac', note: 'au pied de l’arbre' }]) }
-    : { "Pomme Sucrée": item('b3', 'un jeune homme à l’ouest de Kickenham (près de la sortie) te la donne si tu lui montres un Verpom',
-        [{ zone: 'kickenham', note: 'un jeune homme à l’ouest, montre-lui un Verpom' }]) }),
+    : { "Pomme Sucrée": item('b3', `un jeune homme à l’ouest de Kickenham (près de la sortie) te la donne si tu lui montres un Verpom ; cachée au pied de l’arbre de l’Œil du Lac (Terres Sauvages, Vélo aquatique) et au pied des arbres de la Forêt Flexion (Isolarmure), elle y réapparaît ; parfois en récompense des Cafés de Combat (un combat par jour) ; ${nigo('Plante')}`,
+        [{ zone: 'kickenham', note: 'un jeune homme à l’ouest, montre-lui un Verpom' },
+         { zone: 'oeil-du-lac', note: 'cachée au pied de l’arbre central (Vélo aquatique)', daily: true },
+         { zone: 'foret-flexion', note: 'cachée au pied des arbres', daily: true }]) }),
+  "Roche Royale": item('b3', `une au sol sur la Route 8 (partie enneigée avant Ludester, chemin à droite) ; ${PCO} ; tenue par 5 % des Brutalibré, Tartard, Tarpaud et Roigada sauvages (Route 6, Terres Sauvages, Isolarmure ; Larcin) ; ${nigo('Roche')}`,
+    [{ zone: 'route-8-nord', note: 'au sol, partie enneigée avant Ludester, chemin latéral à droite' }, PCO_SPOT]),
+  "Peau Métal": item('b1', `${PCO} ; ${BARGAIN} ; Trou Brothers (Prairie Entre-Ponts, 500 Watts) ; tenue par 5 % des Miaouss de Galar, Berserkatt, Archéomire et Archéodong sauvages (Route 4, Terres Sauvages ; Larcin) ; ${nigo('Acier')}`,
+    [BARGAIN_SPOT, PCO_SPOT]),
+  "Écaille Draco": item('b4', `${PCO} ; ${BARGAIN} ; tenue par 5 % des Hypotrempe, Hypocéan et Hyporoi des mers d’Isolarmure (Larcin) ; ${nigo('Dragon')}`,
+    [BARGAIN_SPOT, PCO_SPOT]),
+  "Améliorator": item('isolarmure', `donné au Dojo une fois Porygon retrouvé, après la fin de l’histoire d’Isolarmure ; ${PCO} ; ${nigo('Normal')}`,
+    [{ zone: 'dojo', note: 'donné au Dojo après la fin de l’histoire d’Isolarmure (Porygon retrouvé)' }, PCO_SPOT]),
+  "Bel’Écaille": item('veloeau', 'une au sol sur la Route 2 (dans l’eau à droite de chez la Pr Magnolia, Vélo aquatique) ; cachée au Lac Milobellus Sud (Terres Sauvages, Vélo aquatique), elle y réapparaît ; pas en vente',
+    [{ zone: 'route-2', note: 'au sol, dans l’eau à droite de chez la Pr Magnolia (Vélo aquatique)' },
+     { zone: 'lac-milobellus-sud', note: 'cachée dans l’eau (Vélo aquatique)', daily: true }]),
+  "Protecteur": item('b3', `un au sol dans la Baie de Ludester (plage ou îlot, Vélo aquatique) ; ${PCO} ; ${BARGAIN} ; ${nigo('Roche')}`,
+    [{ zone: 'baie-ludester', note: 'au sol, sur une plage ou un îlot (Vélo aquatique)' }, BARGAIN_SPOT, PCO_SPOT]),
+  "Électriseur": item('b3', `un au sol au Repos du Géant (Couronneige) ; ${PCO} ; ${BARGAIN} ; tenu par les Élekid (${v === 'ep' ? 'un sur deux dans Épée' : '5 % dans Bouclier'}), Élektek et Élekable sauvages de Couronneige (Larcin) ; ${nigo('Électrik')}`,
+    [{ zone: 'repos-geant', note: 'au sol, près des ruines' }, BARGAIN_SPOT, PCO_SPOT]),
+  "Magmariseur": item('b3', `un au sol à la Croisée Trois-Voies (Couronneige) ; ${PCO} ; ${BARGAIN} ; tenu par les Magby (${v === 'bo' ? 'un sur deux dans Bouclier' : '5 % dans Épée'}), Magmar et Maganon sauvages de Couronneige (Larcin) ; ${nigo('Feu')}`,
+    [{ zone: 'croisee-trois-voies', note: 'au sol' }, BARGAIN_SPOT, PCO_SPOT]),
+  "CD Douteux": item('isolarmure', `un au sol sur un îlot rocheux de la Mer Eau-Hisse (Vélo aquatique) ; donné au Dojo après l’Améliorator ; ${nigo('Normal')}`,
+    [{ zone: 'mer-eau-hisse', note: 'au sol, sur un petit îlot rocheux (Vélo aquatique)' }, { zone: 'dojo', note: 'donné au Dojo après l’Améliorator' }]),
+  "Tissu Fauche": item('b3', `un au sol à Old Chister (sur les toits à gauche du marché, par l’échelle) ; ${PCO} ; ${BARGAIN} ; ${nigo('Spectre')}`,
+    [{ zone: 'old-chister', note: 'au sol sur les toits à gauche du marché (échelle) ; et parfois aux Bonnes affaires, 3 000 ₽' }, PCO_SPOT]),
+  "Sachet Senteur": item('b3', `un au sol dans la Forêt de Lumirinth ; ${PCO} ; ${BARGAIN}`,
+    [{ zone: 'foret-lumirinth', note: 'au sol dans la forêt' }, BARGAIN_SPOT, PCO_SPOT]),
+  "Chantibonbon": item('b3', `un au sol à Kickenham (balcon à l’est, par les escaliers près de la sortie est) ; ${PCO} ; ${BARGAIN}`,
+    [{ zone: 'kickenham', note: 'au sol sur un balcon à l’est (escaliers près de la sortie est) ; et la vendeuse de la Ligue, 10 PCo (après la Ligue)' }, BARGAIN_SPOT]),
   "Théière Fêlée": item('b3', 'une au sol à Old Chister (en haut d’une échelle derrière un bâtiment, près des escaliers de l’Arène) ; Bonnes affaires d’Old Chister (3 000 ₽, 20 % des jours) ; Raids Théffroi ; au Repos du Géant (Couronneige). Théffroi Authentique : Théière Ébréchée (très rare aux Bonnes affaires, Raids, Lac Poké Ball)',
     [{ zone: 'old-chister', note: 'une au sol (échelle derrière un bâtiment) et parfois aux Bonnes affaires, 3 000 ₽' }]),
   "Fraise en Sucre": item('sauvages', 'Sucres (Fraise, Baie, Cœur, Fleur, Trèfle) : récompense au hasard des Cafés de Combat de Motorby, Kickenham et Winscor (un combat par jour et par café) ; une Fraise en Sucre au sol à Kickenham ; Étoile et Ruban en Sucre : seulement des anciens événements (Ruban : marchand de Watts de Couronneige)',

@@ -77,3 +77,19 @@ describe('sac', () => {
     expect(bagItems(planOf(s), s, 'route-8').find(b => b.item === 'Pierre Glace')!.here).toBeNull();
   });
 });
+
+describe('objets d’évolution : un lieu noté pour chacun', () => {
+  it('FRLG, DEPS, Écarlate/Violet : chaque objet demandé par une évolution a sa fiche, aux zones et étapes connues', async () => {
+    const { kitFor } = await import('../src/games/current');
+    for (const [g, v] of [['frlg', 'rouge-feu'], ['bdsp', 'diamant'], ['sv', 'ecarlate'], ['swsh', 'bouclier']] as const) {
+      const k = kitFor(g, v);
+      const items = new Set(Object.values(k.D.EVOLUTIONS).map(e => e.how.item).filter((i): i is string => !!i));
+      if (g === 'swsh') items.delete('Pomme Acidulée');        // exclusivité d'Épée
+      for (const it of items) expect(k.D.STONES[it], `${g} ${it}`).toBeTruthy();
+      for (const [it, st] of Object.entries(k.D.STONES)) {
+        expect(k.D.MILESTONES.some(m => m.id === st.req), `${g} ${it} req`).toBe(true);
+        if (g !== 'sv') st.spots.forEach(sp => expect(k.E.ZONE_BY_ID[sp.zone], `${g} ${it} @${sp.zone}`).toBeTruthy());
+      }
+    }
+  });
+});

@@ -20,7 +20,7 @@ import { DEX_BY_ID } from '../core/dexes';
 import { townTrades, type TownTrade } from '../games/trades';
 import { zoneTips, type Tip } from '../games/tips';
 import { BallSelect, ImportDetail, KIND_ICON, dayTitle, entryText, localDay } from './Journal';
-import { bagItems, readyEvolutions, stillNeeded, type BagItem } from '../games/bag';
+import { bagItems, readyEvolutions, stillNeeded, usedItems, type BagItem } from '../games/bag';
 import { StorySheet } from './Story';
 import { MapCanvas, mapOf } from './MapView';
 import { useApp, type UiPrefs } from './ctx';
@@ -294,7 +294,7 @@ function EvoRow({ it, compact }: { it: ThreadItem; compact?: boolean }) {
         <div class="target-name"><Icon name="evolve" size={16} /><span class="name">{nameOf(e.from)} → {nameOf(e.target)}</span></div>
         <span class="why wrap">{it.wait ? `${waitText(it)} · ` : 'tu l’as en double ✓ · '}{e.steps.map(stepText).join(', puis ')}</span>
       </div>
-      <button type="button" class={'btn btn-sm ' + (it.wait ? 'btn-ghost' : 'btn-yellow')} onClick={() => act(d => { evolveSpareTo(d, e.from, e.target, e.steps.map(st => st.to), e.items); }, `${nameOf(e.target)} ✓${e.items.length ? ` · ${e.items.join(', ')} utilisée${e.items.length > 1 ? 's' : ''}` : ''}`)}>Fait</button>
+      <button type="button" class={'btn btn-sm ' + (it.wait ? 'btn-ghost' : 'btn-yellow')} onClick={() => act(d => { evolveSpareTo(d, e.from, e.target, e.steps.map(st => st.to), e.items); }, `${nameOf(e.target)} ✓${e.items.length ? ` · sac : ${e.items.map(it => `−1 ${it}`).join(', ')}` : ''}`)}>Fait</button>
       <LaterBtn it={it} />
     </div>
   );
@@ -548,7 +548,7 @@ function LaterPanel({ evo, snoozed }: { evo: ReturnType<typeof readyEvolutions>;
     <li key={e.target} class="evo-row">
       <button type="button" class="evo-mons link" onClick={() => openMon(e.target)} aria-label={`Fiche de ${nameOf(e.target)}`}><Art k={e.from} size={40} /><Icon name="arrow" size={16} /><Art k={e.target} size={40} /></button>
       <span class="evo-text">{e.steps.map(stepText).join(', puis ')}{extra && <span class="note"> · {extra}</span>}</span>
-      {done && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { evolveSpareTo(d, e.from, e.target, e.steps.map(st => st.to)); }, `${nameOf(e.target)} ✓`)}>Fait</button>}
+      {done && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { evolveSpareTo(d, e.from, e.target, e.steps.map(st => st.to), usedItems(e.steps)); }, `${nameOf(e.target)} ✓`)}>Fait</button>}
     </li>
   );
   const parts = [

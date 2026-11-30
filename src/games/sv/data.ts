@@ -477,7 +477,11 @@ const EN_ITEM: Record<string, string> = {
   'Oval Stone': 'Pierre Ovale', 'Razor Claw': 'Griffe Rasoir', 'Razor Fang': 'Croc Rasoir', 'Sweet Apple': 'Pomme Sucrée', 'Tart Apple': 'Pomme Acidulée',
   'Cracked Pot': 'Théière Fêlée', 'Chipped Pot': 'Théière Ébréchée', 'Unremarkable Teacup': 'Bol Médiocre', 'Masterpiece Teacup': 'Bol Exceptionnel',
   'Metal Alloy': 'Métal Composite', 'Auspicious Armor': 'Armure de la Fortune', 'Malicious Armor': 'Armure de la Rancune',
-  'Galarica Cuff': 'Bracelet Galanoa', 'Galarica Wreath': 'Couronne Galanoa', 'Strawberry Sweet': 'Fraise en Sucre'
+  'Galarica Cuff': 'Bracelet Galanoa', 'Galarica Wreath': 'Couronne Galanoa', 'Strawberry Sweet': 'Fraise en Sucre',
+  // Objets à tenir pendant un échange : lieux de Serebii, complétés par Gemini (EXTRA).
+  "King's Rock": 'Roche Royale', 'Metal Coat': 'Peau Métal', 'Dragon Scale': 'Écaille Draco', 'Upgrade': 'Améliorator',
+  'Prism Scale': 'Bel’Écaille', 'Protector': 'Protecteur', 'Electirizer': 'Électriseur', 'Magmarizer': 'Magmariseur',
+  'Dubious Disc': 'CD Douteux', 'Reaper Cloth': 'Tissu Fauche'
 };
 const METHOD_FR = (s: string) => s.replace(/Hidden in (the )?ground/i, 'caché dans le sol').replace(/Auction/i, 'enchères')
   .replace(/Hidden item in (a |the )?/i, 'caché : ').replace(/ - (\d+(\.\d+)?)% chance/i, ' ($1 %)');
@@ -495,13 +499,28 @@ const SHOP: Record<string, string> = {
   'Métal Composite': 'magasin de l’Académie Myrtille, 300 PCo'
 };
 const PRICE: Record<string, number> = { 'Pierre Feu': 3000, 'Pierre Eau': 3000, 'Pierre Foudre': 3000, 'Pierre Plante': 3000, 'Pomme Sucrée': 2200, 'Pomme Acidulée': 2200, 'Griffe Rasoir': 15000 };
+/* Réponses Gemini du 30/11/2026 (objets à tenir pendant un échange). Les
+ * sans ce que Gemini lui-même ne garantissait pas (prix, boutique Myrtille). */
+const BLUEBERRY = 'Le Disque Indigo : Imprimante à Objets du Club de la Ligue (au hasard)';
+const ITEM_EXTRA: Record<string, string> = {
+  'Roche Royale': 'tenue par 5 % des Ramoloss, Flagadoss, Roigada, Hariyama, Têtarte, Tartard et Tarpaud sauvages (Larcin) ; talent Ramassage ; Imprimante à Objets du Club de la Ligue (Le Disque Indigo, au hasard)',
+  'Peau Métal': 'tenue par 5 % des Magnéti, Magnéton, Archéomire, Archéodong, Airmure et Terhal sauvages (Larcin) ; Imprimante à Objets du Club de la Ligue (Le Disque Indigo, au hasard)',
+  'Écaille Draco': `${BLUEBERRY} ; tenue par 5 % des Hypotrempe, Hypocéan, Hyporoi, Minidraco, Draco, Dracolosse et Draby sauvages (Larcin)`,
+  'Améliorator': BLUEBERRY,
+  'Bel’Écaille': `${BLUEBERRY}`,
+  'Protecteur': BLUEBERRY,
+  'Électriseur': `${BLUEBERRY} ; tenu par 5 % des Élekid et Élektek du Terra-Dôme (Larcin)`,
+  'Magmariseur': `${BLUEBERRY} ; tenu par 5 % des Magby et Magmar du Terra-Dôme (Larcin)`,
+  'CD Douteux': BLUEBERRY,
+  'Tissu Fauche': `${BLUEBERRY}`
+};
 function stones(): Record<string, Stone> {
   const out: Record<string, Stone> = {};
   for (const fr of new Set([...Object.values(EN_ITEM), ...Object.keys(SHOP)])) {
     const spots = SPOTS[fr] || [];
     const auction = spots.some(s => /enchères/.test(s.note));
     const ground = [...new Set(spots.filter(s => !/enchères/.test(s.note)).map(s => s.note.split(' : ')[0]))];
-    const where = [SHOP[fr], ground.length ? `au sol ou cachée : ${ground.slice(0, 6).join(', ')}${ground.length > 6 ? '…' : ''}` : '', auction ? AUCTION : ''].filter(Boolean);
+    const where = [SHOP[fr], ground.length ? `au sol ou cachée : ${ground.slice(0, 6).join(', ')}${ground.length > 6 ? '…' : ''}` : '', auction ? AUCTION : '', ITEM_EXTRA[fr] || ''].filter(Boolean);
     out[fr] = { price: PRICE[fr] ?? null, req: 'depart', free: where.length ? where.join(' ; ') : 'à vérifier : où l’obtenir', spots };
   }
   out['Rouleau des Ténèbres'] = { price: null, req: 'disque-fin', free: 'enchères de Porto Marinada si tu as un Wushours dans tes boîtes (Rouleau des Ténèbres ou de l’Eau)', spots: [{ zone: 'portomarinada', note: 'enchères (si tu as un Wushours)' }] };

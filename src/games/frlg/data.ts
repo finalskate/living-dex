@@ -419,7 +419,17 @@ const STONES: Record<string, Stone> = {
            { zone:"manoir", note:"1 cachée à l'entrée, dans les roches derrière les piliers à gauche" },
            { zone:"ile-2", note:"1 offerte par le chef de la Salle de Jeux, une fois Lostelle retrouvée (Bois Baies)" }] },
   "Pierre Soleil": { price:null, req:"rubis", free:"une seule, à la Vallée Ruine (Île 6)",
-    spots:[{ zone:"vallee-ruine", note:"la seule du jeu, dans le recoin sud-est (Force)" }] }
+    spots:[{ zone:"vallee-ruine", note:"la seule du jeu, dans le recoin sud-est (Force)" }] },
+  /* Objets à tenir pendant un échange (réponses Gemini du 30/11/2026). Aucun
+   * n'est en vente ; Larcin prend celui que tient un Pokémon sauvage. */
+  "Roche Royale":  { price:null, req:"cannes", free:"une au sol au Labyrinthe d'O (Île 5, Surf, après la Ligue) ; sinon 5 % des Têtarte, Tartard et Tarpaud pêchés à la Méga Canne la tiennent (Larcin) ; pas en vente",
+    spots:[{ zone:"labyrinthe-o", note:"au sol, sur l'îlot à l'est (Surf)" }] },
+  "Peau Métal":    { price:null, req:"surf", free:"une au sol au Mémorial (Île 5, Surf) ; sinon 5 % des Magnéti et Magnéton de la Centrale la tiennent (Larcin) ; pas en vente",
+    spots:[{ zone:"memorial", note:"au sol, au bout de la jetée devant la tombe d'Onix (Surf)" }] },
+  "Écaille Draco": { price:null, req:"cannes", free:"une au sol à Agualcanal (Île 6, petite plage au nord, Surf) ; sinon 5 % des Minidraco, Draco, Hypotrempe et Hypocéan la tiennent (Larcin) ; pas en vente",
+    spots:[{ zone:"chemin-eau", note:"au sol, sur une petite plage au nord (Surf)" }] },
+  "Améliorator":   { price:null, req:"rubis", free:"un à l'Entrepôt Rocket (Pré Île 5 : il faut les deux mots de passe, Mont Braise et Grotte Perdue) ; pas en vente",
+    spots:[{ zone:"pre-ile-5", note:"dans l'Entrepôt Rocket (avec les deux mots de passe)" }] }
 };
 
 /* --------------------------------------------------------------------------

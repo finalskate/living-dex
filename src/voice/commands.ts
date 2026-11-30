@@ -13,11 +13,12 @@
 import { nameOf, type FormKey } from '../home/forms';
 import { G } from '../games/current';
 import { GAME_VIEWS } from '../core/nav';
-import { lg, catchOne, evolve, markShiny, tradeIn } from '../core/save';
+import { lg, lgId, catchOne, evolve, markShiny, tradeIn } from '../core/save';
 import { BALL_BY_ID, ballsFor, type BallId } from '../core/balls';
 import { CHANNELS, UPCOMING } from '../core/games';
 import { NAV, NAV_BY_TAB, viewOf, type Tab, type View } from '../core/nav';
 import type { AppApi } from '../ui/ctx';
+import { evoItems } from '../games/bag';
 import { digits, findBest, norm, stripWake, without, type Candidate } from './parse';
 
 export interface VoiceCtx {
@@ -59,10 +60,10 @@ function cands() {
 function monCand(k: FormKey): Candidate<FormKey> {
   const n = nameOf(k);
   const names = [n];
-  if (k.endsWith('-alola')) { const base = n.replace(/ d[’']Alola$/, ''); names.push(`${base} d alola`, `${base} alola`); }
+  if (k.endsWith('-alola')) { const base = n.replace(/ d[’']Alola$/, ''); names.push(`${base} d alola`, `${base} dalola`, `${base} alola`); }
   if (k === '122') names.push('mister mime', 'm mime', 'monsieur mime');
-  if (k === '29') names.push('nidoran f', 'nidoran fille');
-  if (k === '32') names.push('nidoran m', 'nidoran garcon');
+  if (k === '29') names.push('nidoran f', 'nidoran fille', 'nidoran feminin', 'nidoran femelle');
+  if (k === '32') names.push('nidoran m', 'nidoran garcon', 'nidoran masculin', 'nidoran male');
   return { value: k, names };
 }
 const BALL_CANDS: Candidate<BallId>[] = ballsFor('lgpe').map(b => ({ value: b.id, names: [b.name, ...b.aliases.filter(a => /ball|honneur/.test(a))] })); // « ball » exigé : « Mister » ≠ « Master »
@@ -93,7 +94,18 @@ const EVO_WORD = '(?:evolue|evoluee|evolues|evoluer|evolu)';
 const EVO_DO = new RegExp(`^(?:j ai |je viens de |je |on a |tu peux )?(?:fait|fais|faire) ${EVO_WORD} (.+?)(?: (?:en|vers) (.+))?$`);
 const EVO_NOUN = /^evolution (?:de |du |d )?(.+?)(?: (?:en|vers) (.+))?$/;
 const EVO_DONE = new RegExp(`^(.+?) (?:(?:a|as|vient d|viens d|vient de|viens de|est|s est|il a|il est) )?${EVO_WORD}(?: (?:en|vers) (.+))?$`);
+/** « Nidorino (a) évolué depuis Nidoran » : l'ordre est inversé. */
+const EVO_FROM = new RegExp(`^(.+?) (?:(?:a|est|s est) )?${EVO_WORD} (?:depuis|a partir de|a partir d) (.+)$`);
 const EVO_BECAME = /^(.+?) (?:est devenue?|s est transformee?|se transforme|devient) (?:en )?(.+)$/;
+/** « Nidoran » dit sans précision : l'ancêtre de `to` qui porte ce nom (Nidoran♂ pour Nidorino). */
+function sameNameAncestor(from: FormKey, to: FormKey): FormKey {
+  const base = (k: FormKey) => norm(nameOf(k)).replace(/ (male|femelle)$/, '');
+  for (let k: FormKey | undefined = G.D.EVOLUTIONS[to]?.from; k; k = G.D.EVOLUTIONS[k]?.from) {
+    if (k === from) return from;
+    if (base(k) === base(from)) return k;
+  }
+  return from;
+}
 const listOr = (xs: string[]) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} ou ${xs[xs.length - 1]}` : xs[0];
 
 const SHINY = /\b(shiny|shinies|chromatique|brillant|chroma)\b/;
@@ -217,11 +229,13 @@ export const COMMANDS: VoiceCommand[] = [
   {
     id: 'evolve', title: 'Un Pokémon a évolué', examples: ['Rattata a évolué', 'Évoli a évolué en Aquali', 'j’ai fait évoluer Salamèche en Dracaufeu'],
     match: t => {
-      const m = t.match(EVO_DO) || t.match(EVO_NOUN) || t.match(EVO_DONE) || t.match(EVO_BECAME);
+      const back = t.match(EVO_FROM);
+      const m = back ? [back[0], back[2], back[1]] : t.match(EVO_DO) || t.match(EVO_NOUN) || t.match(EVO_DONE) || t.match(EVO_BECAME);
       if (!m) return null;
       const from = findBest(digits(m[1]), cands().mon, 0.76);
       const to = m[2] ? findBest(digits(m[2]), cands().mon, 0.76) : null;
-      return from || to ? { from: from?.value ?? null, to: to?.value ?? null } : null;
+      if (!from && !to) return null;
+      return { from: from && to ? sameNameAncestor(from.value, to.value) : from?.value ?? null, to: to?.value ?? null };
     },
     run: (m, c) => {
       let from: FormKey | null = m.from, to: FormKey | null = m.to;
@@ -244,14 +258,15 @@ export const COMMANDS: VoiceCommand[] = [
       c.api.act(d => {
         let id: string | undefined;
         for (let i = 0; i + 1 < chain.length; i++) {
-          msgs.push(evolve(d, chain[i], chain[i + 1], id));
+          msgs.push(evolve(d, chain[i], chain[i + 1], id, evoItems(chain[i], chain[i + 1])));
           id = d.log[d.log.length - 1]?.spec;
         }
         return msgs.join(' · ');
       });
       const last = msgs[msgs.length - 1] || '';
       const lost = msgs[0]?.includes('il te manque de nouveau') ? ` Il te manque de nouveau ${nameOf(from)}.` : '';
-      return `${nameOf(from)} a évolué en ${nameOf(to)}. ${last.includes('nouveau ✓') ? 'Nouveau !' : 'En double.'}${lost}`;
+      const bag = msgs.flatMap(x => x.split(' · ').filter(p => /^sac : /.test(p))).map(p => ` ${p[0].toUpperCase()}${p.slice(1)}.`).join('');
+      return `${nameOf(from)} a évolué en ${nameOf(to)}. ${last.includes('nouveau ✓') ? 'Nouveau !' : 'En double.'}${lost}${bag}`;
     }
   },
   {
@@ -288,7 +303,9 @@ export const COMMANDS: VoiceCommand[] = [
   {
     id: 'add', title: 'Ajouter une capture', examples: ['ajoute Rattata', 'ajoute Rattata shiny en Super Ball', 'ajoute trois Roucool', 'ajoute Goupix d’Alola'],
     match: t => {
-      let rest = digits(t.replace(/^(ajoute|ajouter|ajout|capture|captur[eé]s?|j ai (attrape|capture|eu|chope)|attrape|plus un|plus 1|note)\s*/, ''));
+      // « … a évolué » mal compris ne doit jamais devenir une capture (« À quoi qu'a évolué » ≠ Évoli).
+      if (/\bevolu/.test(t)) return null;
+      let rest = digits(t.replace(/^(et |alors |bon )?(ajoute|ajouter|ajout|capture|captur[eé]s?|j ai (attrape|capture|eu|chope)|je viens d (attraper|capturer)|j attrape|je capture|attrape|plus un|plus 1|note)\s*/, ''));
       const shiny = SHINY.test(rest) && !NOT_SHINY.test(rest);
       rest = rest.replace(NOT_SHINY, ' ').replace(SHINY, ' ').replace(/\s+/g, ' ').trim();
       const ball = findBest(rest.replace(/\b(en|avec|une|un|dans)\b/g, ' ').replace(/\s+/g, ' ').trim(), BALL_CANDS, 0.8);
@@ -326,22 +343,96 @@ export function resolveTab(tab: Tab, cur: View): Tab {
   return twin ? twin.tab : tab;
 }
 
-/** Comprend une phrase transcrite et l'exécute. */
-export function interpret(raw: string, ctx: VoiceCtx): { id: string | null; reply: string } {
+/**
+ * Comprend une phrase transcrite et l'exécute. `text` = la phrase avec les
+ * noms compris écrits correctement (« Boosty Floor attrapé » → « Boustiflor
+ * attrapé ») : c'est elle qu'on affiche.
+ */
+export function interpret(raw: string, ctx: VoiceCtx): { id: string | null; reply: string; text: string } {
   const t = stripWake(norm(raw));
-  if (!t) return { id: null, reply: '' };
+  if (!t) return { id: null, reply: '', text: raw };
   for (const c of COMMANDS) {
     const m = c.match(t);
-    if (m) return { id: c.id, reply: c.run(m, ctx) };
+    if (m) return { id: c.id, reply: c.run(m, ctx), text: fixNames(raw, m) };
   }
-  return { id: null, reply: `Je n’ai pas compris « ${raw.trim()} ». Dis « aide » pour la liste.` };
+  return { id: null, reply: `Je n’ai pas compris « ${raw.trim()} ». Dis « aide » pour la liste.`, text: raw };
 }
 
-/** Indice pour Whisper : les noms qu'il risque d'entendre maintenant (zone, cibles). */
-export function whisperPrompt(api: AppApi): string {
-  const zone = G.E.ZONE_BY_ID[lg(api.save).zone];
-  const names = new Set<string>();
-  zone?.enc.forEach(e => names.add(e[0]));
-  api.plan.captureList.slice(0, 40).forEach(c => names.add(c.name));
-  return `Living Dex, ajoute ${[...names].join(', ')}. Rattata a évolué en Rattatac. Shiny, Super Ball, Hyper Ball, Honor Ball. Annule. Je suis à ${zone?.name || 'Carmin sur Mer'}. Montre-moi la carte. Allons dans les paramètres. Recherche. Pokémon HOME, Pokédex, transferts.`;
+/**
+ * Réécrit dans la phrase brute les noms que la commande a reconnus (et
+ * seulement eux : rien n'est « corrigé » au hasard). Les valeurs comprises
+ * (clés de Pokémon, zones) sont lues dans le résultat de `match`.
+ */
+const STOP = new Set(['a', 'as', 'de', 'd', 'du', 'en', 'un', 'une', 'le', 'la', 'l', 'est', 'et', 'il', 'avec', 'vers']);
+export function fixNames(raw: string, m: unknown): string {
+  const vals = new Set<string>();
+  const walk = (x: unknown) => { if (typeof x === 'string') vals.add(x); else if (x && typeof x === 'object') Object.values(x).forEach(walk); };
+  walk(m);
+  const known: Candidate<string>[] = [
+    ...cands().mon.filter(c => vals.has(c.value)).map(c => ({ ...c, value: nameOf(c.value) })),
+    ...cands().zone.filter(c => vals.has(c.value)).map(c => ({ ...c, value: G.E.ZONE_BY_ID[c.value]?.name || c.value }))
+  ];
+  if (!known.length) return raw;
+  const toks = raw.trim().split(/\s+/);
+  const words: string[] = [], tokOf: number[] = [];
+  toks.forEach((tk, i) => norm(tk).split(' ').filter(Boolean).forEach(w => { words.push(w); tokOf.push(i); }));
+  const used = new Set<number>();
+  const fixes: { from: number; to: number; name: string; first: boolean }[] = [];
+  for (let pass = 0; pass < known.length; pass++) {
+    const f = findBest(words.map((w, i) => (used.has(i) ? '§' : w)).join(' '), known, 0.7);
+    if (!f) break;
+    // « Carapus a évolué » : le « a » n'appartient pas au nom.
+    const own = norm(f.value).split(' ');
+    while (f.end - f.start > 1 && STOP.has(words[f.end - 1]) && !own.includes(words[f.end - 1])) f.end--;
+    while (f.end - f.start > 1 && STOP.has(words[f.start]) && !own.includes(words[f.start])) f.start++;
+    for (let i = f.start; i < f.end; i++) used.add(i);
+    fixes.push({ from: tokOf[f.start], to: tokOf[f.end - 1], name: f.value, first: tokOf[f.start - 1] !== tokOf[f.start] });
+  }
+  fixes.sort((a, b) => b.from - a.from).forEach(fx => {
+    const span = toks.slice(fx.from, fx.to + 1).join(' ');
+    if (norm(span).endsWith(norm(fx.name))) return;                 // déjà bien écrit
+    const lead = fx.first ? '' : (toks[fx.from].match(/^.*?['’]/)?.[0] || '');   // « d'… », « l'… »
+    const tail = toks[fx.to].match(/[.,;:!?…»"]+$/)?.[0] || '';
+    toks.splice(fx.from, fx.to - fx.from + 1, lead + fx.name + tail);
+  });
+  return toks.join(' ');
+}
+
+/**
+ * Indice pour Whisper. Il écrit bien un nom qu'on lui a montré juste avant,
+ * mais il ne garde que la FIN du prompt (≈ 220 jetons) : la phrase type va
+ * devant, les noms derrière. Le service compte les jetons et coupe la liste
+ * `names` (rangée du plus probable au moins probable).
+ */
+export function whisperPrompt(api: AppApi): { prompt: string; names: string[] } {
+  return {
+    prompt: 'Living Dex, j’ai capturé un Rattata avec une Super Ball. Rattata a évolué en Rattatac. Hyper Ball, Honor Ball, shiny. Annule. Montre-moi la carte.',
+    names: whisperNames(api)
+  };
+}
+
+/** Noms qu'on risque d'entendre maintenant, du plus probable au moins probable. */
+export function whisperNames(api: AppApi): string[] {
+  const s = api.save, slot = lgId(s), here = lg(s).zone;
+  const out = new Set<string>();
+  const mon = (k?: FormKey) => { if (k) out.add(nameOf(k)); };
+  const kids = (k: FormKey) => Object.entries(G.D.EVOLUTIONS).filter(([, e]) => e.from === k).map(([t]) => t as FormKey);
+  const zone = G.E.ZONE_BY_ID[here];
+  // 1. La zone où tu es, et les évolutions toutes prêtes.
+  zone?.enc.forEach(e => out.add(e[0]));
+  api.plan.evolveNow.forEach(e => { mon(e.from); mon(e.target); });
+  // 2. Les derniers notés (et ce qu'ils deviennent).
+  s.log.filter(e => e.form && (e.slot || slot) === slot).slice(-12).reverse()
+    .forEach(e => { mon(e.form); kids(e.form!).forEach(mon); });
+  // 3. Les zones voisines.
+  G.D.LINKS.forEach(l => {
+    const o = l.a === here ? l.b : l.b === here ? l.a : null;
+    if (o) G.E.ZONE_BY_ID[o]?.enc.forEach(e => out.add(e[0]));
+  });
+  // 4. Tes doubles (à faire évoluer), puis les cibles du plan.
+  s.specimens.filter(x => x.loc === slot && !x.kept).forEach(x => { mon(x.form); kids(x.form).forEach(mon); });
+  api.plan.captureList.forEach(c => out.add(c.name));
+  // 5. Les lieux, en dernier recours.
+  if (zone) out.add(zone.name);
+  return [...out].filter(Boolean);
 }

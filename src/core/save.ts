@@ -498,7 +498,7 @@ export function evolve(s: SaveData, from: FormKey, to: FormKey, id?: string, ite
   const used = useItems(s, items);
   logEvent(s, { ...lgLog(s), kind: 'evolve', form: to, from, spec: target.id, kept: target.kept, ...(sp ? {} : { made: true }), ...(used.length ? { items: used } : {}) });
   const lost = sp && !isKept(s, from) ? ` · il te manque de nouveau ${nameOf(from)}` : '';
-  return `${nameOf(from)} → ${nameOf(to)}${target.kept ? ' · nouveau ✓' : ' · en double'}${lost}`;
+  return `${nameOf(from)} → ${nameOf(to)}${target.kept ? ' · nouveau ✓' : ' · en double'}${lost}${itemsText(items, used)}`;
 }
 
 /**
@@ -551,6 +551,13 @@ function useItems(s: SaveData, items: string[]): string[] {
   const used: string[] = [];
   items.forEach(it => { const n = bagCount(s, it); if (n > 0) { setBag(s, it, n - 1); used.push(it); } });
   return used;
+}
+/** « · sac : −1 Pierre Lune » (ou « sac : pas de … ») — sans accord : les objets ont les deux genres. */
+function itemsText(items: string[], used: string[]): string {
+  if (!items.length) return '';
+  const missing = items.filter((it, i) => items.indexOf(it) === i && !used.includes(it));
+  return (used.length ? ` · sac : ${used.map(it => `−1 ${it}`).join(', ')}` : '')
+    + (missing.length ? ` · sac : pas de ${missing.join(', ')}` : '');
 }
 const giveBack = (s: SaveData, e: LogEntry) => (e.items || []).forEach(it => setBag(s, it, bagCount(s, it, slotOfEntry(s, e)) + 1, slotOfEntry(s, e)));
 

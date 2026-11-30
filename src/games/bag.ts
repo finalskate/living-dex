@@ -39,14 +39,20 @@ export interface BagItem {
 export const stepItems = (steps: Step[]) =>
   steps.flatMap(st => (st.type === 'evolution' && st.how.item && !st.how.trade ? [st.how.item] : []));
 
-/** Objets pris par une chaîne d'évolution de `from` à `to` (vide si `to` ne descend pas de `from`). */
+/** Objets CONSOMMÉS par une suite d'étapes (y compris l'objet tenu pendant un échange). */
+export const usedItems = (steps: Step[]) => steps.flatMap(st => (st.type === 'evolution' && st.how.item ? [st.how.item] : []));
+
+/**
+ * Objets consommés par une chaîne d'évolution de `from` à `to` (vide si `to`
+ * ne descend pas de `from`) : pierres, et objets tenus pendant un échange.
+ */
 export function evoItems(from: FormKey, to: FormKey): string[] {
   const out: string[] = [];
   let k = to;
   for (let i = 0; i < 6 && k !== from; i++) {
     const e = G.D.EVOLUTIONS[k];
     if (!e) return [];
-    if (e.how.item && !e.how.trade) out.unshift(e.how.item);
+    if (e.how.item) out.unshift(e.how.item);
     k = e.from;
   }
   return k === from ? out : [];

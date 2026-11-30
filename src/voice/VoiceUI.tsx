@@ -28,7 +28,8 @@ interface SvcState {
   model: boolean; threshold: number; paused: boolean; whisper: string; device: string; asrReady: boolean;
   counts: { pos: number; neg: number };
 }
-interface Heard { text: string; reply: string; ok: boolean; at: number }
+/** `text` = phrase affichée (noms compris corrigés) ; `raw` = ce que Whisper a écrit. */
+interface Heard { text: string; raw: string; reply: string; ok: boolean; at: number }
 type Phase = 'idle' | 'listening' | 'thinking';
 
 interface VoiceApi {
@@ -95,7 +96,7 @@ export function VoiceProvider({ children, undoLast, openSearch }: { children: Co
       setConn(c => (c === 'on' ? c : 'connecting'));
       const s = new WebSocket(URL);
       ws.current = s;
-      s.onopen = () => { setConn('on'); s.send(JSON.stringify({ type: 'hello', prompt: whisperPrompt(apiRef.current) })); };
+      s.onopen = () => { setConn('on'); s.send(JSON.stringify({ type: 'hello', ...whisperPrompt(apiRef.current) })); };
       s.onclose = () => { setConn('off'); setSvc(null); setPhase('idle'); ws.current = null; if (!stop) timer = setTimeout(connect, RETRY_MS); };
       s.onerror = () => s.close();
       s.onmessage = ev => {
@@ -110,7 +111,7 @@ export function VoiceProvider({ children, undoLast, openSearch }: { children: Co
             const r = interpret(m.text, { api: apiRef.current, undoLast, openHelp: () => setHelpOpen(true), openSearch, pick: openPalette.pick });
             speak(r.reply);
             if (!r.id) apiRef.current.toast(r.reply);
-            setHeard(h => [{ text: m.text, reply: r.reply, ok: !!r.id, at: Date.now() }, ...h].slice(0, 8));
+            setHeard(h => [{ text: r.text, raw: m.text, reply: r.reply, ok: !!r.id, at: Date.now() }, ...h].slice(0, 8));
             break;
           }
           case 'level': setTrain(t => ({ ...t, level: m.rms })); break;
@@ -124,10 +125,10 @@ export function VoiceProvider({ children, undoLast, openSearch }: { children: Co
     return () => { stop = true; clearTimeout(timer); ws.current?.close(); };
   }, [enabled]);
 
-  // Whisper reconnaît mieux les noms qu'on lui annonce : ceux de la zone et les cibles.
+  // Whisper reconnaît mieux les noms qu'on lui annonce : zone, évolutions prêtes, derniers notés, cibles.
   useEffect(() => {
-    if (conn === 'on') ws.current?.send(JSON.stringify({ type: 'prompt', prompt: whisperPrompt(api) }));
-  }, [conn, lg(api.save).zone, api.plan]);
+    if (conn === 'on') ws.current?.send(JSON.stringify({ type: 'prompt', ...whisperPrompt(api) }));
+  }, [conn, lg(api.save).zone, api.plan, api.save.log.length]);
 
   // Pendant la transcription : « Je réfléchis » (le service n'envoie rien entre les deux).
   useEffect(() => {
@@ -181,7 +182,7 @@ function VoiceBubble() {
   return (
     <div class={'voice-bubble phase-' + v.phase} role="status">
       <span class="vb-dot" aria-hidden="true" />
-      {v.phase === 'listening' ? 'J’écoute…' : v.phase === 'thinking' ? 'Je transcris…' : <>« {last.text} » <b>{last.ok ? '✓' : '?'}</b></>}
+      {v.phase === 'listening' ? 'J’écoute…' : v.phase === 'thinking' ? 'Je transcris…' : <span title={last.raw !== last.text ? `Whisper a écrit : « ${last.raw} »` : undefined}>« {last.text} » <b>{last.ok ? '✓' : '?'}</b></span>}
     </div>
   );
 }
@@ -208,7 +209,7 @@ function VoiceHelp() {
         {v.heard.length > 0 && <>
           <span class="eyebrow">Dernières phrases entendues</span>
           <ul class="plain-list voice-heard">
-            {v.heard.map(h => <li class={h.ok ? '' : 'miss'}>« {h.text} » <span class="note">→ {h.reply}</span></li>)}
+            {v.heard.map(h => <li class={h.ok ? '' : 'miss'} title={h.raw !== h.text ? `Whisper a écrit : « ${h.raw} »` : undefined}>« {h.text} »{h.raw !== h.text && <span class="note"> (entendu « {h.raw} »)</span>} <span class="note">→ {h.reply}</span></li>)}
           </ul>
         </>}
         <div class="sheet-foot">

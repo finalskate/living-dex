@@ -26,10 +26,23 @@ export function digits(s: string): string {
     .reduce((t, w) => t.replace(new RegExp(`\\b${w}\\b`, 'g'), String(NUM[w])), s);
 }
 
-/** Écriture « phonétique » grossière : ce qui sonne pareil s'écrit pareil. */
-function sound(s: string): string {
-  return s.replace(/ph/g, 'f').replace(/qu/g, 'k').replace(/c(?=[aou])/g, 'k').replace(/ck/g, 'k')
-    .replace(/y/g, 'i').replace(/h/g, '').replace(/(.)\1+/g, '$1').replace(/(e|s|t|x)\b/g, '').replace(/\s+/g, ' ').trim();
+/**
+ * Écriture « phonétique » grossière du français : ce qui sonne pareil s'écrit
+ * pareil (« osselet »/« Osselait », « Boosty Floor »/« Boustiflor »,
+ * « sac de noeuf »/« Saquedeneu »). Les espaces tombent : Whisper coupe
+ * souvent un nom en deux mots (« fantôme minus »).
+ */
+export function sound(s: string): string {
+  return s
+    .replace(/\bx\b/g, 'ekS')                                    // « X-langue » : la lettre dite (S protégé)
+    .replace(/ph/g, 'f').replace(/qu|ck|cq/g, 'k').replace(/c(?=[aou ]|$)/g, 'k').replace(/c(?=[eiy])/g, 's')
+    .replace(/gu(?=[eiy])/g, 'g').replace(/x/g, 'kS').replace(/oo/g, 'ou').replace(/oi/g, 'wa').replace(/ou(?=[aeio])/g, 'w')
+    .replace(/eau|au/g, 'o').replace(/oeu|eu|oe/g, 'e')
+    .replace(/(ai|ei|ay|ey)(t|s|e)?\b/g, 'e').replace(/ai|ei/g, 'e').replace(/e[tzr]\b/g, 'e')
+    .replace(/y/g, 'i').replace(/h/g, '')
+    .replace(/[stxdpf]\b/g, '')                                    // lettres finales muettes
+    .replace(/e/g, '')                                             // « e » muet ou flottant (Saquedeneu / sac de noeuf)
+    .replace(/\s+/g, '').toLowerCase().replace(/(.)\1+/g, '$1');
 }
 
 function lev(a: string, b: string): number {
@@ -66,7 +79,7 @@ export function findBest<T>(text: string, cands: Candidate<T>[], min = 0.74): Fo
       const chunk = words.slice(i, i + len).join(' ');
       for (const c of prepared) {
         for (const name of c.names) {
-          if (Math.abs(name.length - chunk.length) > Math.max(3, name.length * 0.4)) continue;
+          if (Math.abs(name.length - chunk.length) > Math.max(4, name.length * 0.45)) continue;
           // Un nom plus long (« rattata d alola ») gagne à score égal.
           const sc = similar(chunk, name) + len * 0.001;
           if (sc >= min && (!best || sc > best.score)) best = { value: c.value, score: sc, start: i, end: i + len };

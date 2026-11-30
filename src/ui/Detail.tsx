@@ -6,6 +6,7 @@
 import { nameOf, numLabel, type FormKey } from '../home/forms';
 import { G } from '../games/current';
 import { howText } from '../games/engine';
+import { evoItems } from '../games/bag';
 import { useState } from 'preact/hooks';
 import { lg, lgId, inBoxMap, toggleReg, bringBack, catchOne, evolve, goneSpecimen, isKept, keptOf, markShiny, pinSpecimen, sendToHome, setBall, slotById, specimensOf, undoSpecimen, type SaveData, type Specimen } from '../core/save';
 import { BALL_BY_ID } from '../core/balls';
@@ -117,7 +118,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
             <span class="eyebrow">Comment ?</span>
             <div class="chips">
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('catch')}>Capturé</button>
-              {hasPrevo && <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setHow(false); act(d => evolve(d, prevo!, k)); }}>Évolué depuis {nameOf(prevo!)}</button>}
+              {hasPrevo && <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setHow(false); act(d => evolve(d, prevo!, k, undefined, evoItems(prevo!, k))); }}>Évolué depuis {nameOf(prevo!)}</button>}
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('friend')}>Reçu (échange, cadeau)</button>
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('egg')}>Éclos d’un œuf</button>
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('have')}>Déjà là (oublié de le noter)</button>
@@ -159,7 +160,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
                     {open && (
                       <span class="spec-tools">
                         {!inHome && evos.map(e => (
-                          <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => evolve(d, k, e.to, x.id)); }}>A évolué en {nameOf(e.to)}</button>
+                          <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => evolve(d, k, e.to, x.id, evoItems(k, e.to))); }}>A évolué en {nameOf(e.to)}</button>
                         ))}
                         {x.kept && !inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { sendToHome(d, [k], x.loc); }, `${nameOf(k)} transféré dans HOME`)}><Icon name="home" size={14} /> Transféré dans HOME</button>}
                         {x.kept && inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${nameOf(k)} revenu dans ${G.D.title}`)}>Ramené dans {G.D.title}</button>}
@@ -180,7 +181,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
             <span class="eyebrow">Un de tes {nameOf(k)} a évolué ?</span>
             <div class="chips">
               {evos.map(e => (
-                <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => evolve(d, k, e.to))}>→ {nameOf(e.to)} ({howText(e.how)})</button>
+                <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => evolve(d, k, e.to, undefined, evoItems(k, e.to)))}>→ {nameOf(e.to)} ({howText(e.how)})</button>
               ))}
             </div>
             <p class="note">{here > 1 ? 'Un double évolue d’abord : ta case reste remplie.' : `C’était ton seul ${nameOf(k)} : il te manquera de nouveau.`}</p>

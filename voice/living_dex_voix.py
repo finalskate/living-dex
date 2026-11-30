@@ -231,10 +231,31 @@ class Transcriber:
         log("Whisper prêt :", WHISPER_SIZE, self.device)
         self.ready.set()
 
-    def text(self, audio_i16: np.ndarray, prompt: str) -> str:
+    def build_prompt(self, base: str, names: list[str], budget: int = 215) -> str:
+        """
+        Whisper ne garde que les ~223 DERNIERS jetons du prompt : on y fait
+        tenir la phrase type puis le plus de noms possible (les plus probables
+        d'abord), écrits du moins probable au plus probable (le plus près de
+        l'audio). Compté avec le vrai découpage en jetons du modèle.
+        """
+        if not names or self.model is None:
+            return base
+        count = lambda t: len(self.model.hf_tokenizer.encode(t, add_special_tokens=False).ids)
+        used = count(" " + base + " Pokémon :")
+        kept: list[str] = []
+        for n in dict.fromkeys(names):
+            c = count(" " + n + ",")
+            if used + c > budget:
+                break
+            kept.append(n)
+            used += c
+        return base + " Pokémon : " + ", ".join(reversed(kept)) + "." if kept else base
+
+    def text(self, audio_i16: np.ndarray, prompt: str, names: list[str] | None = None) -> str:
         self.ready.wait()
         if self.model is None:
             return ""
+        prompt = self.build_prompt(prompt, names or [])
         audio = audio_i16.astype(np.float32) / 32768.0
         segs, _ = self.model.transcribe(audio, language="fr", initial_prompt=prompt or None, beam_size=1,
                                         vad_filter=False, condition_on_previous_text=False, temperature=0.0)
@@ -251,6 +272,7 @@ class Service:
         self.det = Detector()
         self.asr = Transcriber()
         self.prompt = "Living Dex, ajoute Rattata en Super Ball. Annule."
+        self.names: list[str] = []      # noms probables (envoyés par l'appli), du plus au moins probable
         self.clients: set = set()
         self.loop: asyncio.AbstractEventLoop | None = None
         self.audio_q: "queue.Queue[np.ndarray]" = queue.Queue()
@@ -328,7 +350,7 @@ class Service:
         if audio is None:
             self.emit({"type": "nothing"})
             return
-        text = self.asr.text(audio, self.prompt)
+        text = self.asr.text(audio, self.prompt, self.names)
         log("Entendu :", text)
         self.emit({"type": "heard", "text": text} if text else {"type": "nothing"})
 
@@ -388,6 +410,8 @@ class Service:
                 t = m.get("type")
                 if t in ("hello", "prompt"):
                     self.prompt = str(m.get("prompt", self.prompt))[:900]
+                    if isinstance(m.get("names"), list):
+                        self.names = [str(n)[:40] for n in m["names"][:400]]
                 elif t == "listen":
                     self.pending_listen = True
                 elif t == "config":
