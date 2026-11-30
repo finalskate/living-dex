@@ -16,6 +16,7 @@ import { celebiCount, celebiWaiting, homeDexProgress } from '../core/home';
 import { KELDEO_KEYS } from '../games/swsh/data';
 import { MELOETTA_KEYS } from '../games/sv/data';
 import { ENAMORUS_KEYS } from '../games/pla/data';
+import { VOLCANION_KEYS } from '../games/za/data';
 import { DEX_BY_ID } from '../core/dexes';
 import { townTrades, type TownTrade } from '../games/trades';
 import { zoneTips, type Tip } from '../games/tips';
@@ -408,6 +409,7 @@ function ProgressPanel({ onDone }: { onDone: (id: string) => void }) {
         {G.D.game === 'swsh' && <KeldeoBar />}
         {G.D.game === 'pla' && <EnamorusBar />}
         {G.D.game === 'sv' && <MeloettaBar />}
+        {G.D.game === 'za' && <VolcanionBar />}
         {shinyCount(save) > 0 && <span class="note shiny-count">✨ {shinyCount(save)} chromatique{shinyCount(save) > 1 ? 's' : ''}</span>}
       </div>
 
@@ -664,7 +666,7 @@ function BallBar() {
   const g = lg(save);
   return (
     <div class="huntbar" aria-label="Ball">
-      <span class="hunt-combo"><span class="odds" title="Chances qu’une rencontre soit chromatique (3e génération)">✨ 1/8192</span></span>
+      <span class="hunt-combo"><span class="odds" title="Chances qu’une rencontre soit chromatique, sans Charme Chroma">✨ 1/{G.D.game === 'frlg' ? 8192 : 4096}</span></span>
       <span class="hunt-opts"><BallSelect value={g.ball} label="Ball utilisée pour les prochains +1" onChange={b => act(d => { lg(d).ball = b; })} /></span>
     </div>
   );
@@ -731,6 +733,20 @@ function EnamorusBar() {
   return (
     <div class="pbar" title="Seuls comptent les Pokémon attrapés dans Légendes Arceus et déposés dans HOME ; ensuite, onglet Jeux de HOME → confirmer (Cadeau Mystère, une fois par compte Nintendo)">
       <div><span>Amovénus chromatique (HOME) · Hisui déposés{p.waiting ? ` · ${p.waiting} prêts à déposer` : ''}</span><b>{p.done} / {p.total}</b></div>
+      <Bar value={p.done} total={p.total} color="var(--ok, #3aa55d)" />
+    </div>
+  );
+}
+
+/** Légendes Z-A : Volcanion chromatique quand les Pokédex d'Illumis et
+ *  d'Extra Illumis (et celui des Méga-Évolutions, en jeu) sont complets dans
+ *  HOME avec des Pokémon venus de Légendes Z-A. */
+function VolcanionBar() {
+  const { save } = useApp();
+  const p = homeDexProgress(save, 'za', VOLCANION_KEYS, undefined, true);
+  return (
+    <div class="pbar" title="Seuls comptent les Pokémon attrapés dans Légendes Z-A et déposés dans HOME ; le Pokédex des Méga-Évolutions (en jeu) compte aussi ; ensuite, onglet Jeux de HOME → confirmer">
+      <div><span>Volcanion chromatique (HOME) · Illumis, Extra Illumis déposés{p.waiting ? ` · ${p.waiting} prêts à déposer` : ''}</span><b>{p.done} / {p.total}</b></div>
       <Bar value={p.done} total={p.total} color="var(--ok, #3aa55d)" />
     </div>
   );

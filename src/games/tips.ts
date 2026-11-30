@@ -68,7 +68,7 @@ export function zoneTips(zone: string, plan: Plan, save: SaveData, town: TownTra
       });
     }
     const notSold = Object.keys(forItem).filter(it => G.D.STONES[it] && !G.D.STONES[it].price);
-    notSold.forEach(it => tips.push({ icon: 'warn', text: `${it} : pas en vente. ${G.D.STONES[it].free}.` }));
+    notSold.forEach(it => tips.push({ icon: 'warn', text: `${it} : ${/boutique/.test(G.D.STONES[it].free) ? '' : 'pas en vente. '}${G.D.STONES[it].free}.` }));
   }
   // Rare croisé ici : le combo augmente SES apparitions.
   const rare = plan.zoneNeeds[zone]?.bonus.filter(b => typeof b.rate === 'number' && b.rate < 5) ?? [];

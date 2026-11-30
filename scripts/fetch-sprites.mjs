@@ -60,6 +60,12 @@ const SETS = {
     '128-paldea-combat', '128-paldea-blaze', '128-paldea-aqua', '194-paldea', '211-hisui',
     ...['27', '28', '37', '38', '50', '51', '74', '75', '76', '88', '89', '103'].map(n => `${n}-alola`), '79-galar', '80-galar', '199-galar',
     ...[144, 145, 146, 243, 244, 245, 249, 250, 380, 381, 382, 383, 384, 638, 639, 640, 643, 644, 646, 648, 791, 792, 800, 891, 896, 897].map(String)
+  ],
+  // Légendes Z-A : Pokédex d'Illumis et d'Extra Illumis + formes régionales du groupe « en plus » (src/games/za/data.ts).
+  za: [
+    ...JSON.parse(await readFile(join(ROOT, 'src', 'home', 'dexes.gen.json'), 'utf8')).dexes.find(d => d.id === 'za').parts.flatMap(p => p.species).map(String),
+    '26-alola', '52-alola', '53-alola', '105-alola', '52-galar', '79-galar', '80-galar', '83-galar', '122-galar', '199-galar', '562-galar', '618-galar',
+    '211-hisui', '705-hisui', '706-hisui', '713-hisui'
   ]
 };
 

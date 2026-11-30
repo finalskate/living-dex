@@ -28,7 +28,7 @@ import type {
 
 export const WILD_MODES = new Set<EncMode>(['sol', 'eau', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'canne', 'super-canne', 'mega-canne', 'eclate-roc',
   'radar', 'essaim', 'miel', 'souterrain', 'quotidien', 'raid', 'aventure', 'baie',
-  'arbre', 'minerai', 'distorsion', 'apparition', 'mega-apparition', 'alpha']);
+  'arbre', 'minerai', 'distorsion', 'apparition', 'mega-apparition', 'alpha', 'dimension']);
 
 export const isAlola = (k: FormKey) => k.endsWith('-alola');
 /** Espèce de Kanto correspondant à une forme d'Alola : "26-alola" → "26". */

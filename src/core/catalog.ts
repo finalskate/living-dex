@@ -182,13 +182,14 @@ export const GAMES: GameModule[] = [
   {
     id: 'za', name: 'Légendes Pokémon : Z-A', short: 'Z-A', platform: 'switch', gen: 9, year: 2025,
     versions: [{ id: 'za', name: 'Z-A', color: '#3fbf8a' }],
-    dlc: [{ id: 'dlc', name: 'DLC (Extra Illumis)', dexPart: 'Extra Illumis' }],
-    world: 'ville', worldNote: 'zones sauvages dans Illumis', breeding: false, home: 'aller-retour',
-    trade: { online: true, code: 'code', note: 'À préciser quand le jeu sera construit.' },
+    dlc: [{ id: 'megadimension', name: 'Méga-Dimension', dexPart: 'Extra Illumis' }],
+    world: 'ville', worldNote: 'Illumis : 20 zones sauvages, toits et ruelles ; failles d’Extra Illumis (DLC)', breeding: false, home: 'aller-retour',
+    trade: { online: true, code: 'code de liaison', mirror: n => `${pad4(n)} ${pad4(n)}`, note: 'Menu → Échanges : en local, ou en ligne avec un code de liaison (abonnement Nintendo Switch Online). Format exact du code à vérifier.' },
     homeDex: 'za',
-    charm: { text: 'Pokédex d’Illumis complet', check: true },
-    homeReward: { text: 'Récompense HOME à vérifier', check: true },
-    ready: false, color: '#3fbf8a', aliases: ['z a', 'za', 'legendes z a', 'illumis', 'lumiose']
+    charm: { text: 'Recherches du Pokédex de Myosotis (Laboratoire Pokémon) : niveau 50', check: true },
+    homeReward: { text: 'Volcanion chromatique : Pokédex d’Illumis, des Méga-Évolutions et d’Extra Illumis complets dans HOME avec des Pokémon venus de Légendes Z-A, puis onglet Jeux → confirmer (Cadeau Mystère, avril 2026). Le Pokédex des Méga-Évolutions se remplit en jeu (formes Méga vues), l’appli ne le suit pas' },
+    notes: ['Pas de reproduction : chaque Pokémon s’attrape, s’obtient ou évolue.', 'Le jour et la nuit alternent vite (~48 min) : un banc fait passer au jour ou à la nuit suivant.', 'Extra Illumis (Méga-Dimension) : failles ouvertes avec un Donut d’Anya ; leurs Pokémon dépendent du type et des étoiles de la faille.'],
+    ready: true, color: '#3fbf8a', aliases: ['z a', 'za', 'legendes z a', 'illumis', 'lumiose', 'mega dimension', 'extra illumis']
   }
 ];
 

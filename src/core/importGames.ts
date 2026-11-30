@@ -263,7 +263,8 @@ const BOX_HINTS: Partial<Record<GameId, { where: string; skip?: string; steps: s
   bdsp: { where: 'les boîtes (et mon équipe)', steps: 'Ouvre les boîtes (triées par numéro si le jeu le propose).' },
   swsh: { where: 'les boîtes (et mon équipe)', steps: 'Ouvre les boîtes et passe-les une à une.' },
   pla: { where: 'les boîtes et les Pâturages (et mon équipe)', steps: 'Ouvre les Pâturages (au camp ou au village) et passe-les un à un.' },
-  sv: { where: 'les boîtes (et mon équipe)', steps: 'Ouvre les boîtes (triées par numéro si le jeu le propose).' }
+  sv: { where: 'les boîtes (et mon équipe)', steps: 'Ouvre les boîtes (triées par numéro si le jeu le propose).' },
+  za: { where: 'les boîtes (et mon équipe)', steps: 'Ouvre les boîtes (menu X → Boîtes) et passe-les une à une.' }
 };
 
 /** Consignes Gemini pour la boîte d'un jeu (`title` = « Pokémon Let's Go Évoli »…). */
