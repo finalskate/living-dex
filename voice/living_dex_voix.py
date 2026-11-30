@@ -33,6 +33,7 @@ import asyncio
 import json
 import os
 import queue
+import re
 import sys
 import threading
 import time
@@ -243,6 +244,24 @@ def gpu_free_mb() -> int:
         return 0                       # pas de carte NVIDIA utilisable
 
 
+def echo_of_prompt(txt: str, prompt: str) -> bool:
+    """
+    Whisper qui « récite » le prompt au lieu d'écouter : un même mot répété
+    3 fois d'affilée, ou une liste d'au moins 4 noms séparés par des virgules
+    tous pris dans le prompt. On jette alors le texte (rien entendu).
+    """
+    words = re.findall(r"[\w'’-]+", txt.lower())
+    for i in range(len(words) - 2):
+        if words[i] == words[i + 1] == words[i + 2]:
+            return True
+    parts = [p.strip(" .").lower() for p in txt.split(",")]
+    if len(parts) >= 4:
+        known = {p.strip(" .").lower() for p in re.split(r"[,:]", prompt)}
+        if sum(p in known for p in parts) >= len(parts) - 1:
+            return True
+    return False
+
+
 class Transcriber:
     """
     Deux Whisper : « small » sur le processeur (chargé au démarrage, toujours
@@ -365,9 +384,14 @@ class Transcriber:
         prompt = self.build_prompt(prompt, names or [])
         audio = audio_i16.astype(np.float32) / 32768.0
         t0 = time.time()
+        # max_new_tokens : une commande tient en ~20 jetons ; sans borne, Whisper
+        # peut réciter la liste de noms du prompt en boucle (vu le 30/11 : 7,8 s)
         segs, _ = model.transcribe(audio, language="fr", initial_prompt=prompt or None, beam_size=1,
-                                   vad_filter=False, condition_on_previous_text=False, temperature=0.0)
+                                   vad_filter=False, condition_on_previous_text=False, temperature=0.0,
+                                   max_new_tokens=48, no_repeat_ngram_size=0)
         txt = " ".join(s.text.strip() for s in segs).strip()
+        if echo_of_prompt(txt, prompt):
+            txt = ""
         where = f"{GPU_SIZE}, carte graphique" if gpu is not None else f"{WHISPER_SIZE}, processeur"
         if gpu is not None:
             self.gpu_used = time.time()
