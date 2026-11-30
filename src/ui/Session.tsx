@@ -10,7 +10,8 @@ import { useMemo, useState } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
 import { IMPORTED_FROM_XLSX } from '../games/lgpe/data';
 import { G } from '../games/current';
-import { lg, lgId, lgpeCharm, catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, inBoxMap, pickItem, setBag, canUndo, undoEntry, type LogEntry, type SaveData } from '../core/save';
+import { lg, lgId, lgpeCharm, catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, inBoxMap, pickItem, setBag, setLater, canUndo, undoEntry, type LogEntry, type SaveData } from '../core/save';
+import { buildThread, storyCount, type Thread, type ThreadItem } from '../games/thread';
 import { celebiCount, celebiWaiting, homeDexProgress } from '../core/home';
 import { KELDEO_KEYS } from '../games/swsh/data';
 import { MELOETTA_KEYS } from '../games/sv/data';
@@ -54,7 +55,7 @@ export function nextMilestone(plan: Plan) {
 }
 
 export function Session() {
-  const { save, plan, act, openMon, desktop, catchMon, ui, setUi } = useApp();
+  const { save, plan, act, desktop, catchMon, ui, setUi } = useApp();
   const g = lg(save);
   const zone = G.E.ZONE_BY_ID[g.zone] || G.D.ZONES[0];
   const zn = plan.zoneNeeds[zone.id];
@@ -67,28 +68,21 @@ export function Session() {
   const bag = useMemo(() => bagItems(plan, save, zone.id), [plan, save, zone.id]);
   const evo = useMemo(() => readyEvolutions(plan, save), [plan, save]);
 
-  const targets = zn.open.slice().sort((a, b) => (b.rate ?? 0.4) - (a.rate ?? 0.4)).map(t => {
-    const c = plan.captureList.find(x => x.key === t.key);
-    const rare = isRareMode(t.mode) || (t.rate ?? 0) < 5;
-    let why = whyText(t.key, c?.for || [], plan);
-    if (rare && G.D.hunt) why += ' · rare : monte ton combo';
-    return { ...t, why };
-  });
-  const gifts = zn.gifts.filter(x => x.src && isOpen(x.src, plan.done));
+  /** Le fil : ici → sans bouger → en chemin vers l'étape suivante, numéroté. */
+  const thread = useMemo(() => buildThread(plan, save, zone.id), [plan, save, zone.id]);
   const town = townTrades(zone.id, plan, save).filter(t => t.open);
-  const trades = town.filter(t => t.need > 0);
   // Les objets à ramasser ici ont leur propre ligne (« Ramassée +1 ») : pas en double dans les astuces.
   const tips = zoneTips(zone.id, plan, save, town).filter(t => !t.item);
-  const fixed = zn.fixed.filter(x => isOpen(x.src, plan.done));
-  const itemsHere = zoneOpen ? bag.filter(b => b.here && stillNeeded(b) > 0) : [];
   /** Prévus autrement (évolution…) mais rencontrables ici : bonus, non comptés. */
   const bonus = zoneOpen ? zn.bonus.slice().sort((a, b) => (b.rate ?? 0.4) - (a.rate ?? 0.4)) : [];
-  const usefulCount = targets.reduce((n, t) => n + t.count, 0) + gifts.length + trades.length + fixed.length;
+  const usefulCount = thread.here.reduce((n, it) => n + (it.kind === 'capture' ? it.need!.count : ['fixed', 'gift', 'trade'].includes(it.kind) ? 1 : 0), 0);
+  const itemsHere = thread.here.filter(it => it.kind === 'item' || it.kind === 'buy');
 
   function onCatch(key: FormKey) {
     const id = catchMon(key);
     setCaught(c => [...c, { key, id }]);
   }
+  const filProps = { onCatch, onStory: setUnlocked };
 
   const here = (
     <section class="panel here" aria-label="Tu es ici">
@@ -110,34 +104,14 @@ export function Session() {
       {G.D.hunt ? <HuntBar /> : <BallBar />}
 
       <div class="targets">
-        {targets.map(t => <Target key={t.key} k={t.key} count={t.count} rate={t.rate} mode={t.mode} why={t.why} only={!!t.only}
-          onCatch={() => onCatch(t.key)} onOpen={() => openMon(t.key)} />)}
-        {fixed.map(f => (
-          <ActionRow key={'f' + f.key} k={f.key} icon="star" title={nameOf(f.key)} text={`Rencontre fixe · ${f.src.note}`}
-            label="Capturé" onDo={() => onCatch(f.key)} />
-        ))}
-        {gifts.map(x => {
-          // Choix à faire (starter) : les trois sont proposés, « Choisi » retient le choix.
-          const ask = plan.askChoice.find(c => c.group === x.src!.group);
-          return (
-            <ActionRow key={'g' + x.key} k={x.key} icon="gift" title={ask ? `${nameOf(x.key)} · au choix` : `${nameOf(x.key)} en cadeau`}
-              text={ask ? `${x.src!.note} : ${ask.keys.map(nameOf).join(', ')}. Les autres viendront plus tard (autre source du jeu, ou un ami).` : x.src!.note}
-              label={ask ? 'Je le choisis' : 'Reçu'} onDo={() => act(d => {
-                lg(d).gifts[x.src!.giftId!] = true;
-                if (x.src!.group) lg(d).choices[x.src!.group] = x.key;
-                catchOne(d, x.key, { kind: 'gift' });
-              }, `${nameOf(x.key)} reçu ✓`)} />
-          );
-        })}
-        {trades.map(t => <TradeRow t={t} />)}
-        {itemsHere.map(b => <ItemHereRow b={b} />)}
+        {thread.here.map(it => <FilItem key={it.id} it={it} {...filProps} />)}
         {bonus.length > 0 && <span class="eyebrow bonus-title">Si tu les croises (prévus autrement)</span>}
         {bonus.map(b => (
           <ActionRow key={'b' + b.key} k={b.key} icon="sparkle" title={`${b.name} · ${rateLabel(b.rate, b.mode)}${b.mode === 'ciel' ? ' dans le ciel' : ''}`}
             text={`Sinon prévu : ${b.saves.map(stepText).join(', puis ')}. En attraper un t’épargne tout ça.`}
             label="Capturé" onDo={() => onCatch(b.key)} />
         ))}
-        {!targets.length && !fixed.length && !gifts.length && !trades.length && !itemsHere.length && (
+        {!thread.here.length && (
           <BestZones ranked={ranked} current={zone.id} reason={zoneOpen ? 'Tout ce qui est utile ici est déjà fait.' : `Cette zone n’est pas encore accessible (${milestoneLabel(zone.req)}).`} />
         )}
       </div>
@@ -159,12 +133,12 @@ export function Session() {
     </section>
   );
 
-  const ready = evo.ready.length > 0 && <ReadyPanel list={evo.ready} />;
+  const ready = thread.ready.length > 0 && <ReadyPanel items={thread.ready} {...filProps} />;
   const progress = <ProgressPanel onDone={setUnlocked} />;
   const around = <AroundPanel ranked={ranked} />;
-  const nextStep = <NextStepPanel ranked={ranked} bag={bag} onDone={setUnlocked} />;
+  const nextStep = <WayPanel thread={thread} {...filProps} />;
   const bagPanel = <BagPanel bag={bag} />;
-  const later = <LaterPanel evo={evo} />;
+  const later = <LaterPanel evo={evo} snoozed={thread.later} />;
   const recent = <RecentPanel />;
 
   return (
@@ -214,36 +188,146 @@ const usesText = (b: BagItem) => {
   return names.length > 3 ? `${names.slice(0, 3).join(', ')}…` : names.join(', ');
 };
 
-/** Objet à ramasser dans la zone : « Ramassée +1 » le met dans le sac. */
-function ItemHereRow({ b }: { b: BagItem }) {
-  const { act } = useApp();
+/* ----- Le fil : une ligne par chose à faire, numérotée ------------------------- */
+
+interface FilProps { onCatch: (k: FormKey) => void; onStory: (id: string) => void }
+
+/** Ce dont la ligne dépend : « dès que tu as : Pierre Lune (n° 7) ». */
+const waitText = (it: ThreadItem) => it.wait ? `${it.wait.text}${it.wait.on ? ` (n° ${it.wait.on.n})` : ''}` : '';
+const itemLabel = (it: ThreadItem) => it.bag?.item ?? (it.key ? nameOf(it.key) : it.milestone?.label ?? '');
+
+/** Numéro sur le fil + « Pas maintenant » (revient après la prochaine étape cochée). */
+function FilNum({ n }: { n: number }) {
+  return <span class="fil-num" aria-label={`n° ${n}`}>{n}</span>;
+}
+function LaterBtn({ it }: { it: ThreadItem }) {
+  const { act, plan } = useApp();
+  if (it.kind === 'story' || it.kind === 'after') return null;
   return (
-    <div class="target target-action item-row">
-      <span class="target-sprite item-sprite"><ItemIcon item={b.item} size={34} /></span>
+    <button type="button" class="icon-btn later-btn" title="Pas maintenant (revient après ta prochaine étape d’histoire)" aria-label={`Pas maintenant : ${itemLabel(it)}`}
+      onClick={() => act(d => { setLater(d, it.id, storyCount(plan)); }, `${itemLabel(it)} mis de côté jusqu’à ta prochaine étape`)}>
+      <Icon name="snooze" size={18} />
+    </button>
+  );
+}
+
+/** Une ligne du fil, selon sa nature. `compact` : en chemin (pas encore sur place). */
+function FilItem({ it, compact, onCatch, onStory }: { it: ThreadItem; compact?: boolean } & FilProps) {
+  const { act, plan, openMon } = useApp();
+  const wait = waitText(it);
+  switch (it.kind) {
+    case 'capture': {
+      const t = it.need!;
+      const c = plan.captureList.find(x => x.key === t.key);
+      const rare = isRareMode(t.mode) || (t.rate ?? 0) < 5;
+      let why = whyText(t.key, c?.for || [], plan);
+      if (rare && G.D.hunt) why += ' · rare : monte ton combo';
+      return <Target it={it} compact={compact} k={t.key} count={t.count} rate={t.rate} mode={t.mode} why={why} only={!!t.only}
+        onCatch={() => onCatch(t.key)} onOpen={() => openMon(t.key)} />;
+    }
+    case 'fixed':
+      return <ActionRow it={it} compact={compact} k={it.key!} icon="star" title={nameOf(it.key!)} text={`Rencontre fixe · ${it.src!.note}`}
+        label="Capturé" onDo={() => onCatch(it.key!)} />;
+    case 'gift': {
+      // Choix à faire (starter) : les trois sont proposés, « Choisi » retient le choix.
+      const x = it.src!;
+      const ask = plan.askChoice.find(c => c.group === x.group);
+      return (
+        <ActionRow it={it} compact={compact} k={it.key!} icon="gift" title={ask ? `${nameOf(it.key!)} · au choix` : `${nameOf(it.key!)} en cadeau`}
+          text={ask ? `${x.note} : ${ask.keys.map(nameOf).join(', ')}. Les autres viendront plus tard (autre source du jeu, ou un ami).` : x.note}
+          label={ask ? 'Je le choisis' : 'Reçu'} onDo={() => act(d => {
+            lg(d).gifts[x.giftId!] = true;
+            if (x.group) lg(d).choices[x.group] = it.key!;
+            catchOne(d, it.key!, { kind: 'gift' });
+          }, `${nameOf(it.key!)} reçu ✓`)} />
+      );
+    }
+    case 'after': {
+      const x = it.src!;
+      const gift = x.mode === 'cadeau';
+      return <ActionRow it={it} compact={compact} k={it.key!} icon={gift ? 'gift' : 'star'} title={gift ? `${nameOf(it.key!)} en cadeau` : nameOf(it.key!)}
+        text={`${wait} · ${x.note}`} label={gift ? 'Reçu' : 'Capturé'} onDo={() => act(d => {
+          if (gift && x.giftId) lg(d).gifts[x.giftId] = true;
+          catchOne(d, it.key!, { kind: gift ? 'gift' : 'catch' });
+        }, `${nameOf(it.key!)} ${gift ? 'reçu' : 'capturé'} ✓`)} />;
+    }
+    case 'trade':
+      return <TradeRow t={it.trade!} it={it} compact={compact} />;
+    case 'item': case 'buy':
+      return <ItemRow it={it} compact={compact} />;
+    case 'evolve':
+      return <EvoRow it={it} compact={compact} />;
+    case 'story':
+      return <StoryRow it={it} onStory={onStory} />;
+  }
+}
+
+/** Objet à ramasser (ou à acheter) : « +1 » le met dans le sac. */
+function ItemRow({ it, compact }: { it: ThreadItem; compact?: boolean }) {
+  const { act } = useApp();
+  const b = it.bag!;
+  const buy = it.kind === 'buy';
+  return (
+    <div class={'target target-action item-row' + (compact ? ' compact' : '')}>
+      <FilNum n={it.n} />
+      <span class="target-sprite item-sprite"><ItemIcon item={b.item} size={compact ? 26 : 34} /></span>
       <div class="target-body">
-        <div class="target-name"><span class="name">{b.item}</span><span class="note">· {b.here!.note}</span></div>
-        <span class="why wrap">Pour {usesText(b)} · tu en as {b.have}, il en faut {b.need}{b.here!.daily ? ' · il en réapparaît une chaque jour' : ''}</span>
+        <div class="target-name"><span class="name">{b.item}</span><span class="note">· {buy ? `en boutique${b.info?.price ? `, ${b.info.price.toLocaleString('fr-FR')} ₽` : ''}` : it.spot!.note}</span></div>
+        <span class="why wrap">Pour {usesText(b)} · tu en as {b.have}, il en faut {b.need}{it.spot?.daily ? ' · il en réapparaît une chaque jour' : ''}{buy ? ` · ${it.spot!.note}` : ''}</span>
       </div>
-      <button type="button" class="btn btn-yellow" onClick={() => act(d => { pickItem(d, b.item); }, `${b.item} dans ton sac (${b.have + 1})`)}>Ramassée +1</button>
+      <button type="button" class={'btn ' + (compact ? 'btn-ghost btn-sm' : 'btn-yellow')} onClick={() => act(d => { pickItem(d, b.item); }, `${b.item} dans ton sac (${b.have + 1})`)}>{buy ? 'Achetée +1' : 'Ramassée +1'}</button>
+      <LaterBtn it={it} />
+    </div>
+  );
+}
+
+/** Évolution : prête (le double + l'objet), ou en attente d'un objet trouvé plus haut sur le fil. */
+function EvoRow({ it, compact }: { it: ThreadItem; compact?: boolean }) {
+  const { act, openMon } = useApp();
+  const e = it.evo!;
+  const sz = compact ? 34 : 44;
+  return (
+    <div class={'target target-action evo-item' + (it.wait ? ' wait' : '') + (compact ? ' compact' : '')}>
+      <FilNum n={it.n} />
+      <button type="button" class="evo-mons link" onClick={() => openMon(e.target)} aria-label={`Fiche de ${nameOf(e.target)}`}><Art k={e.from} size={sz} /><Icon name="arrow" size={14} /><Art k={e.target} size={sz} /></button>
+      <div class="target-body">
+        <div class="target-name"><Icon name="evolve" size={16} /><span class="name">{nameOf(e.from)} → {nameOf(e.target)}</span></div>
+        <span class="why wrap">{it.wait ? `${waitText(it)} · ` : 'tu l’as en double ✓ · '}{e.steps.map(stepText).join(', puis ')}</span>
+      </div>
+      <button type="button" class={'btn btn-sm ' + (it.wait ? 'btn-ghost' : 'btn-yellow')} onClick={() => act(d => { evolveSpareTo(d, e.from, e.target, e.steps.map(st => st.to), e.items); }, `${nameOf(e.target)} ✓${e.items.length ? ` · ${e.items.join(', ')} utilisée${e.items.length > 1 ? 's' : ''}` : ''}`)}>Fait</button>
+      <LaterBtn it={it} />
+    </div>
+  );
+}
+
+/** L'étape d'histoire, sur le fil : ce qu'elle débloque, « C'est fait ». */
+function StoryRow({ it, onStory }: { it: ThreadItem; onStory: (id: string) => void }) {
+  const { act, openMon } = useApp();
+  const m = it.milestone!;
+  const n = it.unlockCount || 0;
+  return (
+    <div class="target target-action story-row">
+      <FilNum n={it.n} />
+      <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" class="badge-ico"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#ffcb05" stroke="currentColor" stroke-width="1.4" /><circle cx="12" cy="12" r="3.5" fill="#fff" stroke="currentColor" stroke-width="1.4" /></svg>
+      <div class="target-body">
+        <span class="eyebrow">Étape d’histoire</span>
+        <div class="target-name"><span class="name">{m.label}</span></div>
+        <span class="why wrap">{[m.hint, n ? `débloque ${n} capture${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')}</span>
+        {it.unlocks!.length > 0 && <span class="story-mons">{it.unlocks!.slice(0, 8).map(k => <button type="button" class="link" onClick={() => openMon(k)} aria-label={`Fiche de ${nameOf(k)}`}><BoxIcon k={k} scale={1} /></button>)}{it.unlocks!.length > 8 && <span class="note">+{it.unlocks!.length - 8}</span>}</span>}
+      </div>
+      <button type="button" class="btn btn-yellow btn-sm" onClick={() => { act(d => { setMilestone(d, m.id, true, m.label); }, `Étape faite : ${m.label}`); onStory(m.id); }}>
+        <Icon name="check" size={16} stroke={3} /> C’est fait
+      </button>
     </div>
   );
 }
 
 /** Évolutions prêtes : le double est là et l'objet est dans le sac. */
-function ReadyPanel({ list }: { list: ReturnType<typeof readyEvolutions>['ready'] }) {
-  const { act, openMon } = useApp();
+function ReadyPanel({ items, ...p }: { items: ThreadItem[] } & FilProps) {
   return (
     <section class="panel ready" aria-label="Prêtes maintenant">
       <div class="panel-head"><span class="eyebrow">Sans bouger · prêtes maintenant</span><span class="note">tu as le double et l’objet</span></div>
-      <ul class="plain-list">
-        {list.map(e => (
-          <li key={e.target} class="evo-row">
-            <button type="button" class="evo-mons link" onClick={() => openMon(e.target)} aria-label={`Fiche de ${nameOf(e.target)}`}><Art k={e.from} size={44} /><Icon name="arrow" size={16} /><Art k={e.target} size={44} /></button>
-            <span class="evo-text"><b>{nameOf(e.from)} → {nameOf(e.target)}</b><span class="note"> · {e.steps.map(stepText).join(', puis ')}</span></span>
-            <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { evolveSpareTo(d, e.from, e.target, e.steps.map(st => st.to), e.items); }, `${nameOf(e.target)} ✓ · ${e.items.join(', ')} utilisée${e.items.length > 1 ? 's' : ''}`)}>Fait</button>
-          </li>
-        ))}
-      </ul>
+      <div class="targets">{items.map(it => <FilItem key={it.id} it={it} {...p} />)}</div>
     </section>
   );
 }
@@ -398,55 +482,60 @@ function AroundPanel({ ranked }: { ranked: ReturnType<typeof rankedZones> }) {
   );
 }
 
-/** L'étape d'histoire suivante : où, par où, et ce qu'il y a à faire en chemin. */
-function NextStepPanel({ ranked, bag, onDone }: { ranked: ReturnType<typeof rankedZones>; bag: BagItem[]; onDone: (id: string) => void }) {
-  const { plan, save, act } = useApp();
-  const next = nextMilestone(plan);
+/**
+ * Vers l'étape d'histoire suivante : chaque zone du trajet, dans l'ordre, avec
+ * ce qu'il y a à y faire (numéroté à la suite d'« ici »), puis l'étape et ce
+ * qu'elle débloque sur place, puis un aperçu de l'étape d'après.
+ */
+function WayPanel({ thread, ...p }: { thread: Thread } & FilProps) {
+  const { save, act } = useApp();
+  const way = thread.way;
+  if (!way) return null;
   const cur = lg(save).zone;
-  const where = next?.m.where ? G.E.ZONE_BY_ID[next.m.where] : null;
-  const route = useMemo(() => (where && where.id !== cur ? G.R.findRoute(cur, where.id, plan.done) : null), [where?.id, cur, plan]);
-  if (!next) return null;
-  const byId = new Map(ranked.map(r => [r.z.id, r]));
-  const onWay = route ? [...new Set(route.steps.map(s => s.to))] : [];
-  const stops = onWay.map(id => ({ id, r: byId.get(id), items: bag.filter(b => stillNeeded(b) > 0 && b.info?.spots.some(sp => sp.zone === id)) }))
-    .filter(x => x.r || x.items.length);
-  const go = (id: string) => act(d => { lg(d).zone = id; }, `Tu es ici : ${G.E.ZONE_BY_ID[id].name}`);
+  const Z = G.E.ZONE_BY_ID;
+  const where = way.where ? Z[way.where] : null;
+  const atTarget = where?.id === cur;
+  const go = (id: string) => act(d => { lg(d).zone = id; }, `Tu es ici : ${Z[id].name}`);
+  const route = way.route;
   return (
-    <section class="panel next-step" aria-label="Étape suivante">
+    <section class="panel next-step" aria-label="Vers l’étape suivante">
       <div class="ns-top">
-        <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" class="badge-ico"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#ffcb05" stroke="currentColor" stroke-width="1.4" /><circle cx="12" cy="12" r="3.5" fill="#fff" stroke="currentColor" stroke-width="1.4" /></svg>
         <div class="ns-body">
-          <span class="eyebrow">{where && where.id === cur ? 'L’étape suivante se fait ici' : 'Vers l’étape suivante'}</span>
-          <span class="h2">{next.m.label}</span>
-          <span class="note">{next.m.hint}{next.unlocks ? ` · débloque ${next.unlocks} capture${next.unlocks > 1 ? 's' : ''}` : ''}</span>
-          {where && where.id !== cur && <span class="note milestone-where"><Icon name="pin" size={14} /> {where.name}{route ? ` · ${G.R.routeSummary(route)}` : ''}
+          <span class="eyebrow">{atTarget ? 'L’étape suivante se fait ici' : 'Vers l’étape suivante'}</span>
+          <span class="h2">{where && !atTarget ? `${where.name}` : way.milestone.label}</span>
+          {where && !atTarget && <span class="note milestone-where"><Icon name="pin" size={14} /> {route ? G.R.routeSummary(route, 5) : 'trajet inconnu'}
             {route && !route.ok ? ` · il manque : ${route.missing.map(m => m.text).join(', ')}` : ''}</span>}
         </div>
-        <div class="ns-actions">
-          {where && where.id !== cur && <button type="button" class="btn btn-ghost btn-sm" onClick={() => go(where.id)}>J’y vais</button>}
-          <button type="button" class="btn btn-yellow btn-sm" onClick={() => { act(d => { setMilestone(d, next.m.id, true, next.m.label); }, `Étape faite : ${next.m.label}`); onDone(next.m.id); }}>
-            <Icon name="check" size={16} stroke={3} /> C’est fait
-          </button>
-        </div>
+        {where && !atTarget && <div class="ns-actions"><button type="button" class="btn btn-ghost btn-sm" onClick={() => go(where.id)}>J’y vais</button></div>}
       </div>
-      {stops.length > 0 && <>
-        <span class="eyebrow">En chemin</span>
-        <ul class="zone-list">
-          {stops.map(s => (
-            <li><button type="button" class="zone-item" onClick={() => go(s.id)}>
-              <span class="zone-name">{G.E.ZONE_BY_ID[s.id].name}{s.id === where?.id && <span class="badge badge-later zone-new">étape</span>}
-                <small class="zone-dist">{[s.r ? `${s.r.useful} capture${s.r.useful > 1 ? 's' : ''} utile${s.r.useful > 1 ? 's' : ''}` : '', ...s.items.map(b => `${b.item} à ramasser`)].filter(Boolean).join(' · ')}</small></span>
-              {s.r && <span class="zone-mons">{s.r.n.open.slice(0, 4).map(x => <BoxIcon k={x.key} scale={1} />)}</span>}
-            </button></li>
-          ))}
-        </ul>
-      </>}
+      {way.stops.map(s => {
+        const z = Z[s.zone];
+        const isHere = s.zone === cur;
+        return (
+          <div class="fil-stop" key={s.zone || 'step'}>
+            {z && !isHere && (
+              <div class="leg">
+                <span class="leg-name">{s.target ? <Icon name="pin" size={14} /> : null}{z.name}</span>
+                <button type="button" class="link-btn" onClick={() => go(s.zone)}>J’y suis</button>
+              </div>
+            )}
+            <div class="targets">{s.items.map(it => <FilItem key={it.id} it={it} compact={!isHere && it.kind !== 'story'} {...p} />)}</div>
+          </div>
+        );
+      })}
+      {thread.then && (
+        <div class="fil-then">
+          <span class="eyebrow">Ensuite</span>
+          <span><b>{thread.then.milestone.label}</b><span class="note">{thread.then.milestone.where && Z[thread.then.milestone.where] ? ` · ${Z[thread.then.milestone.where].name}` : ''}{thread.then.milestone.hint ? ` · ${thread.then.milestone.hint}` : ''}</span></span>
+          {thread.then.unlocks > 0 && <span class="badge badge-later">+{thread.then.unlocks}</span>}
+        </div>
+      )}
     </section>
   );
 }
 
 /** « Pas pressé » : évolutions sans objet, en attente d'objet, échange puis évolution, captures plus tard. */
-function LaterPanel({ evo }: { evo: ReturnType<typeof readyEvolutions> }) {
+function LaterPanel({ evo, snoozed }: { evo: ReturnType<typeof readyEvolutions>; snoozed: ThreadItem[] }) {
   const { plan, act, openMon } = useApp();
   const later: Record<string, { key: FormKey; count: number }[]> = {};
   plan.captureList.filter(c => !c.open.length && c.nextMilestone).forEach(c => {
@@ -454,7 +543,7 @@ function LaterPanel({ evo }: { evo: ReturnType<typeof readyEvolutions> }) {
   });
   const laterIds = Object.keys(later).sort((a, b) => G.E.MILESTONE_INDEX[a] - G.E.MILESTONE_INDEX[b]);
   const n = evo.noItem.length + evo.waiting.length + evo.viaTrade.length;
-  if (!n && !laterIds.length) return null;
+  if (!n && !laterIds.length && !snoozed.length) return null;
   const evoRow = (e: Plan['evolveNow'][number], done?: boolean, extra?: string) => (
     <li key={e.target} class="evo-row">
       <button type="button" class="evo-mons link" onClick={() => openMon(e.target)} aria-label={`Fiche de ${nameOf(e.target)}`}><Art k={e.from} size={40} /><Icon name="arrow" size={16} /><Art k={e.target} size={40} /></button>
@@ -463,6 +552,7 @@ function LaterPanel({ evo }: { evo: ReturnType<typeof readyEvolutions> }) {
     </li>
   );
   const parts = [
+    snoozed.length ? `${snoozed.length} mis de côté` : '',
     evo.noItem.length ? `${evo.noItem.length} par niveau` : '',
     evo.waiting.length ? `${evo.waiting.length} en attente d’objet` : '',
     evo.viaTrade.length ? `${evo.viaTrade.length} échange${evo.viaTrade.length > 1 ? 's' : ''} puis évolution` : '',
@@ -471,6 +561,13 @@ function LaterPanel({ evo }: { evo: ReturnType<typeof readyEvolutions> }) {
   return (
     <details class="panel later-panel">
       <summary><span class="eyebrow">Pas pressé</span><span class="note">{parts.join(' · ')}</span><Icon name="chevron" size={16} /></summary>
+      {snoozed.length > 0 && <><span class="h4">Mis de côté (« Pas maintenant ») · ils reviennent après ta prochaine étape d’histoire</span>
+        <div class="chips">{snoozed.map(it => (
+          <button type="button" class="chip" title="Remettre sur le fil" onClick={() => act(d => { setLater(d, it.id, null); }, `${itemLabel(it)} remis sur le fil`)}>
+            {it.key ? <BoxIcon k={it.key} scale={1} /> : it.bag ? <ItemIcon item={it.bag.item} size={16} /> : null}
+            {itemLabel(it)}{it.zone && G.E.ZONE_BY_ID[it.zone] ? <span class="note"> · {G.E.ZONE_BY_ID[it.zone].name}</span> : null} <Icon name="undo" size={14} />
+          </button>
+        ))}</div></>}
       {evo.noItem.length > 0 && <><span class="h4">Évolutions sans objet (niveau, affection…) · tu as le double</span><ul class="plain-list">{evo.noItem.map(e => evoRow(e, true))}</ul></>}
       {evo.waiting.length > 0 && <><span class="h4">En attente d’un objet (voir le sac)</span><ul class="plain-list">{evo.waiting.map(e => evoRow(e, false, `il faut : ${e.items.join(', ')}`))}</ul></>}
       {evo.viaTrade.length > 0 && <><span class="h4">Échange puis évolution · tu as le Pokémon à donner</span><ul class="plain-list">{evo.viaTrade.map(e => evoRow(e, true))}</ul></>}
@@ -694,11 +791,12 @@ function BestZones({ ranked, current, reason }: { ranked: ReturnType<typeof rank
   );
 }
 
-function Target(p: { k: FormKey; count: number; rate: number | null; mode: any; why: string; only: boolean; onCatch: () => void; onOpen: () => void }) {
+function Target(p: { it?: ThreadItem; compact?: boolean; k: FormKey; count: number; rate: number | null; mode: any; why: string; only: boolean; onCatch: () => void; onOpen: () => void }) {
   return (
-    <div class="target" style={typeVars(p.k)}>
+    <div class={'target' + (p.compact ? ' compact' : '')} style={typeVars(p.k)}>
+      {p.it && <FilNum n={p.it.n} />}
       <button type="button" class="target-sprite" onClick={p.onOpen} aria-label={`Fiche de ${nameOf(p.k)}`}>
-        <Art k={p.k} size={56} />
+        <Art k={p.k} size={p.compact ? 40 : 56} />
       </button>
       <div class="target-body">
         <div class="target-name">
@@ -712,26 +810,30 @@ function Target(p: { k: FormKey; count: number; rate: number | null; mode: any; 
       <button type="button" class="btn-catch" onClick={p.onCatch} aria-label={`+1 ${nameOf(p.k)} capturé`}>
         <Icon name="plus" size={22} stroke={3} /><span class="btn-catch-label">+1 capturé</span>
       </button>
+      {p.it && <LaterBtn it={p.it} />}
     </div>
   );
 }
 
 /** Échange interne : ce que tu donnes, ce que tu reçois, combien il en faut et pour quoi. */
-export function TradeRow({ t, compact }: { t: TownTrade; compact?: boolean }) {
+export function TradeRow({ t, compact, it }: { t: TownTrade; compact?: boolean; it?: ThreadItem }) {
   const { act, plan } = useApp();
   const forOthers = t.for.filter(k => k !== t.get);
   const why = [t.for.includes(t.get) ? 'à garder' : '', ...forOthers.map(k => `pour ${nameOf(k)}`)].filter(Boolean).join(' + ');
   const giveText = t.giveSpare > 0 ? `tu en as ${t.giveSpare} en double`
     : t.giveKept ? '⚠ pas de double : l’échange prendra ton seul exemplaire (il te manquera de nouveau)'
+    : it?.wait?.on ? waitText(it)
     : `⚠ il te faut d’abord un ${nameOf(t.give)} : ${whereText(t.give, plan)}`;
   return (
-    <div class={'target target-action trade-row' + (compact ? ' compact' : '')} style={typeVars(t.get)}>
+    <div class={'target target-action trade-row' + (compact ? ' compact' : '') + (it?.wait ? ' wait' : '')} style={typeVars(t.get)}>
+      {it && <FilNum n={it.n} />}
       <span class="target-sprite trade-sprites"><Art k={t.give} size={compact ? 36 : 44} alt="" /><Icon name="trade" size={16} /><Art k={t.get} size={compact ? 36 : 44} alt="" /></span>
       <div class="target-body">
         <div class="target-name"><span class="name">{nameOf(t.give)} → {nameOf(t.get)}</span>{t.need > 1 && <span class="count">×{t.need}</span>}</div>
         <span class="why wrap">{t.need ? `${why} · ` : 'Répétable : '}Centre Pokémon · donne un {nameOf(t.give)} ({giveText})</span>
       </div>
-      <button type="button" class="btn btn-yellow" onClick={() => act(d => tradeIn(d, t.give, t.get))}>Échangé</button>
+      <button type="button" class={'btn ' + (it && compact ? 'btn-ghost btn-sm' : 'btn-yellow')} onClick={() => act(d => tradeIn(d, t.give, t.get))}>Échangé</button>
+      {it && <LaterBtn it={it} />}
     </div>
   );
 }
@@ -754,15 +856,18 @@ function TipsPanel({ tips }: { tips: Tip[] }) {
   );
 }
 
-function ActionRow(p: { k: FormKey; icon: string; title: string; text: string; label: string; onDo: () => void }) {
+function ActionRow(p: { it?: ThreadItem; compact?: boolean; k: FormKey; icon: string; title: string; text: string; label: string; onDo: () => void }) {
+  const wait = !!p.it?.wait;
   return (
-    <div class="target target-action" style={typeVars(p.k)}>
-      <span class="target-sprite"><Art k={p.k} size={56} /></span>
+    <div class={'target target-action' + (p.compact ? ' compact' : '') + (wait ? ' wait' : '')} style={typeVars(p.k)}>
+      {p.it && <FilNum n={p.it.n} />}
+      <span class="target-sprite"><Art k={p.k} size={p.compact ? 40 : 56} /></span>
       <div class="target-body">
         <div class="target-name"><Icon name={p.icon} size={16} /><span class="name">{p.title}</span></div>
         <span class="why wrap">{p.text}</span>
       </div>
-      <button type="button" class="btn btn-yellow" onClick={p.onDo}>{p.label}</button>
+      <button type="button" class={'btn ' + (wait || p.compact ? 'btn-ghost btn-sm' : 'btn-yellow')} onClick={p.onDo}>{p.label}</button>
+      {p.it && <LaterBtn it={p.it} />}
     </div>
   );
 }

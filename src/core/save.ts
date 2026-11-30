@@ -139,6 +139,9 @@ export interface LgpeProgress {
   ball: BallId | null; // Ball « en main » appliquée aux prochains +1
   /** Sac : objets utiles au plan (pierres, objets d'évolution…) → combien tu en as. */
   bag?: Record<string, number>;
+  /** « Pas maintenant » : élément du fil → nombre d'étapes d'histoire faites à ce moment-là
+   *  (il revient quand une étape de plus est cochée). */
+  later?: Record<string, number>;
 }
 
 export type ReportKind = 'absent' | 'missing' | 'rate' | 'access' | 'other';
@@ -528,6 +531,13 @@ export function setBag(s: SaveData, item: string, n: number, slot: SlotId = lgId
   const g = progressOf(s, slot);
   const bag = g.bag || (g.bag = {});
   if (n > 0) bag[item] = Math.floor(n); else delete bag[item];
+}
+
+/** « Pas maintenant » (at = nombre d'étapes faites) ou « Remettre » (at = null). */
+export function setLater(s: SaveData, id: string, at: number | null) {
+  const g = lg(s);
+  const m = g.later || (g.later = {});
+  if (at === null) delete m[id]; else m[id] = at;
 }
 
 /** Objet ramassé (ou acheté) : +n dans le sac, une ligne au journal (annulable). */

@@ -956,3 +956,44 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
 .saves .btn-sm { align-self: flex-start; }
 .saves > .btn { margin-top: 14px; }
 .saves .field { align-items: flex-start; text-align: left; }
+
+/* ----- Ma partie : le fil numéroté (étape 2) ------------------------------------ */
+.fil-num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-title); font-weight: 700; font-size: 14px; background: var(--yellow); color: var(--navy); }
+.target.compact .fil-num, .target.wait .fil-num { background: var(--slot-bg); color: var(--ink-2); border: 1px solid var(--line); }
+.target.wait { opacity: 0.66; }
+.target.compact { padding: 6px 8px; gap: 10px; }
+.target.compact .target-sprite { width: 46px; height: 46px; border-width: 2px; }
+.target.compact .target-sprite .art { width: 38px; height: 38px; }
+.target.compact .target-sprite.trade-sprites, .target-sprite.trade-sprites { width: auto; height: auto; border: 0; background: none; border-radius: 0; }
+.target.compact .trade-sprites .art { width: 34px; height: 34px; }
+.fil-stop .trade-row.compact { margin-top: 0; }
+.target.compact .target-name .name { font-size: 16px; }
+.target.compact .why { font-size: 13px; }
+.target.compact .btn-catch { width: 42px; min-width: 0; height: 42px; padding: 0; border-radius: 50%; background: transparent; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+.target.compact .btn-catch svg { display: block; }
+.target.compact .btn-catch-label { display: none; }
+.later-btn { flex: none; width: 36px; height: 36px; min-height: 36px; color: var(--ink-3); }
+.later-btn:hover { color: var(--ink); }
+.fil-stop { display: flex; flex-direction: column; gap: 8px; }
+.leg { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 13px; font-weight: 800; }
+.leg::before { content: ""; width: 14px; height: 1px; background: var(--line); }
+.leg-name { display: inline-flex; align-items: center; gap: 4px; }
+.leg .link-btn { margin-left: auto; }
+.story-row { border-color: var(--yellow); }
+.story-row .badge-ico { flex: none; color: var(--page-bg); }
+.story-row .eyebrow { font-size: 11px; }
+.story-mons { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: 4px; }
+.evo-item .evo-mons { flex: none; }
+.fil-then { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 16px; border: 1px dashed var(--line); opacity: 0.85; }
+.fil-then .badge { margin-left: auto; }
+@media (max-width: 520px) {
+  .target .later-btn { width: 30px; height: 30px; min-height: 30px; }
+  .target.compact .target-sprite { width: 40px; height: 40px; }
+  .target.compact .target-sprite .art { width: 32px; height: 32px; }
+  .fil-num { width: 24px; height: 24px; font-size: 12px; }
+  /* Téléphone : le texte garde la largeur, les boutons passent dessous, à droite. */
+  .fil .target-action, .fil .target.compact { flex-wrap: wrap; }
+  .fil .target-action .target-body, .fil .target.compact .target-body { flex: 1 1 170px; }
+  .fil .target-action > .btn, .fil .target.compact > .btn, .fil .target.compact > .btn-catch { margin-left: auto; }
+  .fil .story-row .badge-ico { display: none; }
+}
