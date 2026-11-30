@@ -26,7 +26,7 @@ export type EncMode =
   /* Épée / Bouclier : Raids Dynamax (antres), Aventure Dynamax (Grand Antre), arbres à baies. */
   | 'raid' | 'aventure' | 'baie'
   /* Légendes Arceus : arbres et gisements qui tremblent, distorsions spatio-temporelles,
-   * apparitions massives (et spéciales, après « L’Aube »), Pokémon Alpha (points fixes). */
+   * apparitions massives (et Mégapparitions, après l’histoire), Pokémon Alpha (points fixes). */
   | 'arbre' | 'minerai' | 'distorsion' | 'apparition' | 'mega-apparition' | 'alpha'
   /* Légendes Z-A (Méga-Dimension) : dimensions sauvages d'Extra Illumis (failles, Donut d'Anya). */
   | 'dimension'

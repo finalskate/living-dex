@@ -62,22 +62,22 @@ const ALL_KEYS = new Set([...MAIN, ...EXTRA]);
  * 2. Évolutions. Pas d'objet tenu : on « utilise » l'objet comme une pierre
  *    (menu du Pokémon) ; le Fil de Liaison remplace l'échange.
  * ------------------------------------------------------------------------ */
-const POST = 'Étal d’Échanges de Rusti-Cité (Points de Mérite, après la mission 5)';
+const POST = 'Étal d’Échanges de Rusti-Cité (Points de Bonne Action ou PBA, gagnés en rapportant les sacoches perdues d’autres joueurs ; ouvert après la mission 4)';
 const GINKGO = 'Compagnie Ginkgo devant le siège du Groupe Galaxie (offre du jour, change toutes les 20 captures)';
 const ITEM_WHERE: Record<string, string> = {
-  'Fil de Liaison': `${POST} : 1 000 PM ; ${GINKGO} : 8 000 ₽`,
-  'Obsidienne':     `${GINKGO} : 8 000 ₽ (après la mission 10) ; aussi en fouillant les gisements et avec Ursaking (à vérifier)`,
-  'Bloc de Tourbe': `${GINKGO} : 10 000 ₽ ; en creusant avec Ursaking (monture), là où il renifle quelque chose`,
-  'Griffe Rasoir':  `${POST} : 1 400 PM ; ${GINKGO} : 10 000 ₽`,
-  'Croc Rasoir':    `${POST} : 1 400 PM ; ${GINKGO} : 10 000 ₽`,
-  'Tissu Fauche':   `${POST} : 1 400 PM ; récompense des Flammes étranges (70) ; ${GINKGO} : 10 000 ₽`,
-  'Peau Métal':     `${POST} : 1 000 PM ; ${GINKGO} : 8 000 ₽`,
-  'Protecteur':     `${POST} : 1 400 PM ; ${GINKGO} : 10 000 ₽`,
-  'Électriseur':    `${POST} : 1 400 PM ; ${GINKGO} : 10 000 ₽`,
-  'Magmariseur':    `${POST} : 1 400 PM ; ${GINKGO} : 10 000 ₽`,
-  'Améliorator':    `${POST} : 1 000 PM ; ${GINKGO} : 8 000 ₽`,
-  'CD Douteux':     `${POST} : 1 400 PM ; ${GINKGO} : 10 000 ₽`,
-  'Pierre Ovale':   `${POST} : 400 PM ; ${GINKGO} : 2 000 ₽`
+  'Fil de Liaison': `${POST} : 1 000 PBA ; ${GINKGO} : 8 000 ₽`,
+  'Obsidienne':     `en creusant avec Ursaking (monture) ; parfois en frappant un gisement ou sur un Gravalanch vaincu ; au sol des distorsions ; requête 68 (donner un Tarinor) ; ${GINKGO} : 8 000 ₽ (après la mission 10)`,
+  'Bloc de Tourbe': `en creusant avec Ursaking (monture), surtout au Marais Carmin, là où il renifle quelque chose ; parfois au sol des distorsions ; requête 86 « Perdue dans la neige ? » ; ${GINKGO} : 10 000 ₽`,
+  'Griffe Rasoir':  `${POST} : 1 400 PBA ; ${GINKGO} : 10 000 ₽`,
+  'Croc Rasoir':    `${POST} : 1 400 PBA ; ${GINKGO} : 10 000 ₽`,
+  'Tissu Fauche':   `${POST} : 1 400 PBA ; récompense des Flammes étranges (70) ; ${GINKGO} : 10 000 ₽`,
+  'Peau Métal':     `${POST} : 1 000 PBA ; ${GINKGO} : 8 000 ₽`,
+  'Protecteur':     `${POST} : 1 400 PBA ; ${GINKGO} : 10 000 ₽`,
+  'Électriseur':    `${POST} : 1 400 PBA ; ${GINKGO} : 10 000 ₽`,
+  'Magmariseur':    `${POST} : 1 400 PBA ; ${GINKGO} : 10 000 ₽`,
+  'Améliorator':    `${POST} : 1 000 PBA ; ${GINKGO} : 8 000 ₽`,
+  'CD Douteux':     `${POST} : 1 400 PBA ; ${GINKGO} : 10 000 ₽`,
+  'Pierre Ovale':   `${POST} : 400 PBA ; ${GINKGO} : 2 000 ₽`
 };
 const BASE_EVOS = { ...(evos as Record<FormKey, Evolution>) };
 const EVOLUTIONS: Record<FormKey, Evolution> = {
@@ -116,13 +116,13 @@ for (const [to, e] of Object.entries(EVOLUTIONS)) {
  * ------------------------------------------------------------------------ */
 const BASE_MILESTONES: Milestone[] = [
   { id: 'depart',    label: 'Mission 2 : entrée dans le Groupe Galaxie', hint: 'Starter au choix (Brindibou, Héricendre, Moustillon), puis les Plaines Obsidiennes. Voyage rapide vers les bivouacs déjà découverts depuis la Porte Principale de Rusti-Cité', where: 'jubilifevillage' },
-  { id: 'kleavor',   label: 'Mission 7 : Hachécateur, Seigneur de la Forêt', hint: 'Arène du Grand Arbre. Monture Cerbyllin (galop) dans cette partie de l’histoire (moment exact à vérifier)', where: 'grandtreearena' },
+  { id: 'kleavor',   label: 'Mission 7 : Hachécateur, Seigneur de la Forêt', hint: 'Arène du Grand Arbre. Monture Cerbyllin (galop) à ce moment de l’histoire. Les apparitions massives ont commencé dès la mission 5 « La requête de Ryza »', where: 'grandtreearena' },
   { id: 'marais',    label: 'Mission 8 : le Marais Carmin (rang 2 étoiles)', hint: 'Monture Ursaking (creuser, renifler les objets). Les distorsions spatio-temporelles commencent à apparaître', where: 'solaceonruins' },
   { id: 'lilligant', label: 'Mission 8 : Fragilady, Dame des Hauteurs', hint: 'Arène du Théâtre', where: 'bravaarena' },
   { id: 'cote',      label: 'Mission 10 : la Côte Lazuli (rang 3 étoiles)', hint: 'Iscan (Mont des Capumain) demande un Téraclope : on le trouve la nuit à la Rive des Revenants', where: 'aipomhill' },
   { id: 'nage',      label: 'Mission 10 : monture Paragruel (nage)', hint: 'Place Ginkgo : les mers et les lacs se traversent', where: 'ginkgolanding' },
   { id: 'arcanin',   label: 'Mission 10 : Arcanin, Seigneur de l’Île', hint: 'Arène de la Lave (Île Crache-Feu)', where: 'moltenarena' },
-  { id: 'montagne',  label: 'Mission 11 : le Contrefort Couronné (rang 4 étoiles)', hint: 'Avec Ingo : Grotte des Égarés, Ancienne Carrière', where: 'waywardcave' },
+  { id: 'montagne',  label: 'Mission 11 : le Contrefort Couronné (rang 4 étoiles)', hint: 'Avec Chammal : Grotte des Égarés, Ancienne Carrière', where: 'waywardcave' },
   { id: 'escalade',  label: 'Mission 11 : monture Farfurex (escalade)', hint: 'Les falaises se grimpent', where: 'clamberclawcliffs' },
   { id: 'electrode', label: 'Mission 11 : Électrode, Seigneur de la Caverne', hint: 'Arène de la Lune', where: 'moonviewarena' },
   { id: 'glace',     label: 'Mission 12 : les Terres Immaculées (rang 5 étoiles)', hint: 'Temple de Frimapic : énigmes des statues', where: 'snowpointtemple' },
@@ -132,7 +132,7 @@ const BASE_MILESTONES: Milestone[] = [
   { id: 'fin',       label: 'Missions 17-18 : Dialga et Palkia (générique)', hint: 'Temple de Sinnoh. Après le générique : les 2 autres starters (Professeur Lavande), distorsions avec starters', where: 'templeofsinnoh' },
   { id: 'mythes',    label: 'Mission 20 : le chercheur de mythes (Percupio)', hint: 'Les Plaques : trio des lacs, Heatran, Cresselia, Regigigas', where: 'heightscamp' },
   { id: 'volo',      label: 'Mission 26 : Percupio vaincu au Temple de Sinnoh', hint: 'Giratina (requête 91), puis Arceus quand le Pokédex est complet', where: 'templeofsinnoh' },
-  { id: 'aube',      label: 'Requête « L’Aube » (mise à jour 1.1)', hint: 'Apparitions massives spéciales pendant les averses et les tempêtes de neige (Mai et son Goinfrex les révèlent contre 5 Baies Goyar)', where: 'jubilifevillage' }
+  { id: 'aube',      label: 'Requêtes 95 à 101 : les Mégapparitions', hint: 'Après Dialga et Palkia : requête 95 « De nouveaux brusques changements » au Bivouac du Plateau, puis une requête par zone (96 à 101) ; la 102 « L’Éveil de Hisui » clôt la série. Ryza et son Goinfrex révèlent les Mégapparitions contre 5 Baies Goyar', where: 'heightscamp' }
 ];
 
 /* --------------------------------------------------------------------------
@@ -145,17 +145,18 @@ const REGION_FR: Record<Region, string> = {
 };
 const REQ_OF: Record<Region, string> = { obsidianfieldlands: 'depart', crimsonmirelands: 'marais', cobaltcoastlands: 'cote', coronethighlands: 'montagne', alabastericelands: 'glace' };
 const MAP_OF: Record<Region, string> = { obsidianfieldlands: 'obsidienne', crimsonmirelands: 'carmin', cobaltcoastlands: 'lazuli', coronethighlands: 'couronne', alabastericelands: 'immaculees' };
-/** Noms absents de PokéAPI (bivouacs, lieux secondaires) : à vérifier. */
+/** Noms absents de PokéAPI (bivouacs, lieux secondaires) : Poképédia et guides français (réponses Gemini, 30/11/2026). */
 const FR_EXTRA: Record<string, string> = {
   heartwood: 'Forêt Lointaine', // PokéAPI : « The Heartwood »
-  fieldlandscamp: 'Bivouac des Plaines', heightscamp: 'Bivouac de la Friche', mirelandscamp: 'Bivouac du Marais', bogboundcamp: 'Bivouac de la Tourbière',
-  beachsidecamp: 'Bivouac de la Plage', coastlandscamp: 'Bivouac Côtier', highlandscamp: 'Bivouac du Contrefort', mountaincamp: 'Bivouac de la Montagne',
-  summitcamp: 'Bivouac du Sommet', icepeakcamp: 'Bivouac de l’Iceberg', snowfieldscamp: 'Bivouac des Neiges',
-  mossrock: 'Rocher Mousse', icerock: 'Rocher Glace', secrethollow: 'Creux Secret', stoneportal: 'Portail de Pierre', spearpillar: 'Colonnes Lances',
-  hibernalcave: 'Grotte d’Hibernation', lavadomesanctum: 'Sanctuaire du Dôme de Lave', crevassepassage: 'Passage de la Crevasse', tidalpassage: 'Passage de la Marée',
+  fieldlandscamp: 'Bivouac des Plaines', heightscamp: 'Bivouac du Plateau', mirelandscamp: 'Bivouac du Marais', bogboundcamp: 'Bivouac de la Friche',
+  beachsidecamp: 'Bivouac des Plages', coastlandscamp: 'Bivouac Côtier', highlandscamp: 'Bivouac Contrefort', mountaincamp: 'Bivouac des Montagnes',
+  summitcamp: 'Bivouac des Cimes', icepeakcamp: 'Bivouac du Glacier', snowfieldscamp: 'Bivouac des Neiges',
+  mossrock: 'Rocher couvert de mousse', icerock: 'Pierre Glace (rocher couvert de glace)', secrethollow: 'Grotte Secrète', stoneportal: 'Porte de Pierre', spearpillar: 'Colonnes Lances',
+  hibernalcave: 'Grotte d’Hibernation', lavadomesanctum: 'Autel de la Caldeira', crevassepassage: 'Voie de Glace', tidalpassage: 'Passage des Marées',
   icepeakcavern: 'Souterrain de Givre', seasidehollow: 'Creux du Cap'
 };
-const UNSURE_FR = new Set(Object.keys(FR_EXTRA).filter(k => !['heartwood', 'icepeakcavern', 'seasidehollow', 'heightscamp', 'coastlandscamp'].includes(k)));
+/** Noms non confirmés par une source française : signalés « à vérifier » sur la carte. */
+const UNSURE_FR = new Set(['mossrock', 'hibernalcave', 'spearpillar', 'stoneportal', 'crevassepassage']);
 const slug = (s: string) => s.replace(/['’]/g, '');
 /** Lieux sans Pokémon sauvage (bivouacs, arènes, temples…) : placés à la main
  *  près de leurs voisins (repère du jeu, approximatif). */
@@ -236,11 +237,11 @@ function regionEncounters(r: Region, layer: 'Dist' | 'Swarm' | 'MassiveMass'): E
   const mode: EncMode = layer === 'Dist' ? 'distorsion' : layer === 'Swarm' ? 'apparition' : 'mega-apparition';
   const note = layer === 'Dist'
     ? 'dans une distorsion spatio-temporelle (aléatoire, annoncée à l’écran ; dure ~5 min ; pas pendant grand soleil, orage ou tempête de neige)'
-    : layer === 'Swarm' ? 'apparition massive (au retour à Rusti-Cité, 20 % par zone ; visible sur la carte) — chances de chromatique accrues'
-      : 'apparition massive spéciale (pendant une averse ou une tempête de neige) — Mai et son Goinfrex les révèlent contre 5 Baies Goyar';
+    : layer === 'Swarm' ? 'apparition massive (dès la mission 5 ; au retour à Rusti-Cité, 20 % par zone ; visible sur la carte) — chances de chromatique accrues'
+      : 'Mégapparition (plusieurs apparitions massives à la fois, parfois une 2e vague d’évolutions ou d’Alphas) — Ryza et son Goinfrex les révèlent contre 5 Baies Goyar';
   return Object.entries(L).filter(([k]) => ALL_KEYS.has(k)).map(([k, i]) => {
     const [lv0, lv1, rate, alpha] = i;
-    const extra = layer === 'Dist' && STARTER_LINES.has(k) ? ['fin'] : layer === 'MassiveMass' ? ['aube'] : layer === 'Dist' || layer === 'Swarm' ? ['marais'] : [];
+    const extra = layer === 'Dist' && STARTER_LINES.has(k) ? ['fin'] : layer === 'MassiveMass' ? ['aube'] : layer === 'Dist' ? ['marais'] : [];
     const rr = layer === 'Dist' ? pct(Math.max(rate, alpha)) : null;
     return [nameOf(k), mode, rr, [note, ...bits(lv0, lv1, '', '')].join(' · '), extra] as Encounter;
   });
@@ -254,26 +255,26 @@ const SPECIALS: Record<string, Encounter[]> = {
   jubilifevillage: [
     STARTER('Brindibou'), STARTER('Héricendre'), STARTER('Moustillon')
   ],
-  snowfieldscamp: [['Goupix d’Alola', 'cadeau', null, 'Requête 83 « Goupix des neiges » (Keaka en anglais, nom français à vérifier ; après avoir attrapé un Goupix) : retrouve les 5 Goupix d’Alola cachés sur la Pente de l’Avalanche, l’un d’eux te rejoint (niv. 40)', ['seracrawl']]],
+  snowfieldscamp: [['Goupix d’Alola', 'cadeau', null, 'Requête 83 (rang 5 étoiles, après avoir attrapé un Goupix au Cap du Voile) : une recrue venue d’Alola a perdu ses 5 Goupix d’Alola sur la Pente de l’Avalanche ; retrouve-les, l’un d’eux te rejoint (niv. 40). Un seul par partie : pour avoir aussi Feunard d’Alola, il faut un 2e Goupix d’Alola par échange avec un autre joueur', ['seracrawl']]],
   shroudedruins: [['Spiritomb', 'fixe', null, 'Requête 22 : trouve les 107 Flammes étranges (une par point de la carte, la nuit), puis reviens ici la nuit : la dernière Flamme devient Spiritomb', ['marais']]],
   templeofsinnoh: [
-    ['Dialga', 'fixe', null, 'Mission 17 (si tu choisis Adaman, nom anglais) ou 18 : capture imposée par l’histoire, niv. 65', ['lacs']],
-    ['Palkia', 'fixe', null, 'Mission 17 (si tu choisis Irida, nom anglais) ou 18 : capture imposée par l’histoire, niv. 65', ['lacs']],
+    ['Dialga', 'fixe', null, 'Mission 17 (si tu choisis Adamantin) ou 18 : capture imposée par l’histoire, niv. 65', ['lacs']],
+    ['Palkia', 'fixe', null, 'Mission 17 (si tu choisis Nacchara) ou 18 : capture imposée par l’histoire, niv. 65', ['lacs']],
     ['Arceus', 'fixe', null, 'Mission 27 : joue de la Flûte Azur sur l’autel, Pokédex complet (sauf Phione, Manaphy, Darkrai, Shaymin et Arceus), niv. 75', ['volo']]
   ],
   lakeverity: [['Créfollet', 'fixe', null, 'Mission 21 « La Plaque des lacs » (Caverne Vérité), niv. 70', ['mythes']]],
   lakevalor: [['Créfadet', 'fixe', null, 'Mission 21 « La Plaque des lacs » (Caverne Courage), niv. 70', ['mythes']]],
   lakeacuity: [['Créhelf', 'fixe', null, 'Mission 21 « La Plaque des lacs » (Caverne Savoir), niv. 70', ['mythes']]],
-  firespitisland: [['Heatran', 'fixe', null, 'Mission 22 : Sanctuaire du Dôme de Lave, niv. 70', ['mythes']]],
+  firespitisland: [['Heatran', 'fixe', null, 'Mission 22 : Autel de la Caldeira, niv. 70', ['mythes']]],
   moonviewarena: [['Cresselia', 'fixe', null, 'Mission 23, niv. 70', ['mythes']]],
   snowpointtemple: [['Regigigas', 'fixe', null, 'Mission 24 : sous-sol du Temple (Plaques Fer, Glace et Roc), niv. 70', ['mythes']]],
   springpath: [['Giratina', 'fixe', null, 'Requête 91 « Sur la piste de Giratina » (après Percupio) : Grotte du Retour, au bout du Chemin de la Source, forme Originelle, niv. 70', ['volo']]],
-  bonechillwastes: [['Boréas', 'fixe', null, 'Requête 94 « Les forces de la nature » : seulement pendant une tempête de neige, niv. 70 ; lance des objets pour briser sa barrière (2 fois)', ['mythes']]],
-  sandsreach: [['Fulguris', 'fixe', null, 'Requête 94 : entre la Main de Sable et l’Arche Poissigrand, seulement par orage, niv. 70 (sur Paragruel)', ['mythes', 'nage']]],
-  ramanasisland: [['Démétéros', 'fixe', null, 'Requête 94 : Île Rosa Rugosa, niv. 70 ; barrière à briser 3 fois', ['mythes']]],
-  scarletbog: [['Amovénus', 'fixe', null, 'Requête 94, après avoir complété les entrées de Boréas, Fulguris et Démétéros (à montrer à Cogita, nom anglais) : Marais Carlate, niv. 70', ['mythes']]],
+  bonechillwastes: [['Boréas', 'fixe', null, 'Requête 94 « Les avatars de Hisui » (Penséa, après la fin de l’histoire) : Étendue Polaire, seulement pendant une tempête de neige, niv. 70 ; lance des objets pour briser sa barrière (2 fois)', ['fin']]],
+  sandsreach: [['Fulguris', 'fixe', null, 'Requête 94 « Les avatars de Hisui » : au nord de la Main de Sable, seulement par orage, niv. 70 (sur Paragruel)', ['fin', 'nage']]],
+  ramanasisland: [['Démétéros', 'fixe', null, 'Requête 94 « Les avatars de Hisui » : Île Rosa Rugosa, niv. 70 ; barrière à briser 3 fois', ['fin']]],
+  scarletbog: [['Amovénus', 'fixe', null, 'Requête 94, après avoir attrapé Boréas, Fulguris et Démétéros et fait ton rapport à Penséa (Hameau Oublié) : Marais Carlate, niv. 70 ; elle te donne le Miroir Sacré', ['fin']]],
   seasidehollow: [
-    ['Manaphy', 'fixe', null, 'Requête 66 (après la mission 11) : avec Mustébouée, Babimanta et Qwilpik dans l’équipe, nage le soir par la porte de la Côte, puis entre dans le Creux du Cap : Manaphy niv. 50 (et 3 Phione)', ['electrode', 'nage']],
+    ['Manaphy', 'fixe', null, 'Requête 66 « La légende des mers » (tableau du Professeur Lavande, après la mission 11) : avec Babimanta, Mustébouée et Qwilpik dans l’équipe, le soir, passe sur Paragruel entre les deux rochers en forme de doigts au niveau du majeur de la Main de Sable : le Creux du Cap s’ouvre. Manaphy niv. 50 (et 3 Phione niv. 35)', ['electrode', 'nage']],
     ['Phione', 'fixe', null, 'Après la requête de Manaphy, Phione revient parfois au Creux du Cap (ni Alpha ni chromatique), autant que tu veux', ['electrode', 'nage']]
   ],
   floarogardens: [['Shaymin', 'fixe', null, 'Requête 92 (après la mission 19), seulement avec une sauvegarde d’Épée / Bouclier sur la console : fleurs Gracidée du Champ Flora, niv. 70', ['fin']]],
@@ -311,7 +312,7 @@ for (const r of REGION_IDS) {
 {
   const camp = ZONE_DEFS.find(d => d.zone.id === 'fieldlandscamp') || ZONE_DEFS[0];
   ZONE_DEFS.unshift({ region: 'obsidianfieldlands', zone: { id: 'jubilifevillage', name: 'Rusti-Cité', kind: 'ville', req: 'depart', x: Math.max(40, camp.zone.x - 70), y: Math.min(830, camp.zone.y + 40), map: 'obsidienne', lp: 'b',
-    info: 'Siège du Groupe Galaxie (Professeur Lavande), Étal d’Échanges (objets d’évolution contre des Points de Mérite, échanges), Compagnie Ginkgo, Porte Principale (départ vers les zones).' } });
+    info: 'Siège du Groupe Galaxie (Professeur Lavande), Étal d’Échanges (objets d’évolution contre des Points de Bonne Action, échanges), Compagnie Ginkgo, Porte Principale (départ vers les zones).' } });
 }
 
 /** Passages : chaque lieu relié à ses 3 plus proches voisins de la même carte ;
@@ -342,11 +343,11 @@ const ACCESS_TEXT: Record<string, string> = {
   cote: 'Côte Lazuli (mission 10)', nage: 'Paragruel (nage)', arcanin: 'Arcanin apaisé', montagne: 'Contrefort Couronné (mission 11)',
   escalade: 'Farfurex (escalade)', electrode: 'Électrode apaisé', glace: 'Terres Immaculées (mission 12)', vol: 'Gueriaigle (vol plané)',
   seracrawl: 'Séracrawl apaisé', lacs: 'Épreuves des lacs', fin: 'Fin de l’histoire (générique)', mythes: 'Mission 20 (Plaques)',
-  volo: 'Percupio vaincu', aube: 'Requête « L’Aube » (1.1)'
+  volo: 'Percupio vaincu', aube: 'Requêtes des Mégapparitions (95 à 101)'
 };
 
 /* --------------------------------------------------------------------------
- * 8. Pierres et objets : Étal d'Échanges (Points de Mérite) et Compagnie Ginkgo.
+ * 8. Pierres et objets : Étal d'Échanges (Points de Bonne Action) et Compagnie Ginkgo.
  * ------------------------------------------------------------------------ */
 const STONE_PM: Record<string, number> = {
   'Pierre Feu': 1000, 'Pierre Eau': 1000, 'Pierre Foudre': 1000, 'Pierre Plante': 1000, 'Pierre Glace': 1000, 'Pierre Lune': 1000, 'Pierre Soleil': 1000,
@@ -355,9 +356,9 @@ const STONE_PM: Record<string, number> = {
 function stones(): Record<string, Stone> {
   const out: Record<string, Stone> = {};
   for (const [s, pm] of Object.entries(STONE_PM))
-    out[s] = { price: null, req: 'depart', free: `${POST} : ${pm.toLocaleString('fr-FR')} PM ; ${GINKGO} : 5 000 ₽ ; parfois en frappant les gisements et dans les distorsions`, spots: [] };
+    out[s] = { price: null, req: 'depart', free: `${POST} : ${pm.toLocaleString('fr-FR')} PBA ; ${GINKGO} : 5 000 ₽ ; parfois en frappant les gisements et dans les distorsions`, spots: [] };
   for (const [s, where] of Object.entries(ITEM_WHERE))
-    out[s] = { price: null, req: s === 'Obsidienne' ? 'arcanin' : 'depart', free: where, spots: [] };
+    out[s] = { price: null, req: s === 'Obsidienne' || s === 'Bloc de Tourbe' ? 'marais' : 'depart', free: where, spots: [] };
   return out;
 }
 
@@ -388,12 +389,12 @@ export function plaData(): GameData {
   const data: GameData = {
     game: 'pla', version: 'arceus', title: 'Légendes Arceus',
     SPECIES_KEYS: MAIN, EXTRA_KEYS: EXTRA, mainLabel: 'Hisui',
-    extra: { label: 'Formes en plus', short: 'En plus', hint: 'Farfuret de Hisui (les deux Farfuret existent), Goupix et Feunard d’Alola (don de Keaka, nom anglais)' },
+    extra: { label: 'Formes en plus', short: 'En plus', hint: 'Farfuret de Hisui (les deux Farfuret existent), Goupix et Feunard d’Alola (un seul Goupix d’Alola offert : le 2e vient d’un échange)' },
     EVOLUTIONS,
     MILESTONES: BASE_MILESTONES,
     ZONES, LINKS,
     ACCESS_TEXT, ZONE_ACCESS_TEXT: {}, AWAY_REASON, SPECIAL: {}, STONES: stones(),
-    shop: { zone: 'jubilifevillage', text: 'Étal d’Échanges de Rusti-Cité (Points de Mérite)' },
+    shop: { zone: 'jubilifevillage', text: 'Étal d’Échanges de Rusti-Cité (Points de Bonne Action)' },
     MODE_REQ: {},
     flyMilestone: 'depart', surfMilestone: 'nage',
     away: {

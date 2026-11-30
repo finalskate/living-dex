@@ -19,7 +19,7 @@ export const MODE_LABEL: Record<EncMode, string> = {
   radar: 'Poké Radar', essaim: 'essaim', miel: 'Arbre à Miel', souterrain: 'Grands Souterrains', quotidien: 'Pokémon du jour',
   raid: 'Raid Dynamax', aventure: 'Aventure Dynamax', baie: 'arbre à baies',
   arbre: 'arbre qui tremble', minerai: 'gisement qui tremble', distorsion: 'distorsion spatio-temporelle',
-  apparition: 'apparition massive', 'mega-apparition': 'apparition massive spéciale', alpha: 'Pokémon Alpha',
+  apparition: 'apparition massive', 'mega-apparition': 'Mégapparition', alpha: 'Pokémon Alpha',
   dimension: 'dimension sauvage (Extra Illumis)'
 };
 
