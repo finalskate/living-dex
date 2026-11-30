@@ -254,11 +254,11 @@ const SPECIALS: Record<string, Encounter[]> = {
   jubilifevillage: [
     STARTER('Brindibou'), STARTER('Héricendre'), STARTER('Moustillon')
   ],
-  snowfieldscamp: [['Goupix d’Alola', 'cadeau', null, 'Requête 83 « Goupix des neiges » (Kalani, après avoir attrapé un Goupix) : retrouve les 5 Goupix d’Alola cachés sur la Pente de l’Avalanche, l’un d’eux te rejoint (niv. 40)', ['seracrawl']]],
+  snowfieldscamp: [['Goupix d’Alola', 'cadeau', null, 'Requête 83 « Goupix des neiges » (Keaka en anglais, nom français à vérifier ; après avoir attrapé un Goupix) : retrouve les 5 Goupix d’Alola cachés sur la Pente de l’Avalanche, l’un d’eux te rejoint (niv. 40)', ['seracrawl']]],
   shroudedruins: [['Spiritomb', 'fixe', null, 'Requête 22 : trouve les 107 Flammes étranges (une par point de la carte, la nuit), puis reviens ici la nuit : la dernière Flamme devient Spiritomb', ['marais']]],
   templeofsinnoh: [
-    ['Dialga', 'fixe', null, 'Mission 17 (si tu suis Nanto) ou 18 : capture imposée par l’histoire, niv. 65', ['lacs']],
-    ['Palkia', 'fixe', null, 'Mission 17 (si tu suis Nacchara) ou 18 : capture imposée par l’histoire, niv. 65', ['lacs']],
+    ['Dialga', 'fixe', null, 'Mission 17 (si tu choisis Adaman, nom anglais) ou 18 : capture imposée par l’histoire, niv. 65', ['lacs']],
+    ['Palkia', 'fixe', null, 'Mission 17 (si tu choisis Irida, nom anglais) ou 18 : capture imposée par l’histoire, niv. 65', ['lacs']],
     ['Arceus', 'fixe', null, 'Mission 27 : joue de la Flûte Azur sur l’autel, Pokédex complet (sauf Phione, Manaphy, Darkrai, Shaymin et Arceus), niv. 75', ['volo']]
   ],
   lakeverity: [['Créfollet', 'fixe', null, 'Mission 21 « La Plaque des lacs » (Caverne Vérité), niv. 70', ['mythes']]],
@@ -271,7 +271,7 @@ const SPECIALS: Record<string, Encounter[]> = {
   bonechillwastes: [['Boréas', 'fixe', null, 'Requête 94 « Les forces de la nature » : seulement pendant une tempête de neige, niv. 70 ; lance des objets pour briser sa barrière (2 fois)', ['mythes']]],
   sandsreach: [['Fulguris', 'fixe', null, 'Requête 94 : entre la Main de Sable et l’Arche Poissigrand, seulement par orage, niv. 70 (sur Paragruel)', ['mythes', 'nage']]],
   ramanasisland: [['Démétéros', 'fixe', null, 'Requête 94 : Île Rosa Rugosa, niv. 70 ; barrière à briser 3 fois', ['mythes']]],
-  scarletbog: [['Amovénus', 'fixe', null, 'Requête 94, après avoir complété les entrées de Boréas, Fulguris et Démétéros (à montrer à Cogita) : Marais Carlate, niv. 70', ['mythes']]],
+  scarletbog: [['Amovénus', 'fixe', null, 'Requête 94, après avoir complété les entrées de Boréas, Fulguris et Démétéros (à montrer à Cogita, nom anglais) : Marais Carlate, niv. 70', ['mythes']]],
   seasidehollow: [
     ['Manaphy', 'fixe', null, 'Requête 66 (après la mission 11) : avec Mustébouée, Babimanta et Qwilpik dans l’équipe, nage le soir par la porte de la Côte, puis entre dans le Creux du Cap : Manaphy niv. 50 (et 3 Phione)', ['electrode', 'nage']],
     ['Phione', 'fixe', null, 'Après la requête de Manaphy, Phione revient parfois au Creux du Cap (ni Alpha ni chromatique), autant que tu veux', ['electrode', 'nage']]
@@ -388,7 +388,7 @@ export function plaData(): GameData {
   const data: GameData = {
     game: 'pla', version: 'arceus', title: 'Légendes Arceus',
     SPECIES_KEYS: MAIN, EXTRA_KEYS: EXTRA, mainLabel: 'Hisui',
-    extra: { label: 'Formes en plus', short: 'En plus', hint: 'Farfuret de Hisui (les deux Farfuret existent), Goupix et Feunard d’Alola (don de Kalani)' },
+    extra: { label: 'Formes en plus', short: 'En plus', hint: 'Farfuret de Hisui (les deux Farfuret existent), Goupix et Feunard d’Alola (don de Keaka, nom anglais)' },
     EVOLUTIONS,
     MILESTONES: BASE_MILESTONES,
     ZONES, LINKS,
