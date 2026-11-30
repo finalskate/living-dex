@@ -65,4 +65,21 @@ describe('ÉV : exclusivités, DLC, HOME', () => {
       expect(missing).toEqual([]);
     }
   });
+  it('réponses Gemini : quêtes de Lithia, 2e Koraidon, Pêchaminus à Jaderaude, objets introuvables', () => {
+    const D = svData('violet', ALL);
+    const enc = (zone: string, name: string) => D.ZONES.find(z => z.id === zone)!.enc.find(e => e[0] === name);
+    expect(enc('areazero', 'Miraidon')![3]).toMatch(/niv\. 72/);
+    expect(enc('areazero', 'Chef-de-Fer')![4]).toEqual(['zero', 'myrtille200']);
+    expect(enc('timelesswoods', 'Ursaking')![4]).toEqual(['septentria150']);
+    expect(enc('mossuitown', 'Caninos de Hisui')![1]).toBe('cadeau');
+    expect(enc('mossuitown', 'Pêchaminus')![3]).toMatch(/Cadeau Mystère/);
+    expect(enc('coastalbiome', 'Meloetta')![4] ?? []).toEqual([]);
+    expect(D.EVOLUTIONS['900']).toBeUndefined(); // Obsidienne
+    expect(D.EVOLUTIONS['901']).toBeUndefined(); // Bloc de Tourbe
+    expect(D.STONES['Griffe Rasoir'].req).toBe('b4');
+    expect(createEngine(D).SOURCES['58-hisui'].length).toBeGreaterThan(0);
+    const all = JSON.stringify(D);
+    expect(all).not.toMatch(/à vérifier/);
+    expect(all).not.toMatch(/Délibird & Cie/);
+  });
 });

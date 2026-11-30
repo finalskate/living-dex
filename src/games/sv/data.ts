@@ -21,13 +21,19 @@
  *     apparaît (affichée en mots).
  *   - Évolutions : PokéAPI (scripts/fetch-evos.mjs sv scarlet-violet 1025),
  *     complétées à la main (Pohmarmotte, Gromago, Scalpereur…).
- *   - Boutiques : Serebii (Délibird & Cie de Mesaledo, Levalendura,
+ *   - Boutiques : Serebii (Rézo Cadoizo de Mesaledo, Levalendura,
  *     Jarramanca ; magasin de l'Académie Myrtille, en PCo).
  *   - HOME : Meloetta chromatique quand Paldea + Septentria + les 240
  *     premiers de Myrtille (sans Serpente-Eau, Vert-de-Fer, Pêchaminus) sont
  *     complets dans HOME avec des Pokémon attrapés / éclos dans Écarlate /
  *     Violet (pokemon.com, Prima Games, Pocket Tactics, octobre 2024).
- * Les points marqués « à vérifier » sont à confirmer (Gemini).
+ *   - Réponses Gemini (30/11/2026, docx « Guide Pokémon Écarlate et Violet »,
+ *     d'après Bulbapedia / Poképédia / Serebii), recoupées sur le web pour
+ *     les points douteux : 2e Koraidon / Miraidon, quêtes de Lithia (150 au
+ *     Pokédex de Septentria, 200 au Pokédex Myrtille), Pêchaminus (Cadeau
+ *     Mystère), seuils de badges du Rézo Cadoizo, objets introuvables
+ *     (Obsidienne, Bloc de Tourbe), Meloetta, retour de Serpente-Eau /
+ *     Vert-de-Fer en raids (4/12/2026 → 7/1/2027, Serebii).
  * ========================================================================== */
 
 import gen from './encounters.gen.json';
@@ -81,7 +87,8 @@ const REGIONAL_EVOS: Record<FormKey, FormKey> = { '28-alola': '27-alola', '38-al
 const EXTRA: FormKey[] = [
   ...[...SEEN].filter(k => k.includes('-') && !MAIN.includes(k)),
   ...Object.entries(REGIONAL_EVOS).filter(([k, from]) => FORMS[k] && SEEN.has(from)).map(([k]) => k),
-  ...LEGENDS.filter(k => !MAIN.includes(k))
+  ...LEGENDS.filter(k => !MAIN.includes(k)),
+  '58-hisui' // Caninos de Hisui : cadeau de Lithia (Septentria)
 ].filter((k, i, a) => a.indexOf(k) === i).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
 const ALL_KEYS = new Set([...MAIN, ...EXTRA]);
 
@@ -89,22 +96,20 @@ const ALL_KEYS = new Set([...MAIN, ...EXTRA]);
  * 2. Évolutions : générées (PokéAPI), puis cas de la 9e génération et
  *    formes régionales. Objets : où les trouver (Serebii).
  * ------------------------------------------------------------------------ */
-const DELIBIRD = 'Délibird & Cie (Mesaledo, Levalendura, Jarramanca)';
+const DELIBIRD = 'Rézo Cadoizo (Mesaledo, Levalendura, Jarramanca)';
 const BLUEBERRY_SHOP = 'magasin de l’Académie Myrtille (Disque Indigo) : 250 PCo';
 const AUCTION = 'enchères de Porto Marinada (offres du jour)';
 const ITEM_WHERE: Record<string, string> = {
-  "Roche Royale":  `${DELIBIRD} de Mesaledo, 10 000 ₽ (à vérifier : nombre de badges) ; Alisma après avoir rebattu les 8 Arènes ; ${AUCTION}`,
-  "Peau Métal":    `${DELIBIRD} de Levalendura, 3 000 ₽ (à vérifier : nombre de badges) ; ${AUCTION}`,
+  "Roche Royale":  `Rézo Cadoizo de Mesaledo, 10 000 ₽ (à partir de 4 badges) ; Alisma après avoir rebattu les 8 Arènes ; ${AUCTION}`,
+  "Peau Métal":    `Rézo Cadoizo de Levalendura (au sud du Centre Pokémon nord), 3 000 ₽ (à partir de 3 badges) ; ${AUCTION}`,
   "Écaille Draco": `${BLUEBERRY_SHOP} ; au sol au bord d’une falaise au nord-ouest de la Zone Côtière`,
   "Améliorator":   BLUEBERRY_SHOP,
   "Protecteur":    `${BLUEBERRY_SHOP} ; au sol au sud-ouest de la Zone Savane`,
   "Électriseur":   `${BLUEBERRY_SHOP} ; dans une grotte en haut des falaises nord-ouest de la Zone Canyon`,
-  "Magmariseur":   'au sol dans la vallée au nord-ouest de la Zone Savane (à vérifier : autre source, pas au magasin)',
+  "Magmariseur":   `${BLUEBERRY_SHOP} ; au sol dans la vallée au nord-ouest de la Zone Savane ; récompense pour 140 Pokémon au Pokédex Myrtille ; Imprimante à Objets`,
   "CD Douteux":    `${BLUEBERRY_SHOP} ; au sol à mi-hauteur de la montagne au sud-ouest de la Zone Polaire`,
-  "Tissu Fauche":  'au sol dans le parterre de fleurs au sud-ouest de la Forêt Ternelle (Septentria) (à vérifier : autre source)',
-  "Bel’Écaille":   'au sol sur la côte isolée au sud-est de la Gorge de la Corne (Septentria) (à vérifier : autre source)',
-  "Sachet Senteur":'à vérifier : où l’obtenir (pas trouvé dans les listes de Serebii)',
-  "Chantibonbon":  'à vérifier : où l’obtenir (pas trouvé dans les listes de Serebii)'
+  "Tissu Fauche":  'au sol dans le parterre de fleurs au sud-ouest de la Forêt Ternelle (Septentria) ; récompense pour 170 Pokémon au Pokédex de Septentria ; mini-jeu Ogre Oustin’ (Septentria) ; Imprimante à Objets (Disque Indigo)',
+  "Bel’Écaille":   'au sol sur la côte isolée au sud-est de la Gorge de la Corne (Septentria) ; récompense pour 140 Pokémon au Pokédex de Septentria ; mini-jeu Ogre Oustin’ ; Imprimante à Objets (Disque Indigo)'
 };
 const tradeItem = (item: string) => `échange en tenant l’objet — ${ITEM_WHERE[item]}`;
 const WALK = 'marche 1 000 pas avec lui hors de sa Ball (Pokémon qui te suit, « Let’s go »), puis monte d’un niveau';
@@ -120,7 +125,7 @@ const EVOLUTIONS: Record<FormKey, Evolution> = {
   "979": { from: "57", how: { note: "utilise Poing de Colère 20 fois en combat, puis monte d’un niveau" } },
   "899": { from: "234", how: { note: "utilise Sprint Bouclier 20 fois en combat, puis monte d’un niveau" } },
   "964": { from: "963", how: { lvl: 38, note: "monte au niv. 38 dans le Cercle d’Union avec un autre joueur (Superdofin n’évolue pas seul)" } },
-  "902": { from: "550", how: { note: "Bargantua à motif blanc : perds au moins 294 PV par contrecoup sans être K.O., puis monte d’un niveau (à vérifier : où trouver le motif blanc)" } },
+  "902": { from: "550", how: { note: "Bargantua à motif blanc : perds au moins 294 PV par contrecoup sans être K.O., puis monte d’un niveau. Le motif blanc ne vit que dans la Forêt Ternelle (Septentria)" } },
   "980": { from: "194-paldea", how: { lvl: 20 } },
   "869": { from: "868", how: { item: "Fraise en Sucre", note: "tiens un Sucre et fais tourner ton personnage sur lui-même (stick gauche)" } },
   "892": { from: "891", how: { item: "Rouleau des Ténèbres", note: "Rouleau des Ténèbres (Shifours Poing Final) ou de l’Eau (Mille Poings) : enchères de Porto Marinada si tu as un Wushours" } },
@@ -147,10 +152,12 @@ const EVOLUTIONS: Record<FormKey, Evolution> = {
   "466": { from: "125", how: { trade: true, item: "Électriseur", note: tradeItem("Électriseur") } },
   "467": { from: "126", how: { trade: true, item: "Magmariseur", note: tradeItem("Magmariseur") } },
   "474": { from: "233", how: { trade: true, item: "CD Douteux", note: tradeItem("CD Douteux") } },
-  "477": { from: "356", how: { trade: true, item: "Tissu Fauche", note: tradeItem("Tissu Fauche") } },
-  "683": { from: "682", how: { trade: true, item: "Sachet Senteur", note: tradeItem("Sachet Senteur") } },
-  "685": { from: "684", how: { trade: true, item: "Chantibonbon", note: tradeItem("Chantibonbon") } }
+  "477": { from: "356", how: { trade: true, item: "Tissu Fauche", note: tradeItem("Tissu Fauche") } }
 };
+// Objets absents du jeu : Hachécateur s'attrape dans la Zone Terarium,
+// Ursaking seulement en Lune Vermeille (quête de Lithia).
+delete EVOLUTIONS['900']; // Obsidienne
+delete EVOLUTIONS['901']; // Bloc de Tourbe
 for (const [to, e] of Object.entries(EVOLUTIONS)) if (!ALL_KEYS.has(to) || !ALL_KEYS.has(e.from)) delete EVOLUTIONS[to];
 
 /* --------------------------------------------------------------------------
@@ -174,15 +181,17 @@ const BASE_MILESTONES: Milestone[] = [
   { id:"b8",       label:"8e badge d’Arène",                           hint:"Conseil : Alforneira (Psy, niv. ~45)", where:"alfornada" },
   { id:"escalade", label:`Titan ${T('977')} / ${T('978')} (Lac Asrol) : Escalade`, hint:"Grimper aux parois", where:"casseroyalake" },
   { id:"ligue",    label:"Maître de la Ligue (Ligue Pokémon)",          hint:"Après les 8 badges", where:"pokemonleague" },
-  { id:"zero",     label:"Zone Zéro : la Voie du Retour (fin de l’histoire)", hint:"Après la Ligue, les 5 Titans et la Team Star : Pokémon Paradoxe de la Zone Zéro (à vérifier : 2e Koraidon / Miraidon)", where:"areazero" }
+  { id:"zero",     label:"Zone Zéro : la Voie du Retour (fin de l’histoire)", hint:"Après la Ligue, les 5 Titans et la Team Star : Pokémon Paradoxe de la Zone Zéro, et un 2e Koraidon / Miraidon (celui-là peut aller dans HOME)", where:"areazero" }
 ];
 const TEAL_MILESTONES: Milestone[] = [
-  { id:"masque",     label:"Voyage scolaire à Septentria (Le Masque Turquoise)", hint:"Pass d’extension ; dès l’arrivée à l’Académie (à vérifier)", where:"mossuitown" },
-  { id:"masque-fin", label:`${T('1017')} capturé (fin de l’histoire du Masque Turquoise)`, hint:`${T('1014')}, ${T('1015')}, ${T('1016')} (le Trio Fidèle) à capturer ensuite`, where:"kitakamihall" }
+  { id:"masque",     label:"Voyage scolaire à Septentria (Le Masque Turquoise)", hint:"Pass d’extension ; dès le début de la Chasse au Trésor, sans badge (M. Jacq t’appelle). Niveaux ~12 tant que l’histoire de Paldea n’est pas finie, 55 et plus après", where:"mossuitown" },
+  { id:"masque-fin", label:`${T('1017')} capturé (fin de l’histoire du Masque Turquoise)`, hint:`${T('1014')}, ${T('1015')}, ${T('1016')} (le Trio Fidèle) à capturer ensuite`, where:"kitakamihall" },
+  { id:"septentria150", label:"Pokédex de Septentria : 150 Pokémon attrapés", hint:"Les Pokémon seulement vus ne comptent pas. Débloque la quête de Lithia à Jaderaude (Ursaking Lune Vermeille) ; ses combats sont niv. 65-70, mieux vaut avoir fini le Masque Turquoise", where:"mossuitown" }
 ];
 const INDIGO_MILESTONES: Milestone[] = [
-  { id:"disque",     label:"Arrivée à l’Académie Myrtille (Le Disque Indigo)", hint:"Après la fin de l’histoire de Paldea et du Masque Turquoise (à vérifier) ; Zone Terarium", where:"blueberryacademy" },
-  { id:"disque-fin", label:`${T('1024')} capturé (fin de l’histoire du Disque Indigo)`, hint:"Pokémon Paradoxe des profondeurs de la Zone Zéro ; légendaires du Gourmet (Club BBQ)", where:"areazero" }
+  { id:"disque",     label:"Arrivée à l’Académie Myrtille (Le Disque Indigo)", hint:"L’introduction est possible dès celle du Masque Turquoise ; pour continuer, il faut avoir fini l’histoire de Paldea ET celle du Masque Turquoise. Zone Terarium (dresseurs niv. 70-80)", where:"blueberryacademy" },
+  { id:"disque-fin", label:`${T('1024')} capturé (fin de l’histoire du Disque Indigo)`, hint:"Pokémon Paradoxe des profondeurs de la Zone Zéro ; légendaires du Gourmet (Club BBQ)", where:"areazero" },
+  { id:"myrtille200", label:"Pokédex Myrtille : 200 Pokémon attrapés, puis les photos de Lithia", hint:"Lithia (Aire de Repos 1 de la Zone Savane ; elle n’y est que si sa quête d’Ursaking Lune Vermeille est finie) te montre 2 photos de la Zone Zéro : les 4 nouveaux Pokémon Paradoxe apparaissent", where:"savannabiome" }
 ];
 
 /* --------------------------------------------------------------------------
@@ -202,7 +211,7 @@ const PALDEA_META: Record<string, Meta> = {
   pocopath:   { name:"Route de Cuchalaga", kind:"route", at:[2420,4560], lp:"l" },
   inletgrotto:{ name:"Caverne de la Crique", kind:"grotte", at:[2620,4700], lp:"r" },
   losplatos:  { name:"Plato Real", kind:"ville", at:[2470,4330], lp:"l" },
-  mesagoza:   { name:"Mesaledo", kind:"ville", at:[2450,3750], lp:"r", info:"L’Académie (Orange / Raisin), Délibird & Cie (pierres, Griffe Rasoir, Roche Royale), Centre Pokémon." },
+  mesagoza:   { name:"Mesaledo", kind:"ville", at:[2450,3750], lp:"r", info:"L’Académie (Orange / Raisin), Rézo Cadoizo (pierres, Griffe Rasoir, Roche Royale), Centre Pokémon." },
   southprovinceareaone:   { name:"Zone Sud n° 1", kind:"route", lp:"r" },
   southprovinceareatwo:   { name:"Zone Sud n° 2", kind:"route", lp:"l" },
   southprovinceareathree: { name:"Zone Sud n° 3", kind:"route", lp:"r" },
@@ -224,8 +233,8 @@ const PALDEA_META: Record<string, Meta> = {
   northpaldeansea: { name:"Mer du Nord de Paldea", kind:"mer", req:"nage", at:[1800,250], lp:"b" },
   cortondo:   { name:"Sevaro", kind:"ville", at:[1426,3868], lp:"l" },
   artazon:    { name:"Cuencia", kind:"ville", at:[3728,3786], lp:"r" },
-  levincia:   { name:"Levalendura", kind:"ville", at:[4068,2957], lp:"r", info:"Délibird & Cie (pierres, Peau Métal)." },
-  cascarrafa: { name:"Jarramanca", kind:"ville", at:[1525,2709], lp:"l", info:"Délibird & Cie (pierres)." },
+  levincia:   { name:"Levalendura", kind:"ville", at:[4068,2957], lp:"r", info:"Rézo Cadoizo (pierres, Peau Métal)." },
+  cascarrafa: { name:"Jarramanca", kind:"ville", at:[1525,2709], lp:"l", info:"Rézo Cadoizo (pierres)." },
   portomarinada: { name:"Porto Marinada", kind:"ville", at:[780,3500], lp:"l", info:"Enchères (objets d’évolution du jour : pierres, Griffe Rasoir, Roche Royale, Théières…)." },
   medali:     { name:"Mezclamora", kind:"ville", at:[1988,2267], lp:"l" },
   montenevera:{ name:"Frigao", kind:"ville", at:[2778,1461], lp:"r" },
@@ -368,7 +377,7 @@ const STAKES: [string, FormKey, string, string][] = [
 for (const [layer, k, shrine, color] of STAKES) {
   const zones = [...new Set(REGIONS.paldea.marks.filter(m => m.layer === layer && !m.k).map(m => nearest('paldea', m.x, m.z)))]
     .map(id => PALDEA_META[id!]?.name).filter(Boolean);
-  addTo(shrine, () => [[nameOf(k), 'fixe', null, `Arrache les 8 pieux ${color} (${zones.join(', ')}), puis ouvre le sanctuaire ; niv. 60 (couleurs des pieux : à vérifier)`]]);
+  addTo(shrine, () => [[nameOf(k), 'fixe', null, `Arrache les 8 pieux ${color} (${zones.join(', ')}), puis ouvre le sanctuaire ; niv. 60, jamais chromatique. Astuce : suis tous les cours d’histoire de Mme Mora à l’Académie, les 4 sanctuaires deviennent des points de vol`]]);
 }
 // Légendaires du Gourmet (Club BBQ de l'Académie Myrtille, après Le Disque Indigo).
 for (const r of Object.keys(REGIONS) as Region[]) for (const m of REGIONS[r].marks) {
@@ -385,28 +394,32 @@ for (const m of REGIONS.kitakami.marks) {
     ? `Fin de l’histoire du Masque Turquoise (niv. ${m.lv})`
     : `Après l’histoire du Masque Turquoise (niv. ${m.lv}) ; position approximative`, m.layer === 'Ogerpon' ? [] : ['masque-fin']]]);
 }
+// Meloetta : Zone Côtière, rituel caché (pas besoin de finir le Disque Indigo).
 for (const m of REGIONS.terarium.marks) {
   if (m.layer !== 'Meloetta' || !m.k) continue;
-  addTo(nearest('terarium', m.x, m.z)!, () => [[nameOf(m.k!), 'fixe', null, `Niv. ${m.lv} ; (à vérifier : condition d’apparition)`, ['disque-fin']]]);
+  addTo('coastalbiome', () => [[nameOf(m.k!), 'fixe', null, `Niv. ${m.lv ?? 70}, une seule. Vol : Classe en plein air côtière (près du Dédale des Torches), rive herbeuse près de l’eau : mets-toi au centre du petit tourbillon de feuilles, tourne sur toi-même (sens des aiguilles d’une montre) 10 s, puis ouvre l’Appareil Photo (flèche Bas), filtre Sépia, et balaie l’horizon : la musique change et Meloetta apparaît (souvent dans ton dos). Sauvegarde avant de lui parler`]]);
 }
 // Mordudor (forme Coffre) : un par coffre.
 {
   const chests = [...new Set(REGIONS.paldea.chests.map(([x, z]) => nearest('paldea', x, z)))];
   for (const id of chests) if (id) addTo(id, () => [["Mordudor", 'sol', 4, 'forme Coffre : dans un coffre (un Mordudor par coffre, il revient) ; la forme Marche erre partout (Pièces de Mordudor)']]);
 }
+const SECOND_LEGEND = (n: string) => `2e ${n}, niv. 72 (celui de l’histoire, ta monture, ne peut jamais aller dans HOME ; celui-ci oui). Après le générique : vol au Poste d’Observation n° 4, descends au Labo Zéro, n’entre pas, contourne-le par l’extérieur côté eau et cristaux : il attend au bout d’une rampe de terre contre un pilier de cristal`;
+const PERRIN = 'Après les photos de Lithia (200 au Pokédex Myrtille) ; niv. 75, un seul. ';
 addTo('areazero', (v, dlc) => [
-  ...only(v, 'e', [["Koraidon", "fixe", null, "Après la fin de l’histoire, au Laboratoire Zéro (à vérifier : un 2e Koraidon à capturer, celui de l’histoire ne va pas dans HOME)", ["zero"]]]),
-  ...only(v, 'v', [["Miraidon", "fixe", null, "Après la fin de l’histoire, au Laboratoire Zéro (à vérifier : un 2e Miraidon à capturer, celui de l’histoire ne va pas dans HOME)", ["zero"]]]),
+  ...only(v, 'e', [["Koraidon", "fixe", null, SECOND_LEGEND('Koraidon'), ["zero"]]]),
+  ...only(v, 'v', [["Miraidon", "fixe", null, SECOND_LEGEND('Miraidon'), ["zero"]]]),
   ...(dlc.has('disque') ? [
     ["Terapagos", "fixe", null, "Fin de l’histoire du Disque Indigo (profondeurs de la Zone Zéro, niv. 85)", ["disque"]] as Encounter,
-    ...only(v, 'e', [["Feu-Perçant", "fixe", null, "Après Le Disque Indigo : profondeurs de la Zone Zéro (à vérifier : condition, niv. 75)", ["disque-fin"]],
-                     ["Ire-Foudre", "fixe", null, "Après Le Disque Indigo : profondeurs de la Zone Zéro (à vérifier : condition, niv. 75)", ["disque-fin"]]]),
-    ...only(v, 'v', [["Roc-de-Fer", "fixe", null, "Après Le Disque Indigo : profondeurs de la Zone Zéro (à vérifier : condition, niv. 75)", ["disque-fin"]],
-                     ["Chef-de-Fer", "fixe", null, "Après Le Disque Indigo : profondeurs de la Zone Zéro (à vérifier : condition, niv. 75)", ["disque-fin"]]])
+    ...only(v, 'e', [["Feu-Perçant", "fixe", null, PERRIN + "Tout en haut : depuis le Poste d’Observation n° 2, à droite vers la cascade centrale, au sommet près d’une antenne parabolique", ["zero", "myrtille200"]],
+                     ["Ire-Foudre", "fixe", null, PERRIN + "En bas : depuis le Poste n° 3, à droite par l’herbe jusqu’à la rivière, puis à droite au pied de la cascade (bassin peu profond)", ["zero", "myrtille200"]]]),
+    ...only(v, 'v', [["Roc-de-Fer", "fixe", null, PERRIN + "Niveaux inférieurs : depuis le Poste n° 2, droit devant, descends la grande dalle rocheuse inclinée et contourne-la par derrière", ["zero", "myrtille200"]],
+                     ["Chef-de-Fer", "fixe", null, PERRIN + "En hauteur : depuis le Poste n° 1, vise la gauche de la cascade d’en face, dans une alcôve juste sous le rebord de la falaise", ["zero", "myrtille200"]]])
   ] : [])
 ]);
-addTo('timelesswoods', () => [["Ursaking", "fixe", null, "Ursaking Lune Vermeille : quête de la photographe (à vérifier : conditions — fin du Masque Turquoise, Disque Indigo ?)", ["masque-fin"]]]);
-addTo('loyaltyplaza', (_v, dlc) => dlc.has('disque') ? [["Pêchaminus", "fixe", null, "Épilogue « Panique au Mochi » : les deux DLC terminés (à vérifier : faut-il un Cadeau Mystère pour le débloquer ?)", ["masque-fin", "disque-fin"]]] : []);
+addTo('timelesswoods', () => [["Ursaking", "fixe", null, "Ursaking Lune Vermeille (la seule façon d’avoir Ursaking ici : le Bloc de Tourbe n’existe pas). Quête de Lithia : bats-la à l’ouest du Centre Culturel de Jaderaude, rejoins-la dans la Forêt Ternelle (Migalos sauvage), photographie 10 espèces de nuit dans la brume, puis bats Ursaking niv. 70 : capture garantie, jamais chromatique", ["septentria150"]]]);
+addTo('mossuitown', () => [["Caninos de Hisui", "cadeau", null, "Offert par Lithia à Jaderaude après Ursaking Lune Vermeille (avec un Mouchoir Choix) ; niv. 15, jamais chromatique", ["septentria150"]]]);
+addTo('mossuitown', (_v, dlc) => dlc.has('disque') ? [["Pêchaminus", "fixe", null, "Épilogue « Panique au Mochi », niv. 88. 1) Cadeau Mystère « Baie Pêcha Fabuleuse » : Poké Portail → Cadeau Mystère → Via Internet (toujours disponible, sans abonnement). 2) Histoire de Paldea finie + Tournoi de l’Académie fait une fois + Terapagos capturé. 3) À Jaderaude, Boutique Pêcha : examine la décoration rose du comptoir", ["masque-fin", "disque-fin"]]] : []);
 
 /* --------------------------------------------------------------------------
  * 7. Assemblage des zones.
@@ -451,7 +464,8 @@ const ACCESS_TEXT: Record<string, string> = {
   depart: "Arrivée à l’Académie", b1: "1 badge", b2: "2 badges", b3: "3 badges", b4: "4 badges", b5: "5 badges", b6: "6 badges", b7: "7 badges", b8: "8 badges",
   sprint: "Ruée (1er Titan)", nage: "Nage (Titan de la Zone Ouest n° 1)", saut: "Saut", planer: "Vol plané", escalade: "Escalade",
   ligue: "Maître de la Ligue", zero: "Fin de l’histoire (Zone Zéro)",
-  masque: "DLC Le Masque Turquoise", "masque-fin": "Fin du Masque Turquoise", disque: "DLC Le Disque Indigo", "disque-fin": "Fin du Disque Indigo"
+  masque: "DLC Le Masque Turquoise", "masque-fin": "Fin du Masque Turquoise", disque: "DLC Le Disque Indigo", "disque-fin": "Fin du Disque Indigo",
+  septentria150: "150 au Pokédex de Septentria", myrtille200: "200 au Pokédex Myrtille (photos de Lithia)"
 };
 
 /* --------------------------------------------------------------------------
@@ -477,7 +491,7 @@ for (const r of Object.keys(REGIONS) as Region[]) for (const [id, a] of Object.e
 }
 const SHOP: Record<string, string> = {
   'Pierre Feu': `${DELIBIRD}, 3 000 ₽`, 'Pierre Eau': `${DELIBIRD}, 3 000 ₽`, 'Pierre Foudre': `${DELIBIRD}, 3 000 ₽`, 'Pierre Plante': `${DELIBIRD}, 3 000 ₽`,
-  'Pomme Sucrée': `${DELIBIRD}, 2 200 ₽`, 'Pomme Acidulée': `${DELIBIRD}, 2 200 ₽`, 'Griffe Rasoir': 'Délibird & Cie de Mesaledo, 15 000 ₽ (à vérifier : nombre de badges)',
+  'Pomme Sucrée': `${DELIBIRD}, 2 200 ₽`, 'Pomme Acidulée': `${DELIBIRD}, 2 200 ₽`, 'Griffe Rasoir': 'Rézo Cadoizo de Mesaledo, 15 000 ₽ (à partir de 4 badges)',
   'Métal Composite': 'magasin de l’Académie Myrtille, 300 PCo'
 };
 const PRICE: Record<string, number> = { 'Pierre Feu': 3000, 'Pierre Eau': 3000, 'Pierre Foudre': 3000, 'Pierre Plante': 3000, 'Pomme Sucrée': 2200, 'Pomme Acidulée': 2200, 'Griffe Rasoir': 15000 };
@@ -491,9 +505,9 @@ function stones(): Record<string, Stone> {
     out[fr] = { price: PRICE[fr] ?? null, req: 'depart', free: where.length ? where.join(' ; ') : 'à vérifier : où l’obtenir', spots };
   }
   out['Rouleau des Ténèbres'] = { price: null, req: 'disque-fin', free: 'enchères de Porto Marinada si tu as un Wushours dans tes boîtes (Rouleau des Ténèbres ou de l’Eau)', spots: [{ zone: 'portomarinada', note: 'enchères (si tu as un Wushours)' }] };
-  out['Obsidienne'] = { price: null, req: 'disque', free: 'à vérifier : où l’obtenir (Hachécateur s’attrape aussi dans la Zone Terarium)', spots: [] };
-  out['Bloc de Tourbe'] = { price: null, req: 'masque', free: 'à vérifier : où l’obtenir', spots: [] };
-  out['Pomme Nectar'] = { price: null, req: 'masque', free: 'à vérifier : où l’obtenir (Septentria)', spots: [] };
+  out['Griffe Rasoir'].req = 'b4';
+  // Obsidienne et Bloc de Tourbe n'existent pas dans Écarlate / Violet (évolutions retirées plus haut).
+  out['Pomme Nectar'] = { price: null, req: 'masque', free: 'étal de pommes sans vendeur des Rives du Confluent (Septentria), 500 ₽, à volonté', spots: [{ zone: 'mossfellconfluence', note: 'Rives du Confluent : étal de pommes sans vendeur, 500 ₽' }] };
   return out;
 }
 const STONES = stones();
@@ -502,8 +516,8 @@ const STONES = stones();
  * 9. Assemblage par version et DLC.
  * ------------------------------------------------------------------------ */
 const SPECIAL: Record<FormKey, string> = {
-  "1009": "Serpente-Eau : Raid Téracristal 7★ d’événement (2023) et Cadeau Mystère (à vérifier : autre moyen). Il ne compte pas pour Meloetta chromatique (HOME).",
-  "1010": "Vert-de-Fer : Raid Téracristal 7★ d’événement (2023) et Cadeau Mystère (à vérifier : autre moyen). Il ne compte pas pour Meloetta chromatique (HOME)."
+  "1009": "Serpente-Eau : seulement en Raid Téracristal d’événement (Écarlate ; dans Violet, rejoins en ligne le raid d’un joueur Écarlate). Prochain : raids 5★ du 4 décembre 2026 au 7 janvier 2027. Un seul par sauvegarde. Il ne compte pas pour Meloetta chromatique (HOME).",
+  "1010": "Vert-de-Fer : seulement en Raid Téracristal d’événement (Violet ; dans Écarlate, rejoins en ligne le raid d’un joueur Violet). Prochain : raids 5★ du 4 décembre 2026 au 7 janvier 2027. Un seul par sauvegarde. Il ne compte pas pour Meloetta chromatique (HOME)."
 };
 const keyOf = (name: string) => { const k = keyByName(name); return k && ALL_KEYS.has(k) ? k : undefined; };
 
@@ -544,7 +558,7 @@ export function svData(version: SvVersion, dlcList: string[] = []): GameData {
       if (k && !owned.has(k)) AWAY_REASON[k] ||= `Dans le DLC ${DLC_NAME[d]} (pas coché pour cette sauvegarde)`;
     }
   }
-  ['906', '909', '912'].forEach(k => { AWAY_REASON[k] ||= 'Starter non choisi (à vérifier : autre moyen dans les DLC)'; });
+  ['906', '909', '912'].forEach(k => { AWAY_REASON[k] ||= 'Starter non choisi (pas de 2e chance dans le jeu, même dans les DLC). Seul : Pokémon HOME offre les 3 starters de Paldea (niv. 5, talent caché) une fois un Pokémon d’Écarlate / Violet déposé dans HOME — récupère-les dans HOME puis ramène-les dans ta partie. Sinon échange'; });
   const MILESTONES = [...BASE_MILESTONES, ...(dlc.has('masque') ? TEAL_MILESTONES : []), ...(dlc.has('disque') ? INDIGO_MILESTONES : [])];
   const known = new Set(MILESTONES.map(m => m.id));
   const data: GameData = {
@@ -557,7 +571,7 @@ export function svData(version: SvVersion, dlcList: string[] = []): GameData {
     ZONES: ZONES.map(z => ({ ...z, enc: z.enc.filter(e => (e[4] || []).every(r => known.has(r))) })),
     LINKS: LINKS.filter(l => ZONES.some(z => z.id === l.a) && ZONES.some(z => z.id === l.b)),
     ACCESS_TEXT, ZONE_ACCESS_TEXT: {}, AWAY_REASON, SPECIAL, STONES,
-    shop: { zone: 'mesagoza', text: 'Délibird & Cie (Mesaledo)' },
+    shop: { zone: 'mesagoza', text: 'Rézo Cadoizo (Mesaledo)' },
     MODE_REQ: { eau: ['nage'] },
     flyMilestone: 'depart', surfMilestone: 'nage',
     away: {
