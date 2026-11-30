@@ -44,6 +44,16 @@ describe('X / Y : Pokédex, exclusivités, choix', () => {
     for (const k of ['716', '684', '692', '345']) expect(xyData('y').AWAY_REASON[k]).toBe('Exclusif X');
     for (const k of ['717', '682', '690', '138']) expect(xyData('x').AWAY_REASON[k]).toBe('Exclusif Y');
   });
+  it('réponses Gemini : anciens fossiles après la Ligue, Vieil Ambre tout de suite, Vol avec le badge d’Amaro', () => {
+    const D = xyData('x');
+    const cave = D.ZONES.find(z => z.id === 'grotte-etincelante')!;
+    const fossil = (n: string) => cave.enc.find(e => e[0] === n)!;
+    expect(fossil('Kranidos')[4]).toEqual(['ligue']);
+    expect(fossil('Ptéra')[4] || []).toEqual([]);
+    expect(D.flyMilestone).toBe('amaro');
+    expect(D.MILESTONES.find(m => m.id === 'surf')!.where).toBe('yantreizh');
+    expect(D.ZONES.find(z => z.id === 'route-7')!.req).toBe('flute');
+  });
   it('l’oiseau légendaire suit le starter', () => {
     const E = createEngine(xyData('x'));
     const state = { owned: {}, spare: {}, method: {}, milestones: Object.fromEntries(E.D.MILESTONES.map(m => [m.id, true])),
