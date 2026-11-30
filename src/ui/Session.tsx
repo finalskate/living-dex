@@ -1035,7 +1035,7 @@ function ImportNotice() {
   return (
     <div class="banner">
       <Icon name="warn" />
-      <span>J’ai pré-rempli tes Pokémon depuis ton tableur ({IMPORTED_FROM_XLSX.length} cases, sans ton Évoli partenaire qui ne compte pas pour HOME) et ta progression jusqu’à la Grotte Sombre. Vérifie dans ta boîte : un Pokémon que tu as fait évoluer depuis se corrige dans sa fiche (« Autre… → A évolué en … »). Si tu utilisais la v1, importe plutôt son export JSON (Réglages).</span>
+      <span>J’ai pré-rempli tes Pokémon depuis ton tableur ({IMPORTED_FROM_XLSX.length} cases, sans ton Évoli partenaire qui ne compte pas pour HOME) et ta progression jusqu’à la Grotte Sombre. Vérifie dans ta boîte : un Pokémon que tu as fait évoluer depuis se corrige dans sa fiche (« Évolué, relâché… → A évolué en … »). Si tu utilisais la v1, importe plutôt son export JSON (Réglages).</span>
       <button type="button" class="btn btn-sm btn-yellow" onClick={() => act((d: SaveData) => { lg(d).importNotice = false; })}>C’est vérifié</button>
     </div>
   );

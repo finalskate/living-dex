@@ -8,7 +8,7 @@ import { G } from '../games/current';
 import { howText } from '../games/engine';
 import { evoItems } from '../games/bag';
 import { useState } from 'preact/hooks';
-import { lg, lgId, inBoxMap, toggleReg, bringBack, catchOne, evolve, goneSpecimen, isKept, keptOf, markShiny, pinSpecimen, sendToHome, setBall, slotById, specimensOf, undoSpecimen, type SaveData, type Specimen } from '../core/save';
+import { lg, lgId, inBoxMap, toggleReg, bringBack, catchOne, evolve, goneSpecimen, isKept, keptOf, markShiny, pinSpecimen, sendToHome, setBall, slotById, specimensOf, tradeIn, undoSpecimen, type SaveData, type Specimen } from '../core/save';
 import { BALL_BY_ID } from '../core/balls';
 import { BallSelect } from './Journal';
 import { useApp } from './ctx';
@@ -61,6 +61,8 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
   const here = save.specimens.filter(x => x.form === k && x.loc === lgId(save)).length;
   /** Pokédex du jeu (Rouge Feu) : « fait » = enregistré dans la partie. */
   const dex = G.D.goal === 'dex';
+  /** Échanges du jeu qui donnent ce Pokémon (« donne un Ossatueur ») : le donné part. */
+  const gives = [...new Set((SOURCES[k] || []).filter(x => x.mode === 'echange' && x.give).map(x => x.give!))];
   const got = (kind: 'catch' | 'egg' | 'friend' | 'have') => {
     setHow(false);
     act(d => {
@@ -125,11 +127,12 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
             <div class="chips">
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('catch')}>Capturé</button>
               {hasPrevo && <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setHow(false); act(d => evolve(d, prevo!, k, undefined, evoItems(prevo!, k))); }}>Évolué depuis {nameOf(prevo!)}</button>}
-              <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('friend')}>Reçu (échange, cadeau)</button>
+              {gives.map(gv => <button type="button" class="btn btn-ghost btn-sm" title={`Ton ${nameOf(gv)} part, ${nameOf(k)} arrive`} onClick={() => { setHow(false); act(d => tradeIn(d, gv, k)); }}><Icon name="trade" size={14} /> Échangé contre ton {nameOf(gv)}</button>)}
+              <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('friend')}>{gives.length ? 'Reçu d’un ami (cadeau, échange)' : 'Reçu (échange, cadeau)'}</button>
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('egg')}>Éclos d’un œuf</button>
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('have')}>Déjà là (oublié de le noter)</button>
             </div>
-            <p class="note">Tout s’inscrit au journal, d’où tu peux l’annuler. Pour une capture d’un autre jour : Journal → « Capture oubliée ».</p>
+            <p class="note">Reçu contre un de tes Pokémon d’un ami ? Note-le ici, puis dans la fiche de celui que tu as donné : « Évolué, relâché… » → « Parti ». Tout s’inscrit au journal, d’où tu peux l’annuler. Pour une capture d’un autre jour : Journal → « Capture oubliée ».</p>
           </div>
         )}
 
@@ -161,7 +164,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
                       <button type="button" class={'btn btn-sm ' + (x.shiny ? 'btn-shiny' : 'btn-ghost')} aria-pressed={!!x.shiny}
                         onClick={() => act(d => `${nameOf(k)} — ${markShiny(d, x.id, !x.shiny)}`)}><Icon name="sparkle" size={14} /> {x.shiny ? 'Shiny' : 'Pas shiny'}</button>
                       {!x.kept && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { pinSpecimen(d, x.id); }, `Ce ${nameOf(k)} remplit la case, l’autre passe en double`)}>C’est lui qui compte</button>}
-                      <button type="button" class="btn btn-ghost btn-sm" aria-expanded={open} onClick={() => setMenu(open ? null : x.id)}>Autre…</button>
+                      <button type="button" class="btn btn-ghost btn-sm" aria-expanded={open} onClick={() => setMenu(open ? null : x.id)}>Évolué, relâché…</button>
                     </span>
                     {open && (
                       <span class="spec-tools">
@@ -170,7 +173,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
                         ))}
                         {x.kept && !inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { sendToHome(d, [k], x.loc); }, `${nameOf(k)} transféré dans HOME`)}><Icon name="home" size={14} /> Transféré dans HOME</button>}
                         {x.kept && inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${nameOf(k)} revenu dans ${G.D.title}`)}>Ramené dans {G.D.title}</button>}
-                        <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => goneSpecimen(d, x.id)); }}>Parti (échangé, relâché)</button>
+                        <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => goneSpecimen(d, x.id)); }}>Parti : relâché, envoyé au Prof., échangé</button>
                         <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => { undoSpecimen(d, x.id); }, `${nameOf(k)} effacé (erreur de saisie)`); }}><Icon name="undo" size={14} /> Effacer : erreur de saisie</button>
                       </span>
                     )}
