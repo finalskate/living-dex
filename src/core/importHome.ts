@@ -130,7 +130,14 @@ export function matchMon(rawName: string, rawNum: string, rawForm = ''): Match {
   };
   const strip = (s: string) => s.replace(/\s*(d['’]\s*|de\s+)?(alola|galar|hisui|paldea)\b.*$/i, '').replace(/^(alolan|galarian|hisuian|paldean)\s+/i, '').trim();
 
-  let key = keyByName(name) || keyByEnName(name) || (paren ? keyByEnName(paren) || keyByName(paren) : undefined);
+  // Nidoran : le ♀/♂ fait partie du NOM de l'espèce (n° 29 / n° 32), il ne
+  // faut pas le jeter comme un simple sexe. Sans symbole, le numéro tranche.
+  const nidoran = /^nidoran\b/i.test(normalizeName(name))
+    ? (/♀|\bfemelle\b|\bfemale\b|\(f\)/i.test(`${rawName} ${rawForm}`) ? '29'
+      : /♂|\bm[aâ]le\b|\(m\)/i.test(`${rawName} ${rawForm}`) ? '32'
+      : num === 29 || num === 32 ? String(num) : undefined)
+    : undefined;
+  let key = nidoran || keyByName(name) || keyByEnName(name) || (paren ? keyByEnName(paren) || keyByName(paren) : undefined);
   if (key && region && !key.includes('-')) key = withRegion(key);
   if (!key) key = withRegion(keyByName(strip(name)) || keyByEnName(strip(name)) || (paren ? keyByEnName(strip(paren)) : undefined));
   let status: MatchStatus = 'ok';

@@ -69,22 +69,37 @@ export function HomeImport() {
   const [replace, setReplace] = useState(true);
   const [fromStart, setFromStart] = useState(false);
   const [skip, setSkip] = useState<Set<number>>(new Set());
+  /** Lignes à vérifier tranchées à la main : n° de ligne → Pokémon choisi. */
+  const [fix, setFix] = useState<Map<number, FormKey>>(new Map());
+  const reset = () => { setSkip(new Set()); setFix(new Map()); };
   const setKind = (k: Kind) => { setUi({ importKind: k }); setSkip(new Set()); };
   const prompt = K.prompt;
 
   const parsed = useMemo(() => text.trim() ? parseImport(text) : null, [text]);
-  const kept = useMemo(() => parsed && { ...parsed, rows: parsed.rows.filter(r => !skip.has(r.line)) }, [parsed, skip]);
+  const kept = useMemo(() => parsed && {
+    ...parsed,
+    rows: parsed.rows.filter(r => !skip.has(r.line)).map(r => fix.has(r.line) ? { ...r, match: { key: fix.get(r.line)!, status: 'ok' as const } } : r)
+  }, [parsed, skip, fix]);
+  const pick = (line: number, k: FormKey | null) => setFix(m => { const n = new Map(m); k ? n.set(line, k) : n.delete(line); return n; });
+  const fixRows = parsed ? parsed.rows.filter(r => fix.has(r.line)) : [];
+  // Le tableau colle-t-il avec l'onglet ? Les consignes GO ont Obscur/Costume/PC,
+  // celles d'un jeu Niv./Ball. Dans GO, chaque Pokémon affiche ses PC.
+  const cols = parsed && !parsed.error ? new Set(Object.keys(parsed.rows[0]?.raw || {})) : null;
+  const goCols = !!cols && (cols.has('shadow') || cols.has('costume'));
+  const noCp = !!cols && !!parsed && parsed.rows.every(r => !r.info.cp);
+  const looksGame = kind === 'go' && !!cols && (!goCols || noCp);
+  const looksGo = kind === 'game' && goCols;
   const plan = useMemo(() => kept && !kept.error && !game ? planImport(save, kept, replace) : null, [kept, save, replace, game]);
   const gplan = useMemo(() => kept && !kept.error && game ? planGameImport(save, kept, game, replace, fromStart) : null, [kept, save, replace, game, fromStart]);
 
   const copy = () => navigator.clipboard?.writeText(prompt).then(() => toast('Consignes copiées : colle-les dans Gemini'), () => toast('Copie impossible : sélectionne le texte à la main'));
-  const openFile = (f: File | undefined) => { if (f) f.text().then(t => { setText(t); setSkip(new Set()); }); };
+  const openFile = (f: File | undefined) => { if (f) f.text().then(t => { setText(t); reset(); }); };
   const doImport = () => {
     if (!kept) return;
     if (game) act(d => applyGameImport(d, planGameImport(d, kept, game, replace, fromStart)));
     else if (plan) act(d => applyImport(d, planImport(d, kept, replace)));
     else return;
-    setText(''); setSkip(new Set());
+    setText(''); reset();
   };
   const toggleSkip = (line: number) => setSkip(s => { const n = new Set(s); n.has(line) ? n.delete(line) : n.add(line); return n; });
 
@@ -120,18 +135,32 @@ export function HomeImport() {
       <div class="panel">
         <label class="h3" for="import-text">Réponse de Gemini</label>
         <textarea id="import-text" class="import-text" rows={7} placeholder={'N° Dex,Pokémon,Forme,Sexe,Niv.,…\n0001,Bulbizarre,,♂,6,…'} value={text}
-          onInput={e => { setText((e.target as HTMLTextAreaElement).value); setSkip(new Set()); }} />
+          onInput={e => { setText((e.target as HTMLTextAreaElement).value); reset(); }} />
         <div class="chips">
           <label class="btn btn-ghost btn-sm"><Icon name="upload" size={16} /> Ouvrir un fichier .csv
             <input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" class="sr" onChange={e => openFile((e.target as HTMLInputElement).files?.[0])} />
           </label>
-          {text && <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setText(''); setSkip(new Set()); }}>Effacer</button>}
+          {text && <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setText(''); reset(); }}>Effacer</button>}
         </div>
         {parsed?.error && <p class="banner"><Icon name="warn" /><span>{parsed.error}</span></p>}
+        {looksGame && (
+          <div class="banner"><Icon name="warn" />
+            <span>Ce tableau ressemble à la <b>boîte d’un jeu</b>, pas à ton stockage GO{noCp && goCols ? ' : aucun PC lu, alors que dans GO chaque Pokémon affiche ses PC' : ''}. Tel quel, les {parsed!.rows.length} Pokémon seraient rangés dans GO.
+              {' '}<button type="button" class="btn btn-yellow btn-sm" onClick={() => setKind('game')}>C’est ma boîte de jeu</button></span>
+          </div>
+        )}
+        {looksGo && (
+          <div class="banner"><Icon name="warn" />
+            <span>Ce tableau a les colonnes de <b>Pokémon GO</b> (Obscur, Costume) : Gemini a suivi les consignes de GO.
+              {' '}<button type="button" class="btn btn-ghost btn-sm" onClick={() => setKind('go')}>C’est mon stockage GO</button>
+              <br />Si c’est bien ta boîte : ces consignes ne demandent ni ton équipe{slotSel?.game === 'lgpe' ? ', ni d’écarter ton partenaire' : ''}. Vérifie « En moins » ci-dessous (ton équipe ?){slotSel?.game === 'lgpe' ? ` et ignore la ligne de ton ${slotSel.version === 'pikachu' ? 'Pikachu' : 'Évoli'} partenaire s’il y est` : ''} — ou décoche « retirer ce qui n’y est plus ». Le plus sûr : recopie les consignes ci-dessus dans Gemini.</span>
+          </div>
+        )}
       </div>
 
       {parsed && !parsed.error && gplan && <GameReview plan={gplan} replace={replace} setReplace={setReplace} fromStart={fromStart} setFromStart={setFromStart} rows={kept!.rows.length}
-        onToggle={toggleSkip} skipRows={parsed.rows.filter(r => skip.has(r.line))} onImport={doImport} openMon={openMon} />}
+        onToggle={toggleSkip} skipRows={parsed.rows.filter(r => skip.has(r.line))} onImport={doImport} openMon={openMon}
+        onPick={pick} fixRows={fixRows} fix={fix} />}
 
       {parsed && !parsed.error && plan && (
         <div class="panel import-review">
@@ -159,10 +188,11 @@ export function HomeImport() {
             <span class="eyebrow">Nouveau dans HOME</span>
             <div class="icon-row">{plan.newForms.map(k => <button type="button" class="slot slot-home" title={nameOf(k)} onClick={() => openMon(k)}><BoxIcon k={k} scale={1} /></button>)}</div>
           </>}
-          {(plan.doubts.length > 0 || plan.skipped.length > 0) && <>
+          {(plan.doubts.length > 0 || plan.skipped.length > 0 || fixRows.length > 0) && <>
             <span class="eyebrow">À vérifier</span>
             <ul class="import-doubts">
-              {[...plan.skipped, ...plan.doubts].map(r => <DoubtRow r={r} skipped={false} onToggle={() => toggleSkip(r.line)} />)}
+              {[...plan.skipped, ...plan.doubts].map(r => <DoubtRow r={r} skipped={false} onToggle={() => toggleSkip(r.line)} onPick={k => pick(r.line, k)} />)}
+              {fixRows.map(r => <FixedRow r={r} k={fix.get(r.line)!} onUndo={() => pick(r.line, null)} />)}
               {parsed.rows.filter(r => skip.has(r.line)).map(r => <DoubtRow r={r} skipped onToggle={() => toggleSkip(r.line)} />)}
             </ul>
           </>}
@@ -198,21 +228,40 @@ export function HomeImport() {
   );
 }
 
-function DoubtRow({ r, skipped, onToggle }: { r: ImportRow; skipped: boolean; onToggle: () => void }) {
+function DoubtRow({ r, skipped, onToggle, onPick }: { r: ImportRow; skipped: boolean; onToggle: () => void; onPick?: (k: FormKey) => void }) {
   const k = r.match.key;
+  // Le numéro lu désigne-t-il une autre espèce ? On la propose aussi.
+  const num = String(Number.parseInt((r.raw.num || '').replace(/[^0-9]/g, ''), 10));
+  const alt = FORMS[num] && (!k || FORMS[k].n !== Number(num)) ? num : null;
   return (
     <li class={'import-doubt' + (skipped ? ' off' : '')}>
       {k && FORMS[k] ? <BoxIcon k={k} scale={1} /> : <Icon name="warn" />}
-      <span><b>Ligne {r.line}</b> · {skipped ? 'ignorée' : r.match.why}</span>
-      {(k || skipped) && <button type="button" class="btn btn-ghost btn-sm" onClick={onToggle}>{skipped ? 'Reprendre' : 'Ignorer'}</button>}
+      <span><b>Ligne {r.line}</b> · {skipped ? 'ignorée' : r.match.why}{!skipped && <span class="note"> (lu : {[r.raw.num, r.raw.name, r.raw.form].filter(Boolean).join(' ')})</span>}</span>
+      <span class="chips">
+        {!skipped && onPick && k && <button type="button" class="btn btn-ghost btn-sm" onClick={() => onPick(k)}>C’est bien {nameOf(k)}</button>}
+        {!skipped && onPick && alt && <button type="button" class="btn btn-ghost btn-sm" onClick={() => onPick(alt)}>Plutôt {nameOf(alt)} (n° {alt})</button>}
+        {(k || skipped) && <button type="button" class="btn btn-ghost btn-sm" onClick={onToggle}>{skipped ? 'Reprendre' : 'Ignorer'}</button>}
+      </span>
+    </li>
+  );
+}
+
+/** Ligne à vérifier tranchée à la main (« Annuler » la remet en doute). */
+function FixedRow({ r, k, onUndo }: { r: ImportRow; k: FormKey; onUndo: () => void }) {
+  return (
+    <li class="import-doubt">
+      <BoxIcon k={k} scale={1} />
+      <span><b>Ligne {r.line}</b> · vérifiée : <b>{nameOf(k)}</b></span>
+      <button type="button" class="btn btn-ghost btn-sm" onClick={onUndo}>Annuler</button>
     </li>
   );
 }
 
 /** Relecture d'un import Let's Go / GO : ce qui change, espèce par espèce. */
-function GameReview({ plan, replace, setReplace, fromStart, setFromStart, rows, onToggle, skipRows, onImport, openMon }: {
+function GameReview({ plan, replace, setReplace, fromStart, setFromStart, rows, onToggle, skipRows, onImport, openMon, onPick, fixRows, fix }: {
   plan: GamePlan; replace: boolean; setReplace: (v: boolean) => void; fromStart: boolean; setFromStart: (v: boolean) => void; rows: number;
   onToggle: (line: number) => void; skipRows: ImportRow[]; onImport: () => void; openMon: (k: FormKey) => void;
+  onPick: (line: number, k: FormKey | null) => void; fixRows: ImportRow[]; fix: Map<number, FormKey>;
 }) {
   const isGame = plan.target !== 'go';
   const { save } = useApp();
@@ -222,7 +271,7 @@ function GameReview({ plan, replace, setReplace, fromStart, setFromStart, rows, 
   const evo = plan.evolutions.reduce((t, e) => t + e.n, 0);
   const ups = plan.diffs.filter(d => d.after >= d.before);
   const downs = plan.diffs.filter(d => d.after < d.before);
-  const doubts = plan.doubts.length + plan.skipped.length + plan.outside.length + skipRows.length;
+  const doubts = plan.doubts.length + plan.skipped.length + plan.outside.length + skipRows.length + fixRows.length;
   const Diff = ({ d }: { d: GamePlan['diffs'][number] }) => (
     <button type="button" class="import-diff" title={nameOf(d.key)} onClick={() => openMon(d.key)}>
       <BoxIcon k={d.key} scale={1} />
@@ -274,7 +323,8 @@ function GameReview({ plan, replace, setReplace, fromStart, setFromStart, rows, 
         <span class="eyebrow">À vérifier</span>
         <ul class="import-doubts">
           {plan.outside.map(r => <li class="import-doubt off"><BoxIcon k={r.match.key!} scale={1} /><span><b>Ligne {r.line}</b> · {nameOf(r.match.key!)} n’existe pas dans {gameName} : ignoré</span></li>)}
-          {[...plan.skipped, ...plan.doubts].map(r => <DoubtRow r={r} skipped={false} onToggle={() => onToggle(r.line)} />)}
+          {[...plan.skipped, ...plan.doubts].map(r => <DoubtRow r={r} skipped={false} onToggle={() => onToggle(r.line)} onPick={k => onPick(r.line, k)} />)}
+          {fixRows.map(r => <FixedRow r={r} k={fix.get(r.line)!} onUndo={() => onPick(r.line, null)} />)}
           {skipRows.map(r => <DoubtRow r={r} skipped onToggle={() => onToggle(r.line)} />)}
         </ul>
       </>}

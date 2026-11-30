@@ -733,6 +733,10 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
 .icon-row:has(.import-diff) { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
 .import-kinds { margin: 12px 0 4px; }
 .import-doubt.off { opacity: .6; background: var(--row-bg); }
+.import-doubt { flex-wrap: wrap; }
+.import-doubt > span:first-of-type { flex: 1 1 220px; }
+.import-doubt span span { flex: none; }
+.import-doubt > .chips { flex: 0 1 auto; gap: 6px; justify-content: flex-end; }
 .import-table-wrap { overflow-x: auto; margin-top: 8px; }
 .import-table { border-collapse: collapse; font-size: 13px; min-width: 640px; width: 100%; }
 .import-table th, .import-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }

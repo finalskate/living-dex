@@ -34,7 +34,11 @@ describe('reconnaissance', () => {
     expect(matchMon('Miaouss de Galar', '52').key).toBe('52-galar');
     expect(matchMon('Galarian Meowth', '52').key).toBe('52-galar');
     expect(matchMon('Tauros', '128', 'de Paldea Race Aquatique').key).toBe('128-paldea-aqua');
-    expect(matchMon('Nidoran♀', '29').key).toBe('29');
+    expect(matchMon('Nidoran♀', '29')).toMatchObject({ key: '29', status: 'ok' });
+    expect(matchMon('Nidoran♂', '0032')).toMatchObject({ key: '32', status: 'ok' });
+    expect(matchMon('Nidoran', '32')).toMatchObject({ key: '32', status: 'ok' });
+    expect(matchMon('Nidoran mâle', '')).toMatchObject({ key: '32', status: 'ok' });
+    expect(matchMon('Nidoran♂', '29').status).toBe('name');
   });
   it('désaccord nom / numéro : signalé, on garde le nom', () => {
     const m = matchMon('Carapuce', '0008');
