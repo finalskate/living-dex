@@ -248,7 +248,7 @@ function SaveSection() {
           <ul class="plain-list">
             {snaps.map(s => (
               <li class="snap-row">
-                <span>{new Date(s.at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })} · {s.data.specimens.filter(x => x.kept).length} gardés</span>
+                <span>{new Date(s.at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })} · {s.data.specimens.filter(x => x.kept).length} cases remplies</span>
                 <button type="button" class="btn btn-ghost btn-sm" onClick={() => replaceSave(s.data, 'Copie restaurée')}><Icon name="undo" size={16} /> Restaurer</button>
               </li>
             ))}

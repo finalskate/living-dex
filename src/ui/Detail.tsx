@@ -1,12 +1,13 @@
 /* ==========================================================================
- * Detail — fiche d'un Pokémon : statut, plan, lignée, réserve, sources.
+ * Detail — fiche d'un Pokémon : statut, plan, lignée, tes spécimens, sources.
  * Panneau latéral sur PC, feuille plein écran sur téléphone.
  * ========================================================================== */
 
 import { nameOf, numLabel, type FormKey } from '../home/forms';
 import { G } from '../games/current';
 import { howText } from '../games/engine';
-import { lg, inBoxMap, toggleReg, bringBack, changeSpare, evolve, isKept, keptOf, markShiny, sendToHome, setBall, spareCount, toggleKept } from '../core/save';
+import { useState } from 'preact/hooks';
+import { lg, lgId, inBoxMap, toggleReg, bringBack, catchOne, evolve, goneSpecimen, isKept, keptOf, markShiny, pinSpecimen, sendToHome, setBall, slotById, specimensOf, undoSpecimen, type SaveData, type Specimen } from '../core/save';
 import { BALL_BY_ID } from '../core/balls';
 import { BallSelect } from './Journal';
 import { useApp } from './ctx';
@@ -15,25 +16,57 @@ import { Art, BallMark, Icon, RatePill, Sparkles, TypeChips, typeVars } from './
 import { boxPlace, cardStatus, MODE_LABEL, planSteps, type CardStatus } from './text';
 import type { Method } from '../games/types';
 
-const badge = (s: CardStatus) => s === 'go' ? G.D.away.badge : ({ own: G.D.goal === 'dex' ? 'Au Pokédex' : 'Gardé', now: 'À faire maintenant', later: 'Plus tard' } as Record<CardStatus, string>)[s];
+const badge = (s: CardStatus) => s === 'go' ? G.D.away.badge : ({ own: G.D.goal === 'dex' ? 'Au Pokédex' : 'Je l’ai', now: 'À faire maintenant', later: 'Plus tard' } as Record<CardStatus, string>)[s];
+
+const dateFr = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** D'où vient ce spécimen, d'après le journal (« Capturé le 28 novembre »). */
+function originText(save: SaveData, x: Specimen): string {
+  const e = [...save.log].reverse().find(l => l.spec === x.id && l.kind !== 'shiny' && l.kind !== 'home');
+  const when = x.at ? ` le ${dateFr(e?.at || x.at)}` : '';
+  switch (e?.kind) {
+    case 'catch': return `Capturé${when}`;
+    case 'egg': return `Éclos${when}`;
+    case 'gift': return `Reçu en cadeau${when}`;
+    case 'friend': case 'go': return `Reçu${when}`;
+    case 'trade': return `Reçu en échange${when}`;
+    case 'evolve': return `Évolué de ${nameOf(e.from!)}${when}`;
+    case 'have': return 'Noté sans date';
+  }
+  return x.at ? `Obtenu le ${dateFr(x.at)}` : 'Sans date';
+}
 
 export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
   const { plan, save, act, openMon, openZone } = useApp();
+  const [how, setHow] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
   const { SOURCES, METHOD_LABELS, blockingMilestone, evolvesTo, familyOf, isOpen, milestoneLabel } = G.E;
   const row = plan.rows.find(r => r.key === k);
   if (!row) return null;
   const status = cardStatus(row, plan, inBoxMap(save));
   const kept = keptOf(save, k);
-  const spare = spareCount(save, k);
+  const mine = specimensOf(save, k);
+  const doubles = mine.filter(x => !x.kept).length;
   const fam = familyOf(k);
   const famMissing = fam.filter(x => !isKept(save, x.k)).length;
   const steps = row.owned
-    ? G.D.goal === 'dex' ? [`Enregistré au Pokédex de ta partie (HOME ne le lit pas : seuls les transferts comptent)`] : [`Gardé : il compte pour le Pokédex de HOME`, `${boxPlace(k)}${kept?.loc === 'home' ? ' · déjà dans HOME' : ` · encore dans ${G.D.title}`}`]
+    ? G.D.goal === 'dex' ? [`Enregistré au Pokédex de ta partie (HOME ne le lit pas : seuls les transferts comptent)`] : [`Je l’ai : il remplit sa case du living dex de ${G.D.title} dans HOME`, `${boxPlace(k)}${kept?.loc === 'home' ? ' · déjà dans HOME' : ` · encore dans ${G.D.title}`}`]
     : planSteps(row, plan);
   const g = lg(save);
   const evos = evolvesTo(k);
+  const prevo = G.D.EVOLUTIONS[k]?.from;
+  const hasPrevo = !!prevo && G.E.ALL_KEYS.includes(prevo);
+  const here = save.specimens.filter(x => x.form === k && x.loc === lgId(save)).length;
   /** Pokédex du jeu (Rouge Feu) : « fait » = enregistré dans la partie. */
   const dex = G.D.goal === 'dex';
+  const got = (kind: 'catch' | 'egg' | 'friend' | 'have') => {
+    setHow(false);
+    act(d => {
+      const sp = catchOne(d, k, { kind });
+      const verb = { catch: 'capturé', egg: 'éclos', friend: 'reçu', have: 'noté (sans date)' }[kind];
+      return `${nameOf(k)} ${verb} — ${sp.kept ? 'nouveau ✓' : 'en double'}`;
+    });
+  };
 
   return (
     <aside class={'detail' + (kept?.shiny ? ' is-shiny' : '')} style={typeVars(k)} aria-label={`Fiche de ${nameOf(k)}`}>
@@ -50,6 +83,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
           <div class="chips">
             <TypeChips k={k} dark />
             <span class={`badge badge-${status}`}>{badge(status)}</span>
+            {!dex && doubles > 0 && <span class="badge">{doubles} en double</span>}
             {kept?.shiny && <span class="badge badge-shiny">✨ Chromatique</span>}
           </div>
         </div>
@@ -61,9 +95,8 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
               {row.owned ? <><Icon name="check" stroke={3} /> Au Pokédex</> : 'Marquer au Pokédex'}
             </button>
           ) : (
-            <button type="button" class={row.owned ? 'btn btn-ok' : 'btn btn-yellow'} onClick={() => act(d => toggleKept(d, k)
-              ? `${nameOf(k)} gardé ✓` : `${nameOf(k)} retiré des gardés`)}>
-              {row.owned ? <><Icon name="check" stroke={3} /> Gardé</> : 'Marquer comme gardé'}
+            <button type="button" class={row.owned ? 'btn btn-ghost' : 'btn btn-yellow'} aria-expanded={how} onClick={() => setHow(h => !h)}>
+              <Icon name="plus" stroke={3} /> {row.owned ? 'J’en ai un de plus' : 'J’en ai un'}
             </button>
           )}
           {!row.owned && row.options.length > 1 && (
@@ -79,57 +112,78 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
             </label>
           )}
         </div>
+        {how && !dex && (
+          <div class="how-panel" role="group" aria-label="Comment l’as-tu eu ?">
+            <span class="eyebrow">Comment ?</span>
+            <div class="chips">
+              <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('catch')}>Capturé</button>
+              {hasPrevo && <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setHow(false); act(d => evolve(d, prevo!, k)); }}>Évolué depuis {nameOf(prevo!)}</button>}
+              <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('friend')}>Reçu (échange, cadeau)</button>
+              <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('egg')}>Éclos d’un œuf</button>
+              <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('have')}>Déjà là (oublié de le noter)</button>
+            </div>
+            <p class="note">Tout s’inscrit au journal, d’où tu peux l’annuler. Pour une capture d’un autre jour : Journal → « Capture oubliée ».</p>
+          </div>
+        )}
 
         <section class="detail-sec">
-          <span class="eyebrow">Plan · {dex ? (row.owned ? 'au Pokédex de ta partie' : 'à enregistrer au Pokédex') : famMissing ? `${famMissing} spécimen${famMissing > 1 ? 's' : ''} à produire dans la lignée` : 'lignée complète'}</span>
+          <span class="eyebrow">Plan · {dex ? (row.owned ? 'au Pokédex de ta partie' : 'à enregistrer au Pokédex') : famMissing ? `${famMissing} Pokémon de la lignée qu’il te manque` : 'lignée complète'}</span>
           <ol class="steps">{steps.map((t, i) => <li key={i}><span class="step-n">{i + 1}</span><span>{t}</span></li>)}</ol>
         </section>
 
-        <div class="spare-row">
-          <span><b>Réserve</b> <span class="note">spécimens en plus, pour évoluer ou échanger</span></span>
-          <span class="stepper">
-            <button type="button" onClick={() => act(d => { changeSpare(d, k, -1); })} disabled={!spare} aria-label="Une réserve de moins"><Icon name="minus" /></button>
-            <b>{spare}</b>
-            <button type="button" onClick={() => act(d => { changeSpare(d, k, 1); })} aria-label="Une réserve de plus"><Icon name="plus" /></button>
-          </span>
-        </div>
-
-        {kept && (
-          <div class="spare-row">
-            <span><b>Chromatique</b> <span class="note">{kept.shiny ? 'ton spécimen gardé brille ✨' : 'ton spécimen gardé est-il shiny ?'}</span></span>
-            <button type="button" class={'btn btn-sm ' + (kept.shiny ? 'btn-shiny' : 'btn-ghost')} aria-pressed={!!kept.shiny}
-              onClick={() => act(d => `${nameOf(k)} — ${markShiny(d, kept.id, !kept.shiny)}`)}>
-              <Icon name="sparkle" size={16} /> {kept.shiny ? 'Shiny' : 'Pas shiny'}
-            </button>
-          </div>
-        )}
-
-        {kept && (
-          <div class="spare-row">
-            <span><b>Ball</b> <span class="note">{kept.ball ? 'notée à la capture' : 'pas encore notée'}{kept.at ? ` · obtenu le ${new Date(kept.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</span></span>
-            <BallSelect value={kept.ball ?? null} onChange={b => act(d => { setBall(d, kept.id, b); }, b ? `${nameOf(k)} : ${BALL_BY_ID[b].name}` : 'Ball retirée')} />
-          </div>
-        )}
-
-        {kept && (
-          <div class="spare-row">
-            <span><b>Emplacement</b> <span class="note">{kept.loc === 'home' ? 'dans HOME' : `dans la boîte de ${G.D.title}`}</span></span>
-            {kept.loc === 'home'
-              ? <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${nameOf(k)} revenu dans ${G.D.title}`)}>Ramener dans {G.D.title}</button>
-              : <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { sendToHome(d, [k]); }, `${nameOf(k)} transféré dans HOME`)}><Icon name="home" size={16} /> Transféré dans HOME</button>}
-          </div>
-        )}
-
-        {row.owned && evos.length > 0 && (
+        {!dex && mine.length > 0 && (
           <section class="detail-sec">
-            <span class="eyebrow">Tu as fait évoluer ce spécimen ?</span>
+            <span class="eyebrow">Tes {nameOf(k)} ({mine.length})</span>
+            <ul class="spec-list">
+              {mine.map(x => {
+                const inHome = x.loc === 'home';
+                const slot = !inHome ? slotById(save, x.loc) : undefined;
+                const open = menu === x.id;
+                return (
+                  <li class={'spec-item' + (x.kept ? ' kept' : '')}>
+                    <span class="spec-head">
+                      {x.kept
+                        ? <span class="badge badge-own" title="C’est lui qui remplit la case du Pokédex">Je l’ai ✓</span>
+                        : <span class="badge">En double</span>}
+                      <span>{originText(save, x)}</span>
+                      {x.shiny && <span class="badge badge-shiny">✨</span>}
+                      <span class="note">{inHome ? 'dans HOME' : `dans ${G.D.title}${slot && save.slots.filter(y => y.game === slot.game).length > 1 ? ` (${slot.label})` : ''}`}</span>
+                    </span>
+                    <span class="spec-tools">
+                      <BallSelect value={x.ball ?? null} onChange={b => act(d => { setBall(d, x.id, b); }, b ? `${nameOf(k)} : ${BALL_BY_ID[b].name}` : 'Ball retirée')} />
+                      <button type="button" class={'btn btn-sm ' + (x.shiny ? 'btn-shiny' : 'btn-ghost')} aria-pressed={!!x.shiny}
+                        onClick={() => act(d => `${nameOf(k)} — ${markShiny(d, x.id, !x.shiny)}`)}><Icon name="sparkle" size={14} /> {x.shiny ? 'Shiny' : 'Pas shiny'}</button>
+                      {!x.kept && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { pinSpecimen(d, x.id); }, `Ce ${nameOf(k)} remplit la case, l’autre passe en double`)}>C’est lui qui compte</button>}
+                      <button type="button" class="btn btn-ghost btn-sm" aria-expanded={open} onClick={() => setMenu(open ? null : x.id)}>Autre…</button>
+                    </span>
+                    {open && (
+                      <span class="spec-tools">
+                        {!inHome && evos.map(e => (
+                          <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => evolve(d, k, e.to, x.id)); }}>A évolué en {nameOf(e.to)}</button>
+                        ))}
+                        {x.kept && !inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { sendToHome(d, [k], x.loc); }, `${nameOf(k)} transféré dans HOME`)}><Icon name="home" size={14} /> Transféré dans HOME</button>}
+                        {x.kept && inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${nameOf(k)} revenu dans ${G.D.title}`)}>Ramené dans {G.D.title}</button>}
+                        <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => goneSpecimen(d, x.id)); }}>Parti (échangé, relâché)</button>
+                        <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => { undoSpecimen(d, x.id); }, `${nameOf(k)} effacé (erreur de saisie)`); }}><Icon name="undo" size={14} /> Effacer : erreur de saisie</button>
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {mine.length > 1 && <p class="note">La case est remplie par celui que tu choisis, sinon celui de HOME, un chromatique, ou le plus ancien.</p>}
+          </section>
+        )}
+
+        {!dex && here > 0 && evos.length > 0 && (
+          <section class="detail-sec">
+            <span class="eyebrow">Un de tes {nameOf(k)} a évolué ?</span>
             <div class="chips">
               {evos.map(e => (
-                <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { evolve(d, k, e.to, dex); },
-                  `${nameOf(e.to)} ✓ — il te faut un autre ${nameOf(k)}`)}>→ {nameOf(e.to)} ({howText(e.how)})</button>
+                <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => evolve(d, k, e.to))}>→ {nameOf(e.to)} ({howText(e.how)})</button>
               ))}
             </div>
-            <p class="note">Le spécimen évolué est gardé et {nameOf(k)} repasse en manquant.</p>
+            <p class="note">{here > 1 ? 'Un double évolue d’abord : ta case reste remplie.' : `C’était ton seul ${nameOf(k)} : il te manquera de nouveau.`}</p>
           </section>
         )}
 

@@ -19,7 +19,7 @@
 import { FORMS, keyByEnName, keyByName, nameOf, normalizeName, type FormKey } from '../home/forms';
 import { similar } from '../voice/parse';
 import { ballInText, type BallId } from './balls';
-import { keptOf, logEvent, newId, type SaveData, type SpecInfo, type Specimen } from './save';
+import { logEvent, settle, newId, type SaveData, type SpecInfo, type Specimen } from './save';
 
 /* ----- 1. CSV ------------------------------------------------------------- */
 
@@ -269,26 +269,25 @@ export function applyImport(s: SaveData, plan: ImportPlan): string {
     return `Pokédex HOME : ${plan.added.length} enregistrés notés (${plan.newForms.length} nouveaux)`;
   }
   const gone = new Set(plan.removed.map(x => x.id));
-  // Un gardé retiré de HOME rend sa place à un spécimen importé.
+  const removed = s.specimens.filter(x => gone.has(x.id)).map(x => ({ ...x }));
   s.specimens = s.specimens.filter(x => !gone.has(x.id));
+  const ids: string[] = [];
   for (const a of plan.added) {
-    const kept = !keptOf(s, a.key, null); // origine inconnue : un gardé « HOME » par forme
-    const sp: Specimen = { id: newId(), form: a.key, loc: 'home', kept, info: a.row.info };
+    const sp: Specimen = { id: newId(), form: a.key, loc: 'home', kept: false, info: a.row.info };
     if (a.row.shiny) sp.shiny = true;
     if (a.row.ball) sp.ball = a.row.ball;
     s.specimens.push(sp);
+    ids.push(sp.id);
     s.homeSeen[a.key] = true;
   }
-  // Pour chaque forme : si un chromatique est arrivé et que le gardé ne l'est
-  // pas, le chromatique devient le gardé (comme pour une capture).
-  for (const k of new Set(plan.added.map(a => a.key))) {
-    const kept = keptOf(s, k, null);
-    const shiny = s.specimens.find(x => x.form === k && x.loc === 'home' && x.shiny && !x.kept);
-    if (kept && !kept.shiny && shiny && kept.loc === 'home') { kept.kept = false; shiny.kept = true; }
-  }
+  // « Je l'ai » déduit : un par forme et par jeu d'origine, le chromatique d'abord.
+  settle(s);
   plan.removed.forEach(x => { s.homeSeen[x.form] = true; }); // déjà vus : restent enregistrés
   const r = plan.range;
-  logEvent(s, { game: 'home', kind: 'import', n: plan.added.length, text: `Import des boîtes HOME (Gemini) · ${plan.added.length} Pokémon${r ? ` · n° ${r[0]} à ${r[1]}` : ''}` });
+  logEvent(s, {
+    game: 'home', kind: 'import', n: plan.added.length, specs: ids, undo: { removed, changed: [], shiny: [], logs: [] },
+    text: `Import des boîtes HOME (Gemini) · ${plan.added.length} Pokémon${r ? ` · n° ${r[0]} à ${r[1]}` : ''}`
+  });
   return `${plan.added.length} Pokémon importés dans HOME${plan.newForms.length ? ` · ${plan.newForms.length} nouvelles formes` : ''}`;
 }
 

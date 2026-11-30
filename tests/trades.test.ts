@@ -21,13 +21,13 @@ describe('échanges internes (Lavanville)', () => {
     expect(t.for.sort()).toEqual(['50-alola', '51-alola']);
     expect([t.giveSpare, t.giveKept]).toEqual([0, false]);
   });
-  it('donne la réserve d’abord ; sinon le gardé part, et le toast le dit', () => {
+  it('donne un double d’abord ; sinon le seul part, et le toast le dit', () => {
     const s = defaultSave();
     s.specimens = s.specimens.filter(x => !['50', '50-alola'].includes(x.form));
     s.specimens.push({ id: 'k', form: '50', loc: 'lgpe', kept: true }, { id: 'r', form: '50', loc: 'lgpe', kept: false });
-    expect(tradeIn(s, '50', '50-alola')).toBe("Taupiqueur d'Alola reçu, gardé ✓");
+    expect(tradeIn(s, '50', '50-alola')).toBe("Taupiqueur d'Alola reçu, nouveau ✓");
     expect(keptOf(s, '50')!.id).toBe('k');
-    expect(tradeIn(s, '50', '50-alola')).toMatch(/en réserve.*gardé est parti/);
+    expect(tradeIn(s, '50', '50-alola')).toMatch(/en double.*seul Taupiqueur est parti/);
     expect(keptOf(s, '50')).toBeUndefined();
   });
   it('une fois tout fait, l’échange reste proposé comme astuce (need 0)', () => {

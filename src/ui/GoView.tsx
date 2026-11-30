@@ -41,7 +41,7 @@ export function GoView() {
               <span class="why wrap">{D.GO_ONLY_REASON[k] || 'Pas faisable en solo dans Let’s Go'}{g.for.some(f => f !== k) ? ` · pour ${Array.from(new Set(g.for)).map(nameOf).join(', ')}` : ''}</span>
               {(() => { const h = goHave(save, k); return h ? <span class={'why wrap' + (goSendable(h) ? ' go-ready' : '')}>{goSendable(h) ? '✓ ' : ''}{goHaveText(h)}</span> : goKnown ? <span class="why">Pas dans ton stockage GO</span> : null; })()}
             </div>
-            <button type="button" class="btn btn-yellow" onClick={() => act(d => { leaveGo(d, k); const sp = catchOne(d, k, { kind: 'go' }); return `${nameOf(k)} reçu — ${sp.kept ? 'gardé ✓' : 'en réserve'}`; })}>Reçu</button>
+            <button type="button" class="btn btn-yellow" onClick={() => act(d => { leaveGo(d, k); const sp = catchOne(d, k, { kind: 'go' }); return `${nameOf(k)} reçu — ${sp.kept ? 'nouveau ✓' : 'en double'}`; })}>Reçu</button>
           </div>
         ))}
         {plan.specialTodo.map(s => (
@@ -90,7 +90,7 @@ function WithFriend() {
             return (
               <li><button type="button" class="friend-item" onClick={() => openMon(k)}>
                 <Art k={from} size={40} alt="" /><Icon name="trade" size={16} /><Art k={k} size={40} alt="" />
-                <span><b>{nameOf(k)}</b><span class="note">{have ? `${nameOf(from)} contre ${nameOf(from)}${spare ? ' (ta réserve)' : ''}` : `il te faut d’abord un ${nameOf(from)}`}{c ? ` · ${c}` : ''}</span></span>
+                <span><b>{nameOf(k)}</b><span class="note">{have ? `${nameOf(from)} contre ${nameOf(from)}${spare ? ' (ton double)' : ''}` : `il te faut d’abord un ${nameOf(from)}`}{c ? ` · ${c}` : ''}</span></span>
               </button></li>
             );
           })}
@@ -163,7 +163,7 @@ function FriendTrades() {
               <div class="target-name"><span class="num">{numLabel(k)}</span><span class="name">{nameOf(k)}</span>{g.count > 1 && <span class="count">×{g.count}</span>}</div>
               <span class="why wrap">{G.D.AWAY_REASON[k] || G.D.away.reason}{g.for.some(f => f !== k) ? ` · pour ${Array.from(new Set(g.for)).map(nameOf).join(', ')}` : ''}</span>
             </div>
-            <button type="button" class="btn btn-yellow" onClick={() => act(d => { const sp = catchOne(d, k, { kind: 'go' }); return `${nameOf(k)} reçu — ${sp.kept ? 'gardé ✓' : 'en réserve'}`; })}>Reçu</button>
+            <button type="button" class="btn btn-yellow" onClick={() => act(d => { const sp = catchOne(d, k, { kind: 'go' }); return `${nameOf(k)} reçu — ${sp.kept ? 'nouveau ✓' : 'en double'}`; })}>Reçu</button>
           </div>
         ))}
         {plan.specialTodo.map(s => (

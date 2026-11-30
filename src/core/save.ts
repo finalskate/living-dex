@@ -1,9 +1,11 @@
 /* ==========================================================================
  * core/save.ts — Modèle de sauvegarde (multi-jeux) et opérations pures
  * --------------------------------------------------------------------------
- * On suit chaque SPÉCIMEN : sa forme, où il est (boîte d'un jeu ou HOME) et
- * s'il est « gardé » (compte pour le living dex) ou en réserve (pour évoluer
- * ou échanger). Tout le reste (gardés, réserves, écarts HOME) est dérivé.
+ * On suit chaque SPÉCIMEN : sa forme et où il est (boîte d'un jeu, HOME,
+ * stockage GO). « Je l'ai » (la case du Pokédex est remplie) et « en double »
+ * sont DÉDUITS (settle) : par forme et par jeu d'origine, un seul spécimen
+ * remplit la case — celui que tu as choisi, sinon celui de HOME, sinon un
+ * chromatique, sinon le plus ancien. Rien à cocher à la main.
  * Chaque mutation écrit aussi une ligne dans le JOURNAL (multi-jeux) : c'est
  * lui qui nourrit la frise. Annuler restaure la sauvegarde entière, journal
  * compris : rien à défaire à la main.
@@ -49,7 +51,11 @@ export interface Specimen {
   id: string;
   form: FormKey;
   loc: Loc;
-  kept: boolean;      // true = compte pour le living dex ; false = réserve
+  /** DÉDUIT par settle() : true = il remplit la case (« je l'ai ») ;
+   *  false = en double (pour évoluer ou échanger). Ne pas le modifier à la main. */
+  kept: boolean;
+  /** Choisi à la main pour remplir la case (« c'est celui-ci qui compte »). */
+  pin?: boolean;
   shiny?: boolean;    // chromatique ✨
   at?: string;        // date de capture / d'obtention (ISO)
   ball?: BallId;      // Ball de capture (suit le Pokémon dans HOME)
@@ -84,7 +90,9 @@ export interface SpecInfo {
   src?: 'gemini';
 }
 
-export type LogKind = 'catch' | 'gift' | 'egg' | 'trade' | 'go' | 'evolve' | 'shiny' | 'milestone' | 'home' | 'import';
+/** have = noté « déjà là » (rattrapage, sans date) ; gone = parti (échangé,
+ *  relâché) ; friend = reçu d'un ami. */
+export type LogKind = 'catch' | 'gift' | 'egg' | 'trade' | 'go' | 'friend' | 'have' | 'gone' | 'evolve' | 'shiny' | 'milestone' | 'home' | 'import';
 
 /** Une ligne du journal. `game` = canal (jeu, HOME, GO) : filtre de la frise. */
 export interface LogEntry {
@@ -100,6 +108,14 @@ export interface LogEntry {
   kept?: boolean;      // la capture a rempli une case du Pokédex
   n?: number;          // transferts HOME : nombre de Pokémon
   text?: string;       // jalon : libellé
+  /** Pour annuler : spécimen retiré par cette action (échange, départ). */
+  snap?: Specimen;
+  /** Évolution notée sans spécimen de départ connu (créé de toutes pièces). */
+  made?: boolean;
+  /** Transfert HOME / import : spécimens concernés (créés ou déplacés). */
+  specs?: string[];
+  /** Import : de quoi revenir en arrière. */
+  undo?: { removed: Specimen[]; changed: [string, FormKey][]; shiny: string[]; logs: string[] };
 }
 
 /** Combo de captures Let's Go (même espèce à la suite → chances de shiny). */
@@ -150,7 +166,8 @@ export interface SaveData {
   eventsGot: Record<string, string>;
   /** Erreurs signalées dans les données (Réglages → Erreurs signalées). */
   reports?: Report[];
-  meta: { updatedAt: string; lastExportAt?: string };
+  /** model 3 = « je l'ai » déduit (settle). */
+  meta: { updatedAt: string; lastExportAt?: string; model?: number };
 }
 
 let seq = 0;
@@ -186,7 +203,7 @@ export function defaultSave(): SaveData {
     },
     log: [],
     eventsGot: {},
-    meta: { updatedAt: new Date().toISOString() }
+    meta: { updatedAt: new Date().toISOString(), model: 3 }
   };
 }
 
@@ -317,6 +334,60 @@ export const isKept = (s: SaveData, form: FormKey, game: GameId | null = PLAYING
 /** Un gardé de cette forme, quel que soit son jeu (celui de HOME d'abord). */
 export const keptAny = (s: SaveData, form: FormKey) =>
   s.specimens.find(x => x.form === form && x.kept && x.loc === 'home') || s.specimens.find(x => x.form === form && x.kept);
+/**
+ * Qui remplit la case : choisi à la main, puis dans HOME, puis chromatique,
+ * puis celui qui la remplissait déjà (un nouveau venu ne le délogue pas),
+ * puis le plus ancien (sans date = noté d'avant). < 0 : `a` passe avant `b`.
+ */
+function rank(a: Specimen, b: Specimen): number {
+  return (+!a.pin - +!b.pin) || (+(a.loc !== 'home') - +(b.loc !== 'home')) || (+!a.shiny - +!b.shiny)
+    || (+!a.kept - +!b.kept) || (a.at || '').localeCompare(b.at || '');
+}
+/** Change la forme d'un spécimen (évolution) : il repart de zéro dans sa nouvelle case. */
+export function reform(x: Specimen, to: FormKey) {
+  x.form = to;
+  x.kept = false;
+  delete x.pin;
+}
+/** Groupe d'un spécimen : forme + jeu d'origine (chaque jeu a son living dex). */
+const groupOf = (s: SaveData, x: Specimen) => x.form + '|' + originGame(s, x);
+
+/**
+ * Remet « je l'ai / en double » d'aplomb : par forme et par jeu d'origine,
+ * exactement un spécimen remplit la case s'il en existe un. GO : jamais.
+ * `forms` : ne regarder que ces formes (plus rapide). Appelée après chaque
+ * changement : impossible d'avoir un double alors que la case est vide.
+ */
+export function settle(s: SaveData, forms?: Iterable<FormKey>) {
+  const only = forms ? new Set(forms) : null;
+  const best = new Map<string, Specimen>();
+  const keys = new Map<Specimen, string>();
+  for (const x of s.specimens) {
+    if (only && !only.has(x.form)) continue;
+    if (x.loc === 'go') { x.kept = false; continue; }
+    const k = groupOf(s, x);
+    keys.set(x, k);
+    const cur = best.get(k);
+    if (!cur || rank(x, cur) < 0) best.set(k, x);
+  }
+  keys.forEach((k, x) => { x.kept = best.get(k) === x; });
+}
+
+/** « C'est celui-ci qui compte » : ce spécimen remplit la case de sa forme. */
+export function pinSpecimen(s: SaveData, id: string) {
+  const sp = s.specimens.find(x => x.id === id);
+  if (!sp || sp.loc === 'go') return;
+  const g = groupOf(s, sp);
+  s.specimens.forEach(x => { if (x.form === sp.form && groupOf(s, x) === g) delete x.pin; });
+  sp.pin = true;
+  settle(s, [sp.form]);
+}
+
+/** Tes spécimens d'une forme pour le living dex d'un jeu (celui qui compte d'abord). */
+export const specimensOf = (s: SaveData, form: FormKey, game: GameId | null = PLAYING) =>
+  s.specimens.filter(x => x.form === form && x.loc !== 'go' && originGame(s, x) === game)
+    .sort((a, b) => +b.kept - +a.kept || (a.at || '').localeCompare(b.at || ''));
+
 export const spareCount = (s: SaveData, form: FormKey, loc: Loc = lgId(s)) =>
   s.specimens.filter(x => x.form === form && !x.kept && x.loc === loc).length;
 
@@ -341,29 +412,38 @@ export function logEvent(s: SaveData, e: Omit<LogEntry, 'id' | 'at'> & { at?: st
 
 /* ----- Mutations ------------------------------------------------------------ */
 
-function add(s: SaveData, form: FormKey, kept: boolean, loc: Loc = lgId(s), at?: string): Specimen {
-  const sp: Specimen = { id: newId(), form, loc, kept, at: at || new Date().toISOString() };
+/** Ajoute un spécimen (date = maintenant ; `at: null` = sans date) puis remet
+ *  « je l'ai / en double » d'aplomb pour sa forme. */
+function add(s: SaveData, form: FormKey, loc: Loc = lgId(s), at?: string | null): Specimen {
+  const sp: Specimen = { id: newId(), form, loc, kept: false };
+  if (at !== null) sp.at = at || new Date().toISOString();
   if (loc !== 'home' && loc !== 'go') { sp.from = loc; register(s, loc, form); }
   s.specimens.push(sp);
+  settle(s, [form]);
   return sp;
 }
 /** Ligne de journal d'une action dans la sauvegarde jouée du jeu en cours. */
 const lgLog = (s: SaveData): { game: GameId; slot?: SlotId } => (s.slots.length > 1 ? { game: PLAYING, slot: lgId(s) } : { game: PLAYING });
-const remove = (s: SaveData, id: string) => { s.specimens = s.specimens.filter(x => x.id !== id); };
+const remove = (s: SaveData, id: string) => {
+  const sp = s.specimens.find(x => x.id === id);
+  s.specimens = s.specimens.filter(x => x.id !== id);
+  if (sp) settle(s, [sp.form]);
+};
 
 export interface CatchOpts {
-  /** catch = capture sauvage (compte pour le combo) ; gift/go = reçu ; egg = éclos. */
-  kind?: 'catch' | 'gift' | 'go' | 'egg';
+  /** catch = capture sauvage (compte pour le combo) ; gift/go = reçu ; egg = éclos ;
+   *  friend = reçu d'un ami ; have = « déjà là » (rattrapage, sans date). */
+  kind?: 'catch' | 'gift' | 'go' | 'egg' | 'friend' | 'have';
   at?: string;        // capture oubliée : date choisie
   ball?: BallId | null;
   shiny?: boolean;
 }
 
-/** Une capture : gardée si la forme manque, sinon en réserve. */
+/** Un Pokémon obtenu : il remplit la case si elle était vide, sinon il est en double. */
 export function catchOne(s: SaveData, form: FormKey, o: CatchOpts = {}): Specimen {
   const kind = o.kind || 'catch';
   const g = lg(s);
-  const sp = add(s, form, !isKept(s, form), lgId(s), o.at);
+  const sp = add(s, form, lgId(s), kind === 'have' ? null : o.at);
   const ball = o.ball === undefined ? (kind === 'catch' ? g.ball : null) : o.ball;
   if (ball) sp.ball = ball;
   logEvent(s, { at: sp.at, ...lgLog(s), ...(kind === 'go' && PLAYING === 'lgpe' ? { game: 'go' as const } : {}), kind, form, spec: sp.id, kept: sp.kept });
@@ -373,39 +453,44 @@ export function catchOne(s: SaveData, form: FormKey, o: CatchOpts = {}): Specime
   return sp;
 }
 
-/** Coche / décoche « gardé ». Décocher retire le spécimen gardé. */
-export function toggleKept(s: SaveData, form: FormKey): boolean {
-  const k = keptOf(s, form);
-  if (k) { remove(s, k.id); return false; }
-  // Une réserve existe ? On la promeut plutôt que d'en créer une nouvelle.
-  const spare = s.specimens.find(x => x.form === form && !x.kept && x.loc === lgId(s));
-  if (spare) spare.kept = true; else add(s, form, true);
-  return true;
+/**
+ * Un Pokémon est parti (échangé, relâché). Il reste au Pokédex de la partie.
+ * La ligne du journal garde une copie : « Annuler » le fait revenir.
+ */
+export function goneSpecimen(s: SaveData, id: string): string {
+  const sp = s.specimens.find(x => x.id === id);
+  if (!sp) return '';
+  const wasKept = sp.kept;
+  remove(s, id);
+  logEvent(s, { ...lgLog(s), kind: 'gone', form: sp.form, snap: { ...sp } });
+  const left = specimensOf(s, sp.form, originGame(s, sp)).length;
+  return `${nameOf(sp.form)} parti${wasKept ? left ? ' · un double remplit la case' : ' · il te manque de nouveau' : ''}`;
 }
 
-export function changeSpare(s: SaveData, form: FormKey, delta: number) {
-  if (delta > 0) for (let i = 0; i < delta; i++) add(s, form, false);
-  else for (let i = 0; i < -delta; i++) {
-    const sp = s.specimens.find(x => x.form === form && !x.kept && x.loc === lgId(s));
-    if (sp) remove(s, sp.id);
-  }
-}
+/** Spécimen de `from` dans la boîte jouée qui va évoluer : un double d'abord. */
+const pickToEvolve = (s: SaveData, from: FormKey) => {
+  const box = s.specimens.filter(x => x.form === from && x.loc === lgId(s));
+  return box.find(x => !x.kept && !x.shiny) || box.find(x => !x.kept) || box[0];
+};
 
 /**
- * Un spécimen de `from` a évolué en `to`. On prend d'abord une réserve
- * (`fromSpare`), sinon le gardé. Le résultat est gardé si `to` manque,
- * sinon il part en réserve.
+ * Un de tes `from` a évolué en `to` (sauvegarde jouée). On prend d'abord un
+ * double (ou le spécimen `id` choisi dans la fiche) ; si aucun `from` n'est
+ * noté, le `to` est créé quand même (évolué avant d'être noté). Le reste (case remplie ou double) est déduit.
+ * Renvoie le message du toast.
  */
-export function evolve(s: SaveData, from: FormKey, to: FormKey, fromSpare: boolean) {
-  const sp = fromSpare
-    ? s.specimens.find(x => x.form === from && !x.kept && x.loc === lgId(s)) || s.specimens.find(x => x.form === from && x.loc === lgId(s))
-    : keptOf(s, from);
-  if (!sp) return;
-  const toKept = isKept(s, to);
-  sp.form = to;
-  sp.kept = !toKept;
-  if (sp.loc !== 'home' && sp.loc !== 'go') register(s, sp.loc, to);
-  logEvent(s, { ...lgLog(s), kind: 'evolve', form: to, from, spec: sp.id, kept: sp.kept });
+export function evolve(s: SaveData, from: FormKey, to: FormKey, id?: string): string {
+  const sp = (id && s.specimens.find(x => x.id === id && x.form === from)) || pickToEvolve(s, from);
+  let target: Specimen;
+  if (sp) {
+    reform(sp, to);
+    if (sp.loc !== 'home' && sp.loc !== 'go') register(s, sp.loc, to);
+    settle(s, [from, to]);
+    target = sp;
+  } else target = add(s, to);
+  logEvent(s, { ...lgLog(s), kind: 'evolve', form: to, from, spec: target.id, kept: target.kept, ...(sp ? {} : { made: true }) });
+  const lost = sp && !isKept(s, from) ? ` · il te manque de nouveau ${nameOf(from)}` : '';
+  return `${nameOf(from)} → ${nameOf(to)}${target.kept ? ' · nouveau ✓' : ' · en double'}${lost}`;
 }
 
 /**
@@ -414,15 +499,12 @@ export function evolve(s: SaveData, from: FormKey, to: FormKey, fromSpare: boole
  * Pokédex du jeu). `via` = stades traversés, enregistrés au passage.
  */
 export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey, via: FormKey[] = []) {
-  const sp = s.specimens.find(x => x.form === raw && !x.kept && x.loc === lgId(s))
-    || s.specimens.find(x => x.form === raw && x.kept && x.loc === lgId(s));
+  const sp = pickToEvolve(s, raw);
   if (!sp) return;
-  const toKept = isKept(s, target);
-  if (sp.kept) sp.kept = false; // le gardé part : la forme reste enregistrée au Pokédex de la partie
-  sp.form = target;
-  sp.kept = !toKept;
+  reform(sp, target);
   via.forEach(f => register(s, sp.loc, f));
   register(s, sp.loc, target);
+  settle(s, [raw, target]);
   logEvent(s, { ...lgLog(s), kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept });
 }
 
@@ -436,10 +518,10 @@ export function tradeIn(s: SaveData, give: FormKey, get: FormKey): string {
   const k = keptOf(s, give);
   const sp = spare || (k?.loc === lgId(s) ? k : undefined);
   if (sp) remove(s, sp.id);
-  const got = add(s, get, !isKept(s, get));
-  logEvent(s, { ...lgLog(s), kind: 'trade', form: get, from: give, spec: got.id, kept: got.kept });
-  const what = got.kept ? 'gardé ✓' : 'en réserve (pour évoluer)';
-  return sp && !spare ? `${nameOf(get)} reçu, ${what} · ton ${nameOf(give)} gardé est parti : à recapturer`
+  const got = add(s, get);
+  logEvent(s, { ...lgLog(s), kind: 'trade', form: get, from: give, spec: got.id, kept: got.kept, ...(sp ? { snap: { ...sp } } : {}) });
+  const what = got.kept ? 'nouveau ✓' : 'en double (pour évoluer)';
+  return sp && !spare ? `${nameOf(get)} reçu, ${what} · ton seul ${nameOf(give)} est parti : il te manque de nouveau`
     : `${nameOf(get)} reçu, ${what}`;
 }
 
@@ -447,15 +529,16 @@ export function tradeIn(s: SaveData, give: FormKey, get: FormKey): string {
  *  Let's Go jouée ; « Remettre » ne sert qu'à corriger une erreur de saisie). */
 export function sendToHome(s: SaveData, forms: FormKey[], from: SlotId = lgId(s)) {
   const set = new Set(forms);
-  let n = 0;
+  const moved: string[] = [];
   s.specimens.forEach(x => {
-    if (x.kept && x.loc === from && set.has(x.form)) { x.from ||= x.loc; x.loc = 'home'; s.homeSeen[x.form] = true; n++; }
+    if (x.kept && x.loc === from && set.has(x.form)) { x.from ||= x.loc; x.loc = 'home'; s.homeSeen[x.form] = true; moved.push(x.id); }
   });
-  if (n) logEvent(s, { game: 'home', kind: 'home', n, form: n === 1 ? forms[0] : undefined });
+  const n = moved.length;
+  if (n) { settle(s, forms); logEvent(s, { game: 'home', kind: 'home', n, form: n === 1 ? forms[0] : undefined, specs: moved }); }
 }
 export function bringBack(s: SaveData, form: FormKey) {
   const k = s.specimens.find(x => x.form === form && x.kept && x.loc === 'home');
-  if (k) k.loc = k.from && slotById(s, k.from) && !slotById(s, k.from)!.archived ? k.from : lgId(s);
+  if (k) { k.loc = k.from && slotById(s, k.from) && !slotById(s, k.from)!.archived ? k.from : lgId(s); settle(s, [form]); }
 }
 
 /* ----- HOME : saisie de la collection ------------------------------------- */
@@ -472,11 +555,13 @@ export function homeAdd(s: SaveData, form: FormKey) {
   if (k) { sendToHome(s, [form], k.loc); return; }
   s.specimens.push({ id: newId(), form, loc: 'home', kept: true });
   s.homeSeen[form] = true;
+  settle(s, [form]);
 }
 /** Retiré des boîtes HOME (il reste enregistré au Pokédex de HOME). */
 export function homeRemove(s: SaveData, form: FormKey) {
   s.specimens = s.specimens.filter(x => !(x.form === form && x.kept && x.loc === 'home'));
   s.homeSeen[form] = true;
+  settle(s, [form]);
 }
 export function homeSetSeen(s: SaveData, form: FormKey, on: boolean) {
   if (on) s.homeSeen[form] = true; else delete s.homeSeen[form];
@@ -504,9 +589,9 @@ export function setMilestone(s: SaveData, id: string, on: boolean, label: string
 }
 
 /**
- * Marque une capture comme chromatique. Si elle était partie en réserve et que
- * le spécimen gardé n'est pas chromatique, on échange : le chromatique devient
- * le gardé, l'ancien passe en réserve. Renvoie le message du toast.
+ * Marque un spécimen chromatique (ou non). Un chromatique passe devant pour
+ * remplir la case (le choix fait à la main est oublié pour cette forme), sauf
+ * si un autre chromatique ou celui de HOME la remplit déjà. Renvoie le toast.
  */
 export function markShiny(s: SaveData, id: string, on = true): string {
   const sp = s.specimens.find(x => x.id === id);
@@ -514,29 +599,93 @@ export function markShiny(s: SaveData, id: string, on = true): string {
   sp.shiny = on;
   // Le journal reflète l'état : une seule ligne « shiny » par spécimen.
   s.log = s.log.filter(e => !(e.kind === 'shiny' && e.spec === id));
-  if (!on) return 'Plus chromatique';
-  const catchEntry = s.log.find(e => e.spec === id && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'egg' || e.kind === 'go'));
+  if (!on) { settle(s, [sp.form]); return 'Plus chromatique'; }
+  const catchEntry = s.log.find(e => e.spec === id && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'egg' || e.kind === 'go' || e.kind === 'friend' || e.kind === 'have'));
   logEvent(s, { at: catchEntry?.at, game: catchEntry?.game || 'lgpe', kind: 'shiny', form: sp.form, spec: id });
-  if (sp.kept) return '✨ Chromatique gardé !';
-  const k = keptOf(s, sp.form, originGame(s, sp));
-  if (k?.shiny) return '✨ Chromatique en réserve (tu en gardes déjà un)';
-  if (k) k.kept = false;
-  sp.kept = true;
-  return k ? '✨ Chromatique gardé — l’ancien passe en réserve' : '✨ Chromatique gardé !';
+  const wasKept = sp.kept;
+  const g = groupOf(s, sp);
+  s.specimens.forEach(x => { if (x.form === sp.form && groupOf(s, x) === g) delete x.pin; });
+  settle(s, [sp.form]);
+  if (wasKept) return '✨ Chromatique !';
+  if (!sp.kept) return '✨ Chromatique, en double (un autre remplit déjà la case)';
+  return specimensOf(s, sp.form, originGame(s, sp)).length > 1 ? '✨ Chromatique : c’est lui qui remplit la case, l’autre passe en double' : '✨ Chromatique !';
 }
 export const isShiny = (s: SaveData, form: FormKey) => !!keptOf(s, form)?.shiny;
 export const shinyCount = (s: SaveData) => s.specimens.filter(x => x.kept && x.shiny).length;
 
-/** Annule une capture : retire le spécimen et ses lignes de journal. Si c'était
- *  le gardé et qu'une réserve existe, la réserve reprend sa place. */
+/** Efface un spécimen noté par erreur, avec ses lignes de journal. Un double
+ *  reprend la case s'il y en a un (déduit). */
 export function undoSpecimen(s: SaveData, id: string) {
-  const sp = s.specimens.find(x => x.id === id);
   remove(s, id);
   s.log = s.log.filter(e => e.spec !== id);
-  if (sp?.kept && !isKept(s, sp.form)) {
-    const spare = s.specimens.find(x => x.form === sp.form && !x.kept && x.loc === sp.loc);
-    if (spare) spare.kept = true;
+}
+
+/** Les lignes du journal qu'on sait défaire une à une. */
+export function canUndo(s: SaveData, e: LogEntry): boolean {
+  const sp = e.spec ? s.specimens.find(x => x.id === e.spec) : undefined;
+  switch (e.kind) {
+    case 'catch': case 'gift': case 'egg': case 'go': case 'friend': case 'have': case 'shiny': return !!sp;
+    case 'evolve': return !!sp && sp.form === e.form;
+    case 'trade': return true;
+    case 'gone': return !!e.snap && !s.specimens.some(x => x.id === e.snap!.id);
+    case 'home': return !!e.specs?.length;
+    case 'import': return !!e.undo;
+    default: return false;
   }
+}
+
+/**
+ * Défait UNE ligne du journal (et ce qu'elle a changé). Renvoie le message du
+ * toast, ou '' si ce n'est plus possible (le Pokémon a changé depuis).
+ * Capture : le Pokémon est effacé (et ce qu'il est devenu). Évolution : il
+ * redevient ce qu'il était. Échange / départ : il revient.
+ */
+export function undoEntry(s: SaveData, id: string): string {
+  const e = s.log.find(x => x.id === id);
+  if (!e || !canUndo(s, e)) return '';
+  const sp = e.spec ? s.specimens.find(x => x.id === e.spec) : undefined;
+  const drop = () => { s.log = s.log.filter(x => x.id !== id); };
+  switch (e.kind) {
+    case 'catch': case 'gift': case 'egg': case 'go': case 'friend': case 'have':
+      undoSpecimen(s, sp!.id);
+      return `${nameOf(sp!.form)} effacé du journal et de tes Pokémon`;
+    case 'shiny':
+      sp!.shiny = false; drop(); settle(s, [sp!.form]);
+      return `${nameOf(sp!.form)} : plus chromatique`;
+    case 'evolve':
+      if (e.made) remove(s, sp!.id);
+      else { reform(sp!, e.from!); settle(s, [e.form!, e.from!]); }
+      drop();
+      return e.made ? `${nameOf(e.form!)} effacé` : `Évolution défaite : ${nameOf(e.from!)} est revenu`;
+    case 'trade':
+      if (sp) remove(s, sp.id);
+      if (e.snap) { s.specimens.push({ ...e.snap }); settle(s, [e.snap.form]); }
+      drop();
+      return `Échange défait${e.snap ? ` : ${nameOf(e.snap.form)} est revenu` : ''}`;
+    case 'gone':
+      s.specimens.push({ ...e.snap! }); settle(s, [e.snap!.form]); drop();
+      return `${nameOf(e.snap!.form)} est revenu`;
+    case 'home':
+      e.specs!.forEach(sid => {
+        const x = s.specimens.find(y => y.id === sid);
+        if (x && x.loc === 'home' && x.from && slotById(s, x.from) && !slotById(s, x.from)!.archived) x.loc = x.from;
+      });
+      settle(s); drop();
+      return 'Transfert défait : de retour dans le jeu';
+    case 'import': {
+      const u = e.undo!;
+      const added = new Set(e.specs || []);
+      s.specimens = s.specimens.filter(x => !added.has(x.id));
+      u.changed.forEach(([sid, f]) => { const x = s.specimens.find(y => y.id === sid); if (x) reform(x, f); });
+      u.shiny.forEach(sid => { const x = s.specimens.find(y => y.id === sid); if (x) delete x.shiny; });
+      s.specimens.push(...u.removed.map(x => ({ ...x })));
+      const logs = new Set(u.logs);
+      s.log = s.log.filter(x => !logs.has(x.id));
+      settle(s); drop();
+      return 'Import défait';
+    }
+  }
+  return '';
 }
 
 /** Change la date d'une ligne du journal (et de la capture associée). */
@@ -544,7 +693,7 @@ export function redate(s: SaveData, entryId: string, at: string) {
   const e = s.log.find(x => x.id === entryId);
   if (!e) return;
   e.at = at;
-  if (e.spec && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'egg' || e.kind === 'go')) {
+  if (e.spec && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'egg' || e.kind === 'go' || e.kind === 'friend')) {
     const sp = s.specimens.find(x => x.id === e.spec);
     if (sp) sp.at = at;
     s.log.forEach(x => { if (x.kind === 'shiny' && x.spec === e.spec) x.at = at; });
@@ -572,8 +721,8 @@ export function fromV1(v1: any): SaveData {
   const conv = (k: string) => k.startsWith('a') ? k.slice(1) + '-alola' : k;
   const s = defaultSave();
   s.specimens = [];
-  Object.entries(v1.owned || {}).forEach(([k, v]) => { if (v) add(s, conv(k), true); });
-  Object.entries(v1.spare || {}).forEach(([k, n]) => { for (let i = 0; i < Number(n); i++) add(s, conv(k), false); });
+  Object.entries(v1.owned || {}).forEach(([k, v]) => { if (v) add(s, conv(k), lgId(s), null); });
+  Object.entries(v1.spare || {}).forEach(([k, n]) => { for (let i = 0; i < Number(n); i++) add(s, conv(k), lgId(s), null); });
   s.specimens.forEach(x => { delete x.at; }); // date inconnue
   s.slots[0].reg = Object.fromEntries(s.specimens.map(x => [x.form, true]));
   const g = lg(s);
@@ -607,7 +756,7 @@ export function migrate(s: SaveData): SaveData {
   });
   // Origine de chaque spécimen encore dans une boîte de jeu (living dex par jeu).
   const specimens = (s.specimens || []).map(x => !x.from && x.loc !== 'home' && x.loc !== 'go' ? { ...x, from: x.loc } : x);
-  return {
+  const out: SaveData = {
     ...d, ...s,
     specimens,
     homeSeen: s.homeSeen || {},
@@ -617,8 +766,24 @@ export function migrate(s: SaveData): SaveData {
     log,
     eventsGot: s.eventsGot || {},
     reports: Array.isArray(s.reports) ? s.reports : [],
-    meta: { ...d.meta, ...(s.meta || {}) }
+    meta: { ...d.meta, model: undefined, ...(s.meta || {}) }
   };
+  // Modèle 3 : « je l'ai » devient déduit. Un ancien gardé qui ne serait pas
+  // choisi d'office (un double plus ancien, par exemple) est épinglé : rien
+  // ne bouge sous tes yeux. Les cases vides avec un double se remplissent.
+  if (!(out.meta.model! >= 3)) {
+    const natural = new Map<string, Specimen>();
+    out.specimens.forEach(x => {
+      if (x.loc === 'go') return;
+      const k = groupOf(out, x);
+      const cur = natural.get(k);
+      if (!cur || rank({ ...x, pin: false }, { ...cur, pin: false }) < 0) natural.set(k, x);
+    });
+    out.specimens.forEach(x => { if (x.kept && x.loc !== 'go' && natural.get(groupOf(out, x)) !== x) x.pin = true; });
+    out.meta.model = 3;
+  }
+  settle(out);
+  return out;
 }
 
 /**

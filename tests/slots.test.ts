@@ -33,7 +33,7 @@ describe('sauvegardes multiples', () => {
     expect(s.specimens.filter(x => x.loc === p2.id).map(x => x.kept)).toEqual([false]);
     expect(slotById(s, p2.id)!.reg['19']).toBe(true);
     expect(s.log.at(-1)!.slot).toBe(p2.id);
-    evolve(s, '19', '20', true);
+    evolve(s, '19', '20');
     expect(slotById(s, p2.id)!.reg['20']).toBe(true);
     expect(slotById(s, 'lgpe')!.reg['20']).toBeUndefined();
   });

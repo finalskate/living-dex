@@ -1,5 +1,5 @@
 /* ==========================================================================
- * HomeImport — Importer avec Gemini : HOME (boîtes, Pokédex), Let's Go, GO
+ * HomeImport — Importer avec Gemini : HOME (boîtes, Pokédex), boîte d'un jeu, GO
  * --------------------------------------------------------------------------
  * 1) Copier les consignes, 2) les donner à Gemini avec la vidéo / les
  * captures, 3) coller sa réponse, 4) relire, 5) importer.
@@ -9,7 +9,10 @@
 import { useMemo, useState } from 'preact/hooks';
 import { FORMS, nameOf, numLabel, type FormKey } from '../home/forms';
 import { applyImport, GEMINI_PROMPT_BOXES, GEMINI_PROMPT_DEX, parseImport, planImport, type ImportRow } from '../core/importHome';
-import { applyGameImport, GEMINI_PROMPT_GO, GEMINI_PROMPT_LGPE, planGameImport, type GamePlan } from '../core/importGames';
+import { applyGameImport, gameImportSteps, geminiPromptGame, GEMINI_PROMPT_GO, planGameImport, type GamePlan } from '../core/importGames';
+import { activeSlot, slotById } from '../core/save';
+import { CHANNEL_BY_ID } from '../core/games';
+import { hasKit, kitFor } from '../games/current';
 import { BALL_BY_ID } from '../core/balls';
 import { useApp, type ImportKind } from './ctx';
 import { BoxIcon, Icon } from './bits';
@@ -34,12 +37,8 @@ const KINDS: { id: Kind; label: string; title: string; prompt: string; steps: st
     ]
   },
   {
-    id: 'lgpe', label: 'Let’s Go · ma boîte', title: 'Ta Boîte Pokémon de Let’s Go', prompt: GEMINI_PROMPT_LGPE, steps: [
-      'Dans Let’s Go, ouvre la Boîte Pokémon et trie-la par numéro.',
-      'Fais des captures d’écran (bouton Capture de la manette) en descendant, ou une vidéo. Tu peux t’arrêter où tu veux : seuls les numéros vus sont touchés.',
-      'Envoie-les sur ton téléphone (Album → Envoyer vers un smartphone), joins-les dans Gemini et colle les consignes ci-dessous.',
-      'Copie la réponse de Gemini et colle-la ici. Sans IV : tous ne partiront pas dans HOME.'
-    ]
+    // Titre, consignes et étapes : selon la sauvegarde choisie (voir HomeImport).
+    id: 'game', label: 'Mes jeux · ma boîte', title: '', prompt: '', steps: []
   },
   {
     id: 'go', label: 'GO · mon stockage', title: 'Ton stockage Pokémon GO', prompt: GEMINI_PROMPT_GO, steps: [
@@ -53,11 +52,22 @@ const KINDS: { id: Kind; label: string; title: string; prompt: string; steps: st
 
 export function HomeImport() {
   const { save, act, openMon, toast, ui, setUi } = useApp();
-  const kind: Kind = ui.importKind || 'boxes';
-  const K = KINDS.find(x => x.id === kind)!;
-  const game = kind === 'lgpe' || kind === 'go' ? kind : null;
+  const kind: Kind = ui.importKind === 'lgpe' ? 'game' : ui.importKind || 'boxes';
+  // Sauvegardes de jeu importables (jeux qui ont un module), la jouée d'abord.
+  const slots = save.slots.filter(x => !x.archived && hasKit(x.game));
+  const preferred = hasKit(ui.lastGame) ? activeSlot(save, ui.lastGame) : '';
+  const [slotPick, setSlotPick] = useState('');
+  const slotSel = slots.find(x => x.id === slotPick) || slots.find(x => x.id === preferred) || slots[0];
+  const kitSel = slotSel && kitFor(slotSel.game, slotSel.version, slotSel.dlc);
+  const gameTitle = kitSel ? `Pokémon ${kitSel.D.title}` : '';
+  const K0 = KINDS.find(x => x.id === kind)!;
+  const K = kind === 'game' && slotSel
+    ? { ...K0, title: `Ta boîte de ${kitSel!.D.title}`, prompt: geminiPromptGame(slotSel.game, gameTitle), steps: gameImportSteps(slotSel.game) }
+    : K0;
+  const game = kind === 'go' ? 'go' : kind === 'game' ? slotSel?.id ?? null : null;
   const [text, setText] = useState('');
   const [replace, setReplace] = useState(true);
+  const [fromStart, setFromStart] = useState(false);
   const [skip, setSkip] = useState<Set<number>>(new Set());
   const setKind = (k: Kind) => { setUi({ importKind: k }); setSkip(new Set()); };
   const prompt = K.prompt;
@@ -65,13 +75,13 @@ export function HomeImport() {
   const parsed = useMemo(() => text.trim() ? parseImport(text) : null, [text]);
   const kept = useMemo(() => parsed && { ...parsed, rows: parsed.rows.filter(r => !skip.has(r.line)) }, [parsed, skip]);
   const plan = useMemo(() => kept && !kept.error && !game ? planImport(save, kept, replace) : null, [kept, save, replace, game]);
-  const gplan = useMemo(() => kept && !kept.error && game ? planGameImport(save, kept, game, replace) : null, [kept, save, replace, game]);
+  const gplan = useMemo(() => kept && !kept.error && game ? planGameImport(save, kept, game, replace, fromStart) : null, [kept, save, replace, game, fromStart]);
 
   const copy = () => navigator.clipboard?.writeText(prompt).then(() => toast('Consignes copiées : colle-les dans Gemini'), () => toast('Copie impossible : sélectionne le texte à la main'));
   const openFile = (f: File | undefined) => { if (f) f.text().then(t => { setText(t); setSkip(new Set()); }); };
   const doImport = () => {
     if (!kept) return;
-    if (game) act(d => applyGameImport(d, planGameImport(d, kept, game, replace)));
+    if (game) act(d => applyGameImport(d, planGameImport(d, kept, game, replace, fromStart)));
     else if (plan) act(d => applyImport(d, planImport(d, kept, replace)));
     else return;
     setText(''); setSkip(new Set());
@@ -86,6 +96,15 @@ export function HomeImport() {
         <div class="chips import-kinds" role="tablist" aria-label="Que veux-tu importer ?">
           {KINDS.map(x => <button type="button" role="tab" aria-selected={kind === x.id} class={'chip' + (kind === x.id ? ' chip-on' : '')} onClick={() => setKind(x.id)}>{x.label}</button>)}
         </div>
+        {kind === 'game' && slots.length > 1 && (
+          <label class="select-wrap">
+            <span class="sr">Sauvegarde</span>
+            <select value={slotSel?.id} onChange={e => { setSlotPick((e.target as HTMLSelectElement).value); setSkip(new Set()); }}>
+              {slots.map(x => <option value={x.id}>{CHANNEL_BY_ID[x.game]?.name ?? x.game} · {x.label}</option>)}
+            </select>
+          </label>
+        )}
+        {kind === 'game' && !slotSel && <p class="note">Aucune sauvegarde de jeu : ajoute-la dans Réglages → Mes sauvegardes.</p>}
         <h2 class="h3">{K.title}</h2>
         <ol class="import-steps">{K.steps.map(s => <li>{s}</li>)}</ol>
         <details class="import-prompt">
@@ -111,7 +130,7 @@ export function HomeImport() {
         {parsed?.error && <p class="banner"><Icon name="warn" /><span>{parsed.error}</span></p>}
       </div>
 
-      {parsed && !parsed.error && gplan && <GameReview plan={gplan} replace={replace} setReplace={setReplace} rows={kept!.rows.length}
+      {parsed && !parsed.error && gplan && <GameReview plan={gplan} replace={replace} setReplace={setReplace} fromStart={fromStart} setFromStart={setFromStart} rows={kept!.rows.length}
         onToggle={toggleSkip} skipRows={parsed.rows.filter(r => skip.has(r.line))} onImport={doImport} openMon={openMon} />}
 
       {parsed && !parsed.error && plan && (
@@ -191,11 +210,16 @@ function DoubtRow({ r, skipped, onToggle }: { r: ImportRow; skipped: boolean; on
 }
 
 /** Relecture d'un import Let's Go / GO : ce qui change, espèce par espèce. */
-function GameReview({ plan, replace, setReplace, rows, onToggle, skipRows, onImport, openMon }: {
-  plan: GamePlan; replace: boolean; setReplace: (v: boolean) => void; rows: number;
+function GameReview({ plan, replace, setReplace, fromStart, setFromStart, rows, onToggle, skipRows, onImport, openMon }: {
+  plan: GamePlan; replace: boolean; setReplace: (v: boolean) => void; fromStart: boolean; setFromStart: (v: boolean) => void; rows: number;
   onToggle: (line: number) => void; skipRows: ImportRow[]; onImport: () => void; openMon: (k: FormKey) => void;
 }) {
-  const where = plan.target === 'lgpe' ? 'ta boîte Let’s Go' : 'ton stockage GO';
+  const isGame = plan.target !== 'go';
+  const { save } = useApp();
+  const slot = isGame ? slotById(save, plan.target) : undefined;
+  const gameName = slot ? CHANNEL_BY_ID[slot.game]?.name ?? slot.game : '';
+  const where = isGame ? `ta boîte (${gameName})` : 'ton stockage GO';
+  const evo = plan.evolutions.reduce((t, e) => t + e.n, 0);
   const ups = plan.diffs.filter(d => d.after >= d.before);
   const downs = plan.diffs.filter(d => d.after < d.before);
   const doubts = plan.doubts.length + plan.skipped.length + plan.outside.length + skipRows.length;
@@ -212,29 +236,44 @@ function GameReview({ plan, replace, setReplace, rows, onToggle, skipRows, onImp
         <span><b>{rows}</b> lignes lues</span>
         <span><b>+{plan.added}</b> ajoutés</span>
         <span><b>−{plan.removed}</b> retirés</span>
-        {plan.target === 'lgpe' && <span><b>{plan.newKept.length}</b> nouveaux au Pokédex</span>}
+        {evo > 0 && <span><b>{evo}</b> évolution{evo > 1 ? 's' : ''}</span>}
+        {isGame && <span><b>{plan.newKept.length}</b> nouveau{plan.newKept.length > 1 ? 'x' : ''} (je l’ai)</span>}
         {plan.doubts.length > 0 && <span class="warn-txt"><b>{plan.doubts.length}</b> à vérifier</span>}
         {plan.skipped.length + plan.outside.length > 0 && <span class="warn-txt"><b>{plan.skipped.length + plan.outside.length}</b> ignorés</span>}
       </div>
-      <p class="note">On compare espèce par espèce : ceux déjà notés gardent leur date, leur Ball et leur ligne du journal.
-        {plan.target === 'go' && ' Les Pokémon de GO ne comptent jamais comme « gardés » : l’appli s’en sert pour te dire ce que tu as déjà sous la main (Parc GO, transfert vers HOME).'}</p>
+      <p class="note">On compare espèce par espèce : ceux déjà notés gardent leur date, leur Ball et leur ligne du journal. Une ligne « Import » s’ajoute au journal : elle permet de tout défaire d’un coup.
+        {plan.target === 'go' && ' Les Pokémon de GO ne remplissent jamais une case : l’appli s’en sert pour te dire ce que tu as déjà sous la main (Parc GO, transfert vers HOME).'}</p>
       {plan.range && (
         <label class="check-row">
           <input type="checkbox" checked={replace} onChange={e => setReplace((e.target as HTMLInputElement).checked)} />
-          <span>Le tableau montre <b>tout</b> {where} pour les <b>n° {plan.range[0]} à {plan.range[1]}</b> : retirer ce qui n’y est plus.
+          <span>Le tableau montre <b>tout ce qu’il y a</b> dans {where} pour les <b>n° {plan.range[0]} à {plan.range[1]}</b> : retirer ce qui n’y est plus.
             <span class="note"> Décoché : on ajoute seulement ce qui manque.</span></span>
+        </label>
+      )}
+      {plan.range && replace && plan.target !== 'go' && (plan.range[0] > 1 || fromStart) && (
+        <label class="check-row">
+          <input type="checkbox" checked={fromStart} onChange={e => setFromStart((e.target as HTMLInputElement).checked)} />
+          <span>Ta lecture commence <b>au tout début</b> de la boîte : ce qui est noté avant ce numéro n’y est plus (relâché, ou évolué : un Bulbizarre devenu Florizarre).
+            <span class="note"> Laisse décoché pour un 2e morceau de vidéo.</span></span>
         </label>
       )}
       {plan.lostKept.length > 0 && (
         <p class="banner"><Icon name="warn" /><span>Plus dans {where} d’après le tableau, alors qu’ils comptaient pour ton Pokédex : <b>{plan.lostKept.map(nameOf).join(', ')}</b>. Vérifie avant d’importer (relâchés, échangés, ou mal lus ?).</span></p>
       )}
+      {plan.evolutions.length > 0 && <>
+        <span class="eyebrow">Évolutions reconnues</span>
+        <ul class="import-evos">{plan.evolutions.map(e => (
+          <li><BoxIcon k={e.from} scale={1} /><Icon name="arrow" size={14} /><BoxIcon k={e.to} scale={1} />
+            <span>{nameOf(e.from)} → <b>{nameOf(e.to)}</b>{e.n > 1 ? ` ×${e.n}` : ''}</span></li>
+        ))}</ul>
+      </>}
       {ups.length > 0 && <><span class="eyebrow">En plus ou changés</span><div class="icon-row">{ups.map(d => <Diff d={d} />)}</div></>}
       {downs.length > 0 && <><span class="eyebrow">En moins</span><div class="icon-row">{downs.map(d => <Diff d={d} />)}</div></>}
       {!plan.diffs.length && <p class="empty">Rien ne change : l’appli savait déjà tout ça.</p>}
       {doubts > 0 && <>
         <span class="eyebrow">À vérifier</span>
         <ul class="import-doubts">
-          {plan.outside.map(r => <li class="import-doubt off"><BoxIcon k={r.match.key!} scale={1} /><span><b>Ligne {r.line}</b> · {nameOf(r.match.key!)} n’existe pas dans Let’s Go : ignoré</span></li>)}
+          {plan.outside.map(r => <li class="import-doubt off"><BoxIcon k={r.match.key!} scale={1} /><span><b>Ligne {r.line}</b> · {nameOf(r.match.key!)} n’existe pas dans {gameName} : ignoré</span></li>)}
           {[...plan.skipped, ...plan.doubts].map(r => <DoubtRow r={r} skipped={false} onToggle={() => onToggle(r.line)} />)}
           {skipRows.map(r => <DoubtRow r={r} skipped onToggle={() => onToggle(r.line)} />)}
         </ul>

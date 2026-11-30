@@ -738,11 +738,20 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
 .import-table th, .import-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .import-table tr.doubt td { background: var(--rate-low-bg); }
 
-/* Fiche HOME : spécimens importés */
+/* Fiche : spécimens (jeu et HOME) */
 .spec-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .spec-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--row-border); background: var(--row-bg); }
 .spec-item.kept { border-color: var(--green); }
 .spec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.spec-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.spec-tools .btn-sm { min-height: 32px; padding: 0 10px; font-size: 12px; }
+/* Fiche : « J'en ai un » → comment ? */
+.how-panel { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--row-border); background: var(--row-bg); }
+/* Journal : rattrapages « déjà là » (sans date), en retrait */
+.tl-row.kind-have { opacity: .62; }
+/* Import : évolutions reconnues */
+.import-evos { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.import-evos li { display: flex; align-items: center; gap: 4px; font-size: 13px; }
 
 /* Événements */
 .events-view { display: flex; flex-direction: column; gap: 14px; }

@@ -95,7 +95,7 @@ export function Bilan() {
     ...(frlg ? [[celebi >= 150, celebi >= 150 ? 'Celebi débloqué : les 150 de Kanto sont transférés dans HOME (réclame-le dans HOME, appli mobile)' : `Celebi : encore ${150 - celebi} de Kanto à transférer de Rouge Feu / Vert Feuille vers HOME`, () => setUi({ tab: 'boxes' })] as [boolean, string, () => void]] : []),
     [complete, complete ? `${G.D.goal === 'dex' ? 'Pokédex' : 'Living dex'} ${G.D.title} complet` : `${G.D.goal === 'dex' ? 'Pokédex du jeu' : 'Living dex'} : encore ${plan.stats.total - plan.stats.owned}`, () => setUi({ tab: 'dex', dexFilter: 'todo' })],
     ...(living ? [[living.inHome === living.total, living.inHome === living.total ? `Living dex ${G.D.title} complet dans HOME` : `Living dex ${G.D.title} dans HOME : ${living.inHome} / ${living.total} transférés depuis ce jeu`, () => setUi({ tab: 'boxes' })] as [boolean, string, () => void]] : []),
-    [toHome === 0, toHome ? `${plural(toHome, 'gardé')} à transférer dans HOME` : 'Tous tes gardés sont dans HOME', () => setUi({ tab: 'boxes' })],
+    [toHome === 0, toHome ? `${plural(toHome, 'Pokémon')} à transférer dans HOME` : 'Tous tes Pokémon du living dex sont dans HOME', () => setUi({ tab: 'boxes' })],
     [!left.friend.length, left.friend.length ? `${plural(left.friend.length, 'échange')} à faire avec un ami` : 'Rien à faire avec un ami', () => setUi({ tab: 'go' })],
     ...(G.D.game === 'lgpe' ? [[!left.go.length, left.go.length ? `${left.go.length} à amener par le Parc GO${goReady ? ` (${goReady} déjà dans ton GO)` : ''}` : 'Rien à amener depuis GO', () => setUi({ tab: 'go' })] as [boolean, string, () => void]] : [])
   ];
@@ -115,7 +115,7 @@ export function Bilan() {
         </div>
         <div class="bilan-tiles">
           <Tile n={`${story.done} / ${story.total}`} label="étapes d’histoire" />
-          <Tile n={String(shinies)} label={shinies > 1 ? 'chromatiques gardés' : 'chromatique gardé'} />
+          <Tile n={String(shinies)} label={shinies > 1 ? 'chromatiques au living dex' : 'chromatique au living dex'} />
           <Tile n={`${inHome}`} label="déjà dans HOME" />
           <Tile n={`${zones.done} / ${zones.open}`} label="zones ouvertes vidées" />
         </div>
@@ -124,7 +124,7 @@ export function Bilan() {
       <div class="home-cols">
         <section class="home-col" aria-label="Ce qu’il reste">
           <h2 class="h2">Ce qu’il reste</h2>
-          {complete && <p class="banner banner-info"><Icon name="check" /><span>Tout est gardé : bravo ! Il ne reste qu’à tout ranger dans HOME.</span></p>}
+          {complete && <p class="banner banner-info"><Icon name="check" /><span>Tu les as tous : bravo ! Il ne reste qu’à tout ranger dans HOME.</span></p>}
           {left.now.length > 0 && <div class="panel">
             <div class="bilan-row"><b>Faisables maintenant <span class="pill-n">{left.now.length}</span></b>
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'session' })}>Session</button></div>
@@ -162,7 +162,7 @@ export function Bilan() {
                 {!ok && go && <button type="button" class="btn btn-ghost btn-sm" onClick={go}>Voir</button>}
               </li>
             ))}
-            {spares > 0 && <li><span class="bilan-check" aria-hidden="true" /><span>{plural(spares, 'Pokémon en réserve')} dans la boîte : garde ceux qui servent à évoluer ou à échanger, le reste peut être relâché (ou transféré pour ta collection HOME).</span></li>}
+            {spares > 0 && <li><span class="bilan-check" aria-hidden="true" /><span>{plural(spares, 'Pokémon en double')} dans la boîte : garde ceux qui servent à évoluer ou à échanger, le reste peut être relâché (ou transféré pour ta collection HOME).</span></li>}
           </ul>
 
           <h2 class="h2">Ton parcours</h2>

@@ -251,11 +251,11 @@ export const COMMANDS: VoiceCommand[] = [
       c.api.act(d => {
         const ids: string[] = [];
         for (let i = 0; i < m.n; i++) ids.push(catchOne(d, m.key, m.ball ? { ball: m.ball } : {}).id);
-        if (m.shiny) markShiny(d, ids[0]);   // un shiny devient le gardé
+        if (m.shiny) markShiny(d, ids[0]);   // un chromatique passe devant pour remplir la case
         kept = d.specimens.filter(x => ids.includes(x.id) && x.kept).length;
-        return `${m.n > 1 ? m.n + ' ' : ''}${name} capturé${m.n > 1 ? 's' : ''}${m.shiny ? ' ✨' : ''}${m.ball ? ` (${BALL_BY_ID[m.ball as BallId].name})` : ''} — ${kept ? 'gardé ✓' : 'en réserve'}`;
+        return `${m.n > 1 ? m.n + ' ' : ''}${name} capturé${m.n > 1 ? 's' : ''}${m.shiny ? ' ✨' : ''}${m.ball ? ` (${BALL_BY_ID[m.ball as BallId].name})` : ''} — ${kept ? 'nouveau ✓' : 'en double'}`;
       });
-      return `${m.n > 1 ? m.n + ' ' : ''}${name}${m.shiny ? ' chromatique' : ''} ajouté${m.n > 1 ? 's' : ''}${m.ball ? `, ${BALL_BY_ID[m.ball as BallId].name}` : ''}. ${kept ? (m.shiny ? 'Gardé.' : 'Nouveau !') : 'En réserve.'}`;
+      return `${m.n > 1 ? m.n + ' ' : ''}${name}${m.shiny ? ' chromatique' : ''} ajouté${m.n > 1 ? 's' : ''}${m.ball ? `, ${BALL_BY_ID[m.ball as BallId].name}` : ''}. ${kept ? 'Nouveau !' : 'En double.'}`;
     }
   }
 ];

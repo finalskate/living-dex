@@ -410,7 +410,7 @@ function ZonePanel({ id, route }: { id: string; route: RouteResult | null }) {
                 return (
                   <tr class={so ? '' : 'closed'}>
                     <td><button type="button" class="link" onClick={() => openMon(key)}>{nameOf(key)}</button>
-                      {isShiny(save, key) && <span class="shiny-mark" title="Chromatique gardé">✨</span>}
+                      {isShiny(save, key) && <span class="shiny-mark" title="Chromatique">✨</span>}
                       {src.note && <div class="note">{src.note}</div>}</td>
                     <td><RatePill rate={src.rate} mode={src.mode} /></td>
                     <td>
@@ -418,7 +418,7 @@ function ZonePanel({ id, route }: { id: string; route: RouteResult | null }) {
                         {need > 0 ? <span class="badge badge-now">à attraper ×{need}</span>
                           : G.D.goal === 'dex'
                             ? (plan.rows.find(r => r.key === key)?.owned ? <span class="badge badge-own">au Pokédex ✓</span> : null)
-                            : isKept(save, key) ? <span class="badge badge-own">gardé ✓{spare > 0 ? ` +${spare}` : ''}</span> : null}
+                            : isKept(save, key) ? <span class="badge badge-own">je l’ai ✓{spare > 0 ? ` +${spare}` : ''}</span> : null}
                         {so && catchable(src.mode) && <CatchBtn k={key} />}
                         {so && src.mode === 'echange' && src.give && <button type="button" class="btn btn-yellow btn-sm" title={`Tu donnes un ${nameOf(src.give)}, tu reçois ${nameOf(key)}`}
                           onClick={() => act(d => tradeIn(d, src.give!, key))}><Icon name="trade" size={14} /> Échangé</button>}

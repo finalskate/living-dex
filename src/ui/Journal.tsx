@@ -7,13 +7,15 @@
  *   jeu sont résumés par un séparateur « 12 jours sans jouer ».
  * - Les captures répétées à la suite sont regroupées (« Rattata ×12 »).
  * - Captures oubliées : ajout avec la date choisie ; chaque ligne peut changer
- *   de jour ou être annulée.
+ *   de jour. Chaque ligne (capture, évolution, échange, départ, transfert,
+ *   import…) s'annule ici, une à une (undoEntry).
+ * - « Déjà là » (rattrapages sans date) : en gris, hors des comptes du jour.
  * ========================================================================== */
 
 import { useMemo, useState } from 'preact/hooks';
 import { keyByName, nameOf, type FormKey } from '../home/forms';
 import { G } from '../games/current';
-import { catchOne, redate, setBall, undoSpecimen, type LogEntry } from '../core/save';
+import { canUndo, catchOne, redate, setBall, undoEntry, type LogEntry } from '../core/save';
 import { CHANNELS, CHANNEL_BY_ID, type Channel, type GameId } from '../core/games';
 import { BALL_BY_ID, ballsFor, type BallId } from '../core/balls';
 import { useApp } from './ctx';
@@ -36,6 +38,11 @@ function dayTitle(day: string) {
   return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
 }
 
+/** Lignes qui ont une date et une Ball modifiables (un Pokémon obtenu). */
+const EDITABLE: LogEntry['kind'][] = ['catch', 'gift', 'egg', 'go', 'friend'];
+/** Ce qui compte comme « obtenu » ce jour-là (pas les rattrapages sans date). */
+const GOT: LogEntry['kind'][] = ['catch', 'gift', 'egg', 'go', 'friend', 'trade'];
+
 interface Group { key: string; game: Channel; kind: LogEntry['kind']; form?: FormKey; entries: LogEntry[] }
 
 /** Regroupe les lignes identiques qui se suivent (même jeu, type, forme). */
@@ -43,7 +50,7 @@ function groupEntries(list: LogEntry[]): Group[] {
   const out: Group[] = [];
   for (const e of list) {
     const last = out[out.length - 1];
-    const same = last && last.game === e.game && last.kind === e.kind && last.form === e.form && ['catch', 'gift', 'egg', 'go'].includes(e.kind);
+    const same = last && last.game === e.game && last.kind === e.kind && last.form === e.form && EDITABLE.includes(e.kind);
     if (same) last.entries.push(e);
     else out.push({ key: e.id, game: e.game, kind: e.kind, form: e.form, entries: [e] });
   }
@@ -59,12 +66,15 @@ function groupText(g: Group): string {
   const n = g.entries.length;
   const name = e.form ? nameOf(e.form) : '';
   const news = g.entries.filter(x => x.kept).length;
-  const tail = news ? (n > 1 ? ` · ${news} nouveau${news > 1 ? 'x' : ''}` : ' · nouveau ✓') : n > 1 ? ' · en réserve' : ' · en réserve';
+  const tail = news ? (n > 1 ? ` · ${news} nouveau${news > 1 ? 'x' : ''}` : ' · nouveau ✓') : ' · en double';
   switch (g.kind) {
     case 'catch': return `${name}${n > 1 ? ` ×${n}` : ''} capturé${tail}`;
     case 'gift': return `${name}${n > 1 ? ` ×${n}` : ''} reçu en cadeau${tail}`;
     case 'egg': return `${name}${n > 1 ? ` ×${n}` : ''} éclos d’un œuf${tail}`;
     case 'go': return e.game === 'go' || e.game === 'lgpe' ? `${name}${n > 1 ? ` ×${n}` : ''} arrivé du Parc GO${tail}` : `${name}${n > 1 ? ` ×${n}` : ''} reçu d’un ami (échange)${tail}`;
+    case 'friend': return `${name}${n > 1 ? ` ×${n}` : ''} reçu (échange, cadeau)${tail}`;
+    case 'have': return `${name}${n > 1 ? ` ×${n}` : ''} noté sans date (déjà là)${tail}`;
+    case 'gone': return `${nameOf(e.snap?.form || e.form!)} parti (échangé, relâché)`;
     case 'trade': return `Échange : ${nameOf(e.from!)} → ${name}`;
     case 'evolve': return `${nameOf(e.from!)} a évolué en ${name}${e.kept ? ' · nouveau ✓' : ''}`;
     case 'shiny': return `✨ ${name} chromatique !`;
@@ -72,9 +82,10 @@ function groupText(g: Group): string {
     case 'import': return e.text || 'Import';
     case 'home': return e.text ? e.text : e.n === 1 && e.form ? `${name} transféré dans HOME` : `${e.n} Pokémon transférés dans HOME`;
   }
+  return '';
 }
 const KIND_ICON: Record<LogEntry['kind'], string> = {
-  catch: 'plus', gift: 'gift', egg: 'gift', go: 'go', trade: 'trade', evolve: 'evolve', shiny: 'sparkle', milestone: 'star', home: 'home', import: 'upload'
+  catch: 'plus', gift: 'gift', egg: 'gift', go: 'go', friend: 'trade', have: 'check', gone: 'arrow', trade: 'trade', evolve: 'evolve', shiny: 'sparkle', milestone: 'star', home: 'home', import: 'upload'
 };
 
 export function Journal() {
@@ -91,7 +102,7 @@ export function Journal() {
     return [...map.entries()];
   }, [save.log, filter]);
 
-  const catches = save.log.filter(e => (filter === 'all' || e.game === filter) && ['catch', 'gift', 'egg', 'go', 'trade'].includes(e.kind)).length;
+  const catches = save.log.filter(e => (filter === 'all' || e.game === filter) && GOT.includes(e.kind)).length;
   const lastDay = days[0]?.[0];
   const since = lastDay ? Math.round((dayDate(localDay(new Date().toISOString())).getTime() - dayDate(lastDay).getTime()) / DAY) : null;
 
@@ -136,8 +147,8 @@ function DayCard({ day, entries }: { day: string; entries: LogEntry[] }) {
   const perGame = new Map<Channel, { n: number; news: number; shiny: number }>();
   entries.forEach(e => {
     const s = perGame.get(e.game) || { n: 0, news: 0, shiny: 0 };
-    if (['catch', 'gift', 'egg', 'go', 'trade'].includes(e.kind)) s.n++;
-    if (e.kept) s.news++;
+    if (GOT.includes(e.kind)) s.n++;
+    if (e.kept && e.kind !== 'have') s.news++;
     if (e.kind === 'shiny') s.shiny++;
     perGame.set(e.game, s);
   });
@@ -164,7 +175,8 @@ function DayCard({ day, entries }: { day: string; entries: LogEntry[] }) {
 function GroupRow({ g }: { g: Group }) {
   const { act, save, openMon } = useApp();
   const [open, setOpen] = useState(false);
-  const editable = ['catch', 'gift', 'egg', 'go'].includes(g.kind);
+  const editable = EDITABLE.includes(g.kind);
+  const single = g.entries.length === 1 && !editable && canUndo(save, g.entries[0]);
   const shinyIds = new Set(save.log.filter(e => e.kind === 'shiny').map(e => e.spec));
   return (
     <li class={'tl-row kind-' + g.kind} data-log={g.entries.map(e => e.id).join(' ')}>
@@ -174,6 +186,8 @@ function GroupRow({ g }: { g: Group }) {
           : <span class="tl-icon"><Icon name={KIND_ICON[g.kind]} size={18} /></span>}
         <span class="tl-text">{groupText(g)}{g.entries.some(e => shinyIds.has(e.spec)) && g.kind !== 'shiny' ? ' ✨' : ''}</span>
         <span class="tl-time">{new Date(g.entries[0].at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>
+        {single && <button type="button" class="icon-btn tl-more" title="Annuler cette ligne" aria-label={`Annuler : ${groupText(g)}`}
+          onClick={() => act(d => undoEntry(d, g.entries[0].id) || 'Impossible : le Pokémon a changé depuis')}><Icon name="undo" size={16} /></button>}
         {editable && <button type="button" class="icon-btn tl-more" aria-expanded={open} aria-label="Détails" onClick={() => setOpen(o => !o)}><Icon name="chevron" size={16} /></button>}
       </div>
       {open && editable && (
@@ -191,9 +205,9 @@ function GroupRow({ g }: { g: Group }) {
                     act(d => { redate(d, e.id, at); }, `Déplacé au ${dayDate(v).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`);
                   }} />
                 {sp && <BallSelect value={sp.ball ?? null} onChange={b => act(d => { setBall(d, sp.id, b); }, b ? `${BALL_BY_ID[b].name} notée` : 'Ball retirée')} />}
-                {sp
-                  ? <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { undoSpecimen(d, sp.id); }, `Capture de ${nameOf(sp.form)} annulée`)}><Icon name="undo" size={14} /> Annuler</button>
-                  : <span class="note">Pokémon déjà évolué ou échangé</span>}
+                {canUndo(save, e)
+                  ? <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => undoEntry(d, e.id))}><Icon name="undo" size={14} /> Annuler</button>
+                  : <span class="note">Pokémon déjà échangé ou parti</span>}
               </li>
             );
           })}
@@ -231,12 +245,12 @@ function AddForgotten({ onDone }: { onDone: () => void }) {
     const now = new Date();
     const at = day === today ? now.toISOString()
       : new Date(`${day}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:00`).toISOString();
-    act(d => { const sp = catchOne(d, key!, { at: day === today ? undefined : at, ball, shiny }); return `${nameOf(key!)} ajouté au ${dayTitle(day).toLowerCase()} — ${sp.kept ? 'gardé ✓' : 'en réserve'}`; });
+    act(d => { const sp = catchOne(d, key!, { at: day === today ? undefined : at, ball, shiny }); return `${nameOf(key!)} ajouté au ${dayTitle(day).toLowerCase()} — ${sp.kept ? 'nouveau ✓' : 'en double'}`; });
     setName(''); setShiny(false);
   }
   return (
     <form class="panel add-forgotten" onSubmit={submit}>
-      <span class="eyebrow">Capture oubliée · Let’s Go Évoli</span>
+      <span class="eyebrow">Capture oubliée · {G.D.title}</span>
       <div class="add-row">
         <label class="field-inline"><span class="sr">Pokémon</span>
           <input list="lgpe-names" placeholder="Nom du Pokémon" value={name} onInput={e => setName((e.target as HTMLInputElement).value)} autoFocus />
@@ -248,7 +262,7 @@ function AddForgotten({ onDone }: { onDone: () => void }) {
         <button type="submit" class="btn btn-yellow btn-sm" disabled={!valid}>Ajouter</button>
         <button type="button" class="btn btn-ghost btn-sm" onClick={onDone}>Fermer</button>
       </div>
-      {name && !valid && <span class="note">Pas dans le Pokédex de Let’s Go (vérifie l’orthographe).</span>}
+      {name && !valid && <span class="note">Pas dans le Pokédex de {G.D.title} (vérifie l’orthographe).</span>}
     </form>
   );
 }

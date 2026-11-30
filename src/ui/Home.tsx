@@ -30,7 +30,7 @@ import { goHave, goHaveText } from '../core/importGames';
 
 /** La forme fait partie du jeu suivi en ce moment (Let's Go, Rouge Feu…). */
 const LGPE = { has: (k: FormKey) => G.E.ALL_KEYS.includes(k) };
-const LGPE_LABEL = { own: 'gardé', now: 'faisable maintenant', go: 'via Pokémon GO', later: 'plus tard' } as const;
+const LGPE_LABEL = { own: 'je l’ai', now: 'faisable maintenant', go: 'via Pokémon GO', later: 'plus tard' } as const;
 
 export function useHome() {
   const { save } = useApp();
@@ -63,7 +63,7 @@ export function HomeLegend({ sum }: { sum: HomeSummary }) {
 export function HomeSummaryView() {
   const { setUi, desktop, save } = useApp();
   const { sum, st } = useHome();
-  const transferText = sum.transferBy.filter(t => t.n).map(t => `${t.name} : ${t.n} gardé${t.n > 1 ? 's' : ''}, pas encore dans HOME`).join(' · ');
+  const transferText = sum.transferBy.filter(t => t.n).map(t => `${t.name} : ${t.n} Pokémon pas encore dans HOME`).join(' · ');
   const nothingNoted = sum.counts.home + sum.counts.seen === 0;
   const usefulEvents = useUsefulCount();
   const goMissing = useMemo(() => new Set(save.specimens.filter(x => x.loc === 'go' && st[x.form] !== 'home').map(x => x.form)).size, [save, st]);
@@ -119,7 +119,7 @@ export function HomeSummaryView() {
           <h2 class="h2">Living dex de chaque jeu dans HOME</h2>
           <div class="panel home-games">
             {sum.perGame.map(p => <LivingRow p={p} />)}
-            <p class="note">Une case par Pokémon du jeu, remplie par un Pokémon <b>transféré depuis ce jeu</b> (un Bulbizarre de Let’s Go ne compte pas pour Rouge Feu). Vert = dans HOME, jaune = gardé dans le jeu, à transférer.</p>
+            <p class="note">Une case par Pokémon du jeu, remplie par un Pokémon <b>transféré depuis ce jeu</b> (un Bulbizarre de Let’s Go ne compte pas pour Rouge Feu). Vert = dans HOME, jaune = encore dans le jeu, à transférer.</p>
           </div>
           <h2 class="h2">Pokédex de HOME par jeu</h2>
           <div class="panel home-games">
@@ -154,7 +154,7 @@ function DexRow({ d }: { d: DexProgress }) {
   );
 }
 
-/** Living dex d’un jeu dans HOME : vert = transféré depuis ce jeu, jaune = gardé dans le jeu. */
+/** Living dex d’un jeu dans HOME : vert = transféré depuis ce jeu, jaune = encore dans le jeu. */
 function LivingRow({ p }: { p: HomeSummary['perGame'][number] }) {
   const { setGame } = useApp();
   const pc = (n: number) => `${(100 * n / Math.max(1, p.total)).toFixed(2)}%`;
@@ -166,7 +166,7 @@ function LivingRow({ p }: { p: HomeSummary['perGame'][number] }) {
         <i class="hb-home" style={{ width: pc(p.inHome) }} />
         <i class="hb-seen" style={{ width: pc(p.waiting) }} />
       </span>
-      {p.waiting > 0 && <span class="note">{p.waiting} gardé{p.waiting > 1 ? 's' : ''} dans le jeu, à transférer</span>}
+      {p.waiting > 0 && <span class="note">{p.waiting} encore dans le jeu, à transférer</span>}
     </button>
   );
 }
@@ -203,7 +203,7 @@ export function TransfersView() {
 }
 
 /* ----- Pokédex national ----------------------------------------------------------- */
-const FILTERS: [HomeState | 'all' | 'go', string][] = [['all', 'Tout'], ['home', 'Dans HOME'], ['transfer', 'À transférer'], ['seen', 'Plus en boîte'], ['missing', 'Manquants'], ['go', 'Dans ton GO']];
+const FILTERS: [HomeState | 'all' | 'go', string][] = [['all', 'Tout'], ['home', 'Dans HOME'], ['transfer', 'À transférer'], ['seen', 'Plus en boîte'], ['missing', 'Il me manque'], ['go', 'Dans ton GO']];
 const GENS: [string, string][] = [['all', 'Toutes les générations'], ...Array.from({ length: 9 }, (_, i) => [String(i + 1), `Génération ${i + 1}`] as [string, string]), ['forms', 'Formes régionales']];
 
 const matchQ = (k: FormKey, q: string) => {
@@ -378,7 +378,7 @@ function HomeSpecimens({ k }: { k: FormKey }) {
                 {x.shiny && <span class="badge badge-shiny">✨</span>}
                 {i.gmax && <span class="badge">Gigamax</span>}
                 {i.fav && <span class="badge">Favori</span>}
-                {x.kept && <span class="badge hbadge-home">gardé</span>}
+                {x.kept && <span class="badge hbadge-home">remplit la case</span>}
                 {x.ball && <span class="note">{BALL_BY_ID[x.ball]?.name}</span>}
               </span>
               <span class="note">{[i.ot && `D.O. ${i.ot}${i.tid ? ` (${i.tid})` : ''}`, i.lang, i.nature, i.ability].filter(Boolean).join(' · ')}</span>
@@ -427,7 +427,7 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
           <span class="eyebrow">Dans HOME</span>
           <p class="note">{{
             home: kept?.loc === 'home' ? 'Dans tes boîtes HOME : il compte pour le living dex.' : '',
-            transfer: `Gardé dans ${(kept && slotById(save, kept.loc) && CHANNEL_BY_ID[slotById(save, kept.loc)!.game]?.name) || 'un de tes jeux'}, pas encore transféré.`,
+            transfer: `Tu l’as dans ${(kept && slotById(save, kept.loc) && CHANNEL_BY_ID[slotById(save, kept.loc)!.game]?.name) || 'un de tes jeux'}, pas encore transféré.`,
             seen: 'Déjà enregistré au Pokédex de HOME, mais plus dans tes boîtes.',
             missing: 'Jamais enregistré dans HOME.'
           }[s]}</p>
@@ -445,7 +445,7 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
 
         {kept && (
           <div class="spare-row">
-            <span><b>Chromatique</b> <span class="note">{kept.shiny ? 'ton spécimen gardé brille ✨' : 'ton spécimen gardé est-il shiny ?'}</span></span>
+            <span><b>Chromatique</b> <span class="note">{kept.shiny ? 'celui qui remplit la case brille ✨' : 'celui qui remplit la case est-il shiny ?'}</span></span>
             <button type="button" class={'btn btn-sm ' + (kept.shiny ? 'btn-shiny' : 'btn-ghost')} aria-pressed={!!kept.shiny}
               onClick={() => act(d => `${name} — ${markShiny(d, kept.id, !kept.shiny)}`)}>
               <Icon name="sparkle" size={16} /> {kept.shiny ? 'Shiny' : 'Pas shiny'}

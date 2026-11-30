@@ -12,7 +12,7 @@ import { G } from '../games/current';
 import { boxLayout } from './text';
 
 export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
-  const { save, act, openMon, desktop, plan } = useApp();
+  const { save, act, openMon, desktop, plan, setUi } = useApp();
   const boxes = boxLayout(lg(save).showAlola);
   // Rouge Feu → HOME est sans retour : une famille qui doit encore pondre garde son parent dans le jeu.
   const oneWay = G.D.game !== 'lgpe';
@@ -38,9 +38,12 @@ export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
         <div class="legend">
           <span><i class="slot-home" /> dans HOME <b>{inHome}</b></span>
           <span><i class="slot-lgpe" /> à transférer <b>{toMove.length}</b></span>
-          <span><i class="slot-missing" /> manquant <b>{missing}</b></span>
+          <span><i class="slot-missing" /> il me manque <b>{missing}</b></span>
         </div>
-        {oneWay && <p class="note"><b>Sans retour :</b> un Pokémon transféré de {G.D.title} vers HOME ne revient jamais dans le jeu.{held.length > 0 && ` ${held.length} gardé${held.length > 1 ? 's' : ''} à laisser dans le jeu pour l’instant : parents pour les œufs (${held.slice(0, 5).map(nameOf).join(', ')}${held.length > 5 ? '…' : ''}).`}</p>}
+        <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'himport', importKind: 'game' })}>
+          <Icon name="upload" size={16} /> Remettre d’aplomb avec Gemini (lire ma boîte)
+        </button>
+        {oneWay && <p class="note"><b>Sans retour :</b> un Pokémon transféré de {G.D.title} vers HOME ne revient jamais dans le jeu.{held.length > 0 && ` ${held.length} Pokémon à laisser dans le jeu pour l’instant : parents pour les œufs (${held.slice(0, 5).map(nameOf).join(', ')}${held.length > 5 ? '…' : ''}).`}</p>}
         {toMove.length > 0 && (
           <button type="button" class="btn btn-yellow" onClick={() => act(d => { sendToHome(d, toMove); }, `${toMove.length} Pokémon notés comme transférés dans HOME`)}>
             <Icon name="home" /> Tout est transféré ({toMove.length})

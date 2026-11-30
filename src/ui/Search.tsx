@@ -29,7 +29,7 @@ import { dayTitle, entryText, localDay } from './Journal';
 
 import { lg } from '../core/save';
 const ORD = ['premier', 'deuxième', 'troisième', 'quatrième', 'cinquième', 'sixième', 'septième', 'huitième', 'neuvième'];
-const GAME_LABEL = { own: 'gardé', now: 'faisable maintenant', go: 'ailleurs', later: 'plus tard' } as const;
+const GAME_LABEL = { own: 'je l’ai', now: 'faisable maintenant', go: 'ailleurs', later: 'plus tard' } as const;
 const KIND_WORDS: Record<string, string[]> = {
   catch: ['capture', 'capturé', 'attrapé'], gift: ['cadeau', 'reçu'], go: ['go', 'parc go'], trade: ['échange'],
   evolve: ['évolution', 'évolué'], shiny: ['shiny', 'chromatique'], milestone: ['jalon'], home: ['transfert', 'home']

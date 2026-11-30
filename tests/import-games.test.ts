@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseImport } from '../src/core/importHome';
 import { applyGameImport, goHave, leaveGo, planGameImport } from '../src/core/importGames';
-import { catchOne, defaultSave, keptOf } from '../src/core/save';
+import { addSlot, catchOne, defaultSave, keptOf, undoEntry } from '../src/core/save';
 import { homeStates } from '../src/core/home';
 
 const fresh = () => { const s = defaultSave(); s.specimens = []; s.log = []; return s; };
@@ -99,5 +99,55 @@ describe('Juge HOME', () => {
   it('la colonne Juge est lue telle quelle', () => {
     const p = parseImport('N° Dex,Pokémon,Juge\n0001,Bulbizarre,Exceptionnel / Bien / Bien / Pas mal / Exceptionnel / Pas terrible');
     expect(p.rows[0].info.judge).toBe('Exceptionnel / Bien / Bien / Pas mal / Exceptionnel / Pas terrible');
+  });
+});
+
+describe('import de la boîte : évolutions, annulation, autres jeux', () => {
+  it('Miaouss −1 / Persian +1 = une évolution : même spécimen, date et Ball gardées, ligne au journal', () => {
+    const s = fresh();
+    const m = catchOne(s, '52', { ball: 'super' });
+    catchOne(s, '19');
+    const plan = planGameImport(s, parseImport('N° Dex,Pokémon\n0019,Rattata\n0053,Persian'), 'lgpe');
+    expect(plan.evolutions).toEqual([{ from: '52', to: '53', n: 1 }]);
+    expect([plan.added, plan.removed]).toEqual([0, 0]);
+    applyGameImport(s, plan);
+    const p = keptOf(s, '53')!;
+    expect(p.id).toBe(m.id);
+    expect(p.ball).toBe('super');
+    expect(s.log.some(e => e.kind === 'evolve' && e.from === '52' && e.form === '53')).toBe(true);
+  });
+
+  it('chaîne sur deux stades (Bulbizarre → Florizarre), lecture depuis le début', () => {
+    const s = fresh();
+    catchOne(s, '1'); catchOne(s, '19');
+    const p = parseImport('N° Dex,Pokémon\n0003,Florizarre');
+    expect(planGameImport(s, p, 'lgpe').evolutions).toEqual([]); // Bulbizarre hors de la plage lue (n° 3)
+    const plan = planGameImport(s, p, 'lgpe', true, true);      // « commence au tout début »
+    expect(plan.evolutions).toEqual([{ from: '1', to: '3', n: 1 }]);
+    expect(plan.removed).toBe(0); // Rattata (n° 19) est après la plage lue : on n’y touche pas
+  });
+
+  it('la ligne « Import » du journal défait tout l’import', () => {
+    const s = fresh();
+    const m = catchOne(s, '52');
+    catchOne(s, '19');
+    applyGameImport(s, planGameImport(s, parseImport('N° Dex,Pokémon\n0053,Persian\n0016,Roucool'), 'lgpe'));
+    const e = s.log.at(-1)!;
+    expect(e.kind).toBe('import');
+    expect(undoEntry(s, e.id)).toBe('Import défait');
+    expect(s.specimens.map(x => x.form).sort()).toEqual(['19', '52']);
+    expect(keptOf(s, '52')!.id).toBe(m.id);
+    expect(s.log.some(x => x.kind === 'evolve')).toBe(false);
+  });
+
+  it('marche pour une sauvegarde Rouge Feu (Pokédex de ce jeu)', () => {
+    const s = fresh();
+    const rf = addSlot(s, { game: 'frlg', version: 'rouge-feu', label: 'RF' });
+    const plan = planGameImport(s, parseImport('N° Dex,Pokémon\n0004,Salamèche\n0133,Évoli\n0252,Arcko'), rf.id);
+    expect(plan.outside.map(r => r.match.key)).toEqual(['252']);
+    applyGameImport(s, plan);
+    expect(keptOf(s, '4', 'frlg')?.loc).toBe(rf.id);
+    expect(keptOf(s, '4', 'lgpe')).toBeUndefined();
+    expect(s.log.at(-1)!.game).toBe('frlg');
   });
 });

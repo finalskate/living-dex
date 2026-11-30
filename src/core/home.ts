@@ -20,7 +20,7 @@ import { activeSlot, originGame, slotById } from './save';
 export type HomeState = 'home' | 'transfer' | 'seen' | 'missing';
 
 export const HOME_STATE_LABEL: Record<HomeState, string> = {
-  home: 'Dans HOME', transfer: 'À transférer', seen: 'Enregistré, plus en boîte', missing: 'Manquant'
+  home: 'Dans HOME', transfer: 'À transférer', seen: 'Enregistré, plus en boîte', missing: 'Il me manque'
 };
 
 const byDex = (a: FormKey, b: FormKey) => dexNum(a) - dexNum(b) || a.localeCompare(b);

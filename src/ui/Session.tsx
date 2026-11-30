@@ -189,13 +189,13 @@ export function Session() {
           )}
           {evolveNow.length > 0 && (
             <div class="panel">
-              <span class="eyebrow">À faire évoluer (tu as la réserve)</span>
+              <span class="eyebrow">À faire évoluer (tu l’as en double)</span>
               <ul class="plain-list">
                 {evolveNow.map(e => (
                   <li key={e.target} class="evo-row">
                     <span class="evo-mons"><Art k={e.from} size={40} /><Icon name="arrow" size={16} /><Art k={e.target} size={40} /></span>
                     <span class="evo-text">{e.steps.map(stepText).join(', puis ')}</span>
-                    <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { evolveSpareTo(d, e.from, e.target, e.steps.map(st => st.to)); }, `${nameOf(e.target)} gardé ✓`)}>Fait</button>
+                    <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { evolveSpareTo(d, e.from, e.target, e.steps.map(st => st.to)); }, `${nameOf(e.target)} ✓`)}>Fait</button>
                   </li>
                 ))}
               </ul>
@@ -414,8 +414,8 @@ export function TradeRow({ t, compact }: { t: TownTrade; compact?: boolean }) {
   const { act, plan } = useApp();
   const forOthers = t.for.filter(k => k !== t.get);
   const why = [t.for.includes(t.get) ? 'à garder' : '', ...forOthers.map(k => `pour ${nameOf(k)}`)].filter(Boolean).join(' + ');
-  const giveText = t.giveSpare > 0 ? `tu en as ${t.giveSpare} en réserve`
-    : t.giveKept ? '⚠ pas de réserve : l’échange prendra ton gardé (à recapturer ensuite)'
+  const giveText = t.giveSpare > 0 ? `tu en as ${t.giveSpare} en double`
+    : t.giveKept ? '⚠ pas de double : l’échange prendra ton seul exemplaire (il te manquera de nouveau)'
     : `⚠ il te faut d’abord un ${nameOf(t.give)} : ${whereText(t.give, plan)}`;
   return (
     <div class={'target target-action trade-row' + (compact ? ' compact' : '')} style={typeVars(t.get)}>
@@ -664,7 +664,7 @@ function ImportNotice() {
   return (
     <div class="banner">
       <Icon name="warn" />
-      <span>J’ai pré-rempli tes Pokémon gardés depuis ton tableur ({IMPORTED_FROM_XLSX.length} cases, sans ton Évoli partenaire qui ne compte pas pour HOME) et ta progression jusqu’à la Grotte Sombre. Vérifie dans ta boîte : un Pokémon coché que tu as fait évoluer depuis doit être décoché. Si tu utilisais la v1, importe plutôt son export JSON (Réglages).</span>
+      <span>J’ai pré-rempli tes Pokémon depuis ton tableur ({IMPORTED_FROM_XLSX.length} cases, sans ton Évoli partenaire qui ne compte pas pour HOME) et ta progression jusqu’à la Grotte Sombre. Vérifie dans ta boîte : un Pokémon que tu as fait évoluer depuis se corrige dans sa fiche (« Autre… → A évolué en … »). Si tu utilisais la v1, importe plutôt son export JSON (Réglages).</span>
       <button type="button" class="btn btn-sm btn-yellow" onClick={() => act((d: SaveData) => { lg(d).importNotice = false; })}>C’est vérifié</button>
     </div>
   );

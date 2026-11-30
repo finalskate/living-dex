@@ -1,6 +1,6 @@
 /* ==========================================================================
  * Dex — grille de cartes (style TCG) + fiche du Pokémon sélectionné.
- * États validés : faisable maintenant = vive + cadre jaune ; gardé = atténuée
+ * États validés : faisable maintenant = vive + cadre jaune ; je l'ai = atténuée
  * + coche verte ; via GO = silhouette + pointillés ; plus tard = atténuée.
  * ========================================================================== */
 
@@ -15,7 +15,7 @@ import { Detail } from './Detail';
 import type { Row } from '../games/types';
 
 const FILTERS: [DexFilter, string][] = [
-  ['all', 'Tout'], ['todo', 'À faire'], ['now', 'Faisable maintenant'], ['go', 'Ailleurs'], ['own', 'Gardés'], ['shiny', '✨ Shiny']
+  ['all', 'Tout'], ['todo', 'Il me manque'], ['now', 'Faisable maintenant'], ['go', 'Ailleurs'], ['own', 'Je l’ai'], ['shiny', '✨ Shiny']
 ];
 const show = (f: DexFilter, s: CardStatus, shiny: boolean) =>
   f === 'all' || (f === 'todo' && s !== 'own') || (f === 'shiny' ? shiny : f === s);
@@ -62,7 +62,7 @@ export function Dex({ embedded }: { embedded?: boolean }) {
         <li><i class="lg-sw lg-now" />Cadre jaune : faisable maintenant</li>
         <li><i class="lg-sw lg-later" />Sans cadre : plus tard (après une étape de l’histoire)</li>
         <li><i class="lg-sw lg-go" />Silhouette : {G.D.game === 'lgpe' ? 'par le Parc GO ou avec un ami' : 'avec un ami (autre version, échange, starter non choisi)'}</li>
-        <li><i class="lg-sw lg-own"><Icon name="check" size={10} stroke={3.4} /></i>Coche verte : gardé</li>
+        <li><i class="lg-sw lg-own"><Icon name="check" size={10} stroke={3.4} /></i>Coche verte : je l’ai</li>
         {desktop && <li><i class="lg-sw lg-sel" />Contour blanc : la carte affichée à droite</li>}
       </ul>
 
@@ -82,7 +82,7 @@ function Card({ row, status, sel, shiny }: { row: Row; status: CardStatus; sel: 
   const k: FormKey = row.key;
   const inHome = status === 'own' && keptOf(save, k)?.loc === 'home';
   const info = cardInfo(row, plan, status, boxPlace(k) + (inHome ? ' · dans HOME' : ''));
-  const labels: Record<CardStatus, string> = { own: G.D.goal === 'dex' ? 'au Pokédex' : 'gardé', now: 'faisable maintenant', go: G.D.game === 'lgpe' ? 'via Pokémon GO' : 'avec un ami', later: 'plus tard' };
+  const labels: Record<CardStatus, string> = { own: G.D.goal === 'dex' ? 'au Pokédex' : 'je l’ai', now: 'faisable maintenant', go: G.D.game === 'lgpe' ? 'via Pokémon GO' : 'avec un ami', later: 'plus tard' };
   return (
     <button type="button" class={`card card-${status}${shiny ? ' card-shiny' : ''}${sel ? ' sel' : ''}`} style={typeVars(k)} data-mon={k}
       onClick={() => openMon(k, true)} aria-label={`${nameOf(k)}, ${labels[status]}${shiny ? ', chromatique' : ''}`}>

@@ -39,7 +39,8 @@ export interface UiPrefs {
   /** Import Gemini : boîtes HOME, Pokédex HOME, boîte Let's Go, stockage GO. */
   importKind: ImportKind;
 }
-export type ImportKind = 'boxes' | 'dex' | 'lgpe' | 'go';
+/** 'lgpe' = ancien nom de 'game' (préférences déjà enregistrées). */
+export type ImportKind = 'boxes' | 'dex' | 'game' | 'lgpe' | 'go';
 
 export interface AppApi {
   save: SaveData;
@@ -51,7 +52,7 @@ export interface AppApi {
   /** Modifie la sauvegarde (sur une copie), enregistre, affiche un toast annulable.
    *  `fn` peut renvoyer le message du toast. */
   act: (fn: (d: SaveData) => string | void, message?: string, action?: ToastAction) => void;
-  /** +1 capturé (gardé si manquant, sinon réserve) ; le toast propose « ✨ Shiny ».
+  /** +1 capturé (nouveau s'il manquait, sinon en double) ; le toast propose « ✨ Shiny ».
    *  Renvoie l'id du spécimen créé. */
   catchMon: (k: FormKey) => string;
   replaceSave: (d: SaveData, message: string) => void;

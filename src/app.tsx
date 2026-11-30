@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Ctx, useApp, type AppApi, type Tab, type ToastAction, type UiPrefs } from './ui/ctx';
-import { lg, catchOne, markShiny, ownedMap, spareMap, inBoxMap, activeSlot, slotById, setPlaying, type SaveData } from './core/save';
+import { lg, catchOne, markShiny, ownedMap, spareMap, inBoxMap, activeSlot, slotById, setPlaying, settle, type SaveData } from './core/save';
 import { versionName } from './core/catalog';
 import { nameOf } from './home/forms';
 import { downloadJson, flush, loadPref, persist, savePref } from './core/store';
@@ -260,6 +260,7 @@ export function App({ initial }: { initial: SaveData }) {
     remember(prev);
     const next = structuredClone(prev);
     const ret = fn(next);
+    settle(next); // filet : « je l'ai / en double » toujours d'aplomb
     commit(next);
     const msg = (typeof ret === 'string' && ret) || message;
     if (msg) showToast(msg, prev, action);
@@ -286,7 +287,7 @@ export function App({ initial }: { initial: SaveData }) {
         id = sp.id;
         // Pokédex du jeu (Rouge Feu) : ce qui compte, c'est l'enregistrement.
         if (G.D.goal === 'dex') return `${nameOf(k)} capturé — ${wasReg ? 'déjà au Pokédex' : 'nouveau au Pokédex ✓'}`;
-        return `${nameOf(k)} capturé — ${sp.kept ? 'gardé ✓' : 'en réserve'}`;
+        return `${nameOf(k)} capturé — ${sp.kept ? 'nouveau ✓' : 'en double'}`;
       }, undefined, shiny);
       return id;
     },

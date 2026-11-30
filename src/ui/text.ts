@@ -88,7 +88,7 @@ const srcShort = (s: Source) => `${s.zoneName} ${rateLabel(s.rate, s.mode)}${s.m
 
 /** Ligne d'info courte sous le nom d'une carte. */
 export function cardInfo(row: Row, plan: Plan, status: CardStatus, place?: string): string {
-  if (status === 'own') return G.D.goal === 'dex' ? 'Au Pokédex' : place || 'Gardé';
+  if (status === 'own') return G.D.goal === 'dex' ? 'Au Pokédex' : place || 'Je l’ai';
   const p = row.plan;
   if (!p) return '';
   if (status === 'go') {
@@ -103,7 +103,7 @@ export function cardInfo(row: Row, plan: Plan, status: CardStatus, place?: strin
   const last = p.steps[p.steps.length - 1];
   if (last?.type === 'evolution') return `${nameOf(last.from)} → ${howText(last.how)}`;
   if (last?.type === 'echange') return `Échange · ${last.where}`;
-  if (p.via === 'reserve') return 'En réserve : à garder';
+  if (p.via === 'reserve') return 'En double : il remplit la case';
   if (p.via === 'oeuf') return `Œuf · ${G.D.breeding?.where ?? 'Pension'}`;
   if (p.via === 'cadeau') return `Cadeau · ${p.gift?.zoneName ?? ''}`;
   if (p.via === 'fixe') return `Fixe · ${p.fixed?.find(s => isOpen(s, plan.done))?.zoneName ?? ''}`;
@@ -140,7 +140,7 @@ export function planSteps(row: Row, plan: Plan): string[] {
   if (!p) return [];
   const out: string[] = [];
   if (p.via === 'capture') out.push(`Attrape ${nameOf(p.raw)} — ${whereText(p.raw, plan)}`);
-  else if (p.via === 'reserve') out.push(`Utilise ton ${nameOf(p.raw)} en réserve`);
+  else if (p.via === 'reserve') out.push(`Utilise ton ${nameOf(p.raw)} en double`);
   else if (p.via === 'cadeau') {
     const g = p.gift || plan.giftTodo.find(x => x.key === p.raw)?.src;
     out.push(`Reçois ${nameOf(p.raw)} en cadeau${g ? ` — ${g.zoneName} : ${g.note}` : ''}`);

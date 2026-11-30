@@ -385,7 +385,7 @@ export function createEngine(D: GameData) {
         if ((spareBudget[key] || 0) > 0) {
           spareBudget[key]--;
           row.plan = { raw: key, via: 'reserve', steps: [], items: [] };
-          row.note = 'Tu en as un en réserve : marque-le comme gardé.';
+          row.note = 'Tu en as un en double : il remplit la case.';
         } else {
           row.plan = { raw: key, via: 'capture', steps: [], items: [] };
           addRaw(key, 'capture', key);
