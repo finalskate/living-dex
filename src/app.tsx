@@ -26,6 +26,7 @@ import { Journal } from './ui/Journal';
 import { MicButton, VoiceProvider } from './voice/VoiceUI';
 import { HomeBar, HomeBoxes, HomeDetail, HomeDex, HomeLegend, HomeSummaryView, TransfersView, useHome } from './ui/Home';
 import { SearchPalette, useSearchShortcut } from './ui/Search';
+import { QrSheet, type QrStart } from './ui/QrCodes';
 import { HomeImport } from './ui/HomeImport';
 import { Events } from './ui/Events';
 import { Bilan } from './ui/Bilan';
@@ -111,6 +112,9 @@ export function App({ initial }: { initial: SaveData }) {
   /** Recherche globale : null = fermée, sinon le texte de départ. */
   const [searchQ, setSearchQ] = useState<string | null>(null);
   const openSearch = useCallback((q = '') => setSearchQ(q), []);
+  /** Codes QR : null = fermés. */
+  const [qr, setQr] = useState<QrStart | null>(null);
+  const closeQr = useCallback(() => setQr(null), []);
   useSearchShortcut(() => setSearchQ(q => q ?? ''));
   /** Élément à montrer après un changement d'écran (recherche → réglage, ligne du journal). */
   const pendingReveal = useRef<string | null>(null);
@@ -311,6 +315,7 @@ export function App({ initial }: { initial: SaveData }) {
     }),
     openZone: (id: string) => setUiState(u => ({ ...u, game: gameOf(u), mapZone: id, tab: 'map', mon: desktop ? u.mon : null })),
     toast: msg => showToast(msg),
+    openQr: (start = 'scan') => setQr(start),
     backup,
     sync,
     syncDo: async (what, token) => {
@@ -370,6 +375,7 @@ export function App({ initial }: { initial: SaveData }) {
           </div>
         )}
         {!toastState && !(ui.mon && !desktop) && <ToTop />}
+        {qr !== null && <QrSheet start={qr} onClose={closeQr} />}
         {searchQ !== null && <SearchPalette initial={searchQ} onClose={() => setSearchQ(null)} undoLast={undoLast} />}
         {toastState && (
           <div class="toast" role="status" key={toastState.id} style={{ '--toast-ms': `${toastState.ms}ms` }}>

@@ -21,7 +21,7 @@ export const MODE_LABEL: Record<EncMode, string> = {
   arbre: 'arbre qui tremble', minerai: 'gisement qui tremble', distorsion: 'distorsion spatio-temporelle',
   apparition: 'apparition massive', 'mega-apparition': 'Mégapparition', alpha: 'Pokémon Alpha',
   dimension: 'dimension sauvage (Extra Illumis)',
-  sos: 'appel à l’aide (SOS)', scan: 'Scanner d’Îles', plage: 'Poké Loisir', breche: 'Ultra-Brèche'
+  sos: 'appel à l’aide (SOS)', scan: 'Scanner des Îles', plage: 'Poké Loisir', breche: 'Ultra-Brèche'
 };
 
 export const isRareMode = (m: EncMode) => m.startsWith('rare');

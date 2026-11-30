@@ -24,6 +24,7 @@ import { useVoice } from '../voice/VoiceUI';
 import { useApp, type AppApi } from './ctx';
 import { BoxIcon, Icon } from './bits';
 import { cardStatus } from './text';
+import { QR_GAMES } from './QrCodes';
 import { SETTINGS_INDEX } from './Settings';
 import { dayTitle, entryText, localDay } from './Journal';
 
@@ -52,6 +53,15 @@ function buildItems(api: AppApi, extra: { undoLast: () => boolean; openHelp?: ()
     sub: n.view === 'home' ? 'Pokémon HOME' : n.view === 'game' ? G.D.title : 'Tous les jeux',
     boost: (n.view === 'home') === (ui.game === 'home') || n.view === 'all' ? 0.5 : 0,
     run: () => api.setGame(viewOf(n.tab, ui.game, ui.lastGame), n.tab)
+  }));
+  // Codes QR (Soleil / Lune, Ultra-Soleil / Ultra-Lune)
+  if (QR_GAMES.includes(G.D.game)) ([
+    ['scan', 'Codes QR · Scanner des Îles (10 codes)', ['scanner d iles', 'scanner des iles', 'island scan', '100 points', 'points qr']],
+    ['magearna', 'Code QR de Magearna', ['magearna', 'magearna qr', 'code magearna']],
+    ['all', 'Codes QR · tout le Pokédex', ['codes qr du pokedex', 'tous les codes']]
+  ] as const).forEach(([m, title, keys]) => items.push({
+    id: 'qr:' + m, group: 'screen', title, icon: 'qr', sub: `${G.D.title} · Scanner QR`, keys: ['qr', 'code qr', 'codes qr', 'scanner qr', 'qr code', ...keys], boost: 0.4,
+    run: () => api.openQr(m)
   }));
   GAME_VIEWS.forEach(v => items.push({ id: 'game:' + v, group: 'screen', title: CHANNEL_BY_ID[v].name, sub: 'Changer de jeu', icon: 'session', keys: [...CHANNEL_BY_ID[v].aliases, 'jeu', 'changer de jeu'], run: () => api.setGame(v) }));
 

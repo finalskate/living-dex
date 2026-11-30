@@ -30,7 +30,7 @@ export type EncMode =
   | 'arbre' | 'minerai' | 'distorsion' | 'apparition' | 'mega-apparition' | 'alpha'
   /* Légendes Z-A (Méga-Dimension) : dimensions sauvages d'Extra Illumis (failles, Donut d'Anya). */
   | 'dimension'
-  /* Ultra-Soleil / Ultra-Lune : appels à l'aide (SOS), Scanner d'Îles, visiteurs de Poké Loisir, Ultra-Brèches. */
+  /* Ultra-Soleil / Ultra-Lune : appels à l'aide (SOS), Scanner des Îles, visiteurs de Poké Loisir, Ultra-Brèches. */
   | 'sos' | 'scan' | 'plage' | 'breche'
   | 'fixe' | 'cadeau' | 'echange' | 'fossile' | 'achat' | 'oeuf';
 

@@ -5,7 +5,7 @@
  * commun, pour l'une ou l'autre version (exclusivités).
  *
  * Sources (30/11/2026) :
- *   - Herbe, surf, canne (et remous), appels à l'aide (SOS), Scanner d'Îles,
+ *   - Herbe, surf, canne (et remous), appels à l'aide (SOS), Scanner des Îles,
  *     arbres à baies, visiteurs de Poké Loisir : PokéAPI (ultra-sun,
  *     ultra-moon), scripts/fetch-usum.mjs → encounters.gen.json. PokéAPI
  *     n'a pas les moments de la journée pour la 7e génération.
@@ -13,7 +13,7 @@
  *     (Mont Ardent, Rocher Mousse, Rocher Glacé, formes d'Alola, formes de
  *     Kanto obtenues en faisant évoluer dans l'Ultra-Dimension).
  *   - Dons, échanges, légendaires, Ultra-Chimères, Ultra-Brèches, jours du
- *     Scanner d'Îles, Poké Montures, objets, boutiques de Konikoni :
+ *     Scanner des Îles, Poké Montures, objets, boutiques de Konikoni :
  *     Serebii (Ultra Sun & Ultra Moon, Pokéarth Alola).
  *   - Noms français des lieux : PokéAPI (noms officiels).
  *   - HOME : pas de Pokédex « Ultra-Soleil / Ultra-Lune » dans HOME, donc
@@ -42,7 +42,7 @@ const N = (k: number | string) => nameOf(String(k));
 /* --------------------------------------------------------------------------
  * 1. Pokédex. Principal : le Pokédex d'Alola d'USUL (403), formes d'Alola à
  *    la place de l'espèce. En plus : ce que le jeu offre hors de ce Pokédex
- *    (Scanner d'Îles, Ultra-Brèches, fossiles, Poké Loisir, formes de Kanto
+ *    (Scanner des Îles, Ultra-Brèches, fossiles, Poké Loisir, formes de Kanto
  *    de Raichu, Noadkoko et Ossatueur), avec leurs évolutions et leurs bébés.
  * ------------------------------------------------------------------------ */
 const ALOLA_FORM = new Set([19, 20, 26, 27, 28, 37, 38, 50, 51, 52, 53, 74, 75, 76, 88, 89, 103, 105]);
@@ -125,9 +125,9 @@ const TRADE_EVOS: Record<FormKey, Evolution> = {
 const MILESTONES: Milestone[] = [
   { id:"depart",  label:"Starter reçu (Route 1)",                              hint:"Route 1, Lili’i, Ekaeka, Routes 2 et 3, Grotte Verdoyante", where:"route-1" },
   { id:"altheo",  label:"Épreuve de la Grotte Verdoyante",                     hint:"Puis le Grand Défi de Lili’i", where:"grotte-verdoyante" },
-  { id:"hala",    label:"Grand Défi de Pectorius (Lili’i) + Bipeur",           hint:"Tauros brise les rochers ; bateau pour Akala (Ho’ohale) ; Pension du Ranch Ohana ; Poké Loisir", where:"lilii" },
+  { id:"hala",    label:"Grand Défi de Pectorius (Lili’i) + Bipeur",           hint:"Tauros brise les rochers ; bateau pour Akala (Ho’ohale) ; Pension du Ranch Ohana", where:"lilii" },
   { id:"lana",    label:"Épreuve de Néphie (Colline Clapotis) : Lokhlass + Canne", hint:"Lokhlass nage (surf) ; la Canne pêche aux tas de rochers et aux remous", where:"colline-clapotis" },
-  { id:"kiawe",   label:"Épreuve de Kiawe (Parc Volcanique) : Dracaufeu",      hint:"Dracaufeu vole vers les lieux déjà visités ; Route 8, Jungle Sombrefeuille", where:"parc-volcanique" },
+  { id:"kiawe",   label:"Épreuve de Kiawe (Parc Volcanique) : Dracaufeu",      hint:"Dracaufeu vole vers les lieux déjà visités ; Poké Loisir (Mohn, Route 7) ; Route 8, Jungle Sombrefeuille", where:"parc-volcanique" },
   { id:"barbara", label:"Épreuve de Barbara (Jungle Sombrefeuille)",          hint:"Tunnel Taupiqueur, Route 9, Konikoni, Colline Memento, Côte Reculée", where:"jungle" },
   { id:"alyxia",  label:"Grand Défi d’Alyxia (Ruines de l’Éveil)",             hint:"Paradis Æther, puis bateau pour Ula-Ula (Malié)", where:"ruines-eveil" },
   { id:"chrys",   label:"Épreuve du Mont Hokulani (Observatoire)",             hint:"Routes 11 et 12, Côte Sauvage", where:"mont-hokulani" },
@@ -137,7 +137,7 @@ const MILESTONES: Milestone[] = [
   { id:"danh",    label:"Grand Défi de Danh (Kokohio)",                        hint:"Paradis Æther (histoire), puis Poni", where:"kokohio" },
   { id:"poni",    label:"Arrivée à Poni (Village Flottant)",                   hint:"Prairie de Poni, Vieille Route (Mackogneur pousse les blocs), Récif de Poni, Ruines de l’Au-Delà, Île Noadkoko", where:"village-flottant" },
   { id:"canyon",  label:"Grand Canyon de Poni et Autel",                       hint:"Ultra-Mégalopole et Necrozma (histoire)", where:"canyon" },
-  { id:"ultra",   label:"Ultra-Mégalopole (Necrozma vaincu) : Ultra-Voyage",  hint:"Ultra-Brèches : légendaires et Ultra-Chimères ; Éthernite (Ultra-Mégalopole)", where:"ultra-megalopole" },
+  { id:"ultra",   label:"Ultra-Mégalopole (Ultra-Necrozma vaincu) : Ultra-Exploration",  hint:"Avant la Ligue : Ultra-Brèches (légendaires, Ultra-Chimères) depuis l’Autel ; Éthernite (Ultra-Mégalopole)", where:"ultra-megalopole" },
   { id:"ligue",   label:"Maître de la Ligue (Mont Lanakila)",                  hint:"Tokorico & co., Zygarde, Solgaleo / Lunala, Type:0, Necrozma, Cosmog, Forêt et Plaine de Poni, Arbre de Combat", where:"ligue" },
   { id:"rocket",  label:"Team Rainbow Rocket vaincue (Paradis Æther)",          hint:"Porygon (Maison Æther), CD Douteux (Saubohne)", where:"paradis-aether" }
 ];
@@ -164,13 +164,13 @@ const WORLDS: { id: string; name: string; area: string; x: number; y: number; lp
   { id:"breche-jaune", name:"Ultra-Brèche jaune (caverne)", area:"ultra-space-wilds-cave", x:780, y:640, lp:"b", info:"Brèche jaune : monde de la caverne." }
 ];
 const UB_WORLDS: { id: string; name: string; area: string; x: number; y: number }[] = [
-  { id:"ultra-abysse", name:"Ultra-Abysse", area:"ultra-space-ultra-deep-sea", x:400, y:120 },
+  { id:"ultra-abysse", name:"Ultra-Abysses", area:"ultra-space-ultra-deep-sea", x:400, y:120 },
   { id:"ultra-jungle", name:"Ultra-Jungle", area:"ultra-space-ultra-jungle", x:600, y:120 },
   { id:"ultra-desert", name:"Ultra-Désert", area:"ultra-space-ultra-desert", x:920, y:420 },
   { id:"ultra-centrale", name:"Ultra-Centrale", area:"ultra-space-ultra-plant", x:80, y:420 },
-  { id:"ultra-cratere", name:"Ultra-Cratère", area:"ultra-space-ultra-crater", x:400, y:760 },
+  { id:"ultra-cratere", name:"Ultra-Vallée", area:"ultra-space-ultra-crater", x:400, y:760 },
   { id:"ultra-foret", name:"Ultra-Forêt", area:"ultra-space-ultra-forest", x:600, y:760 },
-  { id:"ultra-ruines", name:"Ultra-Ruines", area:"ultra-space-ultra-ruin", x:500, y:620 }
+  { id:"ultra-ruines", name:"Ultra-Gratte-Ciel", area:"ultra-space-ultra-ruin", x:500, y:620 }
 ];
 /** Légendaires des brèches qui demandent deux autres légendaires dans l'équipe. */
 const NEEDS: Record<number, string> = { 245: 'Raikou et Entei', 384: 'Kyogre et Groudon', 487: 'Dialga et Palkia', 645: 'Boréas et Fulguris', 646: 'Reshiram et Zekrom' };
@@ -181,7 +181,9 @@ const ZONE_DEFS: ZoneDef[] = [
     areas:["alola-route-1-west","alola-route-1-east","alola-route-1-south","alola-route-1-hauoli-outskirts","alola-route-1-trainers-school"],
     extra: () => [[N(722),"cadeau",null,"Starter (un seul au choix), offert par le Pr Euphorbe",[],"starter"],
                   [N(725),"cadeau",null,"Starter (un seul au choix), offert par le Pr Euphorbe",[],"starter"],
-                  [N(728),"cadeau",null,"Starter (un seul au choix), offert par le Pr Euphorbe",[],"starter"]],
+                  [N(728),"cadeau",null,"Starter (un seul au choix), offert par le Pr Euphorbe",[],"starter"],
+                  [N(92),"fixe",null,"École des Dresseurs, la nuit : les 7 mystères (après le Grand Défi de Pectorius, parle au garçon de la plage, puis à la fillette au Baudrive à l’entrée et choisis le mystère). N° 4, l’escalier sans fin (1er étage, coins sud-ouest, nord-ouest, sud-est, nord-est), niv. 19, jamais chromatique",["hala"]],
+                  [N(425),"fixe",null,"École des Dresseurs, la nuit : les 7 mystères (après le Grand Défi de Pectorius). N° 5, le journal maudit : lis le journal du 2e étage, niv. 19, jamais chromatique",["hala"]]],
     info:"De ta maison (sud-est) à Lili’i (nord) ; l’École des Dresseurs ; le faubourg d’Ekaeka à l’ouest." },
   { id:"lilii", name:"Lili’i", kind:"ville", req:"depart", map:"melemele", lp:"r", x:600, y:300, areas:[], info:"Grand Défi de Pectorius ; il te remet le Bipeur Poké Monture (Tauros)." },
   { id:"mahalo", name:"Sentier de Mahalo", kind:"route", req:"depart", map:"melemele", lp:"r", x:690, y:215, areas:[],
@@ -190,7 +192,9 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: () => [[N(785),"fixe",null,"Statue de l’autel, après la Ligue, niv. 60",["ligue"]]] },
   { id:"ekaeka", name:"Ekaeka", kind:"ville", req:"depart", map:"melemele", lp:"b", x:400, y:580,
     areas:["hauoli-city-main","hauoli-city-shopping-district","hauoli-city-beachfront"],
-    extra: () => [[N(801),"cadeau",null,"Code QR de Magearna (il ne périme pas) scanné après la Ligue, puis la boutique d’antiquités du centre commercial (à vérifier : marche-t-il encore sans le service en ligne ?)",["ligue"]]],
+    extra: () => [[N(760),"fixe",null,"Centre Commercial, vers la fin d’Akala (en repassant par Ekaeka) : la Topdresseuse devant la scène et son défilé de cosplay, niv. 28",["alyxia"]],
+                  [N(97),"fixe",null,"Poste de police, vers la fin d’Akala : aide Althéo à trouver le voleur de sa Pépite parmi trois Hypnomade, niv. 29",["alyxia"]],
+                  [N(801),"cadeau",null,"Code QR de Magearna (Europe ; « Codes QR » dans Ma partie), scanné une fois Maître de la Ligue : le livreur de la boutique « Antique et Chic » du Centre Commercial le remet, niv. 50. Marche sans Internet, ne périme pas",["ligue"]]],
     info:"Port (bateau pour Akala) ; centre commercial ; plage." },
   { id:"route-2", name:"Route 2", kind:"route", req:"depart", map:"melemele", lp:"l", x:300, y:430, areas:["alola-route-2-main","alola-route-2-north","alola-route-2-south"],
     extra: () => [[N(701),"echange",null,"Tu donnes un Piafabec : une fillette au Centre Pokémon",[],undefined,N(21)]] },
@@ -204,14 +208,14 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"colline-dicarat", name:"Colline Dicarat", kind:"grotte", req:"depart", map:"melemele", lp:"r", x:770, y:430, areas:["ten-carat-hill-inside","ten-carat-hill-farthest-hollow"],
     info:"Le Creux du fond (au bout de la colline) se rejoint avec Tauros (rochers)." },
   { id:"mer-melemele", name:"Mer de Mele-Mele", kind:"mer", req:"lana", map:"melemele", lp:"b", x:560, y:760, areas:["melemele-sea-area"] },
-  { id:"poke-loisir", name:"Poké Loisir", kind:"mer", req:"hala", map:"melemele", lp:"l", x:900, y:700, areas:[],
+  { id:"poke-loisir", name:"Poké Loisir", kind:"mer", req:"kiawe", map:"melemele", lp:"l", x:900, y:700, areas:[],
     extra: v => pelagoVisitors(v),
-    info:"Depuis n’importe quel PC. Île des visiteurs : des Pokémon sauvages viennent s’y installer (plus nombreux à chaque île atteinte, puis après la Ligue) ; l’île aux trésors donne des pierres d’évolution." },
+    info:"Ouvert après l’épreuve de Kiawe (Mohn t’attend sur la Route 7), puis depuis n’importe quel PC. Île des visiteurs : des Pokémon sauvages viennent s’y installer (plus nombreux à chaque île atteinte, puis après la Ligue) ; l’île aux trésors donne des pierres d’évolution." },
 
   /* ---------------- Akala ---------------- */
   { id:"hoohale", name:"Ho’ohale", kind:"ville", req:"hala", map:"akala", lp:"t", x:470, y:170, areas:[],
     extra: () => [[N(25),"cadeau",null,"Bats les quatre records de Surf Démanta, puis parle au monsieur de l’Association de Surf : Pikachu qui connaît Surf, niv. 40",["hala"]]],
-    info:"Port ; bâtiment de Game Freak (Charme Chroma : Pokédex d’Alola complet ; Charme Ovale)." },
+    info:"Port ; bâtiment de Game Freak : le directeur du jeu donne le Charme Chroma quand les 400 Pokémon du Pokédex d’Alola sont capturés (pas Magearna, Marshadow ni Zeraora) ; Charme Ovale." },
   { id:"plage-hoohale", name:"Plage d’Ho’ohale", kind:"route", req:"hala", map:"akala", lp:"l", x:360, y:120, areas:[],
     extra: v => TOTEMS.filter(t => t[2] === 'both' || t[2] === v).map(([k, n]) => [N(k),"cadeau",null,`Taille Dominant : Samson Chen te l’offre à ${n} Autocollants Dominants (cachés dans Alola)`,[]] as Encounter) },
   { id:"route-4", name:"Route 4", kind:"route", req:"hala", map:"akala", lp:"r", x:480, y:280, areas:["alola-route-4-area"] },
@@ -248,7 +252,7 @@ const ZONE_DEFS: ZoneDef[] = [
 
   /* ---------------- Ula-Ula ---------------- */
   { id:"malie", name:"Malié", kind:"ville", req:"alyxia", map:"ulaula", lp:"l", x:170, y:470, areas:["malie-city-outer-cape"],
-    info:"Port ; Centre Communautaire ; arène de Malié (Ryuki : Écaille Draco)." },
+    info:"Port ; Centre Culturel (après le Grand Défi de Danh : Pierre Éclat dans Ultra-Soleil, Pierre Nuit dans Ultra-Lune, 3 000 ₽) ; arène de Malié (Ryuki : Écaille Draco)." },
   { id:"parc-malie", name:"Parc de Malié", kind:"route", req:"alyxia", map:"ulaula", lp:"b", x:250, y:560, areas:["malie-garden-area"] },
   { id:"route-10", name:"Route 10", kind:"route", req:"alyxia", map:"ulaula", lp:"l", x:210, y:330, areas:["alola-route-10-area"] },
   { id:"mont-hokulani", name:"Mont Hokulani", kind:"route", req:"alyxia", map:"ulaula", lp:"r", x:250, y:160, areas:["mount-hokulani-main","mount-hokulani-east","mount-hokulani-west"] },
@@ -287,7 +291,7 @@ const ZONE_DEFS: ZoneDef[] = [
                   [N(422),"echange",null,"Tu donnes un Granbull : une vétérane au nord-est (Sancoki Mer Occident, la seule du jeu)",[],undefined,N(210)]] },
   { id:"prairie-poni", name:"Prairie de Poni", kind:"route", req:"poni", map:"poni", lp:"r", x:680, y:560, areas:["poni-wilds-area"] },
   { id:"vieille-route", name:"Vieille Route", kind:"route", req:"poni", map:"poni", lp:"r", x:600, y:460, areas:["ancient-poni-path-area"],
-    extra: () => [[N(772),"cadeau",null,"Après la Ligue, une employée de la Fondation Æther te le remet de la part de Gladio (avec les ROM), niv. 40",["ligue"]]],
+    extra: () => [[N(772),"cadeau",null,"Après la Ligue, Vicky (Fondation Æther) te le remet de la part de Gladio (avec les ROM), niv. 40",["ligue"]]],
     info:"Une vieille dame de la Vieille Route te confie Mackogneur (pousse les blocs)." },
   { id:"recif-poni", name:"Récif de Poni", kind:"route", req:"poni", map:"poni", lp:"b", x:500, y:560, areas:["poni-breaker-coast-area"] },
   { id:"ruines-au-dela", name:"Ruines de l’Au-Delà", kind:"grotte", req:"poni", map:"poni", lp:"b", x:390, y:610, areas:[],
@@ -328,7 +332,7 @@ function wormholes(): ZoneDef[] {
     return out;
   };
   return [
-    ...WORLDS.map(w => ({ id: w.id, name: w.name, kind: 'route' as const, req: 'ultra', map: 'ultra', lp: w.lp, x: w.x, y: w.y, areas: [], extra: (v: V) => enc(w.area, v), info: `${w.info} Ultra-Voyage (Solgaleo / Lunala) de n’importe où dehors.` })),
+    ...WORLDS.map(w => ({ id: w.id, name: w.name, kind: 'route' as const, req: 'ultra', map: 'ultra', lp: w.lp, x: w.x, y: w.y, areas: [], extra: (v: V) => enc(w.area, v), info: `${w.info} Ultra-Exploration (Solgaleo / Lunala) de n’importe où dehors.` })),
     ...UB_WORLDS.map(w => ({ id: w.id, name: w.name, kind: 'route' as const, req: 'ultra', map: 'ultra', lp: 'b' as const, x: w.x, y: w.y, areas: [],
       extra: (v: V) => enc(w.area, v).map(e => [e[0], 'breche', 30, 'Ultra-Chimère, niv. 60 : brèche blanche ; elle revient à chaque visite'] as Encounter),
       info: 'Brèche blanche (au hasard) : un monde par Ultra-Chimère. Les Bêtes Balls se trouvent aux Autels et à la Forêt de Poni.' }))
@@ -390,19 +394,19 @@ const LINKS: Link[] = [
   { a:"plaine-poni", b:"jardin-poni" }, { a:"jardin-poni", b:"caverne-coda", note:"Terrain rocheux (Bourrinos)" },
   { a:"plaine-poni", b:"cote-poni" }, { a:"cote-poni", b:"chemin-defi" }, { a:"chemin-defi", b:"arbre-combat" },
   // Ultra-Dimension
-  ...ULTRA_DOORS.map(t => ({ a: t, b: 'ultra-megalopole', via: 'descente' as const, req: ['ultra'], note: 'Ultra-Voyage (Solgaleo / Lunala), de n’importe où dehors' })),
-  ...[...WORLDS, ...UB_WORLDS].map(w => ({ a: 'ultra-megalopole', b: w.id, via: 'tunnel' as const, note: 'Ultra-Voyage : la couleur de la brèche choisit le monde' }))
+  ...ULTRA_DOORS.map(t => ({ a: t, b: 'ultra-megalopole', via: 'descente' as const, req: ['ultra'], note: 'Ultra-Exploration (Solgaleo / Lunala), de n’importe où dehors' })),
+  ...[...WORLDS, ...UB_WORLDS].map(w => ({ a: 'ultra-megalopole', b: w.id, via: 'tunnel' as const, note: 'Ultra-Exploration : la couleur de la brèche choisit le monde' }))
 ];
 
 const ACCESS_TEXT: Record<string, string> = {
   depart:"Starter reçu", "altheo":"Épreuve de la Grotte Verdoyante", hala:"Grand Défi de Pectorius (Bipeur, Akala)",
   lana:"Lokhlass et la Canne (Néphie)", kiawe:"Dracaufeu (Kiawe)", barbara:"Épreuve de Barbara", alyxia:"Grand Défi d’Alyxia (Ula-Ula)",
   chrys:"Épreuve du Mont Hokulani", bourrinos:"Bourrinos (terrains rocheux)", margie:"Épreuve de Margie", sharpedo:"Sharpedo",
-  danh:"Grand Défi de Danh", poni:"Arrivée à Poni", canyon:"Grand Canyon de Poni", ultra:"Ultra-Voyage", ligue:"Maître de la Ligue",
+  danh:"Grand Défi de Danh", poni:"Arrivée à Poni", canyon:"Grand Canyon de Poni", ultra:"Ultra-Exploration", ligue:"Maître de la Ligue",
   rocket:"Team Rainbow Rocket vaincue"
 };
 const ZONE_ACCESS_TEXT: Record<string, Record<string, string>> = {
-  "poke-loisir": { hala: "Poké Loisir (depuis un PC)" },
+  "poke-loisir": { kiawe: "Poké Loisir (après l’épreuve de Kiawe, depuis un PC)" },
   "lac-halo": { ligue: "Après la Ligue, avec Solgaleo / Lunala (Monde Inversé)" }
 };
 
@@ -415,7 +419,8 @@ const SPECIAL: Record<FormKey, string> = {
 };
 const KONI = 'Bijouterie de Konikoni (3 000 ₽)';
 const PELAGO = 'Poké Loisir : île aux trésors (fouilles)';
-const STONES: Record<string, Stone> = {
+const SHOP = 'Centre Culturel de Malié (un garçon du marché aux puces, 3 000 ₽, après le Grand Défi de Danh) ; ';
+const stones = (v: V): Record<string, Stone> => ({
   "Pierre Feu":    { price:3000, req:"barbara", free:`Tunnel Taupiqueur (au sol) ; ${PELAGO}`, spots:[{ zone:"tunnel-taupiqueur", note:"au sol" }] },
   "Pierre Eau":    { price:3000, req:"barbara", free:`Route 8 (au sol) ; ${PELAGO}`, spots:[{ zone:"route-8", note:"au sol" }] },
   "Pierre Foudre": { price:3000, req:"barbara", free:`Route 9 (au sol) ; Ultra-Centrale ; ${PELAGO}`, spots:[{ zone:"route-9", note:"au sol" },{ zone:"ultra-centrale", note:"au sol, à chaque visite" }] },
@@ -423,10 +428,12 @@ const STONES: Record<string, Stone> = {
   "Pierre Lune":   { price:null, req:"bourrinos", free:`Route 13 et Désert Haina (au sol) ; ${PELAGO} ; talent Ramassage ; tenue par des Mélofée sauvages`, spots:[{ zone:"route-13", note:"au sol" },{ zone:"desert-haina", note:"au sol" }] },
   "Pierre Soleil": { price:null, req:"bourrinos", free:`Mont Ardent et Désert Haina (au sol) ; ${PELAGO} ; talent Ramassage`, spots:[{ zone:"mont-ardent", note:"au sol" },{ zone:"desert-haina", note:"au sol" }] },
   "Pierre Glace":  { price:null, req:"margie", free:`Kokohio (au sol) ; ${PELAGO}`, spots:[{ zone:"kokohio", note:"au sol" }] },
-  "Pierre Nuit":   { price:null, req:"poni", free:`Prairie de Poni (au sol) ; ${PELAGO} ; Centre Communautaire de Malié (3 000 ₽ ; à vérifier pour Ultra-Soleil / Ultra-Lune)`, spots:[{ zone:"prairie-poni", note:"au sol" }] },
-  "Pierre Éclat":  { price:null, req:"poni", free:`Vieille Route (au sol) ; ${PELAGO} ; Centre Communautaire de Malié (3 000 ₽ ; à vérifier pour Ultra-Soleil / Ultra-Lune)`, spots:[{ zone:"vieille-route", note:"au sol" }] },
-  "Pierre Aube":   { price:null, req:"hala", free:PELAGO, spots:[] },
-  "Pierre Ovale":  { price:null, req:"hala", free:`${PELAGO} ; tenue par des Ptiravi sauvages`, spots:[] },
+  "Pierre Nuit":   { price:null, req:v === 'um' ? "danh" : "poni", free:`${v === 'um' ? SHOP : ''}Prairie de Poni (au sol, sur la butte près de l’entrée du Village Flottant) ; ${PELAGO}`,
+    spots:[...(v === 'um' ? [{ zone:"malie", note:"Centre Culturel, 3 000 ₽ (après Danh)" }] : []), { zone:"prairie-poni", note:"au sol, sur la butte près du Village Flottant" }] },
+  "Pierre Éclat":  { price:null, req:v === 'us' ? "danh" : "poni", free:`${v === 'us' ? SHOP : ''}Vieille Route (au sol, à gauche avant l’entrée du Grand Canyon) ; ${PELAGO}`,
+    spots:[...(v === 'us' ? [{ zone:"malie", note:"Centre Culturel, 3 000 ₽ (après Danh)" }] : []), { zone:"vieille-route", note:"au sol, avant l’entrée du Grand Canyon" }] },
+  "Pierre Aube":   { price:null, req:"kiawe", free:PELAGO, spots:[] },
+  "Pierre Ovale":  { price:null, req:"kiawe", free:`${PELAGO} ; tenue par des Ptiravi sauvages`, spots:[] },
   "Griffe Rasoir": { price:null, req:"bourrinos", free:"Village Toko (au sol) ; tenue par des Bébécaille / Écaïd / Ékaïser sauvages", spots:[{ zone:"village-toko", note:"au sol" }] },
   "Croc Rasoir":   { price:null, req:"lana", free:"tenu par des Denticrisse sauvages (Larcin)", spots:[] },
   "Roche Royale":  { price:null, req:"depart", free:ITEM_WHERE["Roche Royale"], spots:[{ zone:"route-1", note:"au sol" }] },
@@ -443,13 +450,13 @@ const STONES: Record<string, Stone> = {
   "Dent Océan":    { price:null, req:"ligue", free:ITEM_WHERE["Dent Océan"], spots:[{ zone:"konikoni", note:"après la Ligue" }] },
   "Écaille Océan": { price:null, req:"ligue", free:ITEM_WHERE["Écaille Océan"], spots:[{ zone:"konikoni", note:"Néphie, après la Ligue" }] },
   "Bel’Écaille":   { price:null, req:"altheo", free:ITEM_WHERE["Bel’Écaille"], spots:[{ zone:"baie-kalae", note:"au sol" }] }
-};
+});
 
 /* --------------------------------------------------------------------------
  * 7. Rencontres sauvages (PokéAPI) et assemblage par version.
  * ------------------------------------------------------------------------ */
 const MODES: Record<string, EncMode> = { sol:'sol', eau:'eau', canne:'canne', remous:'canne', sos:'sos', 'sos-remous':'sos', scan:'scan', baie:'baie' };
-/** Scanner d'Îles : jour de la semaine (Serebii). */
+/** Scanner des Îles : jour de la semaine (Serebii). */
 const SCAN_DAY: Record<number, string> = {
   4:'dimanche', 7:'lundi', 95:'mardi', 116:'mercredi', 664:'jeudi', 1:'vendredi', 607:'samedi',
   280:'dimanche', 363:'lundi', 256:'mardi', 679:'mercredi', 15:'jeudi', 253:'vendredi', 259:'samedi',
@@ -494,7 +501,7 @@ function wildEncounters(areas: string[], v: V): Encounter[] {
     if (b.m === 'sos') bits.push(b.sosRemous ? 'appelé à l’aide par un Pokémon pêché dans les remous' : 'appelé à l’aide par un Pokémon de la zone (affaiblis-le, il appelle)');
     if (b.m === 'scan') {
       const n = Number.parseInt(b.k, 10);
-      bits.push(`Scanner d’Îles, le ${SCAN_DAY[n] || '?'} seulement : 100 points de QR codes (10 codes, n’importe lesquels), sur l’île, puis 1 h pour le trouver`);
+      bits.push(`Scanner des Îles, le ${SCAN_DAY[n] || '?'} seulement : 100 points de codes QR (10 codes : « Codes QR » dans Ma partie), sur l’île, puis 1 h pour le trouver`);
     }
     return [nameOf(b.k), b.m, b.m === 'scan' ? 5 : b.rate, bits.join(' · '), []] as Encounter;
   });
@@ -562,8 +569,8 @@ export function usumData(version: UsumVersion): GameData {
   const data: GameData = {
     game: 'usum', version, title,
     SPECIES_KEYS: MAIN, EXTRA_KEYS: EXTRA, mainLabel: 'Alola',
-    extra: { label: 'Hors du Pokédex d’Alola', short: 'En plus', hint: 'Scanner d’Îles, légendaires des Ultra-Brèches, fossiles, formes de Kanto de Raichu, Noadkoko et Ossatueur…' },
-    EVOLUTIONS, MILESTONES, ZONES, LINKS, ACCESS_TEXT, ZONE_ACCESS_TEXT, AWAY_REASON, SPECIAL, STONES,
+    extra: { label: 'Hors du Pokédex d’Alola', short: 'En plus', hint: 'Scanner des Îles, légendaires des Ultra-Brèches, fossiles, formes de Kanto de Raichu, Noadkoko et Ossatueur…' },
+    EVOLUTIONS, MILESTONES, ZONES, LINKS, ACCESS_TEXT, ZONE_ACCESS_TEXT, AWAY_REASON, SPECIAL, STONES: stones(v),
     shop: { zone: 'konikoni', text: KONI },
     MODE_REQ: { eau: ['lana'], canne: ['lana'], breche: ['ultra'] },
     flyMilestone: 'kiawe', surfMilestone: 'lana',

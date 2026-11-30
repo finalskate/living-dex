@@ -10,6 +10,7 @@ import type { BackupState } from '../core/backup';
 import type { SyncStatus } from '../core/sync';
 import type { HomeState } from '../core/home';
 import type { GameView, Tab, View } from '../core/nav';
+import type { QrStart } from './QrCodes';
 
 export type { GameView, Tab, View } from '../core/nav';
 export type DexFilter = 'all' | 'todo' | 'now' | 'go' | 'own' | 'shiny';
@@ -68,6 +69,8 @@ export interface AppApi {
   /** Recherche globale (Ctrl+K), éventuellement pré-remplie. */
   openSearch: (q?: string) => void;
   toast: (message: string) => void;
+  /** Codes QR (Soleil / Lune, Ultra-Soleil / Ultra-Lune) : un mode ou le code d'un Pokémon. */
+  openQr: (start?: QrStart) => void;
   /** Sauvegarde automatique dans un dossier (OneDrive). */
   backup: BackupState;
   backupDo: (what: 'choose' | 'resume' | 'now' | 'forget') => void;

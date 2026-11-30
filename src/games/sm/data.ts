@@ -8,7 +8,7 @@
  * les Ultra-Chimères arrivent après la Ligue, avec la mission de Beladonis.
  *
  * Sources (30/11/2026) :
- *   - Herbe, surf, canne (et remous), appels à l'aide (SOS), Scanner d'Îles,
+ *   - Herbe, surf, canne (et remous), appels à l'aide (SOS), Scanner des Îles,
  *     arbres à baies, visiteurs de Poké Loisir : PokéAPI (sun, moon),
  *     scripts/fetch-sm.mjs → encounters.gen.json. PokéAPI n'a pas les
  *     moments de la journée pour la 7e génération.
@@ -16,7 +16,7 @@
  *     corrigées pour Alola (Mont Ardent, Rocher Mousse, Rocher Glacé, formes
  *     d'Alola). Les formes de Kanto de Raichu, Noadkoko et Ossatueur n'existent
  *     pas dans Soleil / Lune (Bank seulement) : elles ne sont pas listées.
- *   - Dons, échanges, légendaires, Ultra-Chimères, jours du Scanner d'Îles,
+ *   - Dons, échanges, légendaires, Ultra-Chimères, jours du Scanner des Îles,
  *     Poké Montures, objets, boutiques de Konikoni et de Malié : Serebii
  *     (Sun & Moon, Pokéarth Alola).
  *   - HOME : pas de Pokédex « Soleil / Lune » dans HOME, donc pas de
@@ -44,7 +44,7 @@ const N = (k: number | string) => nameOf(String(k));
 
 /* --------------------------------------------------------------------------
  * 1. Pokédex. Principal : le Pokédex d'Alola de Soleil / Lune (302), formes
- *    d'Alola à la place de l'espèce. En plus : Scanner d'Îles, fossiles,
+ *    d'Alola à la place de l'espèce. En plus : Scanner des Îles, fossiles,
  *    Poké Loisir, avec leurs évolutions et leurs bébés.
  * ------------------------------------------------------------------------ */
 const ALOLA_FORM = new Set([19, 20, 26, 27, 28, 37, 38, 50, 51, 52, 53, 74, 75, 76, 88, 89, 103, 105]);
@@ -162,7 +162,7 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"ruines-conflit", name:"Ruines du Conflit", kind:"grotte", req:"depart", map:"melemele", lp:"r", x:790, y:140, areas:[], extra: () => TAPU('785') },
   { id:"ekaeka", name:"Ekaeka", kind:"ville", req:"depart", map:"melemele", lp:"b", x:400, y:580,
     areas:["hauoli-city-main","hauoli-city-shopping-district"],
-    extra: () => [[N(801),"cadeau",null,"Code QR de Magearna scanné (Scanner QR), puis la boutique du centre commercial (à vérifier : à partir de quand, et marche-t-il encore sans le service en ligne ?)",["ligue"]]],
+    extra: () => [[N(801),"cadeau",null,"Code QR de Magearna (Europe ; « Codes QR » dans Ma partie), scanné une fois Maître de la Ligue : le livreur de la boutique « Antique et Chic » du Centre Commercial le remet, niv. 50. Marche sans Internet, ne périme pas",["ligue"]]],
     info:"Port (bateau pour Akala) ; centre commercial ; plage. Pierre Aube au sol." },
   { id:"route-2", name:"Route 2", kind:"route", req:"depart", map:"melemele", lp:"l", x:300, y:430, areas:["alola-route-2-main","alola-route-2-north","alola-route-2-south"],
     extra: () => [[N(66),"echange",null,"Tu donnes un Piafabec : au Centre Pokémon",[],undefined,N(21)]] },
@@ -223,7 +223,7 @@ const ZONE_DEFS: ZoneDef[] = [
   /* ---------------- Ula-Ula ---------------- */
   { id:"malie", name:"Malié", kind:"ville", req:"alyxia", map:"ulaula", lp:"l", x:170, y:470, areas:["malie-city-outer-cape"],
     extra: () => [[N(440),"echange",null,"Tu donnes un Pandespiègle : au restaurant Sushi",[],undefined,N(674)]],
-    info:"Port ; Centre Communautaire (Soleil : Pierre Éclat, Lune : Pierre Nuit, 3 000 ₽)." },
+    info:"Port ; Centre Culturel (Soleil : Pierre Éclat, Lune : Pierre Nuit, 3 000 ₽)." },
   { id:"parc-malie", name:"Parc de Malié", kind:"route", req:"alyxia", map:"ulaula", lp:"b", x:250, y:560, areas:["malie-garden-area"],
     extra: v => [[v === 'us' ? N(798) : N(797),"fixe",null,v === 'us' ? `${UB} ; Katagami, niv. 60 (4 en tout, ici ou Route 17)` : `${UB} ; Bamboiselle, niv. 65 (2 en tout, ici ou Désert Haina)`,["beladonis"]]] },
   { id:"route-10", name:"Route 10", kind:"route", req:"alyxia", map:"ulaula", lp:"l", x:210, y:330, areas:["alola-route-10-area"] },
@@ -367,10 +367,10 @@ const stones = (v: V): Record<string, Stone> => ({
   "Pierre Lune":   { price:null, req:"bourrinos", free:`Route 13 (au sol) ; ${PELAGO} ; talent Ramassage ; tenue par des Mélofée, Rondoudou ou Mélo sauvages`, spots:[{ zone:"route-13", note:"au sol" }] },
   "Pierre Soleil": { price:null, req:"bourrinos", free:`Mont Ardent (au sol) ; ${PELAGO} ; talent Ramassage`, spots:[{ zone:"mont-ardent", note:"au sol" }] },
   "Pierre Glace":  { price:null, req:"margie", free:`Kokohio (au sol) ; ${PELAGO}`, spots:[{ zone:"kokohio", note:"au sol" }] },
-  "Pierre Nuit":   { price:null, req:"poni", free:`Prairie de Poni (au sol) ; ${PELAGO}${v === 'um' ? ' ; Centre Communautaire de Malié (3 000 ₽)' : ''}`,
-    spots:[{ zone:"prairie-poni", note:"au sol" }, ...(v === 'um' ? [{ zone:"malie", note:"Centre Communautaire, 3 000 ₽" }] : [])] },
-  "Pierre Éclat":  { price:null, req:"poni", free:`Vieille Route (au sol) ; ${PELAGO}${v === 'us' ? ' ; Centre Communautaire de Malié (3 000 ₽)' : ''}`,
-    spots:[{ zone:"vieille-route", note:"au sol" }, ...(v === 'us' ? [{ zone:"malie", note:"Centre Communautaire, 3 000 ₽" }] : [])] },
+  "Pierre Nuit":   { price:null, req:"poni", free:`Prairie de Poni (au sol) ; ${PELAGO}${v === 'um' ? ' ; Centre Culturel de Malié (3 000 ₽)' : ''}`,
+    spots:[{ zone:"prairie-poni", note:"au sol" }, ...(v === 'um' ? [{ zone:"malie", note:"Centre Culturel, 3 000 ₽" }] : [])] },
+  "Pierre Éclat":  { price:null, req:"poni", free:`Vieille Route (au sol) ; ${PELAGO}${v === 'us' ? ' ; Centre Culturel de Malié (3 000 ₽)' : ''}`,
+    spots:[{ zone:"vieille-route", note:"au sol" }, ...(v === 'us' ? [{ zone:"malie", note:"Centre Culturel, 3 000 ₽" }] : [])] },
   "Pierre Aube":   { price:null, req:"depart", free:`Ekaeka (au sol) ; ${PELAGO}`, spots:[{ zone:"ekaeka", note:"au sol" }] },
   "Pierre Ovale":  { price:null, req:"hala", free:`Ranch Ohana (au sol) ; ${PELAGO} ; tenue par des Ptiravi sauvages`, spots:[{ zone:"ranch-ohana", note:"au sol" }] },
   "Griffe Rasoir": { price:null, req:"poni", free:"tenue par des Bébécaille, Écaïd ou Ékaïser sauvages (seulement)", spots:[] },
@@ -395,7 +395,7 @@ const stones = (v: V): Record<string, Stone> => ({
  * 7. Rencontres sauvages (PokéAPI) et assemblage par version.
  * ------------------------------------------------------------------------ */
 const MODES: Record<string, EncMode> = { sol:'sol', eau:'eau', canne:'canne', remous:'canne', sos:'sos', 'sos-remous':'sos', scan:'scan', baie:'baie' };
-/** Scanner d'Îles de Soleil / Lune : jour de la semaine (Serebii). */
+/** Scanner des Îles de Soleil / Lune : jour de la semaine (Serebii). */
 const SCAN_DAY: Record<number, string> = {
   158:'lundi', 363:'lundi', 220:'lundi', 534:'lundi',
   633:'mardi', 404:'mardi', 578:'mardi', 468:'mardi',
@@ -443,7 +443,7 @@ function wildEncounters(areas: string[], v: V): Encounter[] {
     if (b.m === 'sos') bits.push(b.sosRemous ? 'appelé à l’aide par un Pokémon pêché dans les remous' : 'appelé à l’aide par un Pokémon de la zone (affaiblis-le, il appelle)');
     if (b.m === 'scan') {
       const n = Number.parseInt(b.k, 10);
-      bits.push(`Scanner d’Îles, le ${SCAN_DAY[n] || '?'} seulement : 100 points de QR codes (10 codes, n’importe lesquels), sur l’île, puis 1 h pour le trouver`);
+      bits.push(`Scanner des Îles, le ${SCAN_DAY[n] || '?'} seulement : 100 points de codes QR (10 codes : « Codes QR » dans Ma partie), sur l’île, puis 1 h pour le trouver`);
     }
     return [nameOf(b.k), b.m, b.m === 'scan' ? 5 : b.rate, bits.join(' · '), []] as Encounter;
   });
@@ -510,7 +510,7 @@ export function smData(version: SmVersion): GameData {
   const data: GameData = {
     game: 'sm', version, title,
     SPECIES_KEYS: MAIN, EXTRA_KEYS: EXTRA, mainLabel: 'Alola',
-    extra: { label: 'Hors du Pokédex d’Alola', short: 'En plus', hint: 'Scanner d’Îles (starters de Johto et d’Unys…), fossiles, visiteurs de Poké Loisir, et leurs évolutions' },
+    extra: { label: 'Hors du Pokédex d’Alola', short: 'En plus', hint: 'Scanner des Îles (starters de Johto et d’Unys…), fossiles, visiteurs de Poké Loisir, et leurs évolutions' },
     EVOLUTIONS, MILESTONES, ZONES, LINKS, ACCESS_TEXT, ZONE_ACCESS_TEXT, AWAY_REASON, SPECIAL, STONES: stones(v),
     shop: { zone: 'konikoni', text: KONI },
     MODE_REQ: { eau: ['lana'], canne: ['lana'] },

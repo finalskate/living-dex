@@ -23,6 +23,7 @@ import { zoneTips, type Tip } from '../games/tips';
 import { BallSelect, ImportDetail, KIND_ICON, dayTitle, entryText, localDay } from './Journal';
 import { bagItems, readyEvolutions, stillNeeded, usedItems, type BagItem } from '../games/bag';
 import { StorySheet } from './Story';
+import { hasQrScanner } from './QrCodes';
 import { MapCanvas, mapOf } from './MapView';
 import { useApp, type UiPrefs } from './ctx';
 import { Art, Icon, RatePill, Bar, BoxIcon, typeVars, Empty } from './bits';
@@ -387,7 +388,7 @@ function BagRow({ b, first }: { b: BagItem; first: boolean }) {
 
 /** Progression + les 2 prochaines étapes à cocher + « Toute l'histoire ». */
 function ProgressPanel({ onDone }: { onDone: (id: string) => void }) {
-  const { save, plan, act, setUi } = useApp();
+  const { save, plan, act, setUi, openQr } = useApp();
   const g = lg(save);
   const pct = Math.round(100 * plan.stats.owned / plan.stats.total);
   const todo = G.D.MILESTONES.filter(m => m.id !== 'depart' && !plan.done.has(m.id));
@@ -410,6 +411,7 @@ function ProgressPanel({ onDone }: { onDone: (id: string) => void }) {
         {G.D.game === 'pla' && <EnamorusBar />}
         {G.D.game === 'sv' && <MeloettaBar />}
         {G.D.game === 'za' && <VolcanionBar />}
+        {hasQrScanner() && <button type="button" class="chip qr-open" onClick={() => openQr('scan')}><Icon name="qr" size={16} /> Codes QR · Scanner des Îles, Magearna</button>}
         {shinyCount(save) > 0 && <span class="note shiny-count">✨ {shinyCount(save)} chromatique{shinyCount(save) > 1 ? 's' : ''}</span>}
       </div>
 

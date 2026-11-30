@@ -13,6 +13,7 @@ import { BALL_BY_ID } from '../core/balls';
 import { BallSelect } from './Journal';
 import { useApp } from './ctx';
 import { ReportButton } from './Report';
+import { hasQrScanner } from './QrCodes';
 import { Art, BallMark, Icon, RatePill, Sparkles, TypeChips, typeVars } from './bits';
 import { boxPlace, cardStatus, MODE_LABEL, planSteps, type CardStatus } from './text';
 import type { Method } from '../games/types';
@@ -38,7 +39,7 @@ function originText(save: SaveData, x: Specimen): string {
 }
 
 export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
-  const { plan, save, act, openMon, openZone } = useApp();
+  const { plan, save, act, openMon, openZone, openQr } = useApp();
   const [how, setHow] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const { SOURCES, METHOD_LABELS, blockingMilestone, evolvesTo, familyOf, isOpen, milestoneLabel } = G.E;
@@ -111,6 +112,11 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
                 {row.options.map(m => <option value={m}>{METHOD_LABELS[m]}</option>)}
               </select>
             </label>
+          )}
+          {hasQrScanner() && (
+            <button type="button" class="btn btn-ghost btn-sm" onClick={() => openQr(k)} title="Le montrer au Scanner QR de la 3DS : noté « vu », 10 points pour le Scanner des Îles">
+              <Icon name="qr" size={16} /> {k === '801' ? 'Code QR de Magearna' : 'Code QR'}
+            </button>
           )}
         </div>
         {how && !dex && (
