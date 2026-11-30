@@ -87,8 +87,10 @@ export const GAMES: GameModule[] = [
     versions: [{ id: 'x', name: 'X', color: '#2a6fdb' }, { id: 'y', name: 'Y', color: '#d8333f' }],
     dlc: [], world: 'routes', breeding: true, home: 'bank',
     trade: { online: false, note: 'Échange local (PSS), deux 3DS côte à côte : le service en ligne de la 3DS a fermé en avril 2024.' },
-    charm: { text: 'Pokédex national complet (attrapés)', check: true },
-    ready: false, color: '#2a6fdb', aliases: ['x', 'y', 'x et y', 'kalos', 'illumis']
+    worldNote: 'Kalos en étoile autour d’Illumis ; hordes, Safari des Amis après la Ligue',
+    charm: { text: 'Pokédex national complet (attrapés ; fabuleux exclus) : le directeur de Game Freak, à l’Hôtel Richissime d’Illumis', check: true },
+    notes: ['Pas de Pokédex X / Y dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer de X à Y (et à Rubis Oméga / Saphir Alpha, Soleil / Lune…).', 'Un seul oiseau légendaire par partie (selon le starter) ; Shauna t’échange un 2e starter de Kalos après la Ligue.', 'Safari des Amis : il faut des amis 3DS inscrits (leur type est fixé par leur code ami).'],
+    ready: true, color: '#2a6fdb', aliases: ['x', 'y', 'x et y', 'kalos', 'illumis']
   },
   {
     id: 'oras', name: 'Rubis Oméga / Saphir Alpha', short: 'ROSA', platform: '3ds', gen: 6, year: 2014,

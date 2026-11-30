@@ -21,7 +21,8 @@ export const MODE_LABEL: Record<EncMode, string> = {
   arbre: 'arbre qui tremble', minerai: 'gisement qui tremble', distorsion: 'distorsion spatio-temporelle',
   apparition: 'apparition massive', 'mega-apparition': 'Mégapparition', alpha: 'Pokémon Alpha',
   dimension: 'dimension sauvage (Extra Illumis)',
-  sos: 'appel à l’aide (SOS)', scan: 'Scanner des Îles', plage: 'Poké Loisir', breche: 'Ultra-Brèche'
+  sos: 'appel à l’aide (SOS)', scan: 'Scanner des Îles', plage: 'Poké Loisir', breche: 'Ultra-Brèche',
+  horde: 'horde (5 Pokémon)', safari: 'Safari des Amis'
 };
 
 export const isRareMode = (m: EncMode) => m.startsWith('rare');
@@ -33,6 +34,8 @@ export function rateLabel(rate: number | null, mode: EncMode): string {
   // Ultra-Soleil / Ultra-Lune : un jour par semaine, ou au hasard dans une brèche.
   if (mode === 'scan') return 'un jour fixe';
   if (mode === 'breche') return 'au hasard';
+  // X / Y : le Safari d'un ami (type et Pokémon fixés par son code ami).
+  if (mode === 'safari') return 'selon tes amis';
   // Cachettes : estimation (on voit 5 à 10 Pokémon à la fois).
   if (mode === 'souterrain' && typeof rate === 'number') return `≈ ${rate} %`;
   // Monde ouvert (Écarlate / Violet) : pas de taux publiés, fréquence déduite des cases où il apparaît.

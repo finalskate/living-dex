@@ -32,6 +32,8 @@ export type EncMode =
   | 'dimension'
   /* Ultra-Soleil / Ultra-Lune : appels à l'aide (SOS), Scanner des Îles, visiteurs de Poké Loisir, Ultra-Brèches. */
   | 'sos' | 'scan' | 'plage' | 'breche'
+  /* X / Y : hordes (5 Pokémon d'un coup), Safari des Amis (Batisques, selon les amis inscrits). */
+  | 'horde' | 'safari'
   | 'fixe' | 'cadeau' | 'echange' | 'fossile' | 'achat' | 'oeuf';
 
 /** [nom FR, mode, taux %, note?, jalons en plus?, groupe de cadeaux?, échange : nom du Pokémon à donner?] */
@@ -195,6 +197,9 @@ export interface GameData {
    *  n'est pas fait (starter) : chaque membre est proposé, aucun n'est
    *  choisi d'office. Absent : le premier besoin prend le cadeau (Let's Go). */
   askChoice?: string[];
+  /** Groupes dont le choix découle d'un autre (X / Y : l'oiseau légendaire et le starter
+   *  échangé par Shauna dépendent du starter) : membre de `from` choisi → membre de `group`. */
+  choiceLinks?: { group: string; from: string; map: Record<FormKey, FormKey> }[];
   /** Barre de chasse (combo, Parfum, Charme Chroma) : Let's Go seulement. */
   hunt: boolean;
   /** Taux sauvages estimés (monde ouvert, Écarlate / Violet) : affichés en mots

@@ -29,7 +29,7 @@ import type {
 export const WILD_MODES = new Set<EncMode>(['sol', 'eau', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'canne', 'super-canne', 'mega-canne', 'eclate-roc',
   'radar', 'essaim', 'miel', 'souterrain', 'quotidien', 'raid', 'aventure', 'baie',
   'arbre', 'minerai', 'distorsion', 'apparition', 'mega-apparition', 'alpha', 'dimension',
-  'sos', 'scan', 'plage', 'breche']);
+  'sos', 'scan', 'plage', 'breche', 'horde', 'safari']);
 
 export const isAlola = (k: FormKey) => k.endsWith('-alola');
 /** Espèce de Kanto correspondant à une forme d'Alola : "26-alola" → "26". */
@@ -196,15 +196,20 @@ export function createEngine(D: GameData) {
     // Cadeaux encore disponibles. Un groupe (dojo, fossile-ms) n'offre qu'UN
     // Pokémon : celui choisi.
     const giftsReceived = state.gifts || {};
+    /** Choix faits, plus ceux qui en découlent (X / Y : l'oiseau légendaire et le starter de Shauna suivent le starter). */
+    const choices: Record<string, FormKey> = { ...(state.choices || {}) };
+    for (const l of D.choiceLinks || []) if (!choices[l.group] && choices[l.from] && l.map[choices[l.from]]) choices[l.group] = l.map[choices[l.from]];
+    /** Rencontres fixes encore possibles : celles d'un groupe suivent le choix (un seul des oiseaux légendaires de X / Y). */
+    const fixedOpen = (key: FormKey) => SOURCES[key].filter(s => s.mode === 'fixe' && (!s.group || !choices[s.group] || choices[s.group] === key));
     /** Choix à faire (starter) : groupe encore ni choisi ni reçu. */
-    const pending = new Set((D.askChoice || []).filter(g => !(state.choices || {})[g] && !giftsReceived[g]));
+    const pending = new Set((D.askChoice || []).filter(g => !choices[g] && !giftsReceived[g]));
     const isPending = (src?: Source | null) => !!src?.group && pending.has(src.group);
     const choiceMembers = (group: string) => ALL_KEYS.filter(k => SOURCES[k].some(s => s.mode === 'cadeau' && s.group === group));
     function giftAvailable(key: FormKey): Source | null {
       return SOURCES[key].find(s => {
         if (s.mode !== 'cadeau' || giftsReceived[s.giftId!]) return false;
         if (s.group) {
-          const choice = (state.choices || {})[s.group];
+          const choice = choices[s.group];
           if (choice && choice !== key) return false;
         }
         return true;
@@ -252,7 +257,7 @@ export function createEngine(D: GameData) {
     function autoMethod(key: FormKey): Method {
       const g = giftAvailable(key);
       if (g && (isPending(g) || !giftConsumed[g.giftId!])) return 'cadeau';
-      if (hasMode(key, 'fixe')) return 'fixe';
+      if (fixedOpen(key).length) return 'fixe';
       if (hasMode(key, 'echange')) return 'echange';
       if (preferCapture(key)) return 'capture';
       const evo = soloEvolution(key);
@@ -405,7 +410,7 @@ export function createEngine(D: GameData) {
         row.plan = { raw: key, via: 'cadeau', steps: [], items: [], gift: g };
         giftTodo.push({ key, src: g });
       } else if (method === 'fixe') {
-        const f = SOURCES[key].filter(s => s.mode === 'fixe');
+        const f = fixedOpen(key).length ? fixedOpen(key) : SOURCES[key].filter(s => s.mode === 'fixe');
         row.plan = { raw: key, via: 'fixe', steps: [], items: [], fixed: f };
         fixedTodo.push({ key, srcs: f });
       } else if (method === 'echange') {

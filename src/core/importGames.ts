@@ -266,7 +266,8 @@ const BOX_HINTS: Partial<Record<GameId, { where: string; skip?: string; steps: s
   sv: { where: 'les boîtes (et mon équipe)', steps: 'Ouvre les boîtes (triées par numéro si le jeu le propose).' },
   za: { where: 'les boîtes (et mon équipe)', steps: 'Ouvre les boîtes (menu X → Boîtes) et passe-les une à une.' },
   usum: { where: 'les boîtes du PC (et mon équipe)', steps: 'Ouvre le PC (un Centre Pokémon) et passe tes boîtes une à une ; l’écran du bas suffit.' },
-  sm: { where: 'les boîtes du PC (et mon équipe)', steps: 'Ouvre le PC (un Centre Pokémon) et passe tes boîtes une à une ; l’écran du bas suffit.' }
+  sm: { where: 'les boîtes du PC (et mon équipe)', steps: 'Ouvre le PC (un Centre Pokémon) et passe tes boîtes une à une ; l’écran du bas suffit.' },
+  xy: { where: 'les boîtes du PC (et mon équipe)', steps: 'Ouvre le PC (un Centre Pokémon) et passe tes boîtes une à une ; l’écran du bas suffit.' }
 };
 
 /** Consignes Gemini pour la boîte d'un jeu (`title` = « Pokémon Let's Go Évoli »…). */
