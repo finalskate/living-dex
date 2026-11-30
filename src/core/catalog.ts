@@ -86,7 +86,7 @@ export const GAMES: GameModule[] = [
     id: 'xy', name: 'X / Y', short: 'X/Y', platform: '3ds', gen: 6, year: 2013,
     versions: [{ id: 'x', name: 'X', color: '#2a6fdb' }, { id: 'y', name: 'Y', color: '#d8333f' }],
     dlc: [], world: 'routes', breeding: true, home: 'bank',
-    trade: { online: true, note: 'Entre amis (PSS), GTS, Échange miracle ; pas d’échange par code.' },
+    trade: { online: false, note: 'Échange local (PSS), deux 3DS côte à côte : le service en ligne de la 3DS a fermé en avril 2024.' },
     charm: { text: 'Pokédex national complet (attrapés)', check: true },
     ready: false, color: '#2a6fdb', aliases: ['x', 'y', 'x et y', 'kalos', 'illumis']
   },
@@ -94,7 +94,7 @@ export const GAMES: GameModule[] = [
     id: 'oras', name: 'Rubis Oméga / Saphir Alpha', short: 'ROSA', platform: '3ds', gen: 6, year: 2014,
     versions: [{ id: 'rubis', name: 'Rubis Oméga', color: '#c7283b' }, { id: 'saphir', name: 'Saphir Alpha', color: '#2457b8' }],
     dlc: [], world: 'routes', breeding: true, home: 'bank',
-    trade: { online: true, note: 'Entre amis (PSS), GTS, Échange miracle.' },
+    trade: { online: false, note: 'Échange local (PSS), deux 3DS côte à côte : le service en ligne de la 3DS a fermé en avril 2024.' },
     charm: { text: 'Pokédex de Hoenn complet (attrapés)', check: true },
     ready: false, color: '#a23a52', aliases: ['rubis', 'saphir', 'rubis omega', 'saphir alpha', 'hoenn', 'rosa']
   },
@@ -102,7 +102,7 @@ export const GAMES: GameModule[] = [
     id: 'sm', name: 'Soleil / Lune', short: 'S/L', platform: '3ds', gen: 7, year: 2016,
     versions: [{ id: 'soleil', name: 'Soleil', color: '#f0a020' }, { id: 'lune', name: 'Lune', color: '#5b6fd6' }],
     dlc: [], world: 'routes', breeding: true, home: 'bank',
-    trade: { online: true, note: 'Festival Plaza : amis, GTS, Échange miracle.' },
+    trade: { online: false, note: 'Festival Plaza : échange local, deux 3DS côte à côte (service en ligne de la 3DS fermé en avril 2024).' },
     charm: { text: 'Pokédex d’Alola complet (attrapés)', check: true },
     notes: ['Lune a 12 h de décalage : le jour du jeu est la nuit réelle.', 'Un Pokémon de 7G ne peut pas redescendre en 6G (Bank).'],
     ready: false, color: '#f0a020', aliases: ['soleil', 'lune', 'soleil et lune', 'alola']
@@ -110,11 +110,11 @@ export const GAMES: GameModule[] = [
   {
     id: 'usum', name: 'Ultra-Soleil / Ultra-Lune', short: 'USUL', platform: '3ds', gen: 7, year: 2017,
     versions: [{ id: 'ultra-soleil', name: 'Ultra-Soleil', color: '#f07a20' }, { id: 'ultra-lune', name: 'Ultra-Lune', color: '#7b4fd6' }],
-    dlc: [], world: 'routes', breeding: true, home: 'bank',
-    trade: { online: true, note: 'Festival Plaza : amis, GTS, Échange miracle.' },
-    charm: { text: 'Pokédex d’Alola complet (attrapés)', check: true },
-    notes: ['Ultra-Lune a 12 h de décalage.', 'Ultra-Brèches : sources aléatoires de légendaires.'],
-    ready: false, color: '#c45a2a', aliases: ['ultra soleil', 'ultra lune', 'usul', 'usum']
+    dlc: [], world: 'routes', worldNote: 'quatre îles + Ultra-Dimension (Ultra-Brèches), appels à l’aide (SOS)', breeding: true, home: 'bank',
+    trade: { online: false, note: 'Festival Plaza : échange local seulement, deux 3DS côte à côte (le service en ligne de la 3DS a fermé le 8 avril 2024 : plus de GTS ni d’Échange Miracle).' },
+    charm: { text: 'Pokédex d’Alola complet (attrapés ; Magearna, Marshadow et Zeraora exclus), au bâtiment de Game Freak à Ho’ohale', check: true },
+    notes: ['Pas de Pokédex Ultra-Soleil / Ultra-Lune dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer d’Ultra-Soleil à Ultra-Lune (et à Soleil / Lune).', 'Ultra-Lune a 12 h de décalage : le jour du jeu est la nuit réelle.', 'Ultra-Brèches (après l’Ultra-Mégalopole) : légendaires des générations 1 à 6 et Ultra-Chimères.'],
+    ready: true, color: '#c45a2a', aliases: ['ultra soleil', 'ultra lune', 'usul', 'usum', 'ultra soleil ultra lune']
   },
   {
     id: 'lgpe', name: 'Let’s Go Pikachu / Évoli', short: 'Let’s Go', platform: 'switch', gen: 7, year: 2018,

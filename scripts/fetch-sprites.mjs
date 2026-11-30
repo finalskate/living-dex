@@ -66,7 +66,15 @@ const SETS = {
     ...JSON.parse(await readFile(join(ROOT, 'src', 'home', 'dexes.gen.json'), 'utf8')).dexes.find(d => d.id === 'za').parts.flatMap(p => p.species).map(String),
     '26-alola', '52-alola', '53-alola', '105-alola', '52-galar', '79-galar', '80-galar', '83-galar', '122-galar', '199-galar', '562-galar', '618-galar',
     '211-hisui', '705-hisui', '706-hisui', '713-hisui'
-  ]
+  ],
+  // Ultra-Soleil / Ultra-Lune : Pokédex d'Alola (formes d'Alola) + le groupe « en plus » (src/games/usum/data.ts, encounters.gen.json).
+  usum: await (async () => {
+    const enc = JSON.parse(await readFile(join(ROOT, 'src', 'games', 'usum', 'encounters.gen.json'), 'utf8'));
+    const main = enc.dex.map(n => (ALOLA.includes(`${n}-alola`) ? `${n}-alola` : String(n)));
+    // Groupe « en plus » : tout le national ≤ 807 qui n'est pas dans le Pokédex d'Alola (sur-ensemble, quelques images de trop).
+    const extra = Array.from({ length: 807 }, (_, i) => String(i + 1)).filter(k => !enc.dex.includes(Number(k)));
+    return [...main, ...extra, '26', '103', '105'];
+  })()
 };
 
 const gen = JSON.parse(await readFile(join(ROOT, 'src', 'home', 'pokemon.gen.json'), 'utf8'));

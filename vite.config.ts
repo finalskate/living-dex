@@ -72,6 +72,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+        // Les données des jeux grossissent (Ultra-Soleil / Ultra-Lune : 2,1 Mo de JS) : tout doit rester hors ligne.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // Sprites PokéAPI : mis en cache à la première vue, puis hors ligne.
         runtimeCaching: [{
           urlPattern: /^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\//,

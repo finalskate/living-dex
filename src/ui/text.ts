@@ -20,7 +20,8 @@ export const MODE_LABEL: Record<EncMode, string> = {
   raid: 'Raid Dynamax', aventure: 'Aventure Dynamax', baie: 'arbre à baies',
   arbre: 'arbre qui tremble', minerai: 'gisement qui tremble', distorsion: 'distorsion spatio-temporelle',
   apparition: 'apparition massive', 'mega-apparition': 'Mégapparition', alpha: 'Pokémon Alpha',
-  dimension: 'dimension sauvage (Extra Illumis)'
+  dimension: 'dimension sauvage (Extra Illumis)',
+  sos: 'appel à l’aide (SOS)', scan: 'Scanner d’Îles', plage: 'Poké Loisir', breche: 'Ultra-Brèche'
 };
 
 export const isRareMode = (m: EncMode) => m.startsWith('rare');
@@ -29,6 +30,9 @@ export function rateLabel(rate: number | null, mode: EncMode): string {
   if (isRareMode(mode)) return 'rare';
   if (mode === 'achat') return 'achat';
   if (mode === 'fossile') return 'fossile';
+  // Ultra-Soleil / Ultra-Lune : un jour par semaine, ou au hasard dans une brèche.
+  if (mode === 'scan') return 'un jour fixe';
+  if (mode === 'breche') return 'au hasard';
   // Cachettes : estimation (on voit 5 à 10 Pokémon à la fois).
   if (mode === 'souterrain' && typeof rate === 'number') return `≈ ${rate} %`;
   // Monde ouvert (Écarlate / Violet) : pas de taux publiés, fréquence déduite des cases où il apparaît.
