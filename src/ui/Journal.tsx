@@ -78,15 +78,41 @@ function groupText(g: Group): string {
     case 'trade': return `Échange : ${nameOf(e.from!)} → ${name}`;
     case 'evolve': return `${nameOf(e.from!)} a évolué en ${name}${e.kept ? ' · nouveau ✓' : ''}`;
     case 'shiny': return `✨ ${name} chromatique !`;
-    case 'milestone': return `Jalon : ${e.text}`;
+    case 'milestone': return `Étape : ${e.text}`;
     case 'import': return e.text || 'Import';
+    case 'item': return `${e.text}${(e.n || 1) > 1 ? ` ×${e.n}` : ''} ramassée${(e.n || 1) > 1 ? 's' : ''} · dans ton sac`;
     case 'home': return e.text ? e.text : e.n === 1 && e.form ? `${name} transféré dans HOME` : `${e.n} Pokémon transférés dans HOME`;
   }
   return '';
 }
-const KIND_ICON: Record<LogEntry['kind'], string> = {
-  catch: 'plus', gift: 'gift', egg: 'gift', go: 'go', friend: 'trade', have: 'check', gone: 'arrow', trade: 'trade', evolve: 'evolve', shiny: 'sparkle', milestone: 'star', home: 'home', import: 'upload'
+export const KIND_ICON: Record<LogEntry['kind'], string> = {
+  catch: 'plus', gift: 'gift', egg: 'gift', go: 'go', friend: 'trade', have: 'check', gone: 'arrow', trade: 'trade', evolve: 'evolve', shiny: 'sparkle', milestone: 'star', home: 'home', import: 'upload', item: 'evolve'
 };
+
+/**
+ * Détail d'un import : les Pokémon ajoutés, retirés et ceux qui ont évolué
+ * (tels qu'ils sont maintenant). Sert au journal et à « Dernièrement ».
+ */
+export function ImportDetail({ e, max }: { e: LogEntry; max?: number }) {
+  const { save, openMon } = useApp();
+  const byId = new Map(save.specimens.map(x => [x.id, x]));
+  const added = (e.specs || []).map(id => byId.get(id)?.form).filter((k): k is FormKey => !!k);
+  const removed = (e.undo?.removed || []).map(x => x.form);
+  const evolved = (e.undo?.changed || []).map(([id, from]) => [from, byId.get(id)?.form] as const).filter(([, to]) => !!to) as [FormKey, FormKey][];
+  const icons = (ks: FormKey[]) => {
+    const show = max ? ks.slice(0, max) : ks;
+    return <span class="imp-mons">{show.map(k => <button type="button" class="tl-icon" onClick={() => openMon(k)} aria-label={`Fiche de ${nameOf(k)}`} title={nameOf(k)}><BoxIcon k={k} scale={1} /></button>)}
+      {ks.length > show.length && <span class="note">+{ks.length - show.length}</span>}</span>;
+  };
+  if (!added.length && !removed.length && !evolved.length) return <span class="note">Rien n’a changé (ou les Pokémon ont été retirés depuis).</span>;
+  return (
+    <div class="imp-detail">
+      {added.length > 0 && <div class="imp-line"><b class="imp-tag ok">+{added.length}</b>{icons(added)}</div>}
+      {removed.length > 0 && <div class="imp-line"><b class="imp-tag bad">−{removed.length}</b>{icons(removed)}</div>}
+      {evolved.length > 0 && <div class="imp-line"><b class="imp-tag">évolués</b><span class="note">{evolved.map(([a, b]) => `${nameOf(a)} → ${nameOf(b)}`).join(' · ')}</span></div>}
+    </div>
+  );
+}
 
 export function Journal() {
   const { save, ui, setUi } = useApp();
@@ -144,10 +170,11 @@ export function Journal() {
 function DayCard({ day, entries }: { day: string; entries: LogEntry[] }) {
   // Lignes dans l'ordre chronologique du jour, regroupées.
   const groups = groupEntries(entries.slice().reverse());
-  const perGame = new Map<Channel, { n: number; news: number; shiny: number }>();
+  const perGame = new Map<Channel, { n: number; news: number; shiny: number; imported: number }>();
   entries.forEach(e => {
-    const s = perGame.get(e.game) || { n: 0, news: 0, shiny: 0 };
+    const s = perGame.get(e.game) || { n: 0, news: 0, shiny: 0, imported: 0 };
     if (GOT.includes(e.kind)) s.n++;
+    if (e.kind === 'import') s.imported += e.specs?.length || 0;
     if (e.kept && e.kind !== 'have') s.news++;
     if (e.kind === 'shiny') s.shiny++;
     perGame.set(e.game, s);
@@ -161,7 +188,7 @@ function DayCard({ day, entries }: { day: string; entries: LogEntry[] }) {
           <span class="chips">
             {[...perGame.entries()].map(([g, s]) => (
               <span class="chip chip-static"><span class="game-dot" style={{ background: CHANNEL_BY_ID[g]?.color }} />
-                {CHANNEL_BY_ID[g]?.short}{s.n ? ` · ${s.n} obtenu${s.n > 1 ? 's' : ''}` : ''}{s.news ? ` · ${s.news} nouveau${s.news > 1 ? 'x' : ''}` : ''}{s.shiny ? ` · ✨${s.shiny}` : ''}
+                {CHANNEL_BY_ID[g]?.short}{s.n ? ` · ${s.n} obtenu${s.n > 1 ? 's' : ''}` : ''}{s.news ? ` · ${s.news} nouveau${s.news > 1 ? 'x' : ''}` : ''}{s.imported ? ` · +${s.imported} par import` : ''}{s.shiny ? ` · ✨${s.shiny}` : ''}
               </span>
             ))}
           </span>
@@ -176,6 +203,7 @@ function GroupRow({ g }: { g: Group }) {
   const { act, save, openMon } = useApp();
   const [open, setOpen] = useState(false);
   const editable = EDITABLE.includes(g.kind);
+  const isImport = g.kind === 'import';
   const single = g.entries.length === 1 && !editable && canUndo(save, g.entries[0]);
   const shinyIds = new Set(save.log.filter(e => e.kind === 'shiny').map(e => e.spec));
   return (
@@ -188,8 +216,9 @@ function GroupRow({ g }: { g: Group }) {
         <span class="tl-time">{new Date(g.entries[0].at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>
         {single && <button type="button" class="icon-btn tl-more" title="Annuler cette ligne" aria-label={`Annuler : ${groupText(g)}`}
           onClick={() => act(d => undoEntry(d, g.entries[0].id) || 'Impossible : le Pokémon a changé depuis')}><Icon name="undo" size={16} /></button>}
-        {editable && <button type="button" class="icon-btn tl-more" aria-expanded={open} aria-label="Détails" onClick={() => setOpen(o => !o)}><Icon name="chevron" size={16} /></button>}
+        {(editable || isImport) && <button type="button" class="icon-btn tl-more" aria-expanded={open} aria-label="Détails" onClick={() => setOpen(o => !o)}><Icon name="chevron" size={16} /></button>}
       </div>
+      {isImport && <div class="tl-import"><ImportDetail e={g.entries[0]} max={open ? undefined : 14} /></div>}
       {open && editable && (
         <ul class="tl-detail">
           {g.entries.map(e => {

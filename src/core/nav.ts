@@ -9,7 +9,7 @@
 
 /** Jeu affiché : un module de jeu (Let's Go, Rouge Feu…), ou HOME. */
 export type View = 'lgpe' | 'frlg' | 'bdsp' | 'swsh' | 'pla' | 'sv' | 'home';
-/** Modules de jeu qui ont leurs écrans (Aujourd'hui, Carte, Pokédex…). */
+/** Modules de jeu qui ont leurs écrans (Ma partie, Carte, Pokédex…). */
 export type GameView = Exclude<View, 'home'>;
 export const GAME_VIEWS: GameView[] = ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 'sv'];
 
@@ -32,7 +32,7 @@ export interface NavItem {
 }
 
 export const NAV: NavItem[] = [
-  { tab: 'session', view: 'game', label: 'Aujourd’hui', title: 'Aujourd’hui · Tu es ici', icon: 'session', words: ['aujourd hui', 'session', 'accueil', 'tu es ici', 'ma session', 'page d accueil', 'debut'] },
+  { tab: 'session', view: 'game', label: 'Ma partie', title: 'Ma partie · tu es ici, prochaines étapes, sac', icon: 'session', words: ['ma partie', 'partie', 'aujourd hui', 'session', 'accueil', 'tu es ici', 'ma session', 'page d accueil', 'debut', 'tableau de bord', 'sac', 'objets', 'pierres'] },
   { tab: 'map', view: 'game', label: 'Carte', title: 'Carte du jeu', icon: 'map', words: ['carte', 'plan', 'kanto', 'carte de kanto', 'carte de sinnoh', 'sinnoh', 'map', 'itineraire'] },
   { tab: 'dex', view: 'game', label: 'Pokédex', title: 'Pokédex du jeu', icon: 'dex', words: ['pokedex', 'dex', 'collection', 'liste', 'pokedex let s go', 'pokedex rouge feu', 'pokedex perle', 'pokedex diamant', 'cartes'] },
   { tab: 'boxes', view: 'game', label: 'Boîtes', title: 'Boîtes HOME du jeu', icon: 'boxes', words: ['boites', 'boite', 'rangement', 'cases'] },

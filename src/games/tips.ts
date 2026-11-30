@@ -18,7 +18,8 @@ import type { TownTrade } from './trades';
 import { G } from './current';
 import { lg } from '../core/save';
 
-export interface Tip { icon: string; text: string; trade?: TownTrade }
+/** `item` : objet à ramasser ici (Ma partie l'affiche déjà en ligne « Ramassée +1 »). */
+export interface Tip { icon: string; text: string; trade?: TownTrade; item?: string }
 
 export function zoneTips(zone: string, plan: Plan, save: SaveData, town: TownTrade[]): Tip[] {
   const tips: Tip[] = [];
@@ -50,7 +51,7 @@ export function zoneTips(zone: string, plan: Plan, save: SaveData, town: TownTra
     const who = forItem[item];
     if (!spot || !who?.length) return;
     tips.push({
-      icon: 'evolve',
+      icon: 'evolve', item,
       text: `${item} à ramasser ici, ${spot.note}${spot.daily ? ' — il en réapparaît une chaque jour, repasse !' : ''}. Ton plan en demande ${who.length} : ${names(who)}.`
     });
   });

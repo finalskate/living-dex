@@ -1,12 +1,11 @@
 /* ==========================================================================
- * Settings — jalons, choix uniques, cadeaux, sauvegarde (export / import /
+ * Settings — sauvegardes, affichage, sauvegarde (export / import /
  * copies automatiques), bon à savoir.
  * ========================================================================== */
 
 import { useEffect, useState } from 'preact/hooks';
-import { nameOf } from '../home/forms';
 import { G } from '../games/current';
-import { lg, defaultSave, parseImport, setMilestone } from '../core/save';
+import { lg, defaultSave, parseImport } from '../core/save';
 import { downloadJson, listSnapshots, type Snapshot } from '../core/store';
 import { useApp } from './ctx';
 import { ReportList } from './Report';
@@ -19,11 +18,11 @@ import { gistUrl } from '../core/sync';
  * Index des réglages pour la recherche globale : titre, mots-clés et élément
  * à montrer (sélecteur CSS). Garder en phase avec les `id` ci-dessous.
  */
-export const SETTINGS_INDEX: { id: string; title: string; keys: string[]; sel: string }[] = [
+export const SETTINGS_INDEX: { id: string; title: string; keys: string[]; sel: string; story?: boolean }[] = [
   { id: 'parties', title: 'Mes sauvegardes (jeux, versions, comptes, DLC)', keys: ['sauvegardes', 'parties', 'partie', 'compte', 'comptes', 'version', 'versions', 'dlc', 'recommencer', 'nouvelle partie', 'mes jeux', 'ajouter un jeu'], sel: '#set-parties' },
-  { id: 'jalons', title: 'Jalons de l’histoire', keys: ['badges', 'arene', 'progression', 'histoire', 'debloquer'], sel: '#set-jalons' },
-  { id: 'choix', title: 'Choix uniques (fossile, Dojo)', keys: ['fossile', 'amonita', 'kabuto', 'dojo', 'kicklee', 'tygnon', 'choix'], sel: '#set-choix' },
-  { id: 'cadeaux', title: 'Cadeaux reçus', keys: ['cadeau', 'cadeaux', 'offert', 'starter', 'starters'], sel: '#set-cadeaux' },
+  { id: 'jalons', title: 'Toute l’histoire : étapes à cocher', keys: ['jalons', 'etapes', 'badges', 'arene', 'progression', 'histoire', 'debloquer'], sel: '#story-jalons', story: true },
+  { id: 'choix', title: 'Choix uniques (starter, fossile, Dojo)', keys: ['fossile', 'amonita', 'kabuto', 'dojo', 'kicklee', 'tygnon', 'choix', 'starter'], sel: '#story-choix', story: true },
+  { id: 'cadeaux', title: 'Cadeaux reçus', keys: ['cadeau', 'cadeaux', 'offert', 'starter', 'starters'], sel: '#story-cadeaux', story: true },
   { id: 'alola', title: 'Inclure les formes d’Alola', keys: ['affichage', 'alola', 'formes', 'regionales'], sel: '#set-affichage' },
   { id: 'export', title: 'Exporter la sauvegarde (JSON)', keys: ['export', 'exporter', 'telecharger', 'json', 'sauvegarde', 'backup'], sel: '#set-export' },
   { id: 'import', title: 'Importer une sauvegarde (JSON)', keys: ['import', 'importer', 'restaurer', 'json', 'v1', 'ancienne appli'], sel: '#set-import' },
@@ -37,73 +36,14 @@ export const SETTINGS_INDEX: { id: string; title: string; keys: string[]; sel: s
 ];
 
 export function Settings() {
-  const { save, act, plan, desktop } = useApp();
+  const { save, act, desktop } = useApp();
   const g = lg(save);
-
-  const gifts: { key: string; giftId: string; zone: string; note: string }[] = [];
   const lgpe = G.D.game === 'lgpe';
-  G.E.ALL_KEYS.forEach(k => G.E.SOURCES[k].filter(s => s.mode === 'cadeau').forEach(s => {
-    if (!gifts.some(x => x.giftId === s.giftId && x.key === k)) gifts.push({ key: k, giftId: s.giftId!, zone: s.zoneName, note: s.note });
-  }));
-
-  const choice = (grp: string, opts: [string, string][]) => (
-    <select value={g.choices[grp] || ''} onChange={e => {
-      const v = (e.target as HTMLSelectElement).value;
-      act(d => { if (v) lg(d).choices[grp] = v; else delete lg(d).choices[grp]; });
-    }}>
-      <option value="">Pas encore choisi</option>
-      {opts.map(([v, l]) => <option value={v}>{l}</option>)}
-    </select>
-  );
 
   return (
     <div class="settings">
-      <div class="panel" id="set-jalons">
-        <h2 class="h2">Jalons de l’histoire · {G.D.title}</h2>
-        <p class="note">Coche au fur et à mesure : les zones, cadeaux et captures se débloquent dans le plan.</p>
-        <div class="checklist">
-          {G.D.MILESTONES.map(m => (
-            <label class="check-row" data-ms={m.id}>
-              <input type="checkbox" checked={m.id === 'depart' || plan.done.has(m.id)} disabled={m.id === 'depart'}
-                onChange={e => { const on = (e.target as HTMLInputElement).checked; act(d => { setMilestone(d, m.id, on, m.label); }); }} />
-              <span><b>{m.label}</b>{m.hint && <span class="note"> — {m.hint}</span>}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
       <div class="stack">
         <Saves />
-
-        <div class="panel" id="set-choix">
-          <h2 class="h2">Choix uniques · {G.D.title}</h2>
-          {!lgpe && <>
-            <div class="field"><span>Starter</span>{choice('starter', [['1', 'Bulbizarre'], ['4', 'Salamèche'], ['7', 'Carapuce']])}</div>
-            <p class="note">Les deux autres : avec un ami (ou ta sauvegarde de l’autre version), puis des œufs à la Pension de l’Île 4 pour leurs évolutions. Ton starter décide aussi du chien légendaire errant.</p>
-          </>}
-          <div class="field"><span>Fossile pris au Mont Sélénite</span>{choice('fossile-ms', [['138', 'Nautile (Amonita)'], ['140', 'Fossile Dôme (Kabuto)']])}</div>
-          <p class="note">{lgpe ? 'L’autre fossile, et le 2e de chaque pour Amonistar / Kabutops, viennent de la Caverne Azurée (point scintillant renouvelé chaque jour, après la Ligue).'
-            : 'Le 2e de chaque pour Amonistar / Kabutops : un œuf à la Pension de l’Île 4. L’autre fossile : avec un ami.'}</p>
-          <div class="field"><span>Dojo de Safrania</span>{choice('dojo', [['106', 'Kicklee'], ['107', 'Tygnon']])}</div>
-          <p class="note">{lgpe ? 'Celui que tu ne prends pas : apparition rare sur la Route Victoire (Kicklee au 1er étage, Tygnon au 2e).'
-            : 'Celui que tu ne prends pas : un œuf (Debugant) à la Pension de l’Île 4, qui évolue au niv. 20 selon son Attaque et sa Défense.'}</p>
-        </div>
-
-        <div class="panel" id="set-cadeaux">
-          <h2 class="h2">Cadeaux reçus · {G.D.title}</h2>
-          {lgpe && <p class="note">Les starters offerts comptent les captures totales, doublons compris.</p>}
-          <div class="checklist">
-            {gifts.map(x => (
-              <label class="check-row" data-gift={x.giftId}>
-                <input type="checkbox" checked={!!g.gifts[x.giftId]} onChange={e => {
-                  const on = (e.target as HTMLInputElement).checked;
-                  act(d => { if (on) lg(d).gifts[x.giftId] = true; else delete lg(d).gifts[x.giftId]; });
-                }} />
-                <span><b>{nameOf(x.key)}</b> — {x.zone}<span class="note"> · {x.note}</span></span>
-              </label>
-            ))}
-          </div>
-        </div>
 
         <div class="panel" id="set-affichage">
           <h2 class="h2">Affichage</h2>

@@ -1,14 +1,16 @@
 /* ==========================================================================
- * Session — « Tu es ici » : les captures utiles de la zone, en gros.
- * Hiérarchie validée : 1) zone + captures, 2) progression / prochain jalon /
- * aussi rentable, 3) (sur PC) le Pokédex en dessous.
+ * Session — « Ma partie » : la page centrale d'un jeu.
+ * Validé (session 17) : à gauche le fil (ici et maintenant → prêtes sans
+ * bouger → vers l'étape suivante, en chemin → pas pressé) ; à droite l'état
+ * de la partie (progression + 2 étapes à cocher, extrait de carte, sac,
+ * dernièrement). Sur téléphone, une seule colonne dans l'ordre de jeu.
  * ========================================================================== */
 
 import { useMemo, useState } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
 import { IMPORTED_FROM_XLSX } from '../games/lgpe/data';
 import { G } from '../games/current';
-import { lg, lgId, lgpeCharm, catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, inBoxMap, type SaveData } from '../core/save';
+import { lg, lgId, lgpeCharm, catchOne, evolveSpareTo, setMilestone, shinyCount, shinyOdds, tradeIn, undoSpecimen, inBoxMap, pickItem, setBag, canUndo, undoEntry, type LogEntry, type SaveData } from '../core/save';
 import { celebiCount, celebiWaiting, homeDexProgress } from '../core/home';
 import { KELDEO_KEYS } from '../games/swsh/data';
 import { MELOETTA_KEYS } from '../games/sv/data';
@@ -16,9 +18,12 @@ import { ENAMORUS_KEYS } from '../games/pla/data';
 import { DEX_BY_ID } from '../core/dexes';
 import { townTrades, type TownTrade } from '../games/trades';
 import { zoneTips, type Tip } from '../games/tips';
-import { BallSelect } from './Journal';
-import { useApp } from './ctx';
-import { Art, Icon, RatePill, Ring, Bar, BoxIcon, typeVars, Empty } from './bits';
+import { BallSelect, ImportDetail, KIND_ICON, dayTitle, entryText, localDay } from './Journal';
+import { bagItems, readyEvolutions, stillNeeded, type BagItem } from '../games/bag';
+import { StorySheet } from './Story';
+import { MapCanvas, mapOf } from './MapView';
+import { useApp, type UiPrefs } from './ctx';
+import { Art, Icon, RatePill, Bar, BoxIcon, typeVars, Empty } from './bits';
 import { isRareMode, whyText, stepText, whereText, rateLabel } from './text';
 import type { Plan } from '../games/types';
 
@@ -49,16 +54,18 @@ export function nextMilestone(plan: Plan) {
 }
 
 export function Session() {
-  const { save, plan, act, openMon, desktop, catchMon } = useApp();
+  const { save, plan, act, openMon, desktop, catchMon, ui, setUi } = useApp();
   const g = lg(save);
   const zone = G.E.ZONE_BY_ID[g.zone] || G.D.ZONES[0];
   const zn = plan.zoneNeeds[zone.id];
   const zoneOpen = plan.done.has(zone.req);
   const [picker, setPicker] = useState(false);
-  /** Jalon qui vient d'être validé : on propose les zones qu'il débloque. */
+  /** Étape qui vient d'être validée : on propose les zones qu'elle débloque. */
   const [unlocked, setUnlocked] = useState<string | null>(null);
   const [caught, setCaught] = useState<{ key: FormKey; id: string }[]>([]);
   const ranked = useMemo(() => rankedZones(plan), [plan]);
+  const bag = useMemo(() => bagItems(plan, save, zone.id), [plan, save, zone.id]);
+  const evo = useMemo(() => readyEvolutions(plan, save), [plan, save]);
 
   const targets = zn.open.slice().sort((a, b) => (b.rate ?? 0.4) - (a.rate ?? 0.4)).map(t => {
     const c = plan.captureList.find(x => x.key === t.key);
@@ -70,146 +77,446 @@ export function Session() {
   const gifts = zn.gifts.filter(x => x.src && isOpen(x.src, plan.done));
   const town = townTrades(zone.id, plan, save).filter(t => t.open);
   const trades = town.filter(t => t.need > 0);
-  const tips = zoneTips(zone.id, plan, save, town);
+  // Les objets à ramasser ici ont leur propre ligne (« Ramassée +1 ») : pas en double dans les astuces.
+  const tips = zoneTips(zone.id, plan, save, town).filter(t => !t.item);
   const fixed = zn.fixed.filter(x => isOpen(x.src, plan.done));
+  const itemsHere = zoneOpen ? bag.filter(b => b.here && stillNeeded(b) > 0) : [];
   /** Prévus autrement (évolution…) mais rencontrables ici : bonus, non comptés. */
   const bonus = zoneOpen ? zn.bonus.slice().sort((a, b) => (b.rate ?? 0.4) - (a.rate ?? 0.4)) : [];
-  const evolveNow = plan.evolveNow;
   const usefulCount = targets.reduce((n, t) => n + t.count, 0) + gifts.length + trades.length + fixed.length;
-
-  const pct = Math.round(100 * plan.stats.owned / plan.stats.total);
-  const next = nextMilestone(plan);
-  const alt = ranked.find(r => r.z.id !== zone.id);
 
   function onCatch(key: FormKey) {
     const id = catchMon(key);
     setCaught(c => [...c, { key, id }]);
   }
 
+  const here = (
+    <section class="panel here" aria-label="Tu es ici">
+      <div class="here-head">
+        <div class="here-title">
+          <span class="eyebrow">Tu es ici</span>
+          <h1>{zone.name}</h1>
+          <span class="sub">
+            {usefulCount ? `${usefulCount} capture${usefulCount > 1 ? 's' : ''} utile${usefulCount > 1 ? 's' : ''}` : 'Aucune capture utile ici pour l’instant'}
+            {itemsHere.length > 0 && ` · ${itemsHere.length} objet${itemsHere.length > 1 ? 's' : ''} à ramasser`}
+            {caught.length > 0 && ` · ${caught.length} faite${caught.length > 1 ? 's' : ''}`}
+            {!zoneOpen && ` · pas encore accessible (${milestoneLabel(zone.req)})`}
+          </span>
+        </div>
+        <button type="button" class="btn btn-ghost" onClick={() => setPicker(true)}>Changer de zone</button>
+      </div>
+
+      {zone.info && <p class="note">{zone.info}</p>}
+      {G.D.hunt ? <HuntBar /> : <BallBar />}
+
+      <div class="targets">
+        {targets.map(t => <Target key={t.key} k={t.key} count={t.count} rate={t.rate} mode={t.mode} why={t.why} only={!!t.only}
+          onCatch={() => onCatch(t.key)} onOpen={() => openMon(t.key)} />)}
+        {fixed.map(f => (
+          <ActionRow key={'f' + f.key} k={f.key} icon="star" title={nameOf(f.key)} text={`Rencontre fixe · ${f.src.note}`}
+            label="Capturé" onDo={() => onCatch(f.key)} />
+        ))}
+        {gifts.map(x => {
+          // Choix à faire (starter) : les trois sont proposés, « Choisi » retient le choix.
+          const ask = plan.askChoice.find(c => c.group === x.src!.group);
+          return (
+            <ActionRow key={'g' + x.key} k={x.key} icon="gift" title={ask ? `${nameOf(x.key)} · au choix` : `${nameOf(x.key)} en cadeau`}
+              text={ask ? `${x.src!.note} : ${ask.keys.map(nameOf).join(', ')}. Les autres viendront plus tard (autre source du jeu, ou un ami).` : x.src!.note}
+              label={ask ? 'Je le choisis' : 'Reçu'} onDo={() => act(d => {
+                lg(d).gifts[x.src!.giftId!] = true;
+                if (x.src!.group) lg(d).choices[x.src!.group] = x.key;
+                catchOne(d, x.key, { kind: 'gift' });
+              }, `${nameOf(x.key)} reçu ✓`)} />
+          );
+        })}
+        {trades.map(t => <TradeRow t={t} />)}
+        {itemsHere.map(b => <ItemHereRow b={b} />)}
+        {bonus.length > 0 && <span class="eyebrow bonus-title">Si tu les croises (prévus autrement)</span>}
+        {bonus.map(b => (
+          <ActionRow key={'b' + b.key} k={b.key} icon="sparkle" title={`${b.name} · ${rateLabel(b.rate, b.mode)}${b.mode === 'ciel' ? ' dans le ciel' : ''}`}
+            text={`Sinon prévu : ${b.saves.map(stepText).join(', puis ')}. En attraper un t’épargne tout ça.`}
+            label="Capturé" onDo={() => onCatch(b.key)} />
+        ))}
+        {!targets.length && !fixed.length && !gifts.length && !trades.length && !itemsHere.length && (
+          <BestZones ranked={ranked} current={zone.id} reason={zoneOpen ? 'Tout ce qui est utile ici est déjà fait.' : `Cette zone n’est pas encore accessible (${milestoneLabel(zone.req)}).`} />
+        )}
+      </div>
+
+      {caught.length > 0 && (
+        <div class="caught-strip">
+          <span class="eyebrow">Capturés à l’instant</span>
+          <div class="chips">
+            {caught.map(c => (
+              <button type="button" class="chip chip-done" title="Annuler cette capture"
+                onClick={() => { act(d => { undoSpecimen(d, c.id); }, `Capture de ${nameOf(c.key)} annulée`); setCaught(cs => cs.filter(x => x.id !== c.id)); }}>
+                <Icon name="check" size={14} stroke={3} /> {nameOf(c.key)} <Icon name="undo" size={14} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {tips.length > 0 && <TipsPanel tips={tips} />}
+    </section>
+  );
+
+  const ready = evo.ready.length > 0 && <ReadyPanel list={evo.ready} />;
+  const progress = <ProgressPanel onDone={setUnlocked} />;
+  const around = <AroundPanel ranked={ranked} />;
+  const nextStep = <NextStepPanel ranked={ranked} bag={bag} onDone={setUnlocked} />;
+  const bagPanel = <BagPanel bag={bag} />;
+  const later = <LaterPanel evo={evo} />;
+  const recent = <RecentPanel />;
+
   return (
-    <div class="session">
+    <div class="partie">
       {g.importNotice && <ImportNotice />}
       {G.D.game === 'lgpe' && save.slots.find(x => x.id === lgId(save))?.version === 'pikachu' && <PikachuNotice />}
-      <section class="session-grid" aria-label="Session de jeu">
-        <div class="panel here">
-          <div class="here-head">
-            <div class="here-title">
-              <span class="eyebrow">Tu es ici</span>
-              <h1>{zone.name}</h1>
-              <span class="sub">
-                {usefulCount ? `${usefulCount} capture${usefulCount > 1 ? 's' : ''} utile${usefulCount > 1 ? 's' : ''}` : 'Rien d’utile ici pour l’instant'}
-                {caught.length > 0 && ` · ${caught.length} faite${caught.length > 1 ? 's' : ''}`}
-                {!zoneOpen && ` · pas encore accessible (${milestoneLabel(zone.req)})`}
-              </span>
-            </div>
-            <button type="button" class="btn btn-ghost" onClick={() => setPicker(true)}>Changer de zone</button>
-          </div>
-
-          {zone.info && <p class="note">{zone.info}</p>}
-          {G.D.hunt ? <HuntBar /> : <BallBar />}
-
-          <div class="targets">
-            {targets.map(t => <Target key={t.key} k={t.key} count={t.count} rate={t.rate} mode={t.mode} why={t.why} only={!!t.only}
-              onCatch={() => onCatch(t.key)} onOpen={() => openMon(t.key)} />)}
-            {fixed.map(f => (
-              <ActionRow key={'f' + f.key} k={f.key} icon="star" title={nameOf(f.key)} text={`Rencontre fixe · ${f.src.note}`}
-                label="Capturé" onDo={() => onCatch(f.key)} />
-            ))}
-            {gifts.map(x => {
-              // Choix à faire (starter) : les trois sont proposés, « Choisi » retient le choix.
-              const ask = plan.askChoice.find(c => c.group === x.src!.group);
-              return (
-                <ActionRow key={'g' + x.key} k={x.key} icon="gift" title={ask ? `${nameOf(x.key)} · au choix` : `${nameOf(x.key)} en cadeau`}
-                  text={ask ? `${x.src!.note} : ${ask.keys.map(nameOf).join(', ')}. Les autres viendront plus tard (autre source du jeu, ou un ami).` : x.src!.note}
-                  label={ask ? 'Je le choisis' : 'Reçu'} onDo={() => act(d => {
-                    lg(d).gifts[x.src!.giftId!] = true;
-                    if (x.src!.group) lg(d).choices[x.src!.group] = x.key;
-                    catchOne(d, x.key, { kind: 'gift' });
-                  }, `${nameOf(x.key)} reçu ✓`)} />
-              );
-            })}
-            {trades.map(t => <TradeRow t={t} />)}
-            {bonus.length > 0 && <span class="eyebrow bonus-title">Si tu les croises (prévus autrement)</span>}
-            {bonus.map(b => (
-              <ActionRow key={'b' + b.key} k={b.key} icon="sparkle" title={`${b.name} · ${rateLabel(b.rate, b.mode)}${b.mode === 'ciel' ? ' dans le ciel' : ''}`}
-                text={`Sinon prévu : ${b.saves.map(stepText).join(', puis ')}. En attraper un t’épargne tout ça.`}
-                label="Capturé" onDo={() => onCatch(b.key)} />
-            ))}
-            {!targets.length && !fixed.length && !gifts.length && !trades.length && (
-              <BestZones ranked={ranked} current={zone.id} reason={zoneOpen ? 'Tout ce qui est utile ici est déjà fait.' : `Cette zone n’est pas encore accessible (${milestoneLabel(zone.req)}).`} />
-            )}
-          </div>
-
-          {caught.length > 0 && (
-            <div class="caught-strip">
-              <span class="eyebrow">Capturés cette session</span>
-              <div class="chips">
-                {caught.map(c => (
-                  <button type="button" class="chip chip-done" title="Annuler cette capture"
-                    onClick={() => { act(d => { undoSpecimen(d, c.id); }, `Capture de ${nameOf(c.key)} annulée`); setCaught(cs => cs.filter(x => x.id !== c.id)); }}>
-                    <Icon name="check" size={14} stroke={3} /> {nameOf(c.key)} <Icon name="undo" size={14} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {next && !desktop && <NextMilestone next={next} onDone={setUnlocked} />}
+      {desktop ? (
+        <div class="partie-grid">
+          <div class="fil">{here}{ready}{nextStep}<EggsPanel />{later}</div>
+          <aside class="rail" aria-label="Ta partie en un coup d’œil">{progress}{around}{recent}{bagPanel}</aside>
         </div>
-
-        <div class="side">
-          <div class="panel progress-card">
-            <Ring pct={pct} size={desktop ? 132 : 96}>
-              <b>{pct} %</b><small>{plan.stats.owned} / {plan.stats.total}</small>
-            </Ring>
-            <div class="progress-bars">
-              <span class="h3">{G.D.game === 'lgpe' ? 'HOME · Pokédex Let’s Go' : `Pokédex · ${G.D.title}`}</span>
-              <div class="pbar"><div><span>{G.D.mainLabel}</span><b>{plan.stats.speciesOwned} / {plan.stats.speciesTotal}</b></div>
-                <Bar value={plan.stats.speciesOwned} total={plan.stats.speciesTotal} /></div>
-              {g.showAlola && <div class="pbar"><div><span>{G.D.extra.label}</span><b>{plan.stats.alolaOwned} / {plan.stats.alolaTotal}</b></div>
-                <Bar value={plan.stats.alolaOwned} total={plan.stats.alolaTotal} color="var(--alola)" /></div>}
-              {G.D.game === 'frlg' && <CelebiBar />}
-              {G.D.game === 'bdsp' && <ManaphyBar />}
-              {G.D.game === 'swsh' && <KeldeoBar />}
-              {G.D.game === 'pla' && <EnamorusBar />}
-              {G.D.game === 'sv' && <MeloettaBar />}
-              {shinyCount(save) > 0 && <span class="note shiny-count">✨ {shinyCount(save)} chromatique{shinyCount(save) > 1 ? 's' : ''}</span>}
-            </div>
-          </div>
-          {next && desktop && <NextMilestone next={next} onDone={setUnlocked} />}
-          {alt && (
-            <button type="button" class="panel alt-card" onClick={() => act(d => { lg(d).zone = alt.z.id; }, `Tu es ici : ${alt.z.name}`)}>
-              <span class="eyebrow">Aussi rentable</span>
-              <span class="h3">{alt.z.name} · {alt.useful} cible{alt.useful > 1 ? 's' : ''}</span>
-              <span class="alt-mons">
-                {alt.n.open.slice(0, 4).map(x => <Art k={x.key} size={44} />)}
-                <span class="note">{alt.n.open.slice(0, 4).map(x => x.name).join(', ')}</span>
-              </span>
-            </button>
-          )}
-          {evolveNow.length > 0 && (
-            <div class="panel">
-              <span class="eyebrow">À faire évoluer (tu l’as en double)</span>
-              <ul class="plain-list">
-                {evolveNow.map(e => (
-                  <li key={e.target} class="evo-row">
-                    <span class="evo-mons"><Art k={e.from} size={40} /><Icon name="arrow" size={16} /><Art k={e.target} size={40} /></span>
-                    <span class="evo-text">{e.steps.map(stepText).join(', puis ')}</span>
-                    <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { evolveSpareTo(d, e.from, e.target, e.steps.map(st => st.to)); }, `${nameOf(e.target)} ✓`)}>Fait</button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <EggsPanel />
-          {tips.length > 0 && <TipsPanel tips={tips} />}
-          <Prepare />
-        </div>
-      </section>
+      ) : (
+        <div class="fil">{here}{ready}{progress}{around}{nextStep}{bagPanel}<EggsPanel />{later}{recent}</div>
+      )}
 
       {picker && <ZonePicker onClose={() => setPicker(false)} ranked={ranked} />}
       {unlocked && <ZonePicker onClose={() => setUnlocked(null)} ranked={ranked} milestone={unlocked} />}
+      {ui.story && <StorySheet onClose={() => setUi({ story: false })} />}
     </div>
+  );
+}
+
+/* ----- Objets ------------------------------------------------------------------ */
+
+/** Couleur d'un objet (pierres connues) ; les autres : teinte stable tirée du nom. */
+const ITEM_COLOR: Record<string, string> = {
+  'Pierre Feu': '#f08030', 'Pierre Eau': '#6890f0', 'Pierre Foudre': '#f8d030', 'Pierre Plante': '#78c850', 'Pierre Lune': '#a99bd0',
+  'Pierre Glace': '#98d8e8', 'Pierre Soleil': '#f8b030', 'Pierre Éclat': '#eae4ff', 'Pierre Nuit': '#4a4a62', 'Pierre Aube': '#8fd6ff', 'Pierre Ovale': '#f3ead8'
+};
+function itemColor(item: string) {
+  if (ITEM_COLOR[item]) return ITEM_COLOR[item];
+  let h = 0;
+  for (const c of item) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `hsl(${h} 55% 62%)`;
+}
+export function ItemIcon({ item, size = 30 }: { item: string; size?: number }) {
+  return (
+    <svg class="item-ico" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.5 20 9l-8 12.5L4 9z" fill={itemColor(item)} stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+      <path d="M4 9h16M12 2.5 9 9l3 12.5L15 9z" fill="none" stroke="currentColor" stroke-width=".7" opacity=".45" />
+    </svg>
+  );
+}
+
+const usesText = (b: BagItem) => {
+  const names = [...new Set(b.uses.map(u => nameOf(u.target)))];
+  return names.length > 3 ? `${names.slice(0, 3).join(', ')}…` : names.join(', ');
+};
+
+/** Objet à ramasser dans la zone : « Ramassée +1 » le met dans le sac. */
+function ItemHereRow({ b }: { b: BagItem }) {
+  const { act } = useApp();
+  return (
+    <div class="target target-action item-row">
+      <span class="target-sprite item-sprite"><ItemIcon item={b.item} size={34} /></span>
+      <div class="target-body">
+        <div class="target-name"><span class="name">{b.item}</span><span class="note">· {b.here!.note}</span></div>
+        <span class="why wrap">Pour {usesText(b)} · tu en as {b.have}, il en faut {b.need}{b.here!.daily ? ' · il en réapparaît une chaque jour' : ''}</span>
+      </div>
+      <button type="button" class="btn btn-yellow" onClick={() => act(d => { pickItem(d, b.item); }, `${b.item} dans ton sac (${b.have + 1})`)}>Ramassée +1</button>
+    </div>
+  );
+}
+
+/** Évolutions prêtes : le double est là et l'objet est dans le sac. */
+function ReadyPanel({ list }: { list: ReturnType<typeof readyEvolutions>['ready'] }) {
+  const { act, openMon } = useApp();
+  return (
+    <section class="panel ready" aria-label="Prêtes maintenant">
+      <div class="panel-head"><span class="eyebrow">Sans bouger · prêtes maintenant</span><span class="note">tu as le double et l’objet</span></div>
+      <ul class="plain-list">
+        {list.map(e => (
+          <li key={e.target} class="evo-row">
+            <button type="button" class="evo-mons link" onClick={() => openMon(e.target)} aria-label={`Fiche de ${nameOf(e.target)}`}><Art k={e.from} size={44} /><Icon name="arrow" size={16} /><Art k={e.target} size={44} /></button>
+            <span class="evo-text"><b>{nameOf(e.from)} → {nameOf(e.target)}</b><span class="note"> · {e.steps.map(stepText).join(', puis ')}</span></span>
+            <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { evolveSpareTo(d, e.from, e.target, e.steps.map(st => st.to), e.items); }, `${nameOf(e.target)} ✓ · ${e.items.join(', ')} utilisée${e.items.length > 1 ? 's' : ''}`)}>Fait</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Le sac : chaque objet du plan, combien tu en as, à quoi il sert, où le trouver. */
+function BagPanel({ bag }: { bag: BagItem[] }) {
+  if (!bag.length) return null;
+  const missing = bag.reduce((n, b) => n + stillNeeded(b), 0);
+  return (
+    <section class="panel bag" id="bag" aria-label="Sac">
+      <div class="panel-head"><span class="eyebrow">Sac</span><span class="note">{missing ? `${missing} objet${missing > 1 ? 's' : ''} encore à trouver` : 'tout ce qu’il faut est dans ton sac'}</span></div>
+      <ul class="plain-list bag-list">{bag.map((b, i) => <BagRow key={b.item} b={b} first={i === 0} />)}</ul>
+    </section>
+  );
+}
+
+function BagRow({ b, first }: { b: BagItem; first: boolean }) {
+  const { act, openMon } = useApp();
+  const readyN = b.uses.filter(u => u.ready).length;
+  // Seul le premier (celui qui débloque le plus d'évolutions) est ouvert d'office.
+  const [open, setOpen] = useState(first && readyN > 0 && b.have < b.need);
+  const set = (n: number) => act(d => { setBag(d, b.item, n); }, `${b.item} : ${Math.max(0, n)} dans ton sac`);
+  return (
+    <li class="bag-item">
+      <div class="bag-top">
+        <ItemIcon item={b.item} />
+        <button type="button" class="bag-name" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+          <b>{b.item}</b>
+          <span class={'badge ' + (b.have >= b.need ? 'badge-own' : readyN ? 'badge-now' : 'badge-later')}>{b.have} / {b.need}</span>
+          <Icon name="chevron" size={14} />
+        </button>
+        <span class="stepper stepper-sm" aria-label={`${b.item} dans ton sac`}>
+          <button type="button" onClick={() => set(b.have - 1)} disabled={!b.have} aria-label={`Une ${b.item} de moins`}><Icon name="minus" size={14} /></button>
+          <b>{b.have}</b>
+          <button type="button" onClick={() => set(b.have + 1)} aria-label={`Une ${b.item} de plus`}><Icon name="plus" size={14} /></button>
+        </span>
+      </div>
+      {open && <>
+        <ul class="plain-list bag-uses">
+          {b.uses.map(u => (
+            <li>
+              <button type="button" class="evo-mons link" onClick={() => openMon(u.target)} aria-label={`Fiche de ${nameOf(u.target)}`}><Art k={u.raw} size={32} /><Icon name="arrow" size={12} /><Art k={u.target} size={32} /></button>
+              <span class="bag-use-text"><b>{nameOf(u.raw)} → {nameOf(u.target)}</b>
+                {u.ready ? <span class="yes">tu l’as en double ✓{u.tradeAt ? ` · échange d’abord (${u.tradeAt})` : ''}</span> : <span class="no">il te faut d’abord un {nameOf(u.raw)}</span>}
+                {u.friend && <span class="note">en le tenant, pendant un échange avec un ami</span>}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="note">{b.info ? <>Où : {b.info.free}{b.info.price ? ` · ${b.info.price.toLocaleString('fr-FR')} ₽ (${G.D.shop.text})` : ''}</> : 'Lieu pas encore noté pour ce jeu.'}</p>
+      </>}
+    </li>
+  );
+}
+
+/* ----- Ta partie en un coup d'œil ---------------------------------------------- */
+
+/** Progression + les 2 prochaines étapes à cocher + « Toute l'histoire ». */
+function ProgressPanel({ onDone }: { onDone: (id: string) => void }) {
+  const { save, plan, act, setUi } = useApp();
+  const g = lg(save);
+  const pct = Math.round(100 * plan.stats.owned / plan.stats.total);
+  const todo = G.D.MILESTONES.filter(m => m.id !== 'depart' && !plan.done.has(m.id));
+  const doneN = G.D.MILESTONES.length - todo.length;
+  const unlocks = (id: string) => plan.captureList.filter(c => c.nextMilestone === id).reduce((n, c) => n + c.count, 0);
+  return (
+    <section class="panel progress-mini" aria-label="Progression">
+      <div class="panel-head">
+        <span class="eyebrow">Ma partie · {G.D.title}</span>
+        <button type="button" class="link-btn" onClick={() => setUi({ tab: 'bilan' })}>Bilan →</button>
+      </div>
+      <div class="pm-big"><span class="h2">{plan.stats.owned} <small>/ {plan.stats.total}</small></span><span class="note">{G.D.game === 'lgpe' ? 'au Pokédex Let’s Go de HOME' : `au Pokédex ${G.D.title}`}</span><b class="pm-pct">{pct} %</b></div>
+      <Bar value={plan.stats.owned} total={plan.stats.total} />
+      <div class="progress-bars">
+        {g.showAlola && plan.stats.alolaTotal > 0 && <div class="pbar"><div><span>{G.D.extra.label}</span><b>{plan.stats.alolaOwned} / {plan.stats.alolaTotal}</b></div>
+          <Bar value={plan.stats.alolaOwned} total={plan.stats.alolaTotal} color="var(--alola)" /></div>}
+        {G.D.game === 'frlg' && <CelebiBar />}
+        {G.D.game === 'bdsp' && <ManaphyBar />}
+        {G.D.game === 'swsh' && <KeldeoBar />}
+        {G.D.game === 'pla' && <EnamorusBar />}
+        {G.D.game === 'sv' && <MeloettaBar />}
+        {shinyCount(save) > 0 && <span class="note shiny-count">✨ {shinyCount(save)} chromatique{shinyCount(save) > 1 ? 's' : ''}</span>}
+      </div>
+
+      <span class="eyebrow pm-steps">Prochaines étapes</span>
+      {todo.length ? todo.slice(0, 2).map(m => {
+        const where = m.where ? G.E.ZONE_BY_ID[m.where] : null;
+        const n = unlocks(m.id);
+        return (
+          <label class="step-check" data-ms={m.id}>
+            <input type="checkbox" checked={false} onChange={() => { act(d => { setMilestone(d, m.id, true, m.label); }, `Étape faite : ${m.label}`); onDone(m.id); }} />
+            <span class="step-body"><b>{m.label}</b>
+              <span class="note">{[where?.name, n ? `débloque ${n} capture${n > 1 ? 's' : ''}` : m.hint].filter(Boolean).join(' · ')}</span></span>
+          </label>
+        );
+      }) : <p class="note">Toute l’histoire est faite ✓</p>}
+      <button type="button" id="open-story" class="btn btn-ghost btn-sm" onClick={() => setUi({ story: true })}>Toute l’histoire, choix et cadeaux ({doneN} / {G.D.MILESTONES.length})</button>
+    </section>
+  );
+}
+
+/** Extrait de carte centré sur ta zone et ses voisines + « Si tu bouges ». */
+function AroundPanel({ ranked }: { ranked: ReturnType<typeof rankedZones> }) {
+  const { save, plan, act, setUi, ui } = useApp();
+  const Z = G.E.ZONE_BY_ID;
+  const cur = lg(save).zone;
+  const here = Z[cur];
+  const mapId = mapOf(here);
+  // Voisines à pied, en surf, par un souterrain… (le vol mènerait partout : pas dans l'extrait).
+  const near = G.R.neighbors(cur, plan.done).filter(n => n.via !== 'fly');
+  const sugg = G.R.suggestNext(cur, ranked.map(r => ({ id: r.z.id, score: r.score })), plan.done, 2);
+  const byId = new Map(ranked.map(r => [r.z.id, r]));
+  const pick = (id: string) => { if (id !== cur) act(d => { lg(d).zone = id; }, `Tu es ici : ${Z[id].name}`); };
+  const view = useMemo(() => {
+    const pts = [cur, ...near.map(n => n.id)].map(id => Z[id]).filter(z => z && mapOf(z) === mapId);
+    if (!pts.length) return '0 20 1000 830';
+    const xs = pts.map(z => z.x), ys = pts.map(z => z.y);
+    const pad = 70;
+    let w = Math.max(...xs) - Math.min(...xs) + 2 * pad, h = Math.max(...ys) - Math.min(...ys) + 2 * pad;
+    w = Math.max(w, 380, h * 1.4);
+    h = Math.max(h, w * 0.55);
+    const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+    return `${Math.round(cx - w / 2)} ${Math.round(cy - h / 2)} ${Math.round(w)} ${Math.round(h)}`;
+  }, [cur, mapId, near.map(n => n.id).join()]);
+  if (!here) return null;
+  return (
+    <section class="panel around" aria-label="Autour de toi">
+      <div class="panel-head">
+        <span class="eyebrow">Autour de toi</span>
+        <button type="button" class="link-btn" onClick={() => setUi({ tab: 'map', mapZone: null })}>Carte entière →</button>
+      </div>
+      <div class="mini-map">
+        <MapCanvas class="map" viewBox={view} mapId={mapId} zoneId={null} hereId={cur} label="Autour de toi : touche une zone pour y aller"
+          visible={id => ui.mapLocked || plan.done.has(Z[id].req)} onPick={pick} tripSteps={sugg[0]?.route.steps || []} />
+      </div>
+      <span class="note">Touche une zone pour y aller · en pointillés : le trajet conseillé.</span>
+      {sugg.length > 0 && <>
+        <span class="eyebrow">Si tu bouges</span>
+        <ul class="zone-list">
+          {sugg.map((s, i) => {
+            const r = byId.get(s.id)!;
+            return (
+              <li><button type="button" class={'zone-item' + (i === 0 ? ' first' : '')} onClick={() => pick(s.id)}>
+                <Icon name={i === 0 ? 'star' : 'pin'} size={18} />
+                <span class="zone-name">{r.z.name}<small class="zone-dist">{r.n.open.slice(0, 3).map(x => x.name).join(', ') || 'cadeaux, échanges'} · {G.R.routeSummary(s.route)}</small></span>
+                <span class="zone-count">{r.useful}</span>
+              </button></li>
+            );
+          })}
+        </ul>
+      </>}
+    </section>
+  );
+}
+
+/** L'étape d'histoire suivante : où, par où, et ce qu'il y a à faire en chemin. */
+function NextStepPanel({ ranked, bag, onDone }: { ranked: ReturnType<typeof rankedZones>; bag: BagItem[]; onDone: (id: string) => void }) {
+  const { plan, save, act } = useApp();
+  const next = nextMilestone(plan);
+  const cur = lg(save).zone;
+  const where = next?.m.where ? G.E.ZONE_BY_ID[next.m.where] : null;
+  const route = useMemo(() => (where && where.id !== cur ? G.R.findRoute(cur, where.id, plan.done) : null), [where?.id, cur, plan]);
+  if (!next) return null;
+  const byId = new Map(ranked.map(r => [r.z.id, r]));
+  const onWay = route ? [...new Set(route.steps.map(s => s.to))] : [];
+  const stops = onWay.map(id => ({ id, r: byId.get(id), items: bag.filter(b => stillNeeded(b) > 0 && b.info?.spots.some(sp => sp.zone === id)) }))
+    .filter(x => x.r || x.items.length);
+  const go = (id: string) => act(d => { lg(d).zone = id; }, `Tu es ici : ${G.E.ZONE_BY_ID[id].name}`);
+  return (
+    <section class="panel next-step" aria-label="Étape suivante">
+      <div class="ns-top">
+        <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" class="badge-ico"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#ffcb05" stroke="currentColor" stroke-width="1.4" /><circle cx="12" cy="12" r="3.5" fill="#fff" stroke="currentColor" stroke-width="1.4" /></svg>
+        <div class="ns-body">
+          <span class="eyebrow">{where && where.id === cur ? 'L’étape suivante se fait ici' : 'Vers l’étape suivante'}</span>
+          <span class="h2">{next.m.label}</span>
+          <span class="note">{next.m.hint}{next.unlocks ? ` · débloque ${next.unlocks} capture${next.unlocks > 1 ? 's' : ''}` : ''}</span>
+          {where && where.id !== cur && <span class="note milestone-where"><Icon name="pin" size={14} /> {where.name}{route ? ` · ${G.R.routeSummary(route)}` : ''}
+            {route && !route.ok ? ` · il manque : ${route.missing.map(m => m.text).join(', ')}` : ''}</span>}
+        </div>
+        <div class="ns-actions">
+          {where && where.id !== cur && <button type="button" class="btn btn-ghost btn-sm" onClick={() => go(where.id)}>J’y vais</button>}
+          <button type="button" class="btn btn-yellow btn-sm" onClick={() => { act(d => { setMilestone(d, next.m.id, true, next.m.label); }, `Étape faite : ${next.m.label}`); onDone(next.m.id); }}>
+            <Icon name="check" size={16} stroke={3} /> C’est fait
+          </button>
+        </div>
+      </div>
+      {stops.length > 0 && <>
+        <span class="eyebrow">En chemin</span>
+        <ul class="zone-list">
+          {stops.map(s => (
+            <li><button type="button" class="zone-item" onClick={() => go(s.id)}>
+              <span class="zone-name">{G.E.ZONE_BY_ID[s.id].name}{s.id === where?.id && <span class="badge badge-later zone-new">étape</span>}
+                <small class="zone-dist">{[s.r ? `${s.r.useful} capture${s.r.useful > 1 ? 's' : ''} utile${s.r.useful > 1 ? 's' : ''}` : '', ...s.items.map(b => `${b.item} à ramasser`)].filter(Boolean).join(' · ')}</small></span>
+              {s.r && <span class="zone-mons">{s.r.n.open.slice(0, 4).map(x => <BoxIcon k={x.key} scale={1} />)}</span>}
+            </button></li>
+          ))}
+        </ul>
+      </>}
+    </section>
+  );
+}
+
+/** « Pas pressé » : évolutions sans objet, en attente d'objet, échange puis évolution, captures plus tard. */
+function LaterPanel({ evo }: { evo: ReturnType<typeof readyEvolutions> }) {
+  const { plan, act, openMon } = useApp();
+  const later: Record<string, { key: FormKey; count: number }[]> = {};
+  plan.captureList.filter(c => !c.open.length && c.nextMilestone).forEach(c => {
+    (later[c.nextMilestone!] = later[c.nextMilestone!] || []).push({ key: c.key, count: c.count });
+  });
+  const laterIds = Object.keys(later).sort((a, b) => G.E.MILESTONE_INDEX[a] - G.E.MILESTONE_INDEX[b]);
+  const n = evo.noItem.length + evo.waiting.length + evo.viaTrade.length;
+  if (!n && !laterIds.length) return null;
+  const evoRow = (e: Plan['evolveNow'][number], done?: boolean, extra?: string) => (
+    <li key={e.target} class="evo-row">
+      <button type="button" class="evo-mons link" onClick={() => openMon(e.target)} aria-label={`Fiche de ${nameOf(e.target)}`}><Art k={e.from} size={40} /><Icon name="arrow" size={16} /><Art k={e.target} size={40} /></button>
+      <span class="evo-text">{e.steps.map(stepText).join(', puis ')}{extra && <span class="note"> · {extra}</span>}</span>
+      {done && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { evolveSpareTo(d, e.from, e.target, e.steps.map(st => st.to)); }, `${nameOf(e.target)} ✓`)}>Fait</button>}
+    </li>
+  );
+  const parts = [
+    evo.noItem.length ? `${evo.noItem.length} par niveau` : '',
+    evo.waiting.length ? `${evo.waiting.length} en attente d’objet` : '',
+    evo.viaTrade.length ? `${evo.viaTrade.length} échange${evo.viaTrade.length > 1 ? 's' : ''} puis évolution` : '',
+    laterIds.length ? `${laterIds.length} étape${laterIds.length > 1 ? 's' : ''} à venir` : ''
+  ].filter(Boolean);
+  return (
+    <details class="panel later-panel">
+      <summary><span class="eyebrow">Pas pressé</span><span class="note">{parts.join(' · ')}</span><Icon name="chevron" size={16} /></summary>
+      {evo.noItem.length > 0 && <><span class="h4">Évolutions sans objet (niveau, affection…) · tu as le double</span><ul class="plain-list">{evo.noItem.map(e => evoRow(e, true))}</ul></>}
+      {evo.waiting.length > 0 && <><span class="h4">En attente d’un objet (voir le sac)</span><ul class="plain-list">{evo.waiting.map(e => evoRow(e, false, `il faut : ${e.items.join(', ')}`))}</ul></>}
+      {evo.viaTrade.length > 0 && <><span class="h4">Échange puis évolution · tu as le Pokémon à donner</span><ul class="plain-list">{evo.viaTrade.map(e => evoRow(e, true))}</ul></>}
+      {laterIds.map(m => (
+        <div key={m} class="later">
+          <span class="h4">Après « {milestoneLabel(m)} » <span class="note">· {later[m].reduce((k, c) => k + c.count, 0)} capture(s)</span></span>
+          <div class="chips">{later[m].map(c => <button type="button" class="chip" onClick={() => openMon(c.key)}>{nameOf(c.key)}{c.count > 1 && <b> ×{c.count}</b>}</button>)}</div>
+        </div>
+      ))}
+    </details>
+  );
+}
+
+/** Les derniers événements de cette partie (journal), annulables. */
+function RecentPanel() {
+  const { save, act, setUi, openMon } = useApp();
+  const slot = lgId(save);
+  const mine = (e: LogEntry) => (e.game === G.D.game || (G.D.game === 'lgpe' && e.game === 'go')) && (!e.slot || e.slot === slot) && e.kind !== 'have';
+  const list = save.log.filter(mine).slice().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6);
+  const today = localDay(new Date().toISOString());
+  const when = (iso: string) => localDay(iso) === today
+    ? new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    : dayTitle(localDay(iso)).replace(/ \d{4}$/, '');
+  return (
+    <section class="panel recent" aria-label="Dernièrement">
+      <div class="panel-head">
+        <span class="eyebrow">Dernièrement</span>
+        <button type="button" class="link-btn" onClick={() => setUi({ tab: 'journal', journalGame: G.D.game as UiPrefs['journalGame'] })}>Tout le journal →</button>
+      </div>
+      {list.length ? (
+        <ul class="plain-list recent-list">
+          {list.map(e => (
+            <li class={'recent-row kind-' + e.kind}>
+              {e.form ? <button type="button" class="tl-icon" onClick={() => openMon(e.form!)} aria-label={`Fiche de ${nameOf(e.form)}`}><BoxIcon k={e.form} scale={1} /></button>
+                : e.kind === 'item' ? <span class="tl-icon"><ItemIcon item={e.text!} size={20} /></span>
+                : <span class="tl-icon"><Icon name={KIND_ICON[e.kind]} size={18} /></span>}
+              <span class="recent-text">{entryText(e)}{e.kind === 'import' && <ImportDetail e={e} max={8} />}</span>
+              <span class="tl-time">{when(e.at)}</span>
+              {canUndo(save, e) && e.kind !== 'milestone'
+                ? <button type="button" class="icon-btn tl-more" title="Annuler" aria-label={`Annuler : ${entryText(e)}`} onClick={() => act(d => undoEntry(d, e.id) || 'Impossible : le Pokémon a changé depuis')}><Icon name="undo" size={16} /></button>
+                : <span class="tl-more" />}
+            </li>
+          ))}
+        </ul>
+      ) : <p class="note">Rien encore : chaque capture, évolution, objet ou étape s’inscrit ici.</p>}
+    </section>
   );
 }
 
@@ -457,65 +764,6 @@ function ActionRow(p: { k: FormKey; icon: string; title: string; text: string; l
       </div>
       <button type="button" class="btn btn-yellow" onClick={p.onDo}>{p.label}</button>
     </div>
-  );
-}
-
-function NextMilestone({ next, onDone }: { next: NonNullable<ReturnType<typeof nextMilestone>>; onDone: (id: string) => void }) {
-  const { act, save } = useApp();
-  const where = next.m.where ? G.E.ZONE_BY_ID[next.m.where] : null;
-  const here = where && lg(save).zone === where.id;
-  return (
-    <div class="panel milestone-card">
-      <svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" class="badge-ico"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#ffcb05" stroke="currentColor" stroke-width="1.4" /><circle cx="12" cy="12" r="3.5" fill="#fff" stroke="currentColor" stroke-width="1.4" /></svg>
-      <div class="milestone-body">
-        <span class="eyebrow">Prochain jalon</span>
-        <span class="h3">{next.m.label}</span>
-        <span class="note">{next.m.hint}{next.unlocks ? ` · débloque ${next.unlocks} capture${next.unlocks > 1 ? 's' : ''}` : ''}</span>
-        {where && <span class="note milestone-where"><Icon name="pin" size={14} /> À faire : {where.name}</span>}
-        <div class="milestone-actions">
-          {where && !here && (
-            <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { lg(d).zone = where.id; }, `Tu es ici : ${where.name}`)}>
-              J’y vais
-            </button>
-          )}
-          <button type="button" class="btn btn-yellow btn-sm" onClick={() => { act(d => { setMilestone(d, next.m.id, true, next.m.label); }, `Jalon validé : ${next.m.label}`); onDone(next.m.id); }}>
-            <Icon name="check" size={16} stroke={3} /> C’est fait
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Pierres à prévoir et captures débloquées plus tard. */
-function Prepare() {
-  const { plan, openMon } = useApp();
-  const stones = Object.entries(plan.itemsNeeded).sort();
-  const later: Record<string, { key: FormKey; count: number }[]> = {};
-  plan.captureList.filter(c => !c.open.length && c.nextMilestone).forEach(c => {
-    (later[c.nextMilestone!] = later[c.nextMilestone!] || []).push({ key: c.key, count: c.count });
-  });
-  const laterIds = Object.keys(later).sort((a, b) => G.E.MILESTONE_INDEX[a] - G.E.MILESTONE_INDEX[b]);
-  if (!stones.length && !laterIds.length) return null;
-  return (
-    <details class="panel prepare">
-      <summary><span class="eyebrow">À prévoir</span><span class="note">{stones.length} pierre(s) · {laterIds.length} jalon(s) à venir</span></summary>
-      {stones.length > 0 && <>
-        <span class="h4">Pierres évolutives</span>
-        <ul class="plain-list">
-          {stones.map(([it, n]) => {
-            const st = G.D.STONES[it];
-            return <li key={it}><b>{it} ×{n}</b> <span class="note">— {st?.price ? `${st.price.toLocaleString('fr-FR')} ₽ à Céladopole` : 'pas en vente'} · gratuites : {st?.free}</span></li>;
-          })}
-        </ul>
-      </>}
-      {laterIds.map(m => (
-        <div key={m} class="later">
-          <span class="h4">{milestoneLabel(m)} <span class="note">débloque {later[m].reduce((n, c) => n + c.count, 0)} capture(s)</span></span>
-          <div class="chips">{later[m].map(c => <button type="button" class="chip" onClick={() => openMon(c.key)}>{nameOf(c.key)}{c.count > 1 && <b> ×{c.count}</b>}</button>)}</div>
-        </div>
-      ))}
-    </details>
   );
 }
 

@@ -92,7 +92,7 @@ export interface SpecInfo {
 
 /** have = noté « déjà là » (rattrapage, sans date) ; gone = parti (échangé,
  *  relâché) ; friend = reçu d'un ami. */
-export type LogKind = 'catch' | 'gift' | 'egg' | 'trade' | 'go' | 'friend' | 'have' | 'gone' | 'evolve' | 'shiny' | 'milestone' | 'home' | 'import';
+export type LogKind = 'catch' | 'gift' | 'egg' | 'trade' | 'go' | 'friend' | 'have' | 'gone' | 'evolve' | 'shiny' | 'milestone' | 'home' | 'import' | 'item';
 
 /** Une ligne du journal. `game` = canal (jeu, HOME, GO) : filtre de la frise. */
 export interface LogEntry {
@@ -116,6 +116,8 @@ export interface LogEntry {
   specs?: string[];
   /** Import : de quoi revenir en arrière. */
   undo?: { removed: Specimen[]; changed: [string, FormKey][]; shiny: string[]; logs: string[] };
+  /** Évolution : objets pris dans le sac (rendus si on l'annule). Objet ramassé : `text` = son nom. */
+  items?: string[];
 }
 
 /** Combo de captures Let's Go (même espèce à la suite → chances de shiny). */
@@ -135,6 +137,8 @@ export interface LgpeProgress {
   lure: boolean;      // Parfum actif
   charm: boolean;     // Charme Chroma obtenu
   ball: BallId | null; // Ball « en main » appliquée aux prochains +1
+  /** Sac : objets utiles au plan (pierres, objets d'évolution…) → combien tu en as. */
+  bag?: Record<string, number>;
 }
 
 export type ReportKind = 'absent' | 'missing' | 'rate' | 'access' | 'other';
@@ -479,7 +483,7 @@ const pickToEvolve = (s: SaveData, from: FormKey) => {
  * noté, le `to` est créé quand même (évolué avant d'être noté). Le reste (case remplie ou double) est déduit.
  * Renvoie le message du toast.
  */
-export function evolve(s: SaveData, from: FormKey, to: FormKey, id?: string): string {
+export function evolve(s: SaveData, from: FormKey, to: FormKey, id?: string, items: string[] = []): string {
   const sp = (id && s.specimens.find(x => x.id === id && x.form === from)) || pickToEvolve(s, from);
   let target: Specimen;
   if (sp) {
@@ -488,7 +492,8 @@ export function evolve(s: SaveData, from: FormKey, to: FormKey, id?: string): st
     settle(s, [from, to]);
     target = sp;
   } else target = add(s, to);
-  logEvent(s, { ...lgLog(s), kind: 'evolve', form: to, from, spec: target.id, kept: target.kept, ...(sp ? {} : { made: true }) });
+  const used = useItems(s, items);
+  logEvent(s, { ...lgLog(s), kind: 'evolve', form: to, from, spec: target.id, kept: target.kept, ...(sp ? {} : { made: true }), ...(used.length ? { items: used } : {}) });
   const lost = sp && !isKept(s, from) ? ` · il te manque de nouveau ${nameOf(from)}` : '';
   return `${nameOf(from)} → ${nameOf(to)}${target.kept ? ' · nouveau ✓' : ' · en double'}${lost}`;
 }
@@ -498,15 +503,46 @@ export function evolve(s: SaveData, from: FormKey, to: FormKey, id?: string): st
  * la réserve de `raw` devient `target` (à défaut, le gardé de la boîte :
  * Pokédex du jeu). `via` = stades traversés, enregistrés au passage.
  */
-export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey, via: FormKey[] = []) {
+export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey, via: FormKey[] = [], items: string[] = []) {
   const sp = pickToEvolve(s, raw);
   if (!sp) return;
   reform(sp, target);
   via.forEach(f => register(s, sp.loc, f));
   register(s, sp.loc, target);
   settle(s, [raw, target]);
-  logEvent(s, { ...lgLog(s), kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept });
+  const used = useItems(s, items);
+  logEvent(s, { ...lgLog(s), kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept, ...(used.length ? { items: used } : {}) });
 }
+
+/* ----- Sac : objets utiles au plan ------------------------------------------ */
+
+/** Progression d'une sauvegarde précise (la jouée par défaut). */
+const progressOf = (s: SaveData, slot: SlotId = lgId(s)): LgpeProgress => s.games[slot] || (s.games[slot] = { ...LGPE_DEFAULT });
+/** Sauvegarde concernée par une ligne du journal. */
+const slotOfEntry = (s: SaveData, e: LogEntry): SlotId => e.slot || activeSlot(s, e.game as GameId);
+
+export const bagCount = (s: SaveData, item: string, slot: SlotId = lgId(s)) => progressOf(s, slot).bag?.[item] || 0;
+
+/** Corrige le nombre d'un objet dans le sac (sans ligne de journal). */
+export function setBag(s: SaveData, item: string, n: number, slot: SlotId = lgId(s)) {
+  const g = progressOf(s, slot);
+  const bag = g.bag || (g.bag = {});
+  if (n > 0) bag[item] = Math.floor(n); else delete bag[item];
+}
+
+/** Objet ramassé (ou acheté) : +n dans le sac, une ligne au journal (annulable). */
+export function pickItem(s: SaveData, item: string, n = 1) {
+  setBag(s, item, bagCount(s, item) + n);
+  logEvent(s, { ...lgLog(s), kind: 'item', text: item, n });
+}
+
+/** Prend dans le sac les objets utilisés (ceux qu'il a). Renvoie ceux pris. */
+function useItems(s: SaveData, items: string[]): string[] {
+  const used: string[] = [];
+  items.forEach(it => { const n = bagCount(s, it); if (n > 0) { setBag(s, it, n - 1); used.push(it); } });
+  return used;
+}
+const giveBack = (s: SaveData, e: LogEntry) => (e.items || []).forEach(it => setBag(s, it, bagCount(s, it, slotOfEntry(s, e)) + 1, slotOfEntry(s, e)));
 
 /**
  * Échange interne (forme d'Alola) : on donne `give` (une réserve d'abord,
@@ -630,6 +666,7 @@ export function canUndo(s: SaveData, e: LogEntry): boolean {
     case 'gone': return !!e.snap && !s.specimens.some(x => x.id === e.snap!.id);
     case 'home': return !!e.specs?.length;
     case 'import': return !!e.undo;
+    case 'item': return !!e.text;
     default: return false;
   }
 }
@@ -655,6 +692,7 @@ export function undoEntry(s: SaveData, id: string): string {
     case 'evolve':
       if (e.made) remove(s, sp!.id);
       else { reform(sp!, e.from!); settle(s, [e.form!, e.from!]); }
+      giveBack(s, e);
       drop();
       return e.made ? `${nameOf(e.form!)} effacé` : `Évolution défaite : ${nameOf(e.from!)} est revenu`;
     case 'trade':
@@ -684,6 +722,9 @@ export function undoEntry(s: SaveData, id: string): string {
       settle(s); drop();
       return 'Import défait';
     }
+    case 'item':
+      setBag(s, e.text!, bagCount(s, e.text!, slotOfEntry(s, e)) - (e.n || 1), slotOfEntry(s, e)); drop();
+      return `${e.text} retirée du sac`;
   }
   return '';
 }

@@ -57,8 +57,8 @@ function buildItems(api: AppApi, extra: { undoLast: () => boolean; openHelp?: ()
 
   // Réglages
   SETTINGS_INDEX.filter(s => desktop || s.id !== 'voix').forEach(s => items.push({
-    id: 'set:' + s.id, group: 'setting', title: s.title, keys: ['reglage', ...s.keys], icon: 'settings', sub: 'Réglages',
-    run: () => api.reveal('settings', s.sel)
+    id: 'set:' + s.id, group: 'setting', title: s.title, keys: [s.story ? 'ma partie' : 'reglage', ...s.keys], icon: s.story ? 'star' : 'settings', sub: s.story ? `Ma partie · ${G.D.title}` : 'Réglages',
+    run: () => { if (s.story) api.setUi({ story: true }); api.reveal(s.story ? 'session' : 'settings', s.sel); }
   }));
 
   // Pokémon : tout le national ; le statut dans Let's Go et dans HOME.
@@ -90,9 +90,9 @@ function buildItems(api: AppApi, extra: { undoLast: () => boolean; openHelp?: ()
 
   // Jalons
   G.D.MILESTONES.forEach(m => items.push({
-    id: 'ms:' + m.id, group: 'milestone', title: m.label, icon: 'star', keys: ['jalon', ...(m.hint ? [m.hint] : [])],
-    sub: `Jalon · ${m.id === 'depart' || plan.done.has(m.id) ? 'fait ✓' : 'à faire'}`,
-    run: () => api.reveal('settings', `[data-ms="${m.id}"]`)
+    id: 'ms:' + m.id, group: 'milestone', title: m.label, icon: 'star', keys: ['jalon', 'etape', ...(m.hint ? [m.hint] : [])],
+    sub: `Étape · ${m.id === 'depart' || plan.done.has(m.id) ? 'faite ✓' : 'à faire'}`,
+    run: () => { api.setUi({ story: true }); api.reveal('session', `[data-ms="${m.id}"]`); }
   }));
 
   // Journal : les 1500 lignes les plus récentes

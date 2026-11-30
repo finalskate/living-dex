@@ -38,6 +38,8 @@ export interface UiPrefs {
   eventsFilter: 'useful' | 'all' | 'go' | 'games';
   /** Import Gemini : boîtes HOME, Pokédex HOME, boîte Let's Go, stockage GO. */
   importKind: ImportKind;
+  /** « Toute l'histoire » ouverte (étapes, choix, cadeaux) dans Ma partie. */
+  story?: boolean;
 }
 /** 'lgpe' = ancien nom de 'game' (préférences déjà enregistrées). */
 export type ImportKind = 'boxes' | 'dex' | 'game' | 'lgpe' | 'go';

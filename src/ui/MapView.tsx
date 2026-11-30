@@ -8,7 +8,7 @@
  * ========================================================================== */
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { RouteResult } from '../games/route';
+import type { RouteResult, RouteStep } from '../games/route';
 import { RouteBox, TourPanel, TripOverlay, linkD } from './Trip';
 import { rankedZones } from './Session';
 import { G } from '../games/current';
@@ -237,12 +237,10 @@ export function MapView() {
   const ZONE_BY_ID = G.E.ZONE_BY_ID;
   const zoneId = ZONE_BY_ID[ui.mapZone || ''] ? ui.mapZone! : lg(save).zone;
   const hereId = lg(save).zone;
-  const zn = plan.zoneNeeds;
   // Carte affichée : celle de la zone choisie (Kanto / Îles Sevii), ou celle choisie à la main.
   const [mapPick, setMapPick] = useState<string | null>(null);
   const mapId = mapPick && G.D.maps.some(m => m.id === mapPick) ? mapPick : mapOf(ZONE_BY_ID[zoneId]);
   const mapDef = G.D.maps.find(m => m.id === mapId) || G.D.maps[0];
-  const onMap = (id: string) => mapOf(ZONE_BY_ID[id]) === mapDef.id;
   useEffect(() => { setMapPick(null); }, [zoneId]);
   const isZoneOpen = (id: string) => plan.done.has(ZONE_BY_ID[id].req);
   const visible = (id: string) => ui.mapLocked || isZoneOpen(id);
@@ -276,56 +274,9 @@ export function MapView() {
           </div>
         </div>
         <div class="map-scroll" ref={box}>
-          <svg class={'map' + (!desktop && zi === 0 ? ' map-fit' : '')} viewBox="0 20 1000 830" style={{ '--zoom': zoom }} role="group" aria-label="Carte des zones">
-            <MapDefs />
-            <MapTerrain terrain={mapDef.terrain} />
-            {G.D.LINKS.map(l => {
-              if (!visible(l.a) || !visible(l.b) || !onMap(l.a) || !onMap(l.b)) return null;
-              const A = ZONE_BY_ID[l.a], B = ZONE_BY_ID[l.b];
-              return !l.via || l.via === 'bridge'
-                ? <g class={'road' + (l.via === 'bridge' ? ' bridge' : '')}><line class="road-edge" x1={A.x} y1={A.y} x2={B.x} y2={B.y} /><line class="road-in" x1={A.x} y1={A.y} x2={B.x} y2={B.y} /></g>
-                : <path class={'link-' + VIA_CLASS[l.via]} d={linkD(l.a, l.b, l.via)} fill="none" />;
-            })}
-            <TripOverlay steps={tripSteps.filter(s => onMap(s.from) && onMap(s.to))} stops={(tour ? tourStops.map(t => t.zone) : []).filter(onMap)} />
-            {here && visible(here.id) && onMap(here.id) && <circle class="here-pulse" cx={here.x} cy={here.y} r="16" />}
-            {G.D.ZONES.filter(z => visible(z.id) && onMap(z.id)).map(z => {
-              const open = isZoneOpen(z.id);
-              const n = zn[z.id];
-              const actions = n.open.length + n.gifts.filter(g => g.src && isOpen(g.src, plan.done)).length
-                + n.trades.filter(t => isOpen(t.src, plan.done)).length + n.fixed.filter(f => isOpen(f.src, plan.done)).length;
-              const heat = !open ? 'lock' : actions ? (n.score > 12 ? 'hot' : n.score > 5 ? 'warm' : 'mild') : n.locked.length ? 'later' : 'done';
-              const r = z.kind === 'ville' ? 14 : z.kind === 'grotte' ? 12 : 11;
-              const lp = z.lp || 'r';
-              const lx = lp === 'l' ? z.x - r - 7 : lp === 'r' ? z.x + r + 7 : z.x;
-              const ly = lp === 't' ? z.y - r - 8 : lp === 'b' ? z.y + r + 17 : z.y + 5;
-              const anchor = lp === 'l' ? 'end' : lp === 'r' ? 'start' : 'middle';
-              return (
-                <g class={`node heat-${heat} kind-${z.kind}${zoneId === z.id ? ' sel' : ''}${hereId === z.id ? ' here' : ''}`}
-                  onClick={() => setUi({ mapZone: z.id })} role="button" tabIndex={0}
-                  aria-label={`${z.name}${actions ? ` : ${actions} capture${actions > 1 ? 's' : ''} utile${actions > 1 ? 's' : ''}` : ''}`}
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setUi({ mapZone: z.id }); } }}>
-                  <g filter="url(#map-token)">
-                    {z.kind === 'grotte'
-                      ? <rect class="shape" x={z.x - r} y={z.y - r} width={2 * r} height={2 * r} rx="6" />
-                      : z.kind === 'ville'
-                        ? <rect class="shape" x={z.x - r} y={z.y - r} width={2 * r} height={2 * r} rx="9" />
-                        : <circle class={'shape' + (z.kind === 'mer' ? ' sea' : '')} cx={z.x} cy={z.y} r={r} />}
-                  </g>
-                  {actions > 0
-                    ? <text class="count" x={z.x} y={z.y + 5} text-anchor="middle">{actions}</text>
-                    : open && !n.locked.length && <path class="done-tick" d={`M${z.x - 5},${z.y}l3.5,3.5 6.5,-7`} />}
-                  <text class="label" x={lx} y={ly} text-anchor={anchor}>{z.name}</text>
-                  <title>{z.name}{open ? '' : ' — ' + milestoneLabel(z.req)}</title>
-                </g>
-              );
-            })}
-            {here && visible(here.id) && onMap(here.id) && (
-              <g class="here-pin" transform={`translate(${here.x} ${here.y - 18})`} aria-hidden="true">
-                <path d="M0 0c-9-11-14-16-14-23a14 14 0 0 1 28 0c0 7-5 12-14 23z" />
-                <circle cy="-23" r="5.5" />
-              </g>
-            )}
-          </svg>
+          <MapCanvas class={'map' + (!desktop && zi === 0 ? ' map-fit' : '')} viewBox="0 20 1000 830" style={{ '--zoom': zoom }}
+            mapId={mapDef.id} zoneId={zoneId} hereId={hereId} visible={visible} onPick={id => setUi({ mapZone: id })}
+            tripSteps={tripSteps} stops={tour ? tourStops.map(t => t.zone) : []} />
         </div>
         <div class="legend">
           <span><i class="heat-hot" /> très rentable</span><span><i class="heat-warm" /> rentable</span>
@@ -336,6 +287,75 @@ export function MapView() {
       </div>
       {tour ? <TourPanel stops={tourStops} onClose={() => setTour(false)} /> : <ZonePanel id={zoneId} route={route} />}
     </div>
+  );
+}
+
+/**
+ * Le dessin d'une carte (décor, chemins, zones, « tu es ici »). Sert à
+ * l'onglet Carte et à l'extrait de « Ma partie » (viewBox recadrée).
+ */
+export function MapCanvas({ class: cls, viewBox, style, mapId, zoneId, hereId, visible, onPick, tripSteps = [], stops = [], label = 'Carte des zones' }: {
+  class: string; viewBox: string; style?: Record<string, string | number>; mapId: string; zoneId: string | null; hereId: string;
+  visible: (id: string) => boolean; onPick: (id: string) => void; tripSteps?: RouteStep[]; stops?: string[]; label?: string;
+}) {
+  const { plan } = useApp();
+  const ZONE_BY_ID = G.E.ZONE_BY_ID;
+  const zn = plan.zoneNeeds;
+  const mapDef = G.D.maps.find(m => m.id === mapId) || G.D.maps[0];
+  const onMap = (id: string) => mapOf(ZONE_BY_ID[id]) === mapDef.id;
+  const isZoneOpen = (id: string) => plan.done.has(ZONE_BY_ID[id].req);
+  const here = ZONE_BY_ID[hereId];
+  return (
+    <svg class={cls} viewBox={viewBox} style={style} role="group" aria-label={label}>
+      <MapDefs />
+      <MapTerrain terrain={mapDef.terrain} />
+      {G.D.LINKS.map(l => {
+        if (!visible(l.a) || !visible(l.b) || !onMap(l.a) || !onMap(l.b)) return null;
+        const A = ZONE_BY_ID[l.a], B = ZONE_BY_ID[l.b];
+        return !l.via || l.via === 'bridge'
+          ? <g class={'road' + (l.via === 'bridge' ? ' bridge' : '')}><line class="road-edge" x1={A.x} y1={A.y} x2={B.x} y2={B.y} /><line class="road-in" x1={A.x} y1={A.y} x2={B.x} y2={B.y} /></g>
+          : <path class={'link-' + VIA_CLASS[l.via]} d={linkD(l.a, l.b, l.via)} fill="none" />;
+      })}
+      <TripOverlay steps={tripSteps.filter(s => onMap(s.from) && onMap(s.to))} stops={stops.filter(onMap)} />
+      {here && visible(here.id) && onMap(here.id) && <circle class="here-pulse" cx={here.x} cy={here.y} r="16" />}
+      {G.D.ZONES.filter(z => visible(z.id) && onMap(z.id)).map(z => {
+        const open = isZoneOpen(z.id);
+        const n = zn[z.id];
+        const actions = n.open.length + n.gifts.filter(g => g.src && isOpen(g.src, plan.done)).length
+          + n.trades.filter(t => isOpen(t.src, plan.done)).length + n.fixed.filter(f => isOpen(f.src, plan.done)).length;
+        const heat = !open ? 'lock' : actions ? (n.score > 12 ? 'hot' : n.score > 5 ? 'warm' : 'mild') : n.locked.length ? 'later' : 'done';
+        const r = z.kind === 'ville' ? 14 : z.kind === 'grotte' ? 12 : 11;
+        const lp = z.lp || 'r';
+        const lx = lp === 'l' ? z.x - r - 7 : lp === 'r' ? z.x + r + 7 : z.x;
+        const ly = lp === 't' ? z.y - r - 8 : lp === 'b' ? z.y + r + 17 : z.y + 5;
+        const anchor = lp === 'l' ? 'end' : lp === 'r' ? 'start' : 'middle';
+        return (
+          <g class={`node heat-${heat} kind-${z.kind}${zoneId === z.id ? ' sel' : ''}${hereId === z.id ? ' here' : ''}`}
+            onClick={() => onPick(z.id)} role="button" tabIndex={0}
+            aria-label={`${z.name}${actions ? ` : ${actions} capture${actions > 1 ? 's' : ''} utile${actions > 1 ? 's' : ''}` : ''}`}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(z.id); } }}>
+            <g filter="url(#map-token)">
+              {z.kind === 'grotte'
+                ? <rect class="shape" x={z.x - r} y={z.y - r} width={2 * r} height={2 * r} rx="6" />
+                : z.kind === 'ville'
+                  ? <rect class="shape" x={z.x - r} y={z.y - r} width={2 * r} height={2 * r} rx="9" />
+                  : <circle class={'shape' + (z.kind === 'mer' ? ' sea' : '')} cx={z.x} cy={z.y} r={r} />}
+            </g>
+            {actions > 0
+              ? <text class="count" x={z.x} y={z.y + 5} text-anchor="middle">{actions}</text>
+              : open && !n.locked.length && <path class="done-tick" d={`M${z.x - 5},${z.y}l3.5,3.5 6.5,-7`} />}
+            <text class="label" x={lx} y={ly} text-anchor={anchor}>{z.name}</text>
+            <title>{z.name}{open ? '' : ' — ' + milestoneLabel(z.req)}</title>
+          </g>
+        );
+      })}
+      {here && visible(here.id) && onMap(here.id) && (
+        <g class="here-pin" transform={`translate(${here.x} ${here.y - 18})`} aria-hidden="true">
+          <path d="M0 0c-9-11-14-16-14-23a14 14 0 0 1 28 0c0 7-5 12-14 23z" />
+          <circle cy="-23" r="5.5" />
+        </g>
+      )}
+    </svg>
   );
 }
 

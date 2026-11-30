@@ -107,7 +107,7 @@ const UNDO_MS = 7000;
 
 export function App({ initial }: { initial: SaveData }) {
   const [save, setSave] = useState(initial);
-  const [ui, setUiState] = useState<UiPrefs>(() => fixGame({ ...DEFAULT_UI, ...loadPref('ui', DEFAULT_UI), q: '', homeQuick: false }));
+  const [ui, setUiState] = useState<UiPrefs>(() => fixGame({ ...DEFAULT_UI, ...loadPref('ui', DEFAULT_UI), q: '', homeQuick: false, story: false }));
   /** Recherche globale : null = fermée, sinon le texte de départ. */
   const [searchQ, setSearchQ] = useState<string | null>(null);
   const openSearch = useCallback((q = '') => setSearchQ(q), []);
@@ -431,9 +431,8 @@ function NoSave({ game }: { game: GameView }) {
 }
 
 function Screen({ tab }: { tab: Tab }) {
-  const { desktop } = useApp();
   switch (tab) {
-    case 'session': return <><Session />{desktop && <Dex embedded />}</>;
+    case 'session': return <Session />;
     case 'map': return <MapView />;
     case 'dex': return <Dex />;
     case 'boxes': return <Boxes />;
@@ -524,9 +523,10 @@ function TopBar() {
     <header class="topbar">
       <div class="brand"><Pokeball size={38} /><span class="brand-name">Living Dex</span><GameSwitcher /></div>
       <nav class="pillnav" aria-label="Navigation principale">
-        {tabsOf(ui.game).map(n => (
+        {tabsOf(ui.game).filter(n => !PC_MORE.includes(n.tab)).map(n => (
           <button type="button" class={ui.tab === n.tab ? 'on' : ''} aria-current={ui.tab === n.tab ? 'page' : undefined} onClick={() => setUi({ tab: n.tab })}>{n.label}</button>
         ))}
+        <MoreMenu />
       </nav>
       <div class="topbar-right">
         <MicButton />
@@ -541,6 +541,37 @@ function TopBar() {
   );
 }
 
+/** Sur PC, les écrans moins fréquents passent sous « Plus ». */
+const PC_MORE: Tab[] = ['himport', 'events', 'go', 'settings'];
+function MoreMenu() {
+  const { ui, setUi } = useApp();
+  const [open, setOpen] = useState(false);
+  const items = tabsOf(ui.game).filter(n => PC_MORE.includes(n.tab));
+  const cur = items.find(n => n.tab === ui.tab);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.more-menu')) setOpen(false); };
+    addEventListener('click', close);
+    return () => removeEventListener('click', close);
+  }, [open]);
+  return (
+    <div class="more-menu">
+      <button type="button" class={cur ? 'on' : ''} aria-haspopup="menu" aria-expanded={open} aria-current={cur ? 'page' : undefined} onClick={() => setOpen(o => !o)}>
+        {cur ? cur.label : 'Plus'} <Icon name="chevron" size={14} stroke={2.6} />
+      </button>
+      {open && (
+        <div class="switcher-menu" role="menu" onClick={() => setOpen(false)}>
+          {items.map(n => (
+            <button type="button" role="menuitem" class={ui.tab === n.tab ? 'on' : ''} aria-current={ui.tab === n.tab} onClick={() => setUi({ tab: n.tab })}>
+              <Icon name={n.icon} size={18} />{n.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ----- Téléphone : coque Pokédex rouge + écran bleu nuit -------------------- */
 function MobileShell() {
   const { ui, plan, save, openSearch } = useApp();
@@ -548,7 +579,7 @@ function MobileShell() {
   const zone = G.E.ZONE_BY_ID[lg(save).zone];
   const lgpe = G.D.game === 'lgpe';
   const titles: Record<Tab, [string, string]> = {
-    session: ['Tu es ici', zone?.name || ''], map: [lgpe ? 'Kanto' : 'Kanto · Îles Sevii', 'Carte'], dex: [`Pokédex ${G.D.title}`, `${plan.stats.owned} / ${plan.stats.total}`],
+    session: ['Ma partie · tu es ici', zone?.name || ''], map: [lgpe ? 'Kanto' : 'Kanto · Îles Sevii', 'Carte'], dex: [`Pokédex ${G.D.title}`, `${plan.stats.owned} / ${plan.stats.total}`],
     boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: lgpe ? ['Parc GO', 'Pokémon GO'] : ['Avec un ami', 'Échanges'], settings: ['Progression', 'Réglages'],
     events: ['Jeux, HOME et GO', 'Événements'], himport: ['Avec Gemini', 'Import'], bilan: [G.D.title, 'Bilan'],
     home: ['', ''], transfers: ['', ''], hdex: ['', ''], hboxes: ['', '']
@@ -589,7 +620,7 @@ function HomeScreen() {
   );
 }
 
-const GAME_TABS: [Tab, string, string][] = [['session', 'Session', 'session'], ['map', 'Carte', 'map'], ['dex', 'Pokédex', 'dex'], ['boxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']];
+const GAME_TABS: [Tab, string, string][] = [['session', 'Ma partie', 'session'], ['map', 'Carte', 'map'], ['dex', 'Pokédex', 'dex'], ['boxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']];
 const MOBILE_TABS: Record<View, [Tab, string, string][]> = {
   lgpe: GAME_TABS, frlg: GAME_TABS, bdsp: GAME_TABS, swsh: GAME_TABS, pla: GAME_TABS, sv: GAME_TABS,
   home: [['home', 'Résumé', 'home'], ['transfers', 'Transferts', 'trade'], ['hdex', 'Pokédex', 'dex'], ['hboxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']]
