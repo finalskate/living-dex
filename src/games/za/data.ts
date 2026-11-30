@@ -22,6 +22,11 @@
  *   - Évolutions : PokéAPI (scripts/fetch-evos.mjs za legends-za 1025).
  *   - Légendaires, dons, échanges : Serebii (Legendary, Gift Pokémon,
  *     In-Game Trades).
+ *   - Réponses Gemini (guide du 30/11/2026, d'après Pokébip, Poképédia,
+ *     Dexerto…) : rangs des failles par mission extradimensionnelle, début
+ *     du DLC après la mission 38, missions 22 / 27 / 108 / 122, prix des
+ *     fossiles, Zone sauvage n° 20 après le générique, Enfer Embrasé,
+ *     Diancite / Mewtwoïtes toujours en ligne, code d'échange à 8 chiffres.
  *   - HOME : Volcanion chromatique (Pokédex d'Illumis, des Méga-Évolutions et
  *     d'Extra Illumis complets dans HOME ; Nintendo Life, avril 2026).
  * ========================================================================== */
@@ -146,21 +151,22 @@ const BASE_MILESTONES: Milestone[] = [
   { id: 'm25', label: 'Mission 25 : Affrontements sur le terrain de combat', hint: 'Zones sauvages n° 16 et 17', where: 'wildzone16' },
   { id: 'm30', label: 'Mission 30 : Objectif rang B', hint: 'Zones sauvages n° 18 et 19', where: 'wildzone18' },
   { id: 'm35', label: 'Mission 35 : Objectif rang A', hint: 'Les Labos Lysandre (sous-sols)', where: 'lysandrelabs' },
-  { id: 'fin', label: 'Missions 36 à 38 : la Tour Prismatique (générique)', hint: 'Après le générique : le Lucario d’A.Z. à l’Hôtel Z', where: 'hotelz' },
+  { id: 'fin', label: 'Missions 36 à 38 : la Tour Prismatique (générique)', hint: 'Après le générique : le Lucario d’A.Z. à l’Hôtel Z ; la Zone sauvage n° 20 (Place Centrale) s’ouvre, avec les starters que tu n’as pas choisis', where: 'hotelz' },
   { id: 'm39', label: 'Mission 39 : Le Royale Z-A ∞', hint: 'Zone sauvage n° 20 (Place Centrale, pleine d’Alphas)', where: 'wildzone20' },
   { id: 'm40', label: 'Mission 40 : Celui qui donne', hint: 'Bats les Alphas anormaux des zones 3, 5 et 9 : Xerneas apparaît dans la Zone sauvage n° 11', where: 'wildzone11' },
   { id: 'm41', label: 'Mission 41 : Celui qui prend', hint: 'Simulations de Méga-Ferox (Société Quazar) : Yveltal sur le toit de la Galerie Clair de Lune (Maurouge, 2e arrondissement)', where: 'rougedistrict' },
   { id: 'm42', label: 'Mission 42 : Préserver l’équilibre du monde…', hint: 'Combat contre L, puis Zygarde à la Tour Prismatique', where: 'wildzone20' }
 ];
 const DLC_MILESTONES: Milestone[] = [
-  { id: 'extra', label: 'Méga-Dimension : mission 120 « Des Donuts au goût extraordinaire ! »', hint: 'Anya et Hoopa à l’Hôtel Z : premières failles vers Extra Illumis (dimensions 1★ et 2★)', where: 'hotelz' },
-  { id: 'e06', label: 'Extra Illumis : mission de recherches 3', hint: 'Les détecteurs de failles sont réglés : dimensions plus dangereuses (3★)', where: 'hotelz' },
-  { id: 'e09', label: 'Extra Illumis : mission de recherches 5', hint: 'Heatran (Méga-Heatran) ; failles 4★ et 5★', where: 'dim-arena-inferno' },
+  { id: 'extra', label: 'Méga-Dimension : mission 120 « Des Donuts au goût extraordinaire ! »', hint: 'Après la mission 38 (« L’avenir d’Illumis ») : Anya et Hoopa sur le toit de l’Hôtel Z, premier Donut, premières failles vers Extra Illumis (dimensions 1★)', where: 'hotelz' },
+  { id: 'e06', label: 'Extra Illumis : mission de recherches 3', hint: 'Mission extradimensionnelle 6 : failles 2★', where: 'hotelz' },
+  { id: 'e08', label: 'Extra Illumis : mission de recherches 4', hint: 'Mission extradimensionnelle 8 : failles 3★', where: 'hotelz' },
+  { id: 'e09', label: 'Extra Illumis : mission de recherches 5', hint: 'Mission extradimensionnelle 9 : Heatran (Méga-Heatran) à l’Enfer Embrasé ; failles 4★', where: 'dim-arena-inferno' },
   { id: 'e11', label: 'Extra Illumis : mission de recherches 6', hint: 'Darkrai, au Cauchemar de Nouvellune (au-dessus de la Tour Prismatique)', where: 'dim-nouvellune' },
   { id: 'e12', label: 'Mission extradimensionnelle 12 : Le plus beau des cadeaux', hint: 'Rayquaza (Pilier des Cieux). Ensuite : missions des fabuleux (Meltan, Magearna, Volcanion, Genesect, Marshadow, Hoopa, Zeraora)', where: 'dim-pilier' },
   { id: 'e13', label: 'Mission extradimensionnelle 13 : La légende couleur rubis', hint: 'Groudon (Terre Finale, Donut Oméga ouvert à Jaunemont, 11e arrondissement)', where: 'dim-terre' },
   { id: 'e14', label: 'Mission extradimensionnelle 14 : La légende couleur saphir', hint: 'Kyogre (Mer Primaire, Donut Alpha ouvert dans la Zone sauvage n° 5)', where: 'dim-mer' },
-  { id: 'recherche', label: 'Mission 188 : L’extra recherche est prête !', hint: 'Contre 25 000 points de recherche extradimensionnelle (Gypso) : failles 5★ à la demande, parfois une dimension inconnue avec un légendaire', where: 'hotelz' }
+  { id: 'recherche', label: 'Mission 188 : L’extra recherche est prête !', hint: 'Après Rayquaza (mission extradimensionnelle 12) : 25 000 points de recherche à Gypso (Agence Dérouillard). Seule façon d’avoir des failles 5★ ; parfois une dimension inconnue avec un légendaire', where: 'hotelz' }
 ];
 
 /* --------------------------------------------------------------------------
@@ -174,7 +180,7 @@ const AREA_FR: Record<string, string> = {
   rustsyndicateoffice: 'Agence Dérouillard', pokemonresearchlab: 'Laboratoire Pokémon', lookerbureau: 'Agence Beladonis',
   hotelrichissime: 'Grand Hôtel Le Crésus', thesewersmainaccess: 'Égouts d’Illumis', thesewerscanalaccess: 'Égouts d’Illumis (canal)'
 };
-const WZ_REQ = ['m03', 'm05', 'm05', 'm05', 'm05', 'm05', 'm10', 'm10', 'm10', 'm10', 'm15', 'm15', 'm15', 'm20', 'm20', 'm25', 'm25', 'm30', 'm30', 'm39'];
+const WZ_REQ = ['m03', 'm05', 'm05', 'm05', 'm05', 'm05', 'm10', 'm10', 'm10', 'm10', 'm15', 'm15', 'm15', 'm20', 'm20', 'm25', 'm25', 'm30', 'm30', 'fin'];
 const DISTRICTS: Record<string, string> = { bleudistrict: 'Valcyan', jaunedistrict: 'Jaunemont', magentadistrict: 'Rosavilliers', rougedistrict: 'Maurouge', vertdistrict: 'Beau-Vert' };
 const DISTRICT_WHERE: Record<string, string> = { bleudistrict: 'sud-ouest', jaunedistrict: 'est', magentadistrict: 'ouest', rougedistrict: 'nord', vertdistrict: 'sud-est' };
 /** Serebii (id de page) → zone de l'appli. */
@@ -217,7 +223,8 @@ const TYPE_FR: Record<string, string> = {
   dark: 'Ténèbres', fairy: 'Fée', special: 'spéciale'
 };
 const HYPER_TYPES = Object.keys(TYPE_FR);
-const starReq = (s: number) => (s <= 2 ? 'extra' : s === 3 ? 'e06' : 'e09');
+/** Rangs des failles (Pokébip) : 1★ dès le DLC, 2★ mission 6, 3★ mission 8, 4★ mission 9, 5★ extra recherche (mission 188). */
+const starReq = (s: number) => ['extra', 'extra', 'e06', 'e08', 'e09', 'recherche'][Math.min(Math.max(s, 1), 5)];
 function dimensionEncounters(type: string): Encounter[] {
   return Object.entries(G.hyperspace).filter(([k, h]) => h.types.includes(type) && inDex(k) && !NO_WILD.has(k)).map(([k, h]) => [
     nameOf(k), 'dimension', null,
@@ -227,7 +234,7 @@ function dimensionEncounters(type: string): Encounter[] {
 }
 /** Plateformes de la carte Extra Illumis : dimensions sauvages en cercle, lieux de l'histoire au centre. */
 const HYPER_STORY: { id: string; name: string; info: string }[] = [
-  { id: 'dim-arena-inferno', name: 'Arène Infernale', info: 'Dimension de Méga-Heatran (nom français à vérifier ; anglais : Infernal Arena).' },
+  { id: 'dim-arena-inferno', name: 'Enfer Embrasé', info: 'Dimension de Méga-Heatran (anglais : Hyperspace Infernal Arena).' },
   { id: 'dim-nouvellune', name: 'Cauchemar de Nouvellune', info: 'Rêve de Darkrai, au-dessus de la Tour Prismatique (Donut Cauchemar).' },
   { id: 'dim-pilier', name: 'Pilier des Cieux', info: 'Faille émeraude au-dessus de l’Hôtel Z (Donut Delta).' },
   { id: 'dim-terre', name: 'Terre Finale', info: 'Faille rubis à Jaunemont, 11e arrondissement (Donut Oméga).' },
@@ -247,7 +254,7 @@ export const ZA_HYPER_SPOTS: [number, number][] = [
  * ------------------------------------------------------------------------ */
 const sidePos = (n: number) => G.side[String(n)];
 const START = (n: string) => [n, 'cadeau', null, 'Mission 1 : à ton arrivée, au choix pour battre le Pandespiègle qui a volé ton sac (un seul)', [], 'starter'] as Encounter;
-const KANTO = (n: string) => [n, 'cadeau', null, 'Mission secondaire 22 « La requête de Myosotis » : un au choix, au Laboratoire Pokémon (Avenue Floréal) ; moment exact où la mission apparaît : à vérifier', [], 'kanto'] as Encounter;
+const KANTO = (n: string) => [n, 'cadeau', null, 'Mission secondaire 22 « La requête de Myosotis » : un au choix, au Laboratoire Pokémon (Avenue Floréal). Myosotis t’appelle quand tu as le ticket défi du rang V et que tu passes dans un Centre Pokémon (vers la mission 8). Les deux autres : Zone sauvage n° 20 après le générique', ['m09'], 'kanto'] as Encounter;
 const SIDE_GIFTS: { n: number; enc: Encounter }[] = [
   { n: 2, enc: ['Scarhino', 'echange', null, 'Mission secondaire 2 : Tracie, centre commercial de l’Avenue Rouge, veut un Pikachu (qu’elle fait évoluer avec sa Pierre Foudre)', [], undefined, 'Pikachu'] },
   { n: 7, enc: ['Marisson', 'cadeau', null, 'Mission secondaire 7 « Un Marisson plein d’entrain » (Institut Nivers) : bats-le 3 fois, il te rejoint'] },
@@ -255,15 +262,15 @@ const SIDE_GIFTS: { n: number; enc: Encounter }[] = [
   { n: 9, enc: ['Grenousse', 'cadeau', null, 'Mission secondaire 9 « Le défi de Grenousse » (Jaunemont, 8e arr.) : bats son temps sur 3 parcours d’échafaudages'] },
   { n: 21, enc: ['Pérégrain', 'cadeau', null, 'Mission secondaire 21 (Musée d’Illumis) : trouve les 12 Pérégrain cachés, un 13e te rejoint (il deviendra un Prismillon Motif Océan)'] },
   { n: 24, enc: ['Riolu', 'echange', null, 'Mission secondaire 24 (Institut Nivers) : Bond veut un Abra', [], undefined, 'Abra'] },
-  { n: 27, enc: ['Ptyranidur', 'fossile', null, 'Mission secondaire 27 : achète un Fossile Mâchoire au Joyau de Kalos (Avenue Floréal), Vestigo le ranime au Laboratoire Pokémon (à volonté ensuite)'] },
-  { n: 27, enc: ['Amagara', 'fossile', null, 'Mission secondaire 27 : Fossile Nageoire du Joyau de Kalos (Avenue Floréal), ranimé au Laboratoire Pokémon (à volonté)'] },
-  { n: 27, enc: ['Ptéra', 'fossile', null, 'Fossile ranimé au Laboratoire Pokémon après la mission secondaire 27 (fossile à acheter : à vérifier)'] },
+  { n: 27, enc: ['Ptyranidur', 'fossile', null, 'Mission secondaire 27 « De fossile à Pokémon » (après le début des missions 11 à 13) : Fossile Mâchoire à 20 000 ₽ au Joyau de Kalos (Avenue Floréal), Vestigo le ranime au Laboratoire Pokémon (à volonté ensuite)', ['m10']] },
+  { n: 27, enc: ['Amagara', 'fossile', null, 'Mission secondaire 27 : Fossile Nageoire à 20 000 ₽ au Joyau de Kalos (Avenue Floréal), ranimé au Laboratoire Pokémon (à volonté)', ['m10']] },
+  { n: 27, enc: ['Ptéra', 'fossile', null, 'Mission secondaire 27 : Vieil Ambre à 30 000 ₽ au Joyau de Kalos (Avenue Floréal), ranimé au Laboratoire Pokémon (à volonté)', ['m10']] },
   { n: 39, enc: ['Ramoloss de Galar', 'echange', null, 'Mission secondaire 39 « Échange de Ramoloss » (Rue Méridionale, près du Café Soleil) : Quille veut un Ramoloss', [], undefined, 'Ramoloss'] },
   { n: 72, enc: ['Limonde de Galar', 'cadeau', null, 'Mission secondaire 72 « Retrouvez le Limonde de Galar ! » : il se cache en Poké Ball sur la côte sud de la Zone sauvage n° 11, niv. 38'] },
-  { n: 108, enc: ['Raichu d’Alola', 'echange', null, 'Mission secondaire 108 « Raichu d’Alola » (Société Quazar) : bats Griddella, puis échange-lui un Raichu (moment où la mission apparaît : à vérifier)', ['fin'], undefined, 'Raichu'] },
+  { n: 108, enc: ['Raichu d’Alola', 'echange', null, 'Mission secondaire 108 « Raichu d’Alola » (Société Quazar) : bats Griddella, puis échange-lui un Raichu. La mission apparaît tard dans l’histoire (moment exact inconnu)', ['fin'], undefined, 'Raichu'] },
   { n: 142, enc: ['Selutin', 'cadeau', null, 'Mission secondaire 142 « Un café Selutin » (café Les Timides) : le Pokémon du toit', ['extra']] },
   { n: 159, enc: ['Goupilou', 'cadeau', null, 'Mission secondaire 159 « Où est le filou voleur de galettes ? » (Valcyan, 8e arr., Avenue Cyan)', ['extra']] },
-  { n: 167, enc: ['Porygon2', 'echange', null, 'Mission secondaire 167 (Valcyan, 6e arr.) : Trian échange son Porygon (avec un Améliorator, il évolue aussitôt) contre le tien ; ensuite une faille vers la Vieille Maison, où il donne un CD Douteux', ['extra'], undefined, 'Porygon'] },
+  { n: 167, enc: ['Porygon2', 'echange', null, 'Mission secondaire 167 (Valcyan, 6e arr.) : Trian échange son Porygon (avec un Améliorator, il évolue aussitôt) contre le tien ; ensuite une faille vers un vieil immeuble de Valcyan (8e arr., près de l’entrée des égouts ; nom français inconnu), où il donne un CD Douteux', ['extra'], undefined, 'Porygon'] },
   { n: 191, enc: ['Genesect', 'fixe', null, 'Mission secondaire 191 « Échange de Modules » : achète les 4 Modules (540 Méga-Fragments chacun) au marchand de CT de Beau-Vert (7e arr.), puis examine le mur de la Zone sauvage n° 13 : faille, Genesect niv. 60', ['e12']] },
   { n: 192, enc: ['Marshadow', 'fixe', null, 'Mission secondaire 192 « Un être tapi dans l’ombre » : quand l’ombre de la Tour Prismatique touche la Poké Ball du terrain de Maurouge (1er arr.), examine le sol : Marshadow niv. 80', ['e12']] },
   { n: 193, enc: ['Meltan', 'fixe', null, 'Mission secondaire 193 « Le rêve de Meltan » : devant la Banque de Kalos (Maurouge, 1er arr.), niv. 70 ; ensuite une faille où une fillette te donne Melmetal', ['e12']] },
@@ -283,11 +290,11 @@ const SPECIALS: Record<string, Encounter[]> = {
   wildzone11: [['Xerneas', 'fixe', null, 'Mission 40 « Celui qui donne » : niv. 75', ['m40']]],
   rougedistrict: [
     ['Yveltal', 'fixe', null, 'Mission 41 « Celui qui prend » : sur le toit de la Galerie Clair de Lune (2e arrondissement), niv. 75', ['m41']],
-    ['Mordudor', 'cadeau', null, 'Un homme du 1er arrondissement te confie son Mordudor (et 413 Pièces) pour le faire évoluer ; moment où il apparaît : à vérifier', ['extra']]
+    ['Mordudor', 'cadeau', null, 'Mission secondaire 122 « Un dresseur mordu d’or » (dès la mission extradimensionnelle 1) : Thélo, Maurouge 1er arr., veut voir un Gromago (tu peux le garder) ; il te confie son Mordudor et 413 Pièces', ['extra']]
   ],
   wildzone20: [['Zygarde', 'fixe', null, 'Mission 42 : après le combat contre L, Zygarde (10 %, 50 %, puis Forme Parfaite) à la Tour Prismatique, niv. 84', ['m42']]],
-  magentadistrict: [['Diancie', 'fixe', null, 'Mission EX-1 « Un scintillement sans pareil » : il faut la Diancite (Cadeau Mystère d’un événement) ; suis Gribouille jusqu’au toit de Rosavilliers 8e arr., niv. 70. Disponibilité du code : à vérifier', ['fin']]],
-  lysandrelabs: [['Mewtwo', 'fixe', null, 'Mission EX-2 « Le projet M » : il faut la Mewtwoïte X et Y (Cadeau Mystère d’un événement) ; 3e sous-sol des Labos Lysandre, niv. 70. Disponibilité : à vérifier', ['fin']]],
+  magentadistrict: [['Diancie', 'fixe', null, 'Mission EX-1 « Un scintillement sans pareil » : il faut la Diancite (menu X → Jeu en ligne → Cadeau Mystère → Via Internet, sans code ; toujours disponible fin novembre 2026, sans date de fin annoncée) ; suis Gribouille jusqu’au toit de Rosavilliers 8e arr., niv. 70', ['fin']]],
+  lysandrelabs: [['Mewtwo', 'fixe', null, 'Mission EX-2 « Le projet M » : il faut les Mewtwoïtes X et Y (Cadeau Mystère → Via Internet, sans code ; toujours disponibles fin novembre 2026, sans date de fin annoncée). La mission se lance au Café Lysandre ; Mewtwo au 3e sous-sol des Labos Lysandre, niv. 70', ['fin']]],
   'dim-arena-inferno': [['Heatran', 'fixe', null, 'Extra Illumis : mission de recherches 5 — Méga-Heatran à vaincre, puis à capturer (niv. 80)', ['e09']]],
   'dim-nouvellune': [['Darkrai', 'fixe', null, 'Extra Illumis : mission de recherches 6 — Donut Cauchemar ; Darkrai puis Méga-Darkrai, niv. 85', ['e11']]],
   'dim-pilier': [['Rayquaza', 'fixe', null, 'Mission extradimensionnelle 12 : Donut Delta, faille au-dessus de l’Hôtel Z ; Rayquaza puis Méga-Rayquaza, niv. 85', ['e12']]],
@@ -361,8 +368,8 @@ const ACCESS_TEXT: Record<string, string> = {
   m01: 'Arrivée à Illumis (mission 1)', m03: 'Premiers pas à Illumis (mission 3)', m05: 'Mission 5', m09: 'Absol (mission 9)', m10: 'Méga-Évolution (mission 10)', m15: 'Mission 15',
   m19: 'Rang D (mission 19)', m20: 'Mission 20', m25: 'Mission 25', m30: 'Rang B (mission 30)', m35: 'Rang A (mission 35)', fin: 'Fin de l’histoire (générique)',
   m39: 'Royale Z-A ∞ (mission 39)', m40: 'Celui qui donne (mission 40)', m41: 'Celui qui prend (mission 41)', m42: 'Zygarde (mission 42)',
-  extra: 'DLC Méga-Dimension', e06: 'Recherches 3 (failles 3★)', e09: 'Recherches 5 (failles 4-5★)', e11: 'Darkrai', e12: 'Rayquaza',
-  e13: 'Groudon', e14: 'Kyogre', recherche: 'Extra recherche (mission 188)'
+  extra: 'DLC Méga-Dimension (failles 1★)', e06: 'Recherches 3 (failles 2★)', e08: 'Recherches 4 (failles 3★)', e09: 'Recherches 5 (failles 4★)', e11: 'Darkrai', e12: 'Rayquaza',
+  e13: 'Groudon', e14: 'Kyogre', recherche: 'Extra recherche (failles 5★, mission 188)'
 };
 
 /* --------------------------------------------------------------------------
@@ -435,7 +442,7 @@ export function zaData(dlcList: string[] = []): GameData {
     flyMilestone: 'm03', surfMilestone: 'm03',
     away: {
       method: 'Avec un ami (échange)', badge: 'Avec un ami', reason: 'Pas faisable seul dans Légendes Z-A',
-      steps: () => ['Échange : menu → Échanges, en local ou en ligne avec un code de liaison']
+      steps: () => ['Échange : menu X → Jeu en ligne → Échange, en local ou « joueurs à distance » avec le même code à 8 chiffres (Nintendo Switch Online)']
     },
     tradeEvoFriend: true,
     tradePlace: z => `à ${z}`,

@@ -184,7 +184,7 @@ export const GAMES: GameModule[] = [
     versions: [{ id: 'za', name: 'Z-A', color: '#3fbf8a' }],
     dlc: [{ id: 'megadimension', name: 'Méga-Dimension', dexPart: 'Extra Illumis' }],
     world: 'ville', worldNote: 'Illumis : 20 zones sauvages, toits et ruelles ; failles d’Extra Illumis (DLC)', breeding: false, home: 'aller-retour',
-    trade: { online: true, code: 'code de liaison', mirror: n => `${pad4(n)} ${pad4(n)}`, note: 'Menu → Échanges : en local, ou en ligne avec un code de liaison (abonnement Nintendo Switch Online). Format exact du code à vérifier.' },
+    trade: { online: true, code: 'code de liaison', mirror: n => `${pad4(n)} ${pad4(n)}`, note: 'Menu X → Jeu en ligne → Échange : en local, ou « joueurs à distance » avec un code à 8 chiffres (abonnement Nintendo Switch Online). Ouvert très tôt, après tes 5 premières captures.' },
     homeDex: 'za',
     charm: { text: 'Recherches du Pokédex de Myosotis (Laboratoire Pokémon) : niveau 50', check: true },
     homeReward: { text: 'Volcanion chromatique : Pokédex d’Illumis, des Méga-Évolutions et d’Extra Illumis complets dans HOME avec des Pokémon venus de Légendes Z-A, puis onglet Jeux → confirmer (Cadeau Mystère, avril 2026). Le Pokédex des Méga-Évolutions se remplit en jeu (formes Méga vues), l’appli ne le suit pas' },
