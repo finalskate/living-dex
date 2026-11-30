@@ -97,8 +97,10 @@ export const GAMES: GameModule[] = [
     versions: [{ id: 'rubis', name: 'Rubis Oméga', color: '#c7283b' }, { id: 'saphir', name: 'Saphir Alpha', color: '#2457b8' }],
     dlc: [], world: 'routes', breeding: true, home: 'bank',
     trade: { online: false, note: 'Échange local (PSS), deux 3DS côte à côte : le service en ligne de la 3DS a fermé en avril 2024.' },
-    charm: { text: 'Pokédex de Hoenn complet (attrapés)', check: true },
-    ready: false, color: '#a23a52', aliases: ['rubis', 'saphir', 'rubis omega', 'saphir alpha', 'hoenn', 'rosa']
+    worldNote: 'Hoenn : le continent à l’ouest, la mer et ses îles à l’est ; DexNav, hordes, envol et Lieux Mirage',
+    charm: { text: 'Pokédex national complet (attrapés ; fabuleux exclus) : le Prof. Seko, à son labo de Bourg-en-Vol', check: true },
+    notes: ['Pas de Pokédex ROSA dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer de ROSA à X / Y (et à Soleil / Lune…).', 'Après Groudon / Kyogre, la Flûte Éon : on vole sur Latios / Latias vers les Lieux Mirage (un par jour) et presque tous les légendaires des générations 1 à 5.', 'DexNav : après le Pokédex national, de nouveaux Pokémon cachés apparaissent sur les routes.'],
+    ready: true, color: '#a23a52', aliases: ['rubis', 'saphir', 'rubis omega', 'saphir alpha', 'hoenn', 'rosa']
   },
   {
     id: 'sm', name: 'Soleil / Lune', short: 'S/L', platform: '3ds', gen: 7, year: 2016,

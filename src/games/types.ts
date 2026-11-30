@@ -34,6 +34,8 @@ export type EncMode =
   | 'sos' | 'scan' | 'plage' | 'breche'
   /* X / Y : hordes (5 Pokémon d'un coup), Safari des Amis (Batisques, selon les amis inscrits). */
   | 'horde' | 'safari'
+  /* Rubis Oméga / Saphir Alpha : DexNav (Pokémon cachés, après le Pokédex national), sous l'eau (Plongée), Lieux Mirage (un par jour, en volant). */
+  | 'dexnav' | 'plongee' | 'mirage'
   | 'fixe' | 'cadeau' | 'echange' | 'fossile' | 'achat' | 'oeuf';
 
 /** [nom FR, mode, taux %, note?, jalons en plus?, groupe de cadeaux?, échange : nom du Pokémon à donner?] */

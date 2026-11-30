@@ -22,7 +22,8 @@ export const MODE_LABEL: Record<EncMode, string> = {
   apparition: 'apparition massive', 'mega-apparition': 'Mégapparition', alpha: 'Pokémon Alpha',
   dimension: 'dimension sauvage (Extra Illumis)',
   sos: 'appel à l’aide (SOS)', scan: 'Scanner des Îles', plage: 'Poké Loisir', breche: 'Ultra-Brèche',
-  horde: 'horde (5 Pokémon)', safari: 'Safari des Amis'
+  horde: 'horde (5 Pokémon)', safari: 'Safari des Amis',
+  dexnav: 'DexNav (caché)', plongee: 'sous l’eau (Plongée)', mirage: 'Lieu Mirage'
 };
 
 export const isRareMode = (m: EncMode) => m.startsWith('rare');
@@ -36,6 +37,9 @@ export function rateLabel(rate: number | null, mode: EncMode): string {
   if (mode === 'breche') return 'au hasard';
   // X / Y : le Safari d'un ami (type et Pokémon fixés par son code ami).
   if (mode === 'safari') return 'selon tes amis';
+  // Rubis Oméga / Saphir Alpha : DexNav (pas de taux), Lieux Mirage (un par jour, au hasard).
+  if (mode === 'dexnav') return 'DexNav';
+  if (mode === 'mirage') return typeof rate === 'number' ? `${rate} %, un jour au hasard` : 'un jour au hasard';
   // Cachettes : estimation (on voit 5 à 10 Pokémon à la fois).
   if (mode === 'souterrain' && typeof rate === 'number') return `≈ ${rate} %`;
   // Monde ouvert (Écarlate / Violet) : pas de taux publiés, fréquence déduite des cases où il apparaît.

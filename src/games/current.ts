@@ -23,6 +23,7 @@ import { zaData } from './za/data';
 import { usumData } from './usum/data';
 import { smData } from './sm/data';
 import { xyData } from './xy/data';
+import { orasData } from './oras/data';
 import type { GameId } from '../core/catalog';
 
 export interface Kit {
@@ -39,7 +40,7 @@ const LGPE_KIT: Kit = { id: 'lgpe', game: 'lgpe', version: 'evoli', D: LGPE.D, E
 const CACHE: Record<string, Kit> = { lgpe: LGPE_KIT };
 
 /** Jeux qui ont un module (carte, plan…). */
-export const KIT_GAMES: GameId[] = ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 'sv', 'za', 'usum', 'sm', 'xy'];
+export const KIT_GAMES: GameId[] = ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 'sv', 'za', 'usum', 'sm', 'xy', 'oras'];
 export const hasKit = (g: string): g is GameId => (KIT_GAMES as string[]).includes(g);
 
 /** Kit d'un jeu pour une version (Let's Go : tables d'Évoli pour les deux versions, pour l'instant).
@@ -113,6 +114,15 @@ export function kitFor(game: GameId, version?: string, dlc?: string[]): Kit {
     const id = `xy:${v}`;
     if (!CACHE[id]) {
       const E = createEngine(xyData(v));
+      CACHE[id] = { id, game, version: v, D: E.D, E, R: createRoute(E) };
+    }
+    return CACHE[id];
+  }
+  if (game === 'oras') {
+    const v = version === 'saphir' ? 'saphir' : 'rubis';
+    const id = `oras:${v}`;
+    if (!CACHE[id]) {
+      const E = createEngine(orasData(v));
       CACHE[id] = { id, game, version: v, D: E.D, E, R: createRoute(E) };
     }
     return CACHE[id];
