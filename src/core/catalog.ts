@@ -101,11 +101,11 @@ export const GAMES: GameModule[] = [
   {
     id: 'sm', name: 'Soleil / Lune', short: 'S/L', platform: '3ds', gen: 7, year: 2016,
     versions: [{ id: 'soleil', name: 'Soleil', color: '#f0a020' }, { id: 'lune', name: 'Lune', color: '#5b6fd6' }],
-    dlc: [], world: 'routes', breeding: true, home: 'bank',
-    trade: { online: false, note: 'Festival Plaza : échange local, deux 3DS côte à côte (service en ligne de la 3DS fermé en avril 2024).' },
-    charm: { text: 'Pokédex d’Alola complet (attrapés)', check: true },
-    notes: ['Lune a 12 h de décalage : le jour du jeu est la nuit réelle.', 'Un Pokémon de 7G ne peut pas redescendre en 6G (Bank).'],
-    ready: false, color: '#f0a020', aliases: ['soleil', 'lune', 'soleil et lune', 'alola']
+    dlc: [], world: 'routes', worldNote: 'quatre îles, appels à l’aide (SOS), Ultra-Chimères après la Ligue', breeding: true, home: 'bank',
+    trade: { online: false, note: 'Festival Plaza : échange local seulement, deux 3DS côte à côte (le service en ligne de la 3DS a fermé le 8 avril 2024 : plus de GTS ni d’Échange Miracle).' },
+    charm: { text: 'Pokédex d’Alola complet (attrapés ; Magearna et Marshadow exclus), au bâtiment de Game Freak à Ho’ohale', check: true },
+    notes: ['Pas de Pokédex Soleil / Lune dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer de Soleil à Lune (et à Ultra-Soleil / Ultra-Lune). Un Pokémon de 7G ne peut pas redescendre en 6G.', 'Lune a 12 h de décalage : le jour du jeu est la nuit réelle.', 'Pas d’Ultra-Brèches : les légendaires des anciennes générations ne s’attrapent pas ici.'],
+    ready: true, color: '#f0a020', aliases: ['soleil', 'lune', 'soleil et lune', 'alola']
   },
   {
     id: 'usum', name: 'Ultra-Soleil / Ultra-Lune', short: 'USUL', platform: '3ds', gen: 7, year: 2017,
