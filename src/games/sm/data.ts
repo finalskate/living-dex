@@ -18,7 +18,9 @@
  *     pas dans Soleil / Lune (Bank seulement) : elles ne sont pas listées.
  *   - Dons, échanges, légendaires, Ultra-Chimères, jours du Scanner des Îles,
  *     Poké Montures, objets, boutiques de Konikoni et de Malié : Serebii
- *     (Sun & Moon, Pokéarth Alola).
+ *     (Sun & Moon, Pokéarth Alola). Vérifié par Gemini (30/11/2026) : Cube et
+ *     assemblage de Zygarde, Magearna, Type:0, Poké Montures, Mont Lanakila,
+ *     Pierre Feu, Protecteur, emplacement des échanges.
  *   - HOME : pas de Pokédex « Soleil / Lune » dans HOME, donc pas de
  *     récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés
  *     (ou éclos) ici puis passés par Pokémon Bank → HOME, sans retour.
@@ -63,7 +65,7 @@ const ITEM_WHERE: Record<string, string> = {
   "Écaille Draco": `tenue par des Minidraco, Draco ou Dracolosse sauvages ; ${PCO}`,
   "Améliorator":   `Maison Æther (Route 15, au sol) ; ${PCO}`,
   "CD Douteux":    `Paradis Æther (au sol) ; ${PCO}`,
-  "Protecteur":    `Ohana ; ${PCO}`,
+  "Protecteur":    `Ohana : le père de Kiawe te le donne chez lui (à gauche du Centre Pokémon), après la Ligue ; ${PCO}`,
   "Électriseur":   `Village Flottant (au sol) ; tenu par des Élekid / Élektek sauvages ; ${PCO}`,
   "Magmariseur":   `Village Flottant (au sol) ; tenu par des Magby / Magmar sauvages ; ${PCO}`,
   "Tissu Fauche":  `Malié : un enfant au Centre Pokémon ; ${PCO}`,
@@ -129,9 +131,9 @@ const MILESTONES: Milestone[] = [
   { id:"barbara", label:"Épreuve de Barbara (Jungle Sombrefeuille)",          hint:"Tunnel Taupiqueur, Route 9, Konikoni, Colline Memento, Côte Reculée", where:"jungle" },
   { id:"alyxia",  label:"Grand Défi d’Alyxia (Ruines de l’Éveil)",             hint:"Paradis Æther, puis bateau pour Ula-Ula (Malié)", where:"ruines-eveil" },
   { id:"chrys",   label:"Épreuve du Mont Hokulani (Observatoire)",             hint:"Routes 11 et 12, Côte Sauvage", where:"mont-hokulani" },
-  { id:"bourrinos", label:"Bourrinos (Route 12)",                              hint:"Terrains rocheux : Route 12, Désert Haina, Mont Ardent", where:"route-12" },
+  { id:"bourrinos", label:"Bourrinos (Route 12, offert par Paulie)",                              hint:"Terrains rocheux : Route 12, Désert Haina, Mont Ardent", where:"route-12" },
   { id:"margie",  label:"Épreuve de Margie (Bradley Prix abandonné)",          hint:"Routes 14 à 17, Jardin d’Ula-Ula, Kokohio", where:"bradley-prix" },
-  { id:"sharpedo", label:"Sharpedo (Route 15)",                                hint:"Brise les rochers dans l’eau : Route 8, Route 15, Mer de Mele-Mele", where:"route-15" },
+  { id:"sharpedo", label:"Sharpedo (Route 15, offert par Pieris)",             hint:"Après la Maison Æther. Brise les rochers dans l’eau : Route 8, Route 15, Mer de Mele-Mele", where:"route-15" },
   { id:"danh",    label:"Grand Défi de Danh (Kokohio)",                        hint:"Paradis Æther (histoire), puis Poni", where:"kokohio" },
   { id:"poni",    label:"Arrivée à Poni (Village Flottant)",                   hint:"Prairie de Poni, Vieille Route (Mackogneur pousse les blocs), Récif de Poni, Ruines de l’Au-Delà, Île Noadkoko", where:"village-flottant" },
   { id:"canyon",  label:"Grand Canyon de Poni (Grand Défi + épreuve) et Autel", hint:"Solgaleo / Lunala ; Ultra-Dimension (histoire), puis la Ligue", where:"canyon" },
@@ -162,10 +164,10 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"ruines-conflit", name:"Ruines du Conflit", kind:"grotte", req:"depart", map:"melemele", lp:"r", x:790, y:140, areas:[], extra: () => TAPU('785') },
   { id:"ekaeka", name:"Ekaeka", kind:"ville", req:"depart", map:"melemele", lp:"b", x:400, y:580,
     areas:["hauoli-city-main","hauoli-city-shopping-district"],
-    extra: () => [[N(801),"cadeau",null,"Code QR de Magearna (Europe ; « Codes QR » dans Ma partie), scanné une fois Maître de la Ligue : le livreur de la boutique « Antique et Chic » du Centre Commercial le remet, niv. 50. Marche sans Internet, ne périme pas",["ligue"]]],
+    extra: () => [[N(801),"cadeau",null,"Code QR de Magearna (Europe ; « Codes QR » dans Ma partie), scanné une fois Maître de la Ligue : le livreur de la boutique « Antique et Chic » (Centre Commercial, à droite du Centre Pokémon, à l’étage) le remet, niv. 50. Marche sans Internet, ne périme pas ; un code d’une autre région est refusé",["ligue"]]],
     info:"Port (bateau pour Akala) ; centre commercial ; plage. Pierre Aube au sol." },
   { id:"route-2", name:"Route 2", kind:"route", req:"depart", map:"melemele", lp:"l", x:300, y:430, areas:["alola-route-2-main","alola-route-2-north","alola-route-2-south"],
-    extra: () => [[N(66),"echange",null,"Tu donnes un Piafabec : au Centre Pokémon",[],undefined,N(21)]] },
+    extra: () => [[N(66),"echange",null,"Tu donnes un Piafabec : au Centre Pokémon (Machoc « MasterSensei », niv. 9)",[],undefined,N(21)]] },
   { id:"cimetiere", name:"Cimetière d’Ekaeka", kind:"route", req:"depart", map:"melemele", lp:"l", x:210, y:480, areas:["hauoli-cemetery-area"] },
   { id:"champ-baies", name:"Champ de Baies d’Alola", kind:"route", req:"depart", map:"melemele", lp:"t", x:380, y:360, areas:["alola-berry-fields-area"] },
   { id:"grotte-verdoyante", name:"Grotte Verdoyante", kind:"grotte", req:"depart", map:"melemele", lp:"t", x:440, y:290, areas:["verdant-cavern-trial-site"],
@@ -192,7 +194,7 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: () => [[N(133),"cadeau",null,"Œuf offert à ta première visite de la Pension (il éclot en Évoli)"]],
     info:"Pension (élevage) ; Mastouffe (Poké Monture qui flaire les objets cachés, offerte par Barbara). Pierre Ovale au sol." },
   { id:"route-5", name:"Route 5", kind:"route", req:"hala", map:"akala", lp:"l", x:340, y:470, areas:["alola-route-5-area"],
-    extra: () => [[N(761),"echange",null,"Tu donnes un Ponchiot : au Centre Pokémon",[],undefined,N(506)]] },
+    extra: () => [[N(761),"echange",null,"Tu donnes un Ponchiot : au Centre Pokémon (Croquine « Bella », niv. 16)",[],undefined,N(506)]] },
   { id:"colline-clapotis", name:"Colline Clapotis", kind:"route", req:"hala", map:"akala", lp:"l", x:190, y:470, areas:["brooklet-hill-main","brooklet-hill-north","brooklet-hill-south","brooklet-hill-totems-den"] },
   { id:"route-6", name:"Route 6", kind:"route", req:"lana", map:"akala", lp:"r", x:590, y:360, areas:["alola-route-6-north","alola-route-6-south"] },
   { id:"plage-hano", name:"Plage Hano-Hano", kind:"route", req:"lana", map:"akala", lp:"r", x:730, y:290, areas:["hano-beach-area"] },
@@ -210,7 +212,7 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: () => [[N(793),"fixe",null,`${UB} ; Zéroïd, niv. 55`,["beladonis"]]] },
   { id:"route-9", name:"Route 9", kind:"route", req:"barbara", map:"akala", lp:"b", x:770, y:720, areas:["alola-route-9-main"] },
   { id:"konikoni", name:"Konikoni", kind:"ville", req:"barbara", map:"akala", lp:"b", x:650, y:730, areas:["konikoni-city-area"],
-    extra: v => [...fossil(v), [N(61),"echange",null,"Tu donnes une Nosferapti : au Centre Pokémon",[],undefined,N(41)]],
+    extra: v => [...fossil(v), [N(61),"echange",null,"Tu donnes une Nosferapti : au Centre Pokémon (Têtarte « Spiralia », niv. 22)",[],undefined,N(41)]],
     info:"Maison d’Alyxia : Pierres Feu, Foudre, Eau et Plante (3 000 ₽) et fossiles (7 000 ₽)." },
   { id:"colline-memento", name:"Colline Memento", kind:"route", req:"barbara", map:"akala", lp:"b", x:540, y:770, areas:["memorial-hill-area"],
     extra: () => [[N(796),"fixe",null,`${UB} ; Câblifère, niv. 65`,["beladonis"]]] },
@@ -222,7 +224,7 @@ const ZONE_DEFS: ZoneDef[] = [
 
   /* ---------------- Ula-Ula ---------------- */
   { id:"malie", name:"Malié", kind:"ville", req:"alyxia", map:"ulaula", lp:"l", x:170, y:470, areas:["malie-city-outer-cape"],
-    extra: () => [[N(440),"echange",null,"Tu donnes un Pandespiègle : au restaurant Sushi",[],undefined,N(674)]],
+    extra: () => [[N(440),"echange",null,"Tu donnes un Pandespiègle : au restaurant de sushis (Ptiravi « Trocontent », niv. 27)",[],undefined,N(674)]],
     info:"Port ; Centre Culturel (Soleil : Pierre Éclat, Lune : Pierre Nuit, 3 000 ₽)." },
   { id:"parc-malie", name:"Parc de Malié", kind:"route", req:"alyxia", map:"ulaula", lp:"b", x:250, y:560, areas:["malie-garden-area"],
     extra: v => [[v === 'us' ? N(798) : N(797),"fixe",null,v === 'us' ? `${UB} ; Katagami, niv. 60 (4 en tout, ici ou Route 17)` : `${UB} ; Bamboiselle, niv. 65 (2 en tout, ici ou Désert Haina)`,["beladonis"]]] },
@@ -238,7 +240,7 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: v => (v === 'um' ? [[N(797),"fixe",null,`${UB} ; Bamboiselle, niv. 65`,["beladonis"]]] : []) },
   { id:"ruines-essor", name:"Ruines de l’Essor", kind:"grotte", req:"bourrinos", map:"ulaula", lp:"l", x:880, y:400, areas:[], extra: () => TAPU('787') },
   { id:"village-toko", name:"Village Toko", kind:"ville", req:"bourrinos", map:"ulaula", lp:"r", x:680, y:330, areas:["tapu-village-area"],
-    extra: () => [[N('76-alola'),"echange",null,"Tu donnes un Spectrum : au Centre Pokémon. Tu reçois un Gravalanch d’Alola qui évolue en Grolem d’Alola à l’échange",[],undefined,N(93)]] },
+    extra: () => [[N('76-alola'),"echange",null,"Tu donnes un Spectrum : au Centre Pokémon. Tu reçois un Gravalanch d’Alola (« Graboum », niv. 32) qui évolue en Grolem d’Alola à l’échange : les deux s’inscrivent au Pokédex",[],undefined,N(93)]] },
   { id:"route-14", name:"Route 14", kind:"route", req:"bourrinos", map:"ulaula", lp:"b", x:740, y:640, areas:["alola-route-14-area"] },
   { id:"bradley-prix", name:"Bradley Prix (abandonné)", kind:"grotte", req:"bourrinos", map:"ulaula", lp:"l", x:870, y:660, areas:["thrifty-megamart-abandoned-site"] },
   { id:"tunnel-perce-mont", name:"Tunnel Perce-Mont", kind:"grotte", req:"bourrinos", map:"ulaula", lp:"r", x:750, y:550, areas:[] },
@@ -246,7 +248,7 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: () => [[N(137),"cadeau",null,"Maison Æther : un employé t’offre Porygon après la Ligue, niv. 30",["ligue"]]],
     info:"Maison Æther : Améliorator au sol." },
   { id:"route-16", name:"Route 16", kind:"route", req:"margie", map:"ulaula", lp:"b", x:470, y:700, areas:["alola-route-16-main"],
-    extra: () => [[N(718),"cadeau",null,"Base Æther (caravane) : assemble les Cellules Zygarde trouvées dans Alola — 10 cellules = Zygarde 10 %, 50 = Zygarde 50 % (à vérifier : quand le Cube Zygarde est remis)",[]]] },
+    extra: () => [[N(718),"cadeau",null,"Base Æther (préfabriqué à droite du Centre Pokémon), dès ta première visite, avant la Ligue : la machine assemble les Cellules et Cœurs du Cube Zygarde (remis par Dexio à Ho’ohale, à ton arrivée sur Akala). Elle prend toujours le plus grand palier : 10 à 49 = Zygarde 10 %, 50 à 99 = Zygarde 50 %, 100 = Zygarde 50 % Rassemblement (il change ensuite de forme avec le Cube). Pour un Zygarde 10 %, assemble avant d’avoir 50 éléments",["sharpedo"]]] },
   { id:"jardin-ulaula", name:"Jardin d’Ula-Ula", kind:"route", req:"margie", map:"ulaula", lp:"l", x:360, y:640, areas:["ulaula-meadow-area"] },
   { id:"lac-halo", name:"Lac du Halo Solaire / Lunaire", kind:"route", req:"ligue", map:"ulaula", lp:"r", x:300, y:740, areas:[],
     extra: v => [[N(789),"cadeau",null,`Après la Ligue : à l’Autel ${v === 'us' ? 'du Soleil, avec Solgaleo' : 'de la Lune, avec Lunala'} dans l’équipe, change le moment de la journée, puis va au Lac du Halo ${v === 'us' ? 'Solaire' : 'Lunaire'} (par le Jardin d’Ula-Ula) : Cosmog te rejoint, niv. 5`]] },
@@ -255,13 +257,13 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"kokohio", name:"Kokohio", kind:"ville", req:"margie", map:"ulaula", lp:"l", x:350, y:470, areas:[],
     info:"Repaire de la Team Skull ; Manoir Chelou. Pierre Glace au sol." },
   { id:"lanakila", name:"Mont Lanakila", kind:"grotte", req:"canyon", map:"ulaula", lp:"r", x:650, y:170, areas:["mount-lanakila-cave","mount-lanakila-outside"],
-    info:"Rocher Glacé : Évoli y évolue en Givrali ; Crabagarre y évolue en Crabominable." },
+    info:"En travaux jusqu’au retour de l’Ultra-Dimension (après le Grand Canyon de Poni). Rocher Glacé : Évoli y évolue en Givrali ; Crabagarre y évolue en Crabominable." },
   { id:"ligue", name:"Ligue Pokémon", kind:"ville", req:"canyon", map:"ulaula", lp:"t", x:650, y:70, areas:[] },
 
   /* ---------------- Poni ---------------- */
   { id:"village-flottant", name:"Village Flottant", kind:"ville", req:"poni", map:"poni", lp:"b", x:760, y:670, areas:["seafolk-village-main"],
     extra: () => [[N(142),"cadeau",null,"La Topdresseuse du bateau-Hyporoi te le donne, niv. 40"],
-                  [N(762),"echange",null,"Tu donnes un Granbull : au village",[],undefined,N(210)]],
+                  [N(762),"echange",null,"Tu donnes un Granbull : dehors, au sud-est du Centre Pokémon (Candine « Miam-Miam », niv. 43)",[],undefined,N(210)]],
     info:"Électriseur et Magmariseur au sol." },
   { id:"prairie-poni", name:"Prairie de Poni", kind:"route", req:"poni", map:"poni", lp:"r", x:680, y:560, areas:["poni-wilds-area"], info:"Pierre Nuit au sol." },
   { id:"vieille-route", name:"Vieille Route", kind:"route", req:"poni", map:"poni", lp:"r", x:600, y:460, areas:["ancient-poni-path-area"],
@@ -279,7 +281,7 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: () => [[N(799),"fixe",null,`${UB} ; Engloutyran, niv. 70, au sous-sol (la dernière)`,["beladonis"]]] },
   { id:"cote-poni", name:"Côte de Poni", kind:"route", req:"ligue", map:"poni", lp:"b", x:280, y:520, areas:["poni-coast-area"] },
   { id:"chemin-defi", name:"Chemin du Défi", kind:"route", req:"ligue", map:"poni", lp:"l", x:170, y:450, areas:["poni-gauntlet-area"],
-    extra: () => [[N(663),"echange",null,"Tu donnes un Chelours : avant l’Arbre de Combat",[],undefined,N(760)]] },
+    extra: () => [[N(663),"echange",null,"Tu donnes un Chelours : côté ouest du chemin, juste à côté de l’entrée de l’Arbre de Combat (Flambusard « Gérard », niv. 59)",[],undefined,N(760)]] },
   { id:"arbre-combat", name:"Arbre de Combat", kind:"ville", req:"ligue", map:"poni", lp:"t", x:120, y:330, areas:[],
     info:"Points Combat (PCo) : objets d’évolution par échange (Roche Royale, Écaille Draco, Améliorator…)." }
 ];
@@ -348,7 +350,8 @@ const ACCESS_TEXT: Record<string, string> = {
 };
 const ZONE_ACCESS_TEXT: Record<string, Record<string, string>> = {
   "poke-loisir": { hala: "Poké Loisir (depuis un PC)" },
-  "lac-halo": { ligue: "Après la Ligue, avec Solgaleo / Lunala" }
+  "lac-halo": { ligue: "Après la Ligue, avec Solgaleo / Lunala" },
+  "lanakila": { canyon: "Travaux finis après le Grand Canyon de Poni et l’Ultra-Dimension" }
 };
 
 /* --------------------------------------------------------------------------
@@ -360,7 +363,7 @@ const SPECIAL: Record<FormKey, string> = {
 const KONI = 'Maison d’Alyxia à Konikoni (3 000 ₽)';
 const PELAGO = 'Poké Loisir : île aux trésors (fouilles)';
 const stones = (v: V): Record<string, Stone> => ({
-  "Pierre Feu":    { price:3000, req:"barbara", free:`Tunnel Taupiqueur (au sol) ; ${PELAGO}`, spots:[{ zone:"tunnel-taupiqueur", note:"au sol" }] },
+  "Pierre Feu":    { price:3000, req:"barbara", free:`Tunnel Taupiqueur (au sol, au nord-ouest, derrière des rochers à briser avec Tauros) ; ${PELAGO}`, spots:[{ zone:"tunnel-taupiqueur", note:"au sol, au nord-ouest, derrière des rochers (Tauros)" }] },
   "Pierre Eau":    { price:3000, req:"barbara", free:`Route 8 (au sol) ; ${PELAGO}`, spots:[{ zone:"route-8", note:"au sol" }] },
   "Pierre Foudre": { price:3000, req:"barbara", free:`Route 8 (au sol) ; ${PELAGO}`, spots:[{ zone:"route-8", note:"au sol" }] },
   "Pierre Plante": { price:3000, req:"barbara", free:PELAGO, spots:[] },
@@ -380,7 +383,7 @@ const stones = (v: V): Record<string, Stone> => ({
   "Écaille Draco": { price:null, req:"poni", free:ITEM_WHERE["Écaille Draco"], spots:[] },
   "Améliorator":   { price:null, req:"bourrinos", free:ITEM_WHERE["Améliorator"], spots:[{ zone:"route-15", note:"Maison Æther, au sol" }] },
   "CD Douteux":    { price:null, req:"alyxia", free:ITEM_WHERE["CD Douteux"], spots:[{ zone:"paradis-aether", note:"au sol" }] },
-  "Protecteur":    { price:null, req:"hala", free:ITEM_WHERE["Protecteur"], spots:[{ zone:"ohana", note:"en ville" }] },
+  "Protecteur":    { price:null, req:"ligue", free:ITEM_WHERE["Protecteur"], spots:[{ zone:"ohana", note:"le père de Kiawe, chez lui, après la Ligue" }] },
   "Électriseur":   { price:null, req:"poni", free:ITEM_WHERE["Électriseur"], spots:[{ zone:"village-flottant", note:"au sol" }] },
   "Magmariseur":   { price:null, req:"poni", free:ITEM_WHERE["Magmariseur"], spots:[{ zone:"village-flottant", note:"au sol" }] },
   "Tissu Fauche":  { price:null, req:"alyxia", free:ITEM_WHERE["Tissu Fauche"], spots:[{ zone:"malie", note:"un enfant au Centre Pokémon" }] },
