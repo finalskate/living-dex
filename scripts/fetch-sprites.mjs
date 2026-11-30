@@ -49,6 +49,11 @@ const SETS = {
       641, 642, 643, 644, 645, 646, 647, 716, 717, 718, 722, 723, 724, 725, 726, 727, 728, 729, 730, 785, 786, 787, 788, 789, 790, 791, 792,
       793, 794, 795, 796, 797, 798, 799, 800, 803, 804, 805, 806].map(String)
   ],
+  // Légendes Arceus : le Pokédex de Hisui (formes de Hisui à la place de l'espèce) + Farfuret de Hisui, Goupix / Feunard d'Alola (src/games/pla/data.ts).
+  pla: [
+    ...JSON.parse(await readFile(join(ROOT, 'src', 'home', 'dexes.gen.json'), 'utf8')).dexes.find(d => d.id === 'pla').parts.flatMap(p => p.species).map(String),
+    ...['58', '59', '100', '101', '157', '211', '215', '503', '549', '570', '571', '628', '705', '706', '713', '724'].map(n => `${n}-hisui`), '37-alola', '38-alola'
+  ],
   // Écarlate / Violet : les trois Pokédex de HOME (Paldea, Septentria, Myrtille) + formes régionales et légendaires du groupe « en plus » (src/games/sv/data.ts).
   sv: [
     ...JSON.parse(await readFile(join(ROOT, 'src', 'home', 'dexes.gen.json'), 'utf8')).dexes.find(d => d.id === 'sv').parts.flatMap(p => p.species).map(String),

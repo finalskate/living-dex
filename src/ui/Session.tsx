@@ -12,6 +12,7 @@ import { lg, lgId, lgpeCharm, catchOne, evolveSpareTo, setMilestone, shinyCount,
 import { celebiCount, celebiWaiting, homeDexProgress } from '../core/home';
 import { KELDEO_KEYS } from '../games/swsh/data';
 import { MELOETTA_KEYS } from '../games/sv/data';
+import { ENAMORUS_KEYS } from '../games/pla/data';
 import { DEX_BY_ID } from '../core/dexes';
 import { townTrades, type TownTrade } from '../games/trades';
 import { zoneTips, type Tip } from '../games/tips';
@@ -119,7 +120,7 @@ export function Session() {
               const ask = plan.askChoice.find(c => c.group === x.src!.group);
               return (
                 <ActionRow key={'g' + x.key} k={x.key} icon="gift" title={ask ? `${nameOf(x.key)} · au choix` : `${nameOf(x.key)} en cadeau`}
-                  text={ask ? `${x.src!.note} : ${ask.keys.map(nameOf).join(', ')}. Les autres viendront d’un ami.` : x.src!.note}
+                  text={ask ? `${x.src!.note} : ${ask.keys.map(nameOf).join(', ')}. Les autres viendront plus tard (autre source du jeu, ou un ami).` : x.src!.note}
                   label={ask ? 'Je le choisis' : 'Reçu'} onDo={() => act(d => {
                     lg(d).gifts[x.src!.giftId!] = true;
                     if (x.src!.group) lg(d).choices[x.src!.group] = x.key;
@@ -170,6 +171,7 @@ export function Session() {
               {G.D.game === 'frlg' && <CelebiBar />}
               {G.D.game === 'bdsp' && <ManaphyBar />}
               {G.D.game === 'swsh' && <KeldeoBar />}
+              {G.D.game === 'pla' && <EnamorusBar />}
               {G.D.game === 'sv' && <MeloettaBar />}
               {shinyCount(save) > 0 && <span class="note shiny-count">✨ {shinyCount(save)} chromatique{shinyCount(save) > 1 ? 's' : ''}</span>}
             </div>
@@ -312,6 +314,19 @@ function MeloettaBar() {
   return (
     <div class="pbar" title="Seuls comptent les Pokémon attrapés ou éclos dans Écarlate / Violet (et leurs DLC) et déposés dans HOME ; Serpente-Eau, Vert-de-Fer et Pêchaminus ne comptent pas">
       <div><span>Meloetta chromatique (HOME) · Paldea, Septentria, Myrtille déposés{p.waiting ? ` · ${p.waiting} prêts à déposer` : ''}</span><b>{p.done} / {p.total}</b></div>
+      <Bar value={p.done} total={p.total} color="var(--ok, #3aa55d)" />
+    </div>
+  );
+}
+
+/** Légendes Arceus : Amovénus chromatique quand le Pokédex de Hisui (242)
+ *  est complet dans HOME avec des Pokémon venus de Légendes Arceus. */
+function EnamorusBar() {
+  const { save } = useApp();
+  const p = homeDexProgress(save, 'pla', ENAMORUS_KEYS, undefined, true);
+  return (
+    <div class="pbar" title="Seuls comptent les Pokémon attrapés dans Légendes Arceus et déposés dans HOME ; ensuite, onglet Jeux de HOME → confirmer (Cadeau Mystère, une fois par compte Nintendo)">
+      <div><span>Amovénus chromatique (HOME) · Hisui déposés{p.waiting ? ` · ${p.waiting} prêts à déposer` : ''}</span><b>{p.done} / {p.total}</b></div>
       <Bar value={p.done} total={p.total} color="var(--ok, #3aa55d)" />
     </div>
   );

@@ -162,11 +162,11 @@ export const GAMES: GameModule[] = [
     id: 'pla', name: 'Légendes Pokémon : Arceus', short: 'Arceus', platform: 'switch', gen: 8, year: 2022,
     versions: [{ id: 'arceus', name: 'Arceus', color: '#c9b37a' }],
     dlc: [], world: 'zones', worldNote: 'grandes zones avec camps, apparitions massives', breeding: false, home: 'aller-retour',
-    trade: { online: true, code: 'code', mirror: n => `${pad4(n)} ${pad4(n)}`, note: 'Échange en ligne par code (à préciser).' },
+    trade: { online: true, code: 'code de liaison', mirror: n => `${pad4(n)} ${pad4(n)}`, note: 'Étal d’Échanges de Rusti-Cité (Trado), après la mission 5 : en local, ou en ligne avec un code (abonnement Nintendo Switch Online). Format du code à vérifier.' },
     homeDex: 'pla',
-    charm: { text: 'Pokédex de Hisui complet (toutes les entrées au niveau de recherche 10)', check: true },
-    homeReward: { text: 'Amovénus chromatique (Pokédex de Hisui complet dans HOME, fabuleux compris)', check: true },
-    ready: false, color: '#a8925a', aliases: ['arceus', 'legendes arceus', 'hisui']
+    charm: { text: 'Toutes les entrées du Pokédex de Hisui au niveau de recherche 10 (à montrer au Professeur Lavande)', check: true },
+    homeReward: { text: 'Amovénus chromatique : Pokédex de Hisui complet dans HOME avec des Pokémon venus de Légendes Arceus, puis onglet Jeux → confirmer (Cadeau Mystère, une fois par compte Nintendo, HOME 3.2.2 et plus). Fabuleux exclus ou non : à vérifier' },
+    ready: true, color: '#a8925a', aliases: ['arceus', 'legendes arceus', 'hisui']
   },
   {
     id: 'sv', name: 'Écarlate / Violet', short: 'É/V', platform: 'switch', gen: 9, year: 2022,

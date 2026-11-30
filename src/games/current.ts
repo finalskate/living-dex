@@ -18,6 +18,7 @@ import { frlgData } from './frlg/data';
 import { bdspData } from './bdsp/data';
 import { swshData } from './swsh/data';
 import { svData } from './sv/data';
+import { plaData } from './pla/data';
 import type { GameId } from '../core/catalog';
 
 export interface Kit {
@@ -34,7 +35,7 @@ const LGPE_KIT: Kit = { id: 'lgpe', game: 'lgpe', version: 'evoli', D: LGPE.D, E
 const CACHE: Record<string, Kit> = { lgpe: LGPE_KIT };
 
 /** Jeux qui ont un module (carte, plan…). */
-export const KIT_GAMES: GameId[] = ['lgpe', 'frlg', 'bdsp', 'swsh', 'sv'];
+export const KIT_GAMES: GameId[] = ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 'sv'];
 export const hasKit = (g: string): g is GameId => (KIT_GAMES as string[]).includes(g);
 
 /** Kit d'un jeu pour une version (Let's Go : tables d'Évoli pour les deux versions, pour l'instant).
@@ -67,6 +68,13 @@ export function kitFor(game: GameId, version?: string, dlc?: string[]): Kit {
       CACHE[id] = { id, game, version: v, D: E.D, E, R: createRoute(E) };
     }
     return CACHE[id];
+  }
+  if (game === 'pla') {
+    if (!CACHE.pla) {
+      const E = createEngine(plaData());
+      CACHE.pla = { id: 'pla', game, version: 'arceus', D: E.D, E, R: createRoute(E) };
+    }
+    return CACHE.pla;
   }
   if (game === 'sv') {
     const v = version === 'violet' ? 'violet' : 'ecarlate';

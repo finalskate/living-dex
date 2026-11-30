@@ -27,7 +27,8 @@ import type {
 } from './types';
 
 export const WILD_MODES = new Set<EncMode>(['sol', 'eau', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'canne', 'super-canne', 'mega-canne', 'eclate-roc',
-  'radar', 'essaim', 'miel', 'souterrain', 'quotidien', 'raid', 'aventure', 'baie']);
+  'radar', 'essaim', 'miel', 'souterrain', 'quotidien', 'raid', 'aventure', 'baie',
+  'arbre', 'minerai', 'distorsion', 'apparition', 'mega-apparition', 'alpha']);
 
 export const isAlola = (k: FormKey) => k.endsWith('-alola');
 /** Espèce de Kanto correspondant à une forme d'Alola : "26-alola" → "26". */
@@ -395,7 +396,7 @@ export function createEngine(D: GameData) {
         if (isPending(ask)) {
           g = ask!;
           const others = choiceMembers(g.group!).filter(k2 => k2 !== key).map(nameOf);
-          row.note = `Au choix avec ${others.join(' ou ')} : un seul des ${others.length + 1}, les autres viendront d’un ami.`;
+          row.note = `Au choix avec ${others.join(' ou ')} : un seul des ${others.length + 1}, les autres viendront plus tard (autre source du jeu, ou un ami).`;
         } else if (!g) { // Pokédex du jeu : pas de réservation préalable, on le prend maintenant
           const a = giftAvailable(key);
           if (a && !giftConsumed[a.giftId!]) { giftConsumed[a.giftId!] = key; g = a; }

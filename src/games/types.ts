@@ -25,6 +25,9 @@ export type EncMode =
   | 'radar' | 'essaim' | 'miel' | 'souterrain' | 'quotidien'
   /* Épée / Bouclier : Raids Dynamax (antres), Aventure Dynamax (Grand Antre), arbres à baies. */
   | 'raid' | 'aventure' | 'baie'
+  /* Légendes Arceus : arbres et gisements qui tremblent, distorsions spatio-temporelles,
+   * apparitions massives (et spéciales, après « L’Aube »), Pokémon Alpha (points fixes). */
+  | 'arbre' | 'minerai' | 'distorsion' | 'apparition' | 'mega-apparition' | 'alpha'
   | 'fixe' | 'cadeau' | 'echange' | 'fossile' | 'achat' | 'oeuf';
 
 /** [nom FR, mode, taux %, note?, jalons en plus?, groupe de cadeaux?, échange : nom du Pokémon à donner?] */

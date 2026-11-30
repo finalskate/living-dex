@@ -31,6 +31,7 @@ describe('commandes vocales', () => {
     expect(understand('change de jeu Rouge Feu')).toMatchObject({ id: 'game', m: { value: 'frlg' } });
     expect(understand('change de jeu Épée')).toMatchObject({ id: 'game', m: { value: 'swsh' } });
     expect(understand('change de jeu Écarlate')).toMatchObject({ id: 'game', m: { value: 'sv' } });
+    expect(understand('change de jeu Arceus')).toMatchObject({ id: 'game', m: { value: 'pla' } });
     expect(understand('passe sur HOME')).toMatchObject({ id: 'game', m: { value: 'home' } });
     expect(understand('combo cassé')).toMatchObject({ id: 'combo', m: { n: 0 } });
     expect(understand('aide').id).toBe('help');

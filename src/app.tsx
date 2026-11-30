@@ -582,7 +582,7 @@ function HomeScreen() {
 
 const GAME_TABS: [Tab, string, string][] = [['session', 'Session', 'session'], ['map', 'Carte', 'map'], ['dex', 'Pokédex', 'dex'], ['boxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']];
 const MOBILE_TABS: Record<View, [Tab, string, string][]> = {
-  lgpe: GAME_TABS, frlg: GAME_TABS, bdsp: GAME_TABS, swsh: GAME_TABS, sv: GAME_TABS,
+  lgpe: GAME_TABS, frlg: GAME_TABS, bdsp: GAME_TABS, swsh: GAME_TABS, pla: GAME_TABS, sv: GAME_TABS,
   home: [['home', 'Résumé', 'home'], ['transfers', 'Transferts', 'trade'], ['hdex', 'Pokédex', 'dex'], ['hboxes', 'Boîtes', 'boxes'], ['go', 'Plus', 'more']]
 };
 
