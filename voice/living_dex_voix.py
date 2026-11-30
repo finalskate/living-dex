@@ -49,9 +49,22 @@ WINDOW = 16                        # trames d'embedding vues par le détecteur (
 DATA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "LivingDex" / "voix"
 POS_DIR, NEG_DIR = DATA / "mot-code", DATA / "bruit"
 MODEL_FILE, CONFIG_FILE = DATA / "detecteur.npz", DATA / "reglages.json"
-WHISPER_SIZE = os.environ.get("LIVING_DEX_WHISPER", "small")
-# Processeur par défaut : la carte graphique reste libre pour Ollama (projet Esquisse, 21 h).
-DEVICES = [("cuda", "float16"), ("cpu", "int8")] if os.environ.get("LIVING_DEX_GPU") == "1" else [("cpu", "int8")]
+WHISPER_SIZE = os.environ.get("LIVING_DEX_WHISPER", "small")          # toujours prêt, sur le processeur
+# Carte graphique : Whisper « turbo » (10× plus rapide, plus sûr sur les noms
+# imprévus), MAIS priorité à Ollama (projet Esquisse, Gemma) : dès qu'Ollama a
+# un modèle chargé, on reste sur le processeur ; sinon on prend la carte le temps
+# du besoin et on la rend après GPU_IDLE s sans commande. LIVING_DEX_GPU=0 : jamais.
+GPU_SIZE = os.environ.get("LIVING_DEX_WHISPER_GPU", "large-v3-turbo")
+GPU_ENABLED = os.environ.get("LIVING_DEX_GPU", "1") != "0"
+GPU_IDLE = float(os.environ.get("LIVING_DEX_GPU_IDLE", "300"))
+GPU_MIN_FREE_MB = 1600                                                  # turbo int8 ≈ 1,1 Go
+OLLAMA = "http://" + os.environ.get("OLLAMA_HOST", "127.0.0.1:11434").removeprefix("http://")
+
+# Bibliothèques CUDA installées par pip (nvidia-cublas-cu12, nvidia-cudnn-cu12).
+_nv = Path(sys.prefix) / "Lib" / "site-packages" / "nvidia"
+for _b in _nv.glob("*/bin") if _nv.is_dir() else []:
+    os.add_dll_directory(str(_b))
+    os.environ["PATH"] = str(_b) + os.pathsep + os.environ["PATH"]
 
 # Journal lisible quel que soit le terminal (accents, apostrophes).
 try:
@@ -210,26 +223,113 @@ def fit_detector(feat: Features) -> dict:
 # --------------------------------------------------------------------------- #
 # Transcription (Whisper local)
 # --------------------------------------------------------------------------- #
+def ollama_busy() -> bool:
+    """Ollama a-t-il un modèle en mémoire (Esquisse travaille ou répond) ?"""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(OLLAMA + "/api/ps", timeout=0.5) as r:
+            return bool(json.load(r).get("models"))
+    except Exception:
+        return False                   # Ollama arrêté : la carte est libre
+
+
+def gpu_free_mb() -> int:
+    import subprocess
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=3, creationflags=0x08000000).stdout
+        return int(out.split()[0])
+    except Exception:
+        return 0                       # pas de carte NVIDIA utilisable
+
+
 class Transcriber:
+    """
+    Deux Whisper : « small » sur le processeur (chargé au démarrage, toujours
+    là) et « turbo » sur la carte graphique, chargé à la demande (dès le mot
+    code, pendant que tu parles) quand Ollama ne s'en sert pas, et rendu dès
+    qu'Ollama charge un modèle ou après GPU_IDLE s sans commande.
+    """
+
     def __init__(self):
-        self.model = None
+        self.model = None              # small, processeur
         self.device = "?"
+        self.gpu = None                # turbo, carte graphique (ou None)
+        self.gpu_loading = threading.Event()
+        self.gpu_lock = threading.Lock()
+        self.gpu_used = 0.0
+        self.gpu_broken = False        # bibliothèques absentes : on n'insiste pas
+        self.on_change = lambda: None  # prévient l'appli (état affiché)
         self.ready = threading.Event()
         threading.Thread(target=self._load, daemon=True).start()
+        if GPU_ENABLED:
+            threading.Thread(target=self._release_loop, daemon=True).start()
 
     def _load(self):
         from faster_whisper import WhisperModel
-        for device, ctype in DEVICES:
-            try:
-                m = WhisperModel(WHISPER_SIZE, device=device, compute_type=ctype)
-                # essai à blanc : vérifie que les bibliothèques GPU sont là
-                list(m.transcribe(np.zeros(RATE, np.float32), language="fr")[0])
-                self.model, self.device = m, device
-                break
-            except Exception as e:
-                log("Whisper", device, "indisponible :", e)
+        try:
+            self.model, self.device = WhisperModel(WHISPER_SIZE, device="cpu", compute_type="int8"), "cpu"
+        except Exception as e:
+            log("Whisper indisponible :", e)
         log("Whisper prêt :", WHISPER_SIZE, self.device)
         self.ready.set()
+
+    # ----- carte graphique ----------------------------------------------------
+    @property
+    def active(self) -> tuple[str, str]:
+        return (GPU_SIZE, "cuda") if self.gpu is not None else (WHISPER_SIZE, self.device)
+
+    def warm(self):
+        """Mot code entendu : charge turbo sur la carte si elle est libre."""
+        if not GPU_ENABLED or self.gpu_broken or self.gpu is not None or self.gpu_loading.is_set():
+            return
+        self.gpu_loading.set()
+        threading.Thread(target=self._load_gpu, daemon=True).start()
+
+    def _load_gpu(self):
+        try:
+            if ollama_busy():
+                log("Carte graphique : Ollama l'utilise, Whisper reste sur le processeur.")
+                return
+            free = gpu_free_mb()
+            if free < GPU_MIN_FREE_MB:
+                log(f"Carte graphique : {free} Mo libres seulement, Whisper reste sur le processeur.")
+                if free == 0:
+                    self.gpu_broken = True
+                return
+            from faster_whisper import WhisperModel
+            t0 = time.time()
+            m = WhisperModel(GPU_SIZE, device="cuda", compute_type="int8_float16")
+            list(m.transcribe(np.zeros(RATE, np.float32), language="fr")[0])   # vérifie CUDA/cuDNN
+            with self.gpu_lock:
+                self.gpu, self.gpu_used = m, time.time()
+            log(f"Whisper {GPU_SIZE} chargé sur la carte graphique ({time.time() - t0:.1f} s).")
+            self.on_change()
+        except Exception as e:
+            self.gpu_broken = True
+            log("Carte graphique indisponible pour Whisper :", e)
+        finally:
+            self.gpu_loading.clear()
+
+    def _unload_gpu(self, why: str):
+        with self.gpu_lock:
+            if self.gpu is None:
+                return
+            self.gpu = None
+        import gc
+        gc.collect()
+        log("Carte graphique rendue :", why)
+        self.on_change()
+
+    def _release_loop(self):
+        while True:
+            time.sleep(2)
+            if self.gpu is None:
+                continue
+            if ollama_busy():
+                self._unload_gpu("Ollama charge un modèle (priorité à Esquisse).")
+            elif time.time() - self.gpu_used > GPU_IDLE:
+                self._unload_gpu(f"{GPU_IDLE:.0f} s sans commande.")
 
     def build_prompt(self, base: str, names: list[str], budget: int = 215) -> str:
         """
@@ -251,15 +351,27 @@ class Transcriber:
             used += c
         return base + " Pokémon : " + ", ".join(reversed(kept)) + "." if kept else base
 
-    def text(self, audio_i16: np.ndarray, prompt: str, names: list[str] | None = None) -> str:
+    def text(self, audio_i16: np.ndarray, prompt: str, names: list[str] | None = None) -> tuple[str, str]:
+        """Renvoie (texte, « modèle sur appareil, durée ») pour le journal."""
         self.ready.wait()
-        if self.model is None:
-            return ""
+        # turbo pas encore chargé (4-8 s) : small répond tout de suite, sans l'attendre
+        with self.gpu_lock:
+            gpu = self.gpu
+            if gpu is not None:
+                self.gpu_used = time.time()
+        model = gpu or self.model
+        if model is None:
+            return "", "aucun Whisper"
         prompt = self.build_prompt(prompt, names or [])
         audio = audio_i16.astype(np.float32) / 32768.0
-        segs, _ = self.model.transcribe(audio, language="fr", initial_prompt=prompt or None, beam_size=1,
-                                        vad_filter=False, condition_on_previous_text=False, temperature=0.0)
-        return " ".join(s.text.strip() for s in segs).strip()
+        t0 = time.time()
+        segs, _ = model.transcribe(audio, language="fr", initial_prompt=prompt or None, beam_size=1,
+                                   vad_filter=False, condition_on_previous_text=False, temperature=0.0)
+        txt = " ".join(s.text.strip() for s in segs).strip()
+        where = f"{GPU_SIZE}, carte graphique" if gpu is not None else f"{WHISPER_SIZE}, processeur"
+        if gpu is not None:
+            self.gpu_used = time.time()
+        return txt, f"{where}, {time.time() - t0:.1f} s"
 
 
 # --------------------------------------------------------------------------- #
@@ -271,6 +383,7 @@ class Service:
         self.feat = Features()
         self.det = Detector()
         self.asr = Transcriber()
+        self.asr.on_change = lambda: self.emit(self.state())
         self.prompt = "Living Dex, ajoute Rattata en Super Ball. Annule."
         self.names: list[str] = []      # noms probables (envoyés par l'appli), du plus au moins probable
         self.clients: set = set()
@@ -298,7 +411,7 @@ class Service:
 
     def state(self) -> dict:
         return {"type": "state", "model": self.det.ready, "threshold": self.cfg["threshold"], "paused": self.cfg["paused"],
-                "whisper": WHISPER_SIZE, "device": self.asr.device, "asrReady": self.asr.ready.is_set(),
+                "whisper": self.asr.active[0], "device": self.asr.active[1], "asrReady": self.asr.ready.is_set(),
                 "counts": {"pos": len(list(POS_DIR.glob("*.wav"))), "neg": round(sum(len(read_wav(p)) for p in NEG_DIR.glob("*.wav")) / RATE)}}
 
     # ----- micro ---------------------------------------------------------------
@@ -345,13 +458,14 @@ class Service:
         return np.concatenate(out)
 
     def handle_command(self, preroll: list[np.ndarray]):
+        self.asr.warm()                    # turbo se charge sur la carte pendant que tu parles
         test = os.environ.get("LIVING_DEX_TEST_WAV")   # essais sans micro : un fichier tient lieu de phrase
         audio = read_wav(Path(test)) if test else self.record_until_silence(preroll)
         if audio is None:
             self.emit({"type": "nothing"})
             return
-        text = self.asr.text(audio, self.prompt, self.names)
-        log("Entendu :", text)
+        text, how = self.asr.text(audio, self.prompt, self.names)
+        log(f"Entendu ({how}) :", text)
         self.emit({"type": "heard", "text": text} if text else {"type": "nothing"})
 
     def handle_train(self, req: dict):

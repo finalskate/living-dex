@@ -78,10 +78,16 @@ python -m venv voice/.venv
 voice/.venv/Scripts/python -m pip install -r voice/requirements.txt
 ```
 
-Au premier lancement, Whisper « small » (~460 Mo) et les modèles d'openWakeWord
-se téléchargent, puis tout marche hors ligne. Whisper tourne sur le processeur
-(la carte graphique reste libre pour Ollama) ; `LIVING_DEX_GPU=1` pour essayer
-la carte graphique (bibliothèques CUDA 12 nécessaires). Entraînement du mot code :
+Au premier lancement, Whisper « small » (~460 Mo), « large-v3-turbo » (~800 Mo)
+et les modèles d'openWakeWord se téléchargent, puis tout marche hors ligne.
+Deux Whisper : « small » sur le processeur (toujours prêt, ~2,5 s par phrase) et
+« turbo » sur la carte graphique NVIDIA (~0,3 s, 1,1 Go de mémoire graphique,
+bibliothèques CUDA installées par `requirements.txt`). **Priorité à Ollama**
+(Esquisse / Gemma) : turbo se charge au mot code seulement si Ollama n'a aucun
+modèle chargé, et la carte est rendue dès qu'Ollama en charge un (vérifié toutes
+les 2 s) ou après 5 min sans commande (`LIVING_DEX_GPU_IDLE`, en s).
+`LIVING_DEX_GPU=0` : jamais la carte. Le journal dit quel Whisper a répondu.
+Entraînement du mot code :
 Réglages → Voix. Données : `%LOCALAPPDATA%\LivingDex\voix`.
 
 Tester sans toucher aux vraies données : `npm run build` puis
