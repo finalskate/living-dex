@@ -30,12 +30,15 @@ const USUM_BALLS = SWSH_BALLS.filter(b => b !== 'safari' && b !== 'competition')
 const XY_BALLS = BDSP_BALLS.filter(b => b !== 'safari');
 /** Rubis Oméga / Saphir Alpha : celles de Diamant / Perle (Safari Ball comprise : Parc Safari). */
 const ORAS_BALLS = BDSP_BALLS;
+/** Rouge / Bleu / Jaune : Poké, Super, Hyper, Master Ball ci-dessous + Safari Ball. Au transfert,
+ *  Poké Transporter les met tous dans une Poké Ball (la 1re génération ne note pas la Ball). */
+const VC1_BALLS = ['safari'];
 
 export const BALLS: BallInfo[] = [
-  { id: 'poke', name: 'Poké Ball', color: '#e3350d', games: ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 'sv', 'za', 'usum', 'sm', 'xy', 'oras'], aliases: ['poke ball', 'pokeball', 'poke'] },
-  { id: 'super', name: 'Super Ball', color: '#3a7bd5', games: ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 'sv', 'za', 'usum', 'sm', 'xy', 'oras'], aliases: ['super ball', 'superball', 'super'] },
-  { id: 'hyper', name: 'Hyper Ball', color: '#f2c200', games: ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 'sv', 'za', 'usum', 'sm', 'xy', 'oras'], aliases: ['hyper ball', 'hyperball', 'hyper'] },
-  { id: 'master', name: 'Master Ball', color: '#8a3fc7', games: ['lgpe', 'frlg', 'bdsp', 'swsh', 'sv', 'za', 'usum', 'sm', 'xy', 'oras'], aliases: ['master ball', 'masterball', 'master'] },
+  { id: 'poke', name: 'Poké Ball', color: '#e3350d', games: ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 'sv', 'za', 'usum', 'sm', 'xy', 'oras', 'vc1'], aliases: ['poke ball', 'pokeball', 'poke'] },
+  { id: 'super', name: 'Super Ball', color: '#3a7bd5', games: ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 'sv', 'za', 'usum', 'sm', 'xy', 'oras', 'vc1'], aliases: ['super ball', 'superball', 'super'] },
+  { id: 'hyper', name: 'Hyper Ball', color: '#f2c200', games: ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 'sv', 'za', 'usum', 'sm', 'xy', 'oras', 'vc1'], aliases: ['hyper ball', 'hyperball', 'hyper'] },
+  { id: 'master', name: 'Master Ball', color: '#8a3fc7', games: ['lgpe', 'frlg', 'bdsp', 'swsh', 'sv', 'za', 'usum', 'sm', 'xy', 'oras', 'vc1'], aliases: ['master ball', 'masterball', 'master'] },
   { id: 'honor', name: 'Honor Ball', color: '#f4f4f4', games: ['lgpe', 'frlg', 'bdsp', 'swsh', 'sv', 'za', 'usum', 'sm', 'xy', 'oras'], aliases: ['honor ball', 'honorball', 'honneur', 'honor'] },
   // Autres jeux (import de la collection HOME ; certaines aussi dans Rouge Feu) : pas proposées dans Let's Go.
   ...([
@@ -50,7 +53,7 @@ export const BALLS: BallInfo[] = [
     ['origine', 'Origine Ball', '#d0d0d0'], ['go', 'GO Ball', '#3a7bd5'],
     ['plume', 'Plume Ball', '#c8d8e8'], ['envol', 'Envol Ball', '#7ab0e0'], ['propulse', 'Propulse Ball', '#4a6ab0'],
     ['megamasse', 'Mégamasse Ball', '#7a7a7a'], ['gigamasse', 'Gigamasse Ball', '#4a4a4a']
-  ] as [string, string, string][]).map(([id, name, color]) => ({ id, name, color, games: [...(FRLG_BALLS.includes(id) ? ['frlg'] : []), ...(BDSP_BALLS.includes(id) ? ['bdsp'] : []), ...(SWSH_BALLS.includes(id) ? ['swsh'] : []), ...(PLA_BALLS.includes(id) ? ['pla'] : []), ...(SV_BALLS.includes(id) ? ['sv'] : []), ...(ZA_BALLS.includes(id) ? ['za'] : []), ...(USUM_BALLS.includes(id) ? ['usum', 'sm'] : []), ...(XY_BALLS.includes(id) ? ['xy'] : []), ...(ORAS_BALLS.includes(id) ? ['oras'] : [])] as GameId[], aliases: [name.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')] }))
+  ] as [string, string, string][]).map(([id, name, color]) => ({ id, name, color, games: [...(FRLG_BALLS.includes(id) ? ['frlg'] : []), ...(BDSP_BALLS.includes(id) ? ['bdsp'] : []), ...(SWSH_BALLS.includes(id) ? ['swsh'] : []), ...(PLA_BALLS.includes(id) ? ['pla'] : []), ...(SV_BALLS.includes(id) ? ['sv'] : []), ...(ZA_BALLS.includes(id) ? ['za'] : []), ...(USUM_BALLS.includes(id) ? ['usum', 'sm'] : []), ...(XY_BALLS.includes(id) ? ['xy'] : []), ...(ORAS_BALLS.includes(id) ? ['oras'] : []), ...(VC1_BALLS.includes(id) ? ['vc1'] : [])] as GameId[], aliases: [name.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')] }))
 ];
 export const BALL_BY_ID = Object.fromEntries(BALLS.map(b => [b.id, b])) as Record<BallId, BallInfo>;
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');

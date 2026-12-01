@@ -668,7 +668,9 @@ function BallBar() {
   const g = lg(save);
   return (
     <div class="huntbar" aria-label="Ball">
-      <span class="hunt-combo"><span class="odds" title="Chances qu’une rencontre soit chromatique, sans Charme Chroma">✨ 1/{G.D.game === 'frlg' ? 8192 : 4096}</span></span>
+      <span class="hunt-combo">{G.D.game === 'vc1'
+        ? <span class="odds" title="La 1re génération n’a pas de chromatiques ; Poké Transporter en fait un selon ses DV (comme Or / Argent / Cristal)">✨ au transfert, ≈ 1/8192</span>
+        : <span class="odds" title="Chances qu’une rencontre soit chromatique, sans Charme Chroma">✨ 1/{G.D.game === 'frlg' ? 8192 : 4096}</span>}</span>
       <span class="hunt-opts"><BallSelect value={g.ball} label="Ball utilisée pour les prochains +1" onChange={b => act(d => { lg(d).ball = b; })} /></span>
     </div>
   );

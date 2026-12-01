@@ -69,10 +69,15 @@ export const GAMES: GameModule[] = [
   {
     id: 'vc1', name: 'Rouge / Bleu / Jaune (Console virtuelle)', short: 'RBJ', platform: '3ds', gen: 1, year: 2016,
     versions: [{ id: 'rouge', name: 'Rouge', color: '#e3350d' }, { id: 'bleu', name: 'Bleu', color: '#3a7bd5' }, { id: 'jaune', name: 'Jaune', color: '#f2c200' }],
-    dlc: [], world: 'routes', breeding: false, home: 'transporter',
-    trade: { online: false, note: 'Câble link virtuel : deux 3DS côte à côte.' },
-    notes: ['Poké Transporter → Pokémon Bank → HOME, sans retour.'],
-    ready: false, color: '#b8433a', aliases: ['rouge', 'bleu', 'jaune', 'console virtuelle']
+    dlc: [], world: 'routes', worldNote: 'Kanto seul ; pas de reproduction, un seul Évoli par partie', breeding: false, home: 'transporter',
+    trade: { online: false, note: 'Câble link virtuel : deux 3DS côte à côte (Club Câble d’un Centre Pokémon). La Capsule Temps d’Or / Argent / Cristal (Console virtuelle) échange aussi avec ces jeux.' },
+    notes: ['Pas de Pokédex Rouge / Bleu / Jaune dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon transférés depuis lui.',
+      'Poké Transporter envoie TOUTE la boîte 1 d’un coup (20 Pokémon au plus) vers Pokémon Bank, sans retour ; on les retire ensuite dans HOME (abonnement Premium) ou dans Soleil / Lune, Ultra-Soleil / Ultra-Lune — pas dans X / Y ni ROSA.',
+      'Pokémon Bank est gratuit depuis la fermeture de l’eShop 3DS (mars 2023), mais Bank et Poké Transporter ne se téléchargent plus : il faut les avoir déjà sur la console.',
+      'Pour HOME, le jeu d’origine est celui depuis lequel tu transfères (la 1re génération ne note pas où le Pokémon a été attrapé) : un Pokémon reçu d’Or / Argent / Cristal par la Capsule Temps compte pour Rouge si tu le transfères depuis Rouge.',
+      'Pas de chromatiques en 1re génération ; au transfert, un Pokémon devient chromatique si ses DV le permettent (≈ 1 sur 8 192).',
+      'Une seule sauvegarde par jeu et par console : recommencer efface la partie.'],
+    ready: true, color: '#b8433a', aliases: ['rouge', 'bleu', 'jaune', 'console virtuelle', 'rbj', 'rouge bleu jaune']
   },
   {
     id: 'vc2', name: 'Or / Argent / Cristal (Console virtuelle)', short: 'OAC', platform: '3ds', gen: 2, year: 2017,
