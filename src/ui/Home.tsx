@@ -27,6 +27,8 @@ import { Boxes } from './Boxes';
 import { BALL_BY_ID } from '../core/balls';
 import { useUsefulCount } from './Events';
 import { goHave, goHaveText } from '../core/importGames';
+import { WhereOffers, useWhere } from './Where';
+import { OBTAINABLE } from '../core/where';
 
 /** La forme fait partie du jeu suivi en ce moment (Let's Go, Rouge Feu…). */
 const LGPE = { has: (k: FormKey) => G.E.ALL_KEYS.includes(k) };
@@ -88,6 +90,7 @@ export function HomeSummaryView() {
             sub="Évolués, échangés ou renvoyés dans un jeu" onClick={() => setUi({ tab: 'hdex', homeFilter: 'seen' })} />
           <GapCard icon="search" tone="grey" title={`${sum.counts.missing} jamais enregistrés`}
             sub="À obtenir dans un jeu (ou par échange)" onClick={() => setUi({ tab: 'hdex', homeFilter: 'missing' })} />
+          <WhereCard />
           {goMissing > 0 && <GapCard icon="go" tone="blue" title={`${goMissing} pas encore dans HOME, mais dans ton GO`}
             sub="Transférables de Pokémon GO vers HOME (Let’s Go d’abord s’il en a besoin)" onClick={() => setUi({ tab: 'hdex', homeDex: 'national', homeFilter: 'go' })} />}
           <GapCard icon="calendar" tone="blue" title={usefulEvents ? `${usefulEvents} cadeau${usefulEvents > 1 ? 'x' : ''} en cours pour toi` : 'Événements et codes'}
@@ -134,6 +137,17 @@ export function HomeSummaryView() {
       </div>
     </div>
   );
+}
+
+/** Résumé → « Où trouver ce qui me manque » : combien tout de suite, et le meilleur jeu. */
+function WhereCard() {
+  const { setUi } = useApp();
+  const w = useWhere();
+  const now = w.entries.filter(e => e.offers.find(o => OBTAINABLE.has(o.status))?.status === 'now').length;
+  const top = w.bySlot[0];
+  return <GapCard icon="map" tone="blue" title="Où trouver ce qui me manque"
+    sub={`${now} faisable${now > 1 ? 's' : ''} maintenant dans tes parties${top?.now.length ? ` · le plus utile : ${top.name} (${top.now.length})` : ''}`}
+    onClick={() => setUi({ tab: 'hwhere', mon: null })} />;
 }
 
 /** Une ligne « Pokédex de jeu » : barre verte (dans HOME) + jaune (enregistré seulement). */
@@ -451,6 +465,13 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
               <Icon name="sparkle" size={16} /> {kept.shiny ? 'Shiny' : 'Pas shiny'}
             </button>
           </div>
+        )}
+
+        {(s === 'missing' || s === 'seen') && (
+          <section class="detail-sec">
+            <span class="eyebrow">Où le trouver</span>
+            <WhereOffers k={k} />
+          </section>
         )}
 
         <section class="detail-sec">
