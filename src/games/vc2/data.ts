@@ -18,7 +18,13 @@
  *     par version) : Poképédia ; pierres et objets d'évolution : Poképédia.
  *   - Cadeaux, rencontres fixes, légendaires, Celebi (Cristal, Console
  *     virtuelle) : PokéAPI (lieux, versions), recoupés avec Poképédia.
- *   - Concours de Capture d'Insectes : taux d'après les guides (à vérifier).
+ *   - Concours de Capture d'Insectes : taux et niveaux de Bulbapedia (mêmes dans
+ *     les trois versions).
+ *   - Points vérifiés par Gemini (01/12/2026) : Togetic pond (groupes Aérien /
+ *     Fée), Minidraco de l'Ancien (Cristal), Cascade pour Debugant, Siphon sans
+ *     Cascade pour Lugia, Ho-Oh de Cristal après la Ligue et les trois chiens,
+ *     ailes à garder dans le Sac, Casino actif sur la Console virtuelle
+ *     européenne, Wattouat / Girafarig / Rémoraid absents de Cristal.
  *   - Console virtuelle : Poké Transporter → Pokémon Bank → HOME, sans retour.
  *
  * Conventions : comme Rouge / Bleu / Jaune (games/vc1/data.ts). Clés = n°
@@ -96,10 +102,12 @@ const gsc = (v: V, gs: Encounter[], c: Encounter[] = []) => (v === 'c' ? c : gs)
 /** Échange interne : [obtenu, lieu, donné, surnom]. */
 const trade = (got: string, where: string, give: string, nick: string, req: string[] = [], held = ''): Encounter =>
   [got, 'echange', null, `${where} : donne un ${give} (il s'appelle ${nick}${held ? `, il tient ${held}` : ''})`, req, undefined, give];
+/** Ailes : Ho-Oh / Lugia n'apparaissent que si l'aile est dans le Sac ; K.O. ou fuite = perdu pour de bon. */
+const WING = "Garde l'aile dans le Sac (pas au PC) et sauvegarde avant : K.O. ou fuite, il ne revient pas";
 const coins = (n: number) => `${n.toLocaleString('fr-FR')} jetons`;
 /** Concours de Capture d'Insectes (Parc Naturel) : mardi, jeudi, samedi. */
-const CONTEST: [string, number][] = [["Chenipan",20],["Aspicot",20],["Chrysacier",10],["Coconfort",10],["Mimitoss",10],["Paras",10],
-  ["Papilusion",5],["Dardargnan",5],["Insécateur",5],["Scarabrute",5]];
+const CONTEST: [string, number, string][] = [["Chenipan",20,"7-18"],["Aspicot",20,"7-18"],["Chrysacier",10,"9-18"],["Coconfort",10,"9-18"],
+  ["Mimitoss",10,"10-16"],["Paras",10,"10-17"],["Papilusion",5,"12-15"],["Dardargnan",5,"12-15"],["Insécateur",5,"13-14"],["Scarabrute",5,"13-14"]];
 
 const ZONE_DEFS: ZoneDef[] = [
   // ---- Johto : est (départ) -------------------------------------------------
@@ -139,7 +147,7 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: v => (v === 'c' ? [["Celebi","fixe",null,"Hôtel du bois : après la Ligue, le Centre Pokémon de Doublonville te remet la GS Ball (Console virtuelle) ; Fargas l'examine, puis pose-la sur l'hôtel. Niv. 30",["ligue"]]] : []),
     info:"CS Coupe : l'apprenti du charbonnier, après avoir ramené son Canarticho. Coup d'Boule (CT02) : un homme dans le bois." },
   { id:"route-34", name:"Route 34", kind:"route", req:"essaim", lp:"l", x:410, y:670, areas:["johto-route-34-area"],
-    info:"Pension (reproduction) au sud de la route." },
+    info:"Pension (reproduction) au sud de la route. Si deux Pokémon compatibles ne pondent jamais, change l'un des deux : en 2e génération, deux Pokémon aux DV trop proches sont vus comme frère et sœur." },
   { id:"doublonville", name:"Doublonville", kind:"ville", req:"essaim", lp:"l", x:410, y:570, areas:[],
     extra: v => [
       trade("Machoc", "Centre Commercial, 5e étage", v === 'c' ? "Abra" : "Soporifik", "Muscle"),
@@ -152,7 +160,7 @@ const ZONE_DEFS: ZoneDef[] = [
     info:"Casino : il faut la Boîte Jetons (sous-sol du Centre Commercial, ou un PNJ de la ville). Magnéto-Train vers Safrania après la Centrale de Kanto." },
   { id:"route-35", name:"Route 35", kind:"route", req:"essaim", lp:"l", x:420, y:480, areas:["johto-route-35-area"] },
   { id:"parc-naturel", name:"Parc Naturel", kind:"route", req:"essaim", lp:"t", x:450, y:400, areas:["national-park-area"],
-    extra: () => CONTEST.map(([n, r]) => [n, 'concours', r, "Mardi, jeudi et samedi (9 h-18 h) : 20 Parc Balls, un seul Pokémon gardé (le reste est relâché). 1er prix : Pierre Soleil"] as Encounter) },
+    extra: () => CONTEST.map(([n, r, lv]) => [n, 'concours', r, `niv. ${lv} · mardi, jeudi et samedi (9 h-18 h) : 20 Parc Balls, un seul Pokémon gardé (le reste est relâché). 1er prix : Pierre Soleil`] as Encounter) },
   { id:"route-36", name:"Route 36", kind:"route", req:"essaim", lp:"b", x:560, y:405, areas:["johto-route-36-area"],
     extra: () => [["Simularbre","fixe",null,"Il bloque la route : arrose-le avec la Carapuce à O (fleuriste de Doublonville, après le Badge Plaine), niv. 20",["plaine"]]],
     info:"Éclate-Roc (CT08) : la maison au nord de la route, après Simularbre." },
@@ -166,10 +174,10 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"tour-carillon", name:"Tour Carillon", kind:"grotte", req:"brume", lp:"t", x:505, y:150,
     areas:["bell-tower-2f","bell-tower-3f","bell-tower-4f","bell-tower-5f","bell-tower-6f","bell-tower-7f","bell-tower-8f","bell-tower-9f"],
     extra: v => ({
-      o: [["Ho-Oh","fixe",null,"Au sommet, niv. 40 : il faut l'Arcenci'Ail (directeur de la Tour Radio)",["radio"]]],
-      a: [["Ho-Oh","fixe",null,"Au sommet, niv. 70 : il faut l'Arcenci'Ail (vieil homme d'Argenta, Kanto)",["kanto"]]],
+      o: [["Ho-Oh","fixe",null,`Au sommet, niv. 40 : il faut l'Arcenci'Ail (directeur de la Tour Radio). ${WING}`,["radio"]]],
+      a: [["Ho-Oh","fixe",null,`Au sommet, niv. 70 : il faut l'Arcenci'Ail (vieil homme d'Argenta, Kanto). ${WING}`,["kanto"]]],
       c: [["Suicune","fixe",null,"Rez-de-chaussée, niv. 40 : avec le Glas Transparent (directeur de la Tour Radio), après l'avoir croisé plusieurs fois",["radio"]],
-          ["Ho-Oh","fixe",null,"Au sommet, niv. 60 : le Sage de la tour offre l'Arcenci'Ail quand tu as attrapé Suicune, Raikou ET Entei",["radio"]]]
+          ["Ho-Oh","fixe",null,`Au sommet, niv. 60 : après la Ligue, le Sage du rez-de-chaussée offre l'Arcenci'Ail si tu as attrapé toi-même Suicune, Raikou ET Entei (sinon l'escalier n'apparaît pas). ${WING}`,["ligue"]]]
     } as Record<V, Encounter[]>)[v],
     info:"(Tour Ferraille dans les premières traductions.)" },
   { id:"route-38", name:"Route 38", kind:"route", req:"simularbre", lp:"t", x:365, y:255, areas:["johto-route-38-area"] },
@@ -183,17 +191,17 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"route-41", name:"Route 41", kind:"mer", req:"brume", lp:"t", x:150, y:610, areas:["johto-sea-route-41-area"] },
   { id:"tourb-iles", name:"Tourb'Îles", kind:"grotte", req:"glacier", lp:"b", x:220, y:705, areas:["whirl-islands-1f","whirl-islands-b1f","whirl-islands-b2f","whirl-islands-b3f"],
     extra: v => ({
-      o: [["Lugia","fixe",null,"Au fond, niv. 70 : il faut l'Argent'Aile (vieil homme d'Argenta, Kanto)",["kanto"]]],
-      a: [["Lugia","fixe",null,"Au fond, niv. 40 : il faut l'Argent'Aile (directeur de la Tour Radio)",["radio"]]],
-      c: [["Lugia","fixe",null,"Au fond, niv. 60 : il faut l'Argent'Aile (vieil homme d'Argenta, Kanto)",["kanto"]]]
+      o: [["Lugia","fixe",null,`Au fond, niv. 70 : il faut l'Argent'Aile (vieil homme d'Argenta, Kanto). ${WING}`,["kanto"]]],
+      a: [["Lugia","fixe",null,`Au fond, niv. 40 : il faut l'Argent'Aile (directeur de la Tour Radio). ${WING}`,["radio"]]],
+      c: [["Lugia","fixe",null,`Au fond, niv. 60 : il faut l'Argent'Aile (vieil homme d'Argenta, Kanto). ${WING}`,["kanto"]]]
     } as Record<V, Encounter[]>)[v],
-    info:"Les tourbillons se franchissent avec Siphon (Badge Glacier)." },
+    info:"Les tourbillons se franchissent avec Siphon (Badge Glacier) ; Surf et Flash aussi. Pas besoin de Cascade : on ne fait que descendre une chute." },
   { id:"irisia", name:"Irisia", kind:"ville", req:"brume", lp:"t", x:75, y:560, areas:["cianwood-city-area"],
     extra: () => [["Caratroc","cadeau",null,"Maison du collectionneur : il te prête « Shuckie » (garde-le, il le reprend seulement si tu reviens)"]],
     info:"Pharmacie : Remède pour l'Ampharos du Phare d'Oliville." },
   { id:"route-42", name:"Route 42", kind:"route", req:"brume", lp:"t", x:560, y:245, areas:["johto-route-42-area"] },
   { id:"mont-creuset", name:"Mont Creuset", kind:"grotte", req:"brume", lp:"b", x:565, y:300, areas:["mt-mortar-1f","mt-mortar-lower-cave","mt-mortar-upper-cave","mt-mortar-b1f"],
-    extra: () => [["Debugant","cadeau",null,"Au fond du sous-sol : le Roi du Karaté te le donne si tu le bats (Cascade)",["lever"]]],
+    extra: () => [["Debugant","cadeau",null,"Au fond du sous-sol : le Roi du Karaté te le donne si tu le bats. Entrée du milieu sur la Route 42, Surf puis Cascade ; garde une place libre dans l'équipe",["lever"]]],
     info:"Écaille Draco dans la grotte." },
   { id:"acajou", name:"Acajou", kind:"ville", req:"brume", lp:"b", x:645, y:205, areas:[],
     extra: () => [["Électrode","fixe",null,"Repaire Rocket (sous la boutique) : trois Électrode alimentent la porte, niv. 23",["acajou"]]] },
@@ -206,7 +214,7 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"ebenelle", name:"Ébènelle", kind:"ville", req:"radio", lp:"b", x:875, y:165, areas:["blackthorn-city-area"],
     extra: v => [v === 'c' ? trade("Dodrio", "Maison au sud", "Draco", "Dododo", [], "une Boule Fumée") : trade("Rhinoféros", "Maison au sud", "Draco", "Riri")] },
   { id:"antre-dragon", name:"Antre du Dragon", kind:"grotte", req:"lever", lp:"b", x:935, y:110, areas:["dragons-den-area"],
-    extra: v => (v === 'c' ? [["Minidraco","cadeau",null,"L'Ancien, si tu réponds avec cœur à son questionnaire (il connaît Vitesse Extrême)"]] : []) },
+    extra: v => (v === 'c' ? [["Minidraco","cadeau",null,"L'Ancien te le donne après son questionnaire, niv. 15. Toutes les bonnes réponses : il connaît Vitesse Extrême (sinon Groz'Yeux)"]] : []) },
   { id:"route-45", name:"Route 45", kind:"route", req:"radio", lp:"l", x:885, y:400, areas:["johto-route-45-area"],
     info:"Corniches : à descendre depuis Ébènelle." },
   // Vers la Ligue (lieux de Kanto pour PokéAPI, dessinés sur la carte de Johto).
@@ -365,7 +373,7 @@ const ZONE_ACCESS_TEXT: Record<string, Record<string, string>> = {
  * 6. Cas particuliers, pierres et objets d'évolution.
  * ------------------------------------------------------------------------ */
 const SPECIAL_ALL: Record<FormKey, string> = {
-  "151": "Mew : aucune source dans Or / Argent / Cristal. Seul moyen : le recevoir de Rouge / Bleu / Jaune (Console virtuelle) par la Capsule Temps, où il s'obtient par le bug de Mew."
+  "151": "Mew : aucune source dans Or / Argent / Cristal. Le Mew du bug de Rouge / Bleu / Jaune peut arriver par la Capsule Temps, mais Poké Transporter le refuse (seul le Mew officiel passe : Dresseur « GF », ID 22796). En pratique : pas de Mew de ce jeu dans HOME."
 };
 const SPECIAL_GS: Record<FormKey, string> = {
   "251": "Celebi : pas dans Or / Argent. La Console virtuelle de Cristal, elle, offre la GS Ball (Celebi au Bois aux Chênes, après la Ligue) : échange-le depuis Cristal (deux 3DS)."
@@ -483,9 +491,9 @@ function reachIn(v: V): (k: FormKey) => boolean {
   return k => (memo[k] ??= up(k) || (!EVOLUTIONS[k] && !NO_EGG.has(k) && line(k).some(up)));
 }
 /** Lignées qui ne pondent pas en 2e génération (Pension) : légendaires,
- *  Métamorph (il sert de parent), Zarbi, Togepi / Togetic. Les bébés (Pichu…)
- *  éclosent des œufs de leur évolution. */
-const NO_EGG = new Set(['132', '144', '145', '146', '150', '151', '243', '244', '245', '249', '250', '251', '201', '175']);
+ *  Métamorph (il sert de parent), Zarbi. Les bébés (Pichu, Togepi…) éclosent
+ *  des œufs de leur évolution : Togetic (groupes Aérien / Fée) pond des Togepi. */
+const NO_EGG = new Set(['132', '144', '145', '146', '150', '151', '243', '244', '245', '249', '250', '251', '201']);
 
 const CACHE: Partial<Record<Vc2Version, GameData>> = {};
 

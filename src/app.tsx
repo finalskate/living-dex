@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Ctx, useApp, type AppApi, type Tab, type ToastAction, type UiPrefs } from './ui/ctx';
 import { lg, catchOne, markShiny, ownedMap, spareMap, inBoxMap, activeSlot, slotById, setPlaying, settle, type SaveData } from './core/save';
-import { versionName } from './core/catalog';
+import { BANK_END, GAME_BY_ID, versionName, type GameId } from './core/catalog';
 import { nameOf } from './home/forms';
 import { downloadJson, flush, loadPref, persist, savePref } from './core/store';
 import { connect as syncConnect, disconnect as syncDisconnect, loadConf, syncOnce, type SyncConf, type SyncStatus } from './core/sync';
@@ -360,6 +360,7 @@ export function App({ initial }: { initial: SaveData }) {
         {desktop && <div class="blobs" aria-hidden="true"><i /><i /><i /></div>}
         {desktop ? <TopBar /> : <MobileShell />}
         <SafetyBanner />
+        <BankBanner />
         {G.E.LOAD_ERRORS.length > 0 && <div class="banner banner-error"><b>Données incohérentes :</b> {G.E.LOAD_ERRORS.join(' · ')}</div>}
         <main class="main" id="main">
           {ui.game !== 'home' && !slotId && NAV_BY_TAB[ui.tab].view === 'game' ? <NoSave game={ui.game} /> : <Screen tab={ui.tab} />}
@@ -419,6 +420,28 @@ function SafetyBanner() {
         {backup.status !== 'unsupported' && ' Choisis un dossier OneDrive : l’appli y sauvegardera toute seule, même hors ligne.'}</span>
       {backup.status !== 'unsupported' && <button type="button" class="btn btn-sm btn-yellow" onClick={() => backupDo('choose')}>Choisir un dossier</button>}
       <button type="button" class="btn btn-sm btn-ghost" onClick={() => { downloadJson(save); act(d => { d.meta.lastExportAt = new Date().toISOString(); }, 'Export téléchargé'); }}>Exporter</button>
+      <button type="button" class="btn btn-sm btn-ghost" onClick={() => setLater(true)}>Plus tard</button>
+    </div>
+  );
+}
+
+/**
+ * Fin de Pokémon Bank (26 février 2027) : plus aucun transfert 3DS → HOME
+ * ensuite. Affiché sur un jeu 3DS, et sur HOME si une sauvegarde 3DS existe.
+ */
+function BankBanner() {
+  const { ui, save } = useApp();
+  const [later, setLater] = useState(false);
+  const via3ds = (g: string) => ['bank', 'transporter'].includes(GAME_BY_ID[g as GameId]?.home);
+  const here = ui.game === 'home' ? save.slots.some(s => !s.archived && via3ds(s.game)) : via3ds(ui.game);
+  if (later || !here) return null;
+  const days = Math.ceil((BANK_END - Date.now()) / 864e5);
+  return (
+    <div class="banner">
+      <Icon name="warn" />
+      <span>{days > 0
+        ? <>Pokémon Bank ferme le <b>26 février 2027</b> (4 h du matin) : transfère tes Pokémon 3DS vers HOME d’ici le 25 au soir. Il reste <b>{days} jour{days > 1 ? 's' : ''}</b>.</>
+        : <>Pokémon Bank est fermé depuis le 26 février 2027 : les Pokémon restés sur 3DS ne peuvent plus aller dans HOME.</>}</span>
       <button type="button" class="btn btn-sm btn-ghost" onClick={() => setLater(true)}>Plus tard</button>
     </div>
   );

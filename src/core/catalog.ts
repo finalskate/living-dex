@@ -65,13 +65,19 @@ export interface GameModule {
 
 const pad4 = (n: number) => String(n).padStart(4, '0');
 
+/** Fin de Pokémon Bank : vendredi 26 février 2027 à 12 h, heure du Japon (= jeudi
+ *  25 à 19 h, heure du Pacifique ; 26 à 4 h du matin en France). Le transfert vers
+ *  HOME s'arrête au même moment (support Nintendo, annonce d'août 2026). */
+export const BANK_END = Date.parse('2027-02-26T03:00:00Z');
+const BANK_NOTE = 'Pokémon Bank ferme le 26 février 2027 (4 h du matin en France) : ensuite, plus aucun transfert de la 3DS vers HOME. Dernier délai : le 25 février au soir.';
+
 export const GAMES: GameModule[] = [
   {
     id: 'vc1', name: 'Rouge / Bleu / Jaune (Console virtuelle)', short: 'RBJ', platform: '3ds', gen: 1, year: 2016,
     versions: [{ id: 'rouge', name: 'Rouge', color: '#e3350d' }, { id: 'bleu', name: 'Bleu', color: '#3a7bd5' }, { id: 'jaune', name: 'Jaune', color: '#f2c200' }],
     dlc: [], world: 'routes', worldNote: 'Kanto seul ; pas de reproduction, un seul Évoli par partie', breeding: false, home: 'transporter',
     trade: { online: false, note: 'Câble link virtuel : deux 3DS côte à côte (Club Câble d’un Centre Pokémon). La Capsule Temps d’Or / Argent / Cristal (Console virtuelle) échange aussi avec ces jeux.' },
-    notes: ['Pas de Pokédex Rouge / Bleu / Jaune dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon transférés depuis lui.',
+    notes: [BANK_NOTE, 'Pas de Pokédex Rouge / Bleu / Jaune dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon transférés depuis lui.',
       'Poké Transporter envoie TOUTE la boîte 1 d’un coup (20 Pokémon au plus) vers Pokémon Bank, sans retour ; on les retire ensuite dans HOME (abonnement Premium) ou dans Soleil / Lune, Ultra-Soleil / Ultra-Lune — pas dans X / Y ni ROSA.',
       'Pokémon Bank est gratuit depuis la fermeture de l’eShop 3DS (mars 2023), mais Bank et Poké Transporter ne se téléchargent plus : il faut les avoir déjà sur la console.',
       'Pour HOME, le jeu d’origine est celui depuis lequel tu transfères (la 1re génération ne note pas où le Pokémon a été attrapé) : un Pokémon reçu d’Or / Argent / Cristal par la Capsule Temps compte pour Rouge si tu le transfères depuis Rouge.',
@@ -84,7 +90,7 @@ export const GAMES: GameModule[] = [
     versions: [{ id: 'or', name: 'Or', color: '#c9a227' }, { id: 'argent', name: 'Argent', color: '#9aa4b1' }, { id: 'cristal', name: 'Cristal', color: '#5fb3d9' }],
     dlc: [], world: 'routes', worldNote: 'Johto puis Kanto après la Ligue ; matin / jour / nuit et jours de la semaine', breeding: true, home: 'transporter',
     trade: { online: false, note: 'Câble link virtuel : deux 3DS côte à côte (Club Câble d’un Centre Pokémon). La Capsule Temps échange aussi avec Rouge / Bleu / Jaune (Console virtuelle), Pokémon de Kanto seulement.' },
-    notes: ['Pas de Pokédex Or / Argent / Cristal dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon transférés depuis lui.',
+    notes: [BANK_NOTE, 'Pas de Pokédex Or / Argent / Cristal dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon transférés depuis lui.',
       'Poké Transporter envoie TOUTE la boîte 1 d’un coup (20 Pokémon au plus) vers Pokémon Bank, sans retour ; on les retire ensuite dans HOME (abonnement Premium) ou dans Soleil / Lune, Ultra-Soleil / Ultra-Lune — pas dans X / Y ni ROSA.',
       'Pokémon Bank est gratuit depuis la fermeture de l’eShop 3DS (mars 2023), mais Bank et Poké Transporter ne se téléchargent plus : il faut les avoir déjà sur la console.',
       'Les chromatiques restent chromatiques au transfert (≈ 1 sur 8 192 ; le Léviator rouge du Lac Colère l’est à coup sûr).',
@@ -100,7 +106,7 @@ export const GAMES: GameModule[] = [
     trade: { online: false, note: 'Échange local (PSS), deux 3DS côte à côte : le service en ligne de la 3DS a fermé en avril 2024.' },
     worldNote: 'Kalos en étoile autour d’Illumis ; hordes, Safari des Amis après la Ligue',
     charm: { text: 'Pokédex national complet (attrapés ; fabuleux exclus) : le directeur de Game Freak, à l’Hôtel Richissime d’Illumis', check: true },
-    notes: ['Pas de Pokédex X / Y dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer de X à Y (et à Rubis Oméga / Saphir Alpha, Soleil / Lune…).', 'Un seul oiseau légendaire par partie (selon le starter) ; Shauna t’échange un 2e starter de Kalos après la Ligue.', 'Safari des Amis : il faut des amis 3DS inscrits (leur type est fixé par leur code ami).'],
+    notes: [BANK_NOTE, 'Pas de Pokédex X / Y dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer de X à Y (et à Rubis Oméga / Saphir Alpha, Soleil / Lune…).', 'Un seul oiseau légendaire par partie (selon le starter) ; Shauna t’échange un 2e starter de Kalos après la Ligue.', 'Safari des Amis : il faut des amis 3DS inscrits (leur type est fixé par leur code ami).'],
     ready: true, color: '#2a6fdb', aliases: ['x', 'y', 'x et y', 'kalos', 'illumis']
   },
   {
@@ -110,7 +116,7 @@ export const GAMES: GameModule[] = [
     trade: { online: false, note: 'Échange local (PSS), deux 3DS côte à côte : le service en ligne de la 3DS a fermé en avril 2024.' },
     worldNote: 'Hoenn : le continent à l’ouest, la mer et ses îles à l’est ; DexNav, hordes, envol et Lieux Mirage',
     charm: { text: 'Pokédex national complet (attrapés ; fabuleux exclus) : le Prof. Seko, à son labo de Bourg-en-Vol', check: true },
-    notes: ['Pas de Pokédex ROSA dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer de ROSA à X / Y (et à Soleil / Lune…).', 'Après Groudon / Kyogre, la Flûte Éon : on vole sur Latios / Latias vers les Lieux Mirage (un par jour) et presque tous les légendaires des générations 1 à 5.', 'DexNav : après le Pokédex national, de nouveaux Pokémon cachés apparaissent sur les routes.'],
+    notes: [BANK_NOTE, 'Pas de Pokédex ROSA dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer de ROSA à X / Y (et à Soleil / Lune…).', 'Après Groudon / Kyogre, la Flûte Éon : on vole sur Latios / Latias vers les Lieux Mirage (un par jour) et presque tous les légendaires des générations 1 à 5.', 'DexNav : après le Pokédex national, de nouveaux Pokémon cachés apparaissent sur les routes.'],
     ready: true, color: '#a23a52', aliases: ['rubis', 'saphir', 'rubis omega', 'saphir alpha', 'hoenn', 'rosa']
   },
   {
@@ -119,7 +125,7 @@ export const GAMES: GameModule[] = [
     dlc: [], world: 'routes', worldNote: 'quatre îles, appels à l’aide (SOS), Ultra-Chimères après la Ligue', breeding: true, home: 'bank',
     trade: { online: false, note: 'Festival Plaza : échange local seulement, deux 3DS côte à côte (le service en ligne de la 3DS a fermé le 8 avril 2024 : plus de GTS ni d’Échange Miracle).' },
     charm: { text: 'Pokédex d’Alola complet (attrapés ; Magearna et Marshadow exclus), au bâtiment de Game Freak à Ho’ohale', check: true },
-    notes: ['Pas de Pokédex Soleil / Lune dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer de Soleil à Lune (et à Ultra-Soleil / Ultra-Lune). Un Pokémon de 7G ne peut pas redescendre en 6G.', 'Lune a 12 h de décalage : le jour du jeu est la nuit réelle.', 'Pas d’Ultra-Brèches : les légendaires des anciennes générations ne s’attrapent pas ici.'],
+    notes: [BANK_NOTE, 'Pas de Pokédex Soleil / Lune dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer de Soleil à Lune (et à Ultra-Soleil / Ultra-Lune). Un Pokémon de 7G ne peut pas redescendre en 6G.', 'Lune a 12 h de décalage : le jour du jeu est la nuit réelle.', 'Pas d’Ultra-Brèches : les légendaires des anciennes générations ne s’attrapent pas ici.'],
     ready: true, color: '#f0a020', aliases: ['soleil', 'lune', 'soleil et lune', 'alola']
   },
   {
@@ -128,7 +134,7 @@ export const GAMES: GameModule[] = [
     dlc: [], world: 'routes', worldNote: 'quatre îles + Ultra-Dimension (Ultra-Brèches), appels à l’aide (SOS)', breeding: true, home: 'bank',
     trade: { online: false, note: 'Festival Plaza : échange local seulement, deux 3DS côte à côte (le service en ligne de la 3DS a fermé le 8 avril 2024 : plus de GTS ni d’Échange Miracle).' },
     charm: { text: 'Pokédex d’Alola complet (attrapés ; Magearna, Marshadow et Zeraora exclus), au bâtiment de Game Freak à Ho’ohale', check: true },
-    notes: ['Pas de Pokédex Ultra-Soleil / Ultra-Lune dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer d’Ultra-Soleil à Ultra-Lune (et à Soleil / Lune).', 'Ultra-Lune a 12 h de décalage : le jour du jeu est la nuit réelle.', 'Ultra-Brèches (après l’Ultra-Mégalopole) : légendaires des générations 1 à 6 et Ultra-Chimères.'],
+    notes: [BANK_NOTE, 'Pas de Pokédex Ultra-Soleil / Ultra-Lune dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon attrapés ou éclos ici.', 'Pokémon Bank → HOME, sans retour ; Bank fait passer d’Ultra-Soleil à Ultra-Lune (et à Soleil / Lune).', 'Ultra-Lune a 12 h de décalage : le jour du jeu est la nuit réelle.', 'Ultra-Brèches (après l’Ultra-Mégalopole) : légendaires des générations 1 à 6 et Ultra-Chimères.'],
     ready: true, color: '#c45a2a', aliases: ['ultra soleil', 'ultra lune', 'usul', 'usum', 'ultra soleil ultra lune']
   },
   {
@@ -214,6 +220,6 @@ export const versionName = (g: GameId, v: string) => GAME_BY_ID[g]?.versions.fin
 export const HOME_LINK_TEXT: Record<HomeLink, string> = {
   'aller-retour': 'HOME aller-retour : passe d’une version à l’autre par HOME',
   'aller-simple': 'Vers HOME sans retour : entre deux sauvegardes, il faut échanger (deux consoles)',
-  bank: 'Pokémon Bank → HOME sans retour ; Bank fait passer d’une version à l’autre',
-  transporter: 'Poké Transporter → Bank → HOME, sans retour'
+  bank: 'Pokémon Bank → HOME sans retour, jusqu’au 25 février 2027 au soir ; Bank fait passer d’une version à l’autre',
+  transporter: 'Poké Transporter → Bank → HOME, sans retour, jusqu’au 25 février 2027 au soir'
 };

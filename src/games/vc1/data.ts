@@ -19,6 +19,11 @@
  *     Pas de Pokédex RBJ dans HOME : le living dex de ce jeu se fait avec des
  *     Pokémon transférés depuis lui.
  *
+ *   - Points vérifiés par Gemini (01/12/2026) : Pierre Lune de la Route 2 (Coupe),
+ *     amitié 147 pour Bulbizarre (Jaune), 6 Voltorbe à la Centrale, Mew du bug
+ *     refusé par Poké Transporter, origine HOME = jeu d'où l'on transfère, Casino
+ *     actif sur la Console virtuelle européenne, Poké Flûte pour la Méga Canne.
+ *
  * Conventions : comme Rouge Feu (games/frlg/data.ts). Clés = n° national.
  * 1re génération : pas de reproduction, pas de bonheur (sauf le Pikachu de
  * Jaune), pas d'objet tenu, pas de chromatique.
@@ -144,7 +149,7 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"route-2", name:"Route 2", kind:"route", req:"depart", lp:"l", x:250, y:390, areas:["kanto-route-2-south-towards-viridian-city"],
     extra: v => rb(v, [trade("M. Mime", ROUTE2_HOUSE, "Abra", "Marcel", ["cascade"])],
                       [trade("M. Mime", ROUTE2_HOUSE, "Mélofée", "Tapacenbal", ["cascade"])]),
-    info:"Pierre Lune dans la partie est. CS Flash : assistant du Prof. Chen au poste de garde, si tu as attrapé 10 espèces." },
+    info:"Pierre Lune dans la partie est, au sud du poste de garde : Coupe obligatoire (la Cave Taupiqueur ne suffit pas). CS Flash : assistant du Prof. Chen au poste de garde, si tu as attrapé 10 espèces." },
   { id:"foret-de-jade", name:"Forêt de Jade", kind:"grotte", req:"depart", lp:"l", x:250, y:300, areas:["viridian-forest-area"] },
   { id:"argenta", name:"Argenta", kind:"ville", req:"depart", lp:"l", x:250, y:205, areas:[],
     extra: () => [["Ptéra","cadeau",null,`Vieil Ambre au Musée (entrée arrière, Coupe), ${FOSSIL}`,["coupe","surf"]]] },
@@ -159,9 +164,9 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: () => [["Magicarpe","cadeau",null,"Centre Pokémon au pied du Mont Sélénite : vendu 500 ₽, une seule fois"]] },
   { id:"azuria", name:"Azuria", kind:"ville", req:"roche", lp:"t", x:648, y:205, areas:["cerulean-city-area"],
     extra: v => rb(v, [trade("Lippoutou", "Maison près du magasin vélo", "Têtarte", "Nini")],
-                      [["Bulbizarre","cadeau",null,"Maison près du Centre Pokémon : la jeune fille te le confie si ton Pikachu t'aime beaucoup (garde-le en tête d'équipe, évite qu'il soit K.O.)"]]) },
+                      [["Bulbizarre","cadeau",null,"Maison près du Centre Pokémon : Mélanie te le confie si ton Pikachu t'aime beaucoup (amitié 147 sur 255). Pikachu n'a pas besoin d'être dans l'équipe ; pour l'amitié, garde-le avec toi et évite qu'il soit K.O."]]) },
   { id:"route-24", name:"Route 24", kind:"route", req:"roche", lp:"r", x:648, y:120, areas:["kanto-route-24-area"],
-    extra: v => rb(v, [], [["Salamèche","cadeau",null,"Un Dresseur te le donne sur la route, au-delà du Pont Pépite"]]),
+    extra: v => rb(v, [], [["Salamèche","cadeau",null,"Un garçon te le donne sur la route, au-delà du Pont Pépite, sans condition (garde une place libre dans l'équipe)"]]),
     info:"Pont Pépite." },
   { id:"route-25", name:"Route 25", kind:"route", req:"roche", lp:"b", x:755, y:72, areas:["kanto-route-25-area"], info:"Maison de Léo : Passe Bateau." },
   { id:"caverne-azuree", name:"Grotte Inconnue", kind:"grotte", req:"ligue", lp:"l", x:568, y:118,
@@ -187,7 +192,7 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"route-10", name:"Route 10", kind:"route", req:"coupe", lp:"r", x:872, y:225, areas:["kanto-route-10-area"] },
   { id:"centrale", name:"Centrale", kind:"grotte", req:"surf", lp:"b", x:940, y:272, areas:["kanto-power-plant-area"],
     extra: () => [["Électhor","fixe",null,"Fond de la Centrale, niv. 50"],
-                  ["Voltorbe","fixe",null,"Déguisés en objets (Poké Balls au sol)"],
+                  ["Voltorbe","fixe",null,"Six Voltorbe déguisés en objets (Poké Balls au sol)"],
                   ["Électrode","fixe",null,"Deux Électrode déguisés en objets"]],
     info:"En surfant sur la rivière de la Route 10." },
   { id:"grotte-sombre", name:"Grotte", kind:"grotte", req:"coupe", lp:"l", x:872, y:312, areas:["rock-tunnel-b1f","rock-tunnel-b2f"],
@@ -309,7 +314,7 @@ const ZONE_ACCESS_TEXT: Record<string, Record<string, string>> = {
  * 6. Cas particuliers, pierres.
  * ------------------------------------------------------------------------ */
 const SPECIAL: Record<FormKey, string> = {
-  "151": "Mew : aucune source normale dans Rouge / Bleu / Jaune. Le célèbre bug de Mew (« Trainer-Fly » : fuir un Dresseur en volant, puis combattre un Pokémon de Spécial 21) marche aussi sur la Console virtuelle, et Poké Transporter accepte le Mew obtenu. Sinon, aucun moyen."
+  "151": "Mew : aucune source normale dans Rouge / Bleu / Jaune. Le bug de Mew marche sur la Console virtuelle, mais Poké Transporter refuse ce Mew : il n'accepte que celui de la distribution officielle (Dresseur « GF », ID 22796). Le maquiller demande un glitch d'exécution de code qui peut abîmer la sauvegarde. En pratique : pas de Mew de ce jeu dans HOME."
 };
 /* Grand Magasin de Céladopole (3e étage) : Pierres Feu, Foudre, Eau, Plante à
  * 2 100 ₽ (Poképédia). Pierre Lune : pas en vente, quatre au sol. Aucune
@@ -319,11 +324,11 @@ const STONES: Record<string, Stone> = {
   "Pierre Foudre": { price:2100, req:"grotte", free:"aucune au sol : Grand Magasin seulement", spots:[] },
   "Pierre Eau":    { price:2100, req:"grotte", free:"aucune au sol : Grand Magasin seulement", spots:[] },
   "Pierre Plante": { price:2100, req:"grotte", free:"aucune au sol : Grand Magasin seulement", spots:[] },
-  "Pierre Lune":   { price:null, req:"roche", free:"Route 2, Mont Sélénite (2), Repaire Rocket (Céladopole), Manoir Pokémon (Cramois'Île) : 5 en tout, pas en vente",
-    spots:[{ zone:"route-2", note:"1 dans la partie est (Coupe, ou par la Cave Taupiqueur)" },
+  "Pierre Lune":   { price:null, req:"roche", free:"Route 2 (Coupe), Mont Sélénite (2), Repaire Rocket (Céladopole), Manoir Pokémon (Cramois'Île) : 5 en tout, pas en vente",
+    spots:[{ zone:"route-2", note:"1 dans la partie est, au sud du poste de garde de Flash (Coupe obligatoire)" },
            { zone:"mont-selenite", note:"2, à deux étages différents" },
            { zone:"celadopole", note:"1 au Repaire Rocket (sous le Casino), 2e sous-sol" },
-           { zone:"manoir", note:"1 cachée à l'entrée, dans le 5e pilier de droite (Cherch'Objet)" }] }
+           { zone:"manoir", note:"1 cachée au rez-de-chaussée : entre, monte vers le nord et fouille le pied du 5e pilier à ta droite" }] }
 };
 
 /* --------------------------------------------------------------------------

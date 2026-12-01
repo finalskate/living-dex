@@ -69,11 +69,17 @@ describe('Or / Argent / Cristal', () => {
     expect(give('cristal')).toBe('Abra');
     expect(enc('cristal', 'route-14').find(e => e[0] === 'Ptéra')![6]).toBe('Leveinard');
   });
-  it('Togepi : un seul (Œuf Mystère), Togetic vient d’un ami', () => {
+  it('Togepi : Œuf Mystère ; Togetic pond (Aérien / Fée), le 2e Togepi vient d’un œuf', () => {
     const K = kitFor('vc2', 'or');
     const p = K.E.computePlan(base({ milestones: ALL(K), choices: { starter: '152' } }));
     expect(p.rows.find(r => r.key === '175')!.plan!.via).toBe('cadeau');
-    expect(p.rows.find(r => r.key === '176')!.plan!.via).toBe('go');
+    expect(p.rows.find(r => r.key === '176')!.plan!.via).toBe('oeuf');
+  });
+  it('Ho-Oh de Cristal : après la Ligue (et les trois chiens) ; ailes à garder dans le Sac', () => {
+    const ho = enc('cristal', 'tour-carillon').find(e => e[0] === 'Ho-Oh')!;
+    expect(ho[4]).toEqual(['ligue']);
+    expect(ho[3]).toMatch(/Sac/);
+    expect(enc('cristal', 'parc-naturel').find(e => e[0] === 'Insécateur')![3]).toMatch(/niv\. 13-14/);
   });
   it('Kanto après la Ligue : l’Aquaria relie Oliville à Carmin', () => {
     const K = kitFor('vc2', 'or');
