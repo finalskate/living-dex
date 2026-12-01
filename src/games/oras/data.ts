@@ -14,7 +14,8 @@
  *     omega-ruby-alpha-sapphire 721), avec les précisions de Hoenn.
  *   - Dons, échanges, légendaires, Lieux Mirage, exclusivités, arènes, CS,
  *     objets : Serebii (Omega Ruby / Alpha Sapphire). Noms de lieux : PokéAPI
- *     (français). Ce qui reste incertain est marqué « à vérifier ».
+ *     (français). Vérifié le 01/12/2026 avec les réponses Gemini, recoupées
+ *     avec Serebii (objets des lieux) et Poképédia (échanges internes).
  *   - HOME : pas de Pokédex « ROSA » dans HOME, donc pas de récompense ; le
  *     living dex de ce jeu se fait avec des Pokémon attrapés (ou éclos) ici
  *     puis passés par Pokémon Bank → HOME, sans retour.
@@ -48,7 +49,7 @@ const MAIN_SET = new Set(MAIN);
  * ------------------------------------------------------------------------ */
 const RESORT = 'Atoll de Combat, Maison de Combat (PCo, après l’Épisode Delta)';
 const ITEM_WHERE: Record<string, string> = {
-  "Roche Royale":  "Algatia (au sol)",
+  "Roche Royale":  "Algatia (un gamin devant chez Pierre Rochard)",
   "Peau Métal":    "New Lavandia (au sol, après le badge de Marc)",
   "Écaille Draco": "Pilier Céleste (au sol)",
   "Améliorator":   RESORT,
@@ -84,10 +85,10 @@ const TRADE_EVOS: Record<FormKey, Evolution> = Object.fromEntries(
 const MILESTONES: Milestone[] = [
   { id:"depart",   label:"Starter reçu (Route 101)",                            hint:"Rosyères, Routes 102 et 103, Clémenti-Ville, Route 104, Bois Clémenti, Mérouville", where:"route-101" },
   { id:"roxanne",  label:"Badge 1 : Roxanne (Mérouville)",                      hint:"CS Coupe. Route 116, Tunnel Mérazon ; le bateau de M. Marco pour Myokara (Routes 105 à 108 en mer)", where:"merouville" },
-  { id:"bastien",  label:"Badge 2 : Bastien (Myokara)",                         hint:"Grotte Granite ; bateau pour Poivressel, Route 110, Lavandia, Route 117 (Pension), Route 118 (Super Canne), Route 111", where:"myokara" },
+  { id:"bastien",  label:"Badge 2 : Bastien (Myokara)",                         hint:"Grotte Granite ; bateau pour Poivressel, Route 110, Lavandia, Route 117 (Pension), Route 118 (côté ouest), Route 111", where:"myokara" },
   { id:"voltere",  label:"Badge 3 : Voltère (Lavandia)",                        hint:"CS Éclate-Roc (oncle de Timmy). Routes 112 à 114, Chemin Ardent, Autéquia, Site Météore, Mont Chimnée, Sentier Sinuroc, Vermilava", where:"lavandia" },
   { id:"adriane",  label:"Badge 4 : Adriane (Vermilava)",                       hint:"Force utilisable ; Lunettes Sable (le rival) : le désert de la Route 111. Retour à Clémenti-Ville", where:"vermilava" },
-  { id:"norman",   label:"Badge 5 : Norman (Clémenti-Ville) : Surf",            hint:"CS Surf (le père de Timmy). Toute la mer de l’ouest, Route 118 vers l’est, Île du Sud (Latios / Latias), Route 119, Institut Météo, Cimetronelle", where:"clementi" },
+  { id:"norman",   label:"Badge 5 : Norman (Clémenti-Ville) : Surf",            hint:"CS Surf (le père de Timmy). Toute la mer de l’ouest, Route 118 vers l’est (Super Canne ; Latios / Latias et l’Île du Sud), Route 119, Institut Météo, Cimetronelle", where:"clementi" },
   { id:"alizee",   label:"Badge 6 : Alizée (Cimetronelle) : Vol",               hint:"CS Vol (le rival, Route 119). Routes 120 à 123, Parc Safari, Nénucrique, Mont Mémoria, la planque de la Team, la mer de l’est, Algatia", where:"cimetronelle" },
   { id:"levy",     label:"Badge 7 : Lévy & Tatia (Algatia) : Plongée",          hint:"CS Plongée (Pierre Rochard), Méga Canne. Caverne Fondmer, puis Atalanopolis et la Grotte Origine", where:"algatia" },
   { id:"primal",   label:"Groudon / Kyogre (Grotte Origine) : Flûte Éon",       hint:"Pierre Rochard te donne la Flûte Éon à Atalanopolis : l’envol sur Latios / Latias, les Lieux Mirage, Lavandia Sea, la Grotte Zénith", where:"grotte-origine" },
@@ -108,7 +109,7 @@ const BIRCH = (who: string) => `Le Prof. Seko, attaqué près de son labo (sors 
 const ZONE_DEFS: ZoneDef[] = [
   /* ---------------- Sud-ouest : le départ ---------------- */
   { id:"bourg-en-vol", name:"Bourg-en-Vol", kind:"ville", req:"depart", lp:"r", x:300, y:650, areas:[],
-    info:"Ta maison et le labo du Prof. Seko : le Charme Chroma quand le Pokédex national est complet." },
+    info:"Ta maison et le labo du Prof. Seko : le Charme Chroma quand le Pokédex national est complet (sans les fabuleux ; enregistre quand même Deoxys, des joueurs disent qu’il compte)." },
   { id:"route-101", name:"Route 101", kind:"route", req:"depart", lp:"r", x:300, y:595, areas:["route101"],
     extra: () => [
       ...[252, 255, 258].map(n => [N(n),"cadeau",null,"Starter (un seul au choix), dans le sac du Prof. Seko, niv. 5",[],"starter"] as Encounter),
@@ -126,11 +127,11 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"bois-clementi", name:"Bois Clémenti", kind:"route", req:"depart", lp:"r", x:95, y:430, areas:["petalburgwoods"],
     info:"Rocher Mousse (au nord-est, derrière un arbre à Couper) : Évoli y évolue en Phyllali." },
   { id:"merouville", name:"Mérouville", kind:"ville", req:"depart", lp:"r", x:100, y:345, areas:[],
-    extra: () => [[N(296),"echange",null,"Tu donnes un Parecool : un garçon, dans la maison à l’est de l’Arène (Makuhita, niv. 9)",[],undefined,N(287)]],
+    extra: () => [[N(296),"echange",null,"Tu donnes un Parecool : un garçon, dans la maison à l’est de l’Arène (Makuhita « Edmond », niv. 9, tient un Attaque +)",[],undefined,N(287)]],
     info:"Arène de Roxanne (Roche). Devon SA ranime les fossiles. CS Coupe (après le badge)." },
-  { id:"route-115", name:"Route 115", kind:"route", req:"depart", lp:"r", x:95, y:250, areas:["route115"], info:"Pierre Soleil au sol." },
+  { id:"route-115", name:"Route 115", kind:"route", req:"depart", lp:"r", x:95, y:250, areas:["route115"] },
   { id:"site-meteore", name:"Site Météore", kind:"grotte", req:"voltere", lp:"b", x:150, y:175,
-    areas:["meteorfalls-1f","meteorfalls-1froom2","meteorfalls-b1f","meteorfalls-b1froom2"], info:"Pierre Lune au sol. Le fond demande Surf et Cascade." },
+    areas:["meteorfalls-1f","meteorfalls-1froom2","meteorfalls-b1f","meteorfalls-b1froom2"], info:"Pierre Lune au sol (au nord de la sortie ouest). Le fond demande Surf et Cascade." },
   { id:"route-116", name:"Route 116", kind:"route", req:"roxanne", lp:"t", x:180, y:330, areas:["route116"] },
   { id:"tunnel-merazon", name:"Tunnel Mérazon", kind:"grotte", req:"roxanne", lp:"b", x:245, y:330, areas:["rusturftunnel"],
     info:"La traversée vers Vergazon demande Éclate-Roc." },
@@ -146,7 +147,7 @@ const ZONE_DEFS: ZoneDef[] = [
       fx(378, "Après l’énigme du Sanctuaire (Chenal 134, Plongée : un Relicanth en tête d’équipe, un Wailmer… Wailord en dernier). Attends deux minutes devant l’inscription, niv. 40"),
       fx(486, "Avec Regirock, Regice (surnommé, tenant un objet glacé : Glace Éternelle, Boule de Neige…) et Registeel dans l’équipe, le jour, après le Pokédex national, niv. 50", ["ligue"])
     ], info:"Sur un îlot du Chenal 105 (Surf)." },
-  { id:"route-106", name:"Chenal 106", kind:"mer", req:"roxanne", lp:"l", x:55, y:715, areas:["route106"], info:"Pierre Eau au sol." },
+  { id:"route-106", name:"Chenal 106", kind:"mer", req:"roxanne", lp:"l", x:55, y:715, areas:["route106"] },
   { id:"myokara", name:"Myokara", kind:"ville", req:"roxanne", lp:"r", x:115, y:775, areas:[], info:"Arène de Bastien (Combat). La Canne : un pêcheur près du port." },
   { id:"grotte-granite", name:"Grotte Granite", kind:"grotte", req:"roxanne", lp:"l", x:45, y:785, areas:["granitecave-1f","granitecave-b1f","granitecave-b2f"] },
   { id:"route-107", name:"Chenal 107", kind:"mer", req:"roxanne", lp:"b", x:190, y:775, areas:["route107","route107-underwater"] },
@@ -155,7 +156,7 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: v => [
       fx(byV(v, 250, 249), `Après Groudon / Kyogre : trouve le Scanner au sous-sol, rapporte-le au capitaine (Musée Océanographique de Poivressel) ; il te donne une cloche. Reviens : un portail apparaît ${v === 'r' ? 'sur le pont' : 'au sous-sol, sous l’eau'}, niv. 50`, ["primal"]),
       fx(442, "Après Groudon / Kyogre : Salle 4, regarde la bibliothèque en haut à gauche, ouvre un menu puis ferme-le : la Clé de Voûte est derrière toi, niv. 50", ["primal"])
-    ], info:"L’ancien Lavandia, sur le Chenal 108 (Surf). Pierre Aube au sol." },
+    ], info:"L’ancien Lavandia, sur le Chenal 108 (Surf)." },
 
   /* ---------------- Poivressel, Lavandia ---------------- */
   { id:"route-109", name:"Chenal 109", kind:"mer", req:"bastien", lp:"b", x:410, y:630, areas:["route109"] },
@@ -169,7 +170,7 @@ const ZONE_DEFS: ZoneDef[] = [
     info:"Arène de Voltère (Électrik). Bicyclettes ; CS Éclate-Roc (l’oncle de Timmy, après le badge)." },
   { id:"route-117", name:"Route 117", kind:"route", req:"bastien", lp:"b", x:355, y:345, areas:["route117"], info:"Pension (élevage)." },
   { id:"route-118", name:"Route 118", kind:"route", req:"bastien", lp:"b", x:500, y:345, areas:["route118"],
-    info:"La Super Canne (un pêcheur, côté ouest). L’est demande Surf. Pierres Foudre et Plante au sol." },
+    info:"La Super Canne : le pêcheur de la plage est (Surf pour traverser, après le badge de Norman). En traversant, Pierre Rochard et Latios / Latias t’emmènent sur l’Île du Sud." },
 
   /* ---------------- Nord : désert, volcan ---------------- */
   { id:"route-111", name:"Route 111", kind:"route", req:"bastien", lp:"r", x:410, y:255, areas:["route111"],
@@ -183,11 +184,11 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: () => [fx(377, "Après l’énigme du Sanctuaire (Chenal 134). À l’intérieur : deux pas à droite, deux en bas, puis Force, niv. 40")] },
   { id:"route-112", name:"Route 112", kind:"route", req:"bastien", lp:"b", x:345, y:255, areas:["route112-south","route112-north"],
     info:"Le téléphérique du Mont Chimnée." },
-  { id:"chemin-ardent", name:"Chemin Ardent", kind:"grotte", req:"voltere", lp:"r", x:350, y:195, areas:["fierypath"], info:"Pierre Feu au sol (Force)." },
+  { id:"chemin-ardent", name:"Chemin Ardent", kind:"grotte", req:"voltere", lp:"r", x:350, y:195, areas:["fierypath"], info:"Pierre Feu au sol, au sud de la zone de Base Secrète (Force, après le badge d’Adriane)." },
   { id:"mont-chimnee", name:"Mont Chimnée", kind:"route", req:"voltere", lp:"r", x:300, y:150, areas:[] },
   { id:"gouffre-informe", name:"Gouffre Informe", kind:"grotte", req:"primal", lp:"r", x:250, y:120, areas:[],
     extra: () => [fx(646, "Lieu Mirage au nord du Mont Chimnée (en volant), seulement avec Reshiram ET Zekrom dans l’équipe (l’un vient de l’autre version) : le portail, niv. 50. Pointeau ADN caché (Cherch’Objet)")] },
-  { id:"sentier-sinuroc", name:"Sentier Sinuroc", kind:"route", req:"voltere", lp:"b", x:285, y:205, areas:["jaggedpass"], info:"Pierre Lune au sol." },
+  { id:"sentier-sinuroc", name:"Sentier Sinuroc", kind:"route", req:"voltere", lp:"b", x:285, y:205, areas:["jaggedpass"] },
   { id:"planque-magma", name:"Planque Magma", kind:"grotte", req:"alizee", lp:"l", x:205, y:240, areas:["magmahideout-entrance"], only:"r",
     extra: () => [fx(101, "Des Poké Balls au sol : certaines sont des Électrode, niv. 40")], info:"Dans le Sentier Sinuroc (Rubis Oméga). Master Ball." },
   { id:"vermilava", name:"Vermilava", kind:"ville", req:"voltere", lp:"r", x:240, y:265, areas:[],
@@ -198,21 +199,21 @@ const ZONE_DEFS: ZoneDef[] = [
     ], info:"Arène d’Adriane (Feu). Lunettes Sable (le rival) après le badge." },
   { id:"route-113", name:"Route 113", kind:"route", req:"voltere", lp:"t", x:335, y:95, areas:["route113"], info:"Cendres volcaniques (Sac à Suie)." },
   { id:"autequia", name:"Autéquia", kind:"ville", req:"voltere", lp:"t", x:235, y:75, areas:[], info:"Salle des Concours." },
-  { id:"route-114", name:"Route 114", kind:"route", req:"voltere", lp:"b", x:150, y:110, areas:["route114"], info:"Pierre Feu au sol." },
+  { id:"route-114", name:"Route 114", kind:"route", req:"voltere", lp:"b", x:150, y:110, areas:["route114"] },
 
   /* ---------------- Nord-est ---------------- */
   { id:"ile-du-sud", name:"Île du Sud", kind:"ville", req:"norman", lp:"r", x:520, y:820, areas:[],
     extra: v => [
-      [N(byV(v, 381, 380)),"cadeau",null,"En arrivant sur la Route 118, il t’emmène sur l’Île du Sud avec Pierre Rochard ; il te rejoint après le combat contre la Team, niv. 30 (tient sa Méga-Gemme). À vérifier : le moment exact"],
+      [N(byV(v, 381, 380)),"cadeau",null,"Après le badge de Norman : traverse la Route 118 vers l’est en surfant ; il t’emmène sur l’Île du Sud avec Pierre Rochard et te rejoint après le combat contre la Team, niv. 30 (tient sa Méga-Gemme)"],
     ],
     info:`L’autre (Latias en Rubis Oméga, Latios en Saphir Alpha) demande le Passe Éon : distribution et StreetPass, terminés. Sinon : échange avec l’autre version.` },
   { id:"route-119", name:"Route 119", kind:"route", req:"norman", lp:"r", x:560, y:235, areas:["route119"],
     extra: () => [
       [N(351),"cadeau",null,"Institut Météo : les scientifiques, une fois la Team chassée, niv. 30"],
       fx(352, "Invisible sur un pont pour Vélo Cross : réveille-le avec le Devon Scope, niv. 30", ["alizee"])
-    ], info:"Institut Météo ; CS Vol (le rival). Barpau : sous le pont le jour, près du rocher au sud la nuit (toutes les cannes). Pierre Plante au sol." },
+    ], info:"Institut Météo ; CS Vol (le rival). Barpau : sous le pont le jour, près du rocher au sud la nuit (toutes les cannes). Pierre Plante au sol (tout au sud de la rivière du milieu, Surf)." },
   { id:"cimetronelle", name:"Cimetronelle", kind:"ville", req:"norman", lp:"t", x:585, y:110, areas:[],
-    extra: () => [[N(300),"echange",null,"Tu donnes un Spinda : une fille, dans la maison la plus au nord-ouest (Skitty, niv. 30)",[],undefined,N(327)]],
+    extra: () => [[N(300),"echange",null,"Tu donnes un Spinda : une fille, dans la maison la plus au nord-ouest (Skitty « Minetou », niv. 30, tient une Baie Mangou)",[],undefined,N(327)]],
     info:"Arène d’Alizée (Vol)." },
   { id:"route-120", name:"Route 120", kind:"route", req:"alizee", lp:"t", x:675, y:120, areas:["route120"],
     extra: () => [fx(352, "Invisibles (sur le pont, dans le labyrinthe de plantes, devant l’escalier de la Grotte Zénith) : Pierre Rochard te donne le Devon Scope ici, niv. 30")] },
@@ -221,7 +222,7 @@ const ZONE_DEFS: ZoneDef[] = [
   { id:"grotte-zenith", name:"Grotte Zénith", kind:"grotte", req:"alizee", lp:"r", x:705, y:55,
     areas:["scorchedslab-1f","scorchedslab-b1f","scorchedslab-b2f","scorchedslab-b3f"],
     extra: () => [fx(485, "Après Groudon / Kyogre : le portail tout en bas, niv. 50", ["primal"])] },
-  { id:"route-121", name:"Route 121", kind:"route", req:"alizee", lp:"b", x:765, y:190, areas:["route121"], info:"Pierre Éclat au sol." },
+  { id:"route-121", name:"Route 121", kind:"route", req:"alizee", lp:"b", x:765, y:190, areas:["route121"], info:"Pierre Éclat au sol (au nord de la Pokéfan, Coupe)." },
   { id:"parc-safari", name:"Parc Safari", kind:"route", req:"alizee", lp:"t", x:775, y:110,
     areas:["safarizone-northwest","safarizone-northeast","safarizone-southwest","safarizone-southeast"], info:"Le nord demande les Vélos (Cross, Course)." },
   { id:"nenucrique", name:"Nénucrique", kind:"ville", req:"alizee", lp:"t", x:860, y:200, areas:["lilycovecity"], info:"Grand Magasin ; Salle des Concours." },
@@ -229,17 +230,17 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: () => [fx(101, "Des Poké Balls au sol : certaines sont des Électrode, niv. 40")], info:"À Nénucrique (Saphir Alpha, Surf). Master Ball." },
   { id:"route-122", name:"Chenal 122", kind:"mer", req:"alizee", lp:"l", x:745, y:250, areas:["route122"] },
   { id:"mont-memoria", name:"Mont Mémoria", kind:"grotte", req:"alizee", lp:"l", x:745, y:310,
-    areas:["mtpyre-1f","mtpyre-2f","mtpyre-3f","mtpyre-4f","mtpyre-outside","mtpyre-summit"], info:"Pierres Nuit et Éclat au sol." },
+    areas:["mtpyre-1f","mtpyre-2f","mtpyre-3f","mtpyre-4f","mtpyre-outside","mtpyre-summit"], info:"Pas de pierre au sol (Pierres Nuit et Éclat : 5 % en revanche contre certains dresseurs)." },
   { id:"route-123", name:"Route 123", kind:"route", req:"alizee", lp:"b", x:640, y:305, areas:["route123"] },
 
   /* ---------------- Mer de l'est ---------------- */
   { id:"route-124", name:"Chenal 124", kind:"mer", req:"alizee", lp:"b", x:880, y:295, areas:["route124","route124-underwater"],
-    info:"Pierres Feu, Eau, Foudre et Plante (au sol des îlots, et sous l’eau)." },
+    info:"Le chasseur de trésors échange un Tesson contre une pierre : Rouge → Feu, Bleu → Eau, Jaune → Foudre, Vert → Plante. Les Tessons sont sous l’eau (Plongée)." },
   { id:"algatia", name:"Algatia", kind:"ville", req:"alizee", lp:"b", x:960, y:330, areas:["mossdeepcity"],
     extra: () => [
       [N(374),"cadeau",null,"Chez Pierre Rochard, après l’Épisode Delta : une Poké Ball sur la table, niv. 1",["delta"]],
       fx(352, "Au Centre Spatial, après l’Épisode Delta (talent caché), niv. 45", ["delta"])
-    ], info:"Arène de Lévy & Tatia (Psy). CS Plongée, Méga Canne, Centre Spatial. Roche Royale et Pierre Soleil au sol." },
+    ], info:"Arène de Lévy & Tatia (Psy). CS Plongée, Méga Canne (maison au nord-est du Centre Pokémon), Centre Spatial (un marin donne la Pierre Soleil). Roche Royale : un gamin devant chez Pierre Rochard." },
   { id:"route-125", name:"Chenal 125", kind:"mer", req:"alizee", lp:"r", x:975, y:245, areas:["route125"] },
   { id:"grotte-trefonds", name:"Grotte Tréfonds", kind:"grotte", req:"alizee", lp:"l", x:965, y:185,
     areas:["shoalcave-hightideroom1","shoalcave-hightideroom2","shoalcave-lowtideroom1","shoalcave-lowtideroom2","shoalcave-lowtideb1f","shoalcave-lowtideb2f","shoalcave-lowtideb3f"],
@@ -260,7 +261,7 @@ const ZONE_DEFS: ZoneDef[] = [
     info:"Sous le Chenal 128 (Plongée)." },
   { id:"eternara", name:"Éternara", kind:"ville", req:"marc", lp:"l", x:965, y:615, areas:["evergrandecity"], info:"On y arrive par la Cascade." },
   { id:"route-victoire", name:"Route Victoire", kind:"grotte", req:"marc", lp:"l", x:985, y:560,
-    areas:["victoryroad-1f","victoryroad-1froom2","victoryroad-b1f","victoryroad-2f"], info:"Pierre Aube au sol." },
+    areas:["victoryroad-1f","victoryroad-1froom2","victoryroad-b1f","victoryroad-2f"], info:"Timmy te donne une Pierre Aube après votre combat." },
   { id:"ligue", name:"Ligue Pokémon", kind:"ville", req:"marc", lp:"t", x:985, y:500, areas:[] },
 
   /* ---------------- Mer du sud ---------------- */
@@ -277,11 +278,11 @@ const ZONE_DEFS: ZoneDef[] = [
     extra: () => [[638, 'le dimanche, le mercredi et le vendredi'], [639, 'le mardi et le samedi'], [640, 'le lundi et le jeudi']].map(([n, d]) =>
       fx(n as number, `Lieu Mirage au sud du Chenal 131 (en volant), avec trois Pokémon aux EV au maximum dans l’équipe : le portail, ${d}, niv. 50`)) },
   { id:"pacifiville", name:"Pacifiville", kind:"ville", req:"alizee", lp:"b", x:625, y:680, areas:["pacifidlogtown"],
-    extra: () => [[N(222),"echange",null,"Tu donnes un Joliflor : une fille, dans la maison du milieu au sud du village (Corayon, niv. 50)",[],undefined,N(182)]],
+    extra: () => [[N(222),"echange",null,"Tu donnes un Joliflor : une fille, dans la maison du milieu au sud du village (Corayon « Rosie », niv. 50, tient une Écaille Cœur)",[],undefined,N(182)]],
     info:"Un village de radeaux. La petite-fille qui raconte comment trouver Regigigas (maison au nord-est)." },
   { id:"route-132", name:"Chenal 132", kind:"mer", req:"alizee", lp:"b", x:560, y:690, areas:["route132"], info:"Courants vers l’ouest." },
   { id:"route-133", name:"Chenal 133", kind:"mer", req:"alizee", lp:"b", x:500, y:705, areas:["route133"], info:"Courants vers l’ouest." },
-  { id:"route-134", name:"Chenal 134", kind:"mer", req:"alizee", lp:"b", x:445, y:710, areas:["route134"], info:"Courants vers l’ouest." },
+  { id:"route-134", name:"Chenal 134", kind:"mer", req:"alizee", lp:"b", x:445, y:710, areas:["route134"], info:"Courants vers l’ouest : ils te déposent à l’est de Poivressel." },
   { id:"sanctuaire", name:"Sanctuaire", kind:"grotte", req:"levy", lp:"l", x:470, y:770, areas:["sealedchamber"],
     info:"Sous le Chenal 134 (Plongée). Énigme en braille : Creuse au fond, puis un Relicanth en tête et un Wailord en dernier pour ouvrir les trois tombes des Regi." },
   { id:"grotte-evanescente", name:"Grotte Évanescente", kind:"grotte", req:"primal", lp:"r", x:520, y:640, areas:[],
@@ -383,9 +384,9 @@ const LINKS: Link[] = [
   { a:"route-128", b:"route-129", via:"surf" }, { a:"route-129", b:"route-130", via:"surf" }, { a:"route-130", b:"route-131", via:"surf" },
   { a:"route-131", b:"pilier-celeste", via:"surf" }, { a:"route-131", b:"pacifiville", via:"surf" },
   { a:"pacifiville", b:"route-132", via:"surf", oneway:true, note:"Courants vers l’ouest" }, { a:"route-132", b:"route-133", via:"surf", oneway:true, note:"Courants vers l’ouest" },
-  { a:"route-133", b:"route-134", via:"surf", oneway:true, note:"Courants vers l’ouest" }, { a:"route-134", b:"route-109", via:"surf", oneway:true, note:"Courants vers l’ouest" },
+  { a:"route-133", b:"route-134", via:"surf", oneway:true, note:"Courants vers l’ouest" }, { a:"route-134", b:"poivressel", via:"surf", oneway:true, note:"Courants vers l’ouest : arrivée à l’est de Poivressel" },
   { a:"route-134", b:"sanctuaire", via:"surf", req:["levy"], note:"Plongée" },
-  { a:"route-118", b:"ile-du-sud", via:"boat", note:"Latios / Latias t’y emmène (histoire)" },
+  { a:"route-118", b:"ile-du-sud", via:"boat", req:["norman"], note:"Latios / Latias t’y emmène (histoire, côté est de la Route 118)" },
   { a:"poivressel", b:"atoll-combat", via:"boat", req:["delta"], note:"Ferry de Poivressel" },
   // Envol (après Groudon / Kyogre).
   { a:"lavandia", b:"grand-ciel", via:"boat", note:FLY }, { a:"bois-clementi", b:"foret-impenetrable", via:"boat", note:FLY },
@@ -417,20 +418,22 @@ const SPECIAL: Record<FormKey, string> = {
 };
 const SUPER = 'aussi : récompenses du Super Entraînement, et l’Ami Secret d’une Base Secrète';
 const stone = (req: string, free: string, spots: { zone: string; note: string }[]): Stone => ({ price: null, req, free, spots });
+const SHARD = (c: string) => `Chenal 124 : le chasseur de trésors, contre un Tesson ${c} (sous l’eau, Plongée)`;
+const REMATCH = '5 % en revanche contre certains dresseurs';
 const STONES: Record<string, Stone> = {
-  "Pierre Feu":    stone("voltere", `Route 114, Chemin Ardent, Chenal 124 (au sol) ; ${SUPER}`, [{ zone:"route-114", note:"au sol" }, { zone:"chemin-ardent", note:"au sol" }, { zone:"route-124", note:"au sol" }]),
-  "Pierre Eau":    stone("roxanne", `Chenal 106, Chenal 124 (au sol) ; ${SUPER}`, [{ zone:"route-106", note:"au sol" }, { zone:"route-124", note:"au sol" }]),
-  "Pierre Foudre": stone("norman", `Route 118, Chenal 124, New Lavandia (au sol) ; ${SUPER}`, [{ zone:"route-118", note:"au sol" }, { zone:"route-124", note:"au sol" }, { zone:"new-lavandia", note:"au sol" }]),
-  "Pierre Plante": stone("norman", `Routes 118 et 119, Chenal 124 (au sol) ; ${SUPER}`, [{ zone:"route-118", note:"au sol" }, { zone:"route-119", note:"au sol" }, { zone:"route-124", note:"au sol" }]),
-  "Pierre Lune":   stone("voltere", `Sentier Sinuroc, Site Météore (au sol) ; ${SUPER}`, [{ zone:"sentier-sinuroc", note:"au sol" }, { zone:"site-meteore", note:"au sol" }]),
-  "Pierre Soleil": stone("depart", `Route 115, Algatia (au sol) ; ${SUPER}`, [{ zone:"route-115", note:"au sol" }, { zone:"algatia", note:"au sol" }]),
-  "Pierre Éclat":  stone("alizee", `Route 121, Mont Mémoria (au sol) ; ${SUPER}`, [{ zone:"route-121", note:"au sol" }, { zone:"mont-memoria", note:"au sol" }]),
-  "Pierre Nuit":   stone("alizee", `Mont Mémoria (au sol) ; ${SUPER}`, [{ zone:"mont-memoria", note:"au sol" }]),
-  "Pierre Aube":   stone("primal", `Route Victoire, Lavandia Sea (au sol) ; ${SUPER}`, [{ zone:"lavandia-sea", note:"au sol" }, { zone:"route-victoire", note:"au sol" }]),
-  "Pierre Ovale":  stone("ligue", "à vérifier (pas trouvée au sol dans la liste de Serebii)", []),
+  "Pierre Feu":    stone("adriane", `Chemin Ardent (au sol, Force) ; ${SHARD('Rouge')} ; Route 114 (${REMATCH}) ; ${SUPER}`, [{ zone:"chemin-ardent", note:"au sol (Force)" }, { zone:"route-124", note:"Tesson Rouge" }]),
+  "Pierre Eau":    stone("levy", `pas au sol : ${SHARD('Bleu')} ; Chenal 106 (${REMATCH}) ; ${SUPER}`, [{ zone:"route-124", note:"Tesson Bleu" }]),
+  "Pierre Foudre": stone("levy", `${SHARD('Jaune')} ; New Lavandia (au sol, après le badge de Marc) ; Route 118 (${REMATCH}) ; ${SUPER}`, [{ zone:"route-124", note:"Tesson Jaune" }, { zone:"new-lavandia", note:"au sol" }]),
+  "Pierre Plante": stone("norman", `Route 119 (au sol, Surf) ; ${SHARD('Vert')} ; Route 118 (${REMATCH}) ; ${SUPER}`, [{ zone:"route-119", note:"au sol (Surf)" }, { zone:"route-124", note:"Tesson Vert" }]),
+  "Pierre Lune":   stone("voltere", `Site Météore (au sol) ; Sentier Sinuroc (${REMATCH}) ; ${SUPER}`, [{ zone:"site-meteore", note:"au sol" }]),
+  "Pierre Soleil": stone("alizee", `Algatia (un marin du Centre Spatial) ; Route 115 (${REMATCH}) ; ${SUPER}`, [{ zone:"algatia", note:"Centre Spatial" }]),
+  "Pierre Éclat":  stone("alizee", `Route 121 (au sol, Coupe) ; Mont Mémoria (${REMATCH}) ; ${SUPER}`, [{ zone:"route-121", note:"au sol" }]),
+  "Pierre Nuit":   stone("alizee", `pas au sol : Mont Mémoria (${REMATCH}) ; ${SUPER}`, [{ zone:"mont-memoria", note:"revanche" }]),
+  "Pierre Aube":   stone("marc", `Route Victoire (Timmy, après votre combat) ; Lavandia Sea (${REMATCH}) ; ${SUPER}`, [{ zone:"route-victoire", note:"Timmy" }]),
+  "Pierre Ovale":  stone("primal", "pas au sol : tenue par les Ptiravi sauvages (une sur deux) des Lieux Mirage (forêt à l’ouest du Chenal 105, mont à l’est d’Algatia) ; capture-les ou utilise Larcin", [{ zone:"mirage-forets", note:"sur les Ptiravi" }, { zone:"mirage-monts", note:"sur les Ptiravi" }]),
   "Griffe Rasoir": stone("primal", `Forêts Mirage (cachée, Cherch’Objet) ; ${RESORT}`, [{ zone:"mirage-forets", note:"cachée" }, { zone:"atoll-combat", note:"Maison de Combat (PCo)" }]),
   "Croc Rasoir":   stone("primal", `Îles Mirage (caché, Cherch’Objet) ; ${RESORT}`, [{ zone:"mirage-iles", note:"caché" }, { zone:"atoll-combat", note:"Maison de Combat (PCo)" }]),
-  "Roche Royale":  stone("alizee", ITEM_WHERE["Roche Royale"], [{ zone:"algatia", note:"au sol" }]),
+  "Roche Royale":  stone("alizee", ITEM_WHERE["Roche Royale"], [{ zone:"algatia", note:"don" }]),
   "Peau Métal":    stone("marc", ITEM_WHERE["Peau Métal"], [{ zone:"new-lavandia", note:"au sol" }]),
   "Écaille Draco": stone("ligue", ITEM_WHERE["Écaille Draco"], [{ zone:"pilier-celeste", note:"au sol" }]),
   "Améliorator":   stone("delta", RESORT, [{ zone:"atoll-combat", note:"Maison de Combat (PCo)" }]),
@@ -536,7 +539,7 @@ export function orasData(version: OrasVersion): GameData {
     extra: { label: 'Hors du Pokédex de Hoenn', short: 'En plus', hint: 'DexNav après le Pokédex national, Lieux Mirage, légendaires, starters des autres régions, et leurs familles' },
     EVOLUTIONS, MILESTONES, ZONES, LINKS: LINKS.filter(l => ids.has(l.a) && ids.has(l.b)), ACCESS_TEXT, ZONE_ACCESS_TEXT, AWAY_REASON, SPECIAL, STONES,
     shop: { zone: 'atoll-combat', text: `Pas de pierres en vente dans ROSA. ${RESORT} : objets d’évolution par échange` },
-    MODE_REQ: { eau: ['norman'], plongee: ['levy'], canne: ['roxanne'], 'super-canne': ['bastien'], 'mega-canne': ['levy'], 'eclate-roc': ['voltere'],
+    MODE_REQ: { eau: ['norman'], plongee: ['levy'], canne: ['roxanne'], 'super-canne': ['norman'], 'mega-canne': ['levy'], 'eclate-roc': ['voltere'],
       dexnav: ['ligue'], ciel: ['primal'], mirage: ['primal'] },
     flyMilestone: 'alizee', surfMilestone: 'norman',
     away: {
