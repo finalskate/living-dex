@@ -28,12 +28,13 @@ import { AlabasterTerrain, CobaltTerrain, CoronetTerrain, CrimsonTerrain, Obsidi
 import { HyperspaceTerrain, IllumisTerrain } from './MapIllumis';
 import { KalosTerrain } from './MapKalos';
 import { HoennTerrain } from './MapHoenn';
+import { JohtoTerrain } from './MapJohto';
 import type { EncMode, Source, Zone } from '../games/types';
 
 const isOpen = (a: Source, b: Set<string>) => G.E.isOpen(a, b);
 const milestoneLabel = (id: string) => G.E.milestoneLabel(id);
 
-const MODE_ORDER: EncMode[] = ['sol', 'eau', 'canne', 'super-canne', 'mega-canne', 'eclate-roc', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'radar', 'essaim', 'miel', 'quotidien', 'souterrain', 'baie', 'raid', 'aventure', 'arbre', 'minerai', 'distorsion', 'apparition', 'mega-apparition', 'alpha', 'dimension', 'sos', 'scan', 'plage', 'breche', 'horde', 'safari', 'dexnav', 'plongee', 'mirage', 'fixe', 'cadeau', 'echange', 'fossile', 'achat'];
+const MODE_ORDER: EncMode[] = ['sol', 'eau', 'canne', 'super-canne', 'mega-canne', 'eclate-roc', 'ciel', 'rare', 'rare-eau', 'rare-ciel', 'radar', 'essaim', 'miel', 'quotidien', 'souterrain', 'baie', 'raid', 'aventure', 'arbre', 'minerai', 'distorsion', 'apparition', 'mega-apparition', 'alpha', 'dimension', 'sos', 'scan', 'plage', 'breche', 'horde', 'safari', 'dexnav', 'plongee', 'mirage', 'coup-boule', 'concours', 'fixe', 'cadeau', 'echange', 'fossile', 'achat'];
 const ZOOMS = [1, 1.4, 1.9, 2.5];
 /** Téléphone : le 1er cran = toute la carte dans l'encart (« Tout ») ; 1 = lisible (départ). */
 const ZOOMS_MOBILE = [0.5, 1, 1.4, 1.9];
@@ -82,7 +83,7 @@ function MapTerrain({ terrain }: { terrain: string }) {
     'hisui-obsidianfieldlands': ObsidianTerrain, 'hisui-crimsonmirelands': CrimsonTerrain, 'hisui-cobaltcoastlands': CobaltTerrain,
     'hisui-coronethighlands': CoronetTerrain, 'hisui-alabastericelands': AlabasterTerrain,
     illumis: IllumisTerrain, 'extra-illumis': HyperspaceTerrain,
-    melemele: MelemeleTerrain, akala: AkalaTerrain, ulaula: UlaulaTerrain, poni: PoniTerrain, ultra: UltraTerrain, kalos: KalosTerrain, hoenn: HoennTerrain } as Record<string, () => preact.JSX.Element>)[terrain] || Terrain;
+    melemele: MelemeleTerrain, akala: AkalaTerrain, ulaula: UlaulaTerrain, poni: PoniTerrain, ultra: UltraTerrain, kalos: KalosTerrain, hoenn: HoennTerrain, johto: JohtoTerrain } as Record<string, () => preact.JSX.Element>)[terrain] || Terrain;
   return <T />;
 }
 const VIA_CLASS = { surf: 'sea', tunnel: 'tunnel', boat: 'sea', descente: 'tunnel', train: 'tunnel' } as const;

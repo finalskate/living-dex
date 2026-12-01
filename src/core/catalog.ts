@@ -82,10 +82,16 @@ export const GAMES: GameModule[] = [
   {
     id: 'vc2', name: 'Or / Argent / Cristal (Console virtuelle)', short: 'OAC', platform: '3ds', gen: 2, year: 2017,
     versions: [{ id: 'or', name: 'Or', color: '#c9a227' }, { id: 'argent', name: 'Argent', color: '#9aa4b1' }, { id: 'cristal', name: 'Cristal', color: '#5fb3d9' }],
-    dlc: [], world: 'routes', breeding: true, home: 'transporter',
-    trade: { online: false, note: 'Câble link virtuel : deux 3DS côte à côte.' },
-    notes: ['Poké Transporter → Pokémon Bank → HOME, sans retour.'],
-    ready: false, color: '#b08d2e', aliases: ['or', 'argent', 'cristal']
+    dlc: [], world: 'routes', worldNote: 'Johto puis Kanto après la Ligue ; matin / jour / nuit et jours de la semaine', breeding: true, home: 'transporter',
+    trade: { online: false, note: 'Câble link virtuel : deux 3DS côte à côte (Club Câble d’un Centre Pokémon). La Capsule Temps échange aussi avec Rouge / Bleu / Jaune (Console virtuelle), Pokémon de Kanto seulement.' },
+    notes: ['Pas de Pokédex Or / Argent / Cristal dans HOME, donc pas de récompense ; le living dex de ce jeu se fait avec des Pokémon transférés depuis lui.',
+      'Poké Transporter envoie TOUTE la boîte 1 d’un coup (20 Pokémon au plus) vers Pokémon Bank, sans retour ; on les retire ensuite dans HOME (abonnement Premium) ou dans Soleil / Lune, Ultra-Soleil / Ultra-Lune — pas dans X / Y ni ROSA.',
+      'Pokémon Bank est gratuit depuis la fermeture de l’eShop 3DS (mars 2023), mais Bank et Poké Transporter ne se téléchargent plus : il faut les avoir déjà sur la console.',
+      'Les chromatiques restent chromatiques au transfert (≈ 1 sur 8 192 ; le Léviator rouge du Lac Colère l’est à coup sûr).',
+      'Starters de Kanto, fossiles, oiseaux légendaires, Mewtwo et Mew ne sont pas dans ces jeux : Capsule Temps depuis Rouge / Bleu / Jaune.',
+      'Cristal (Console virtuelle) : la GS Ball est offerte après la Ligue → Celebi au Bois aux Chênes.',
+      'Une seule sauvegarde par jeu et par console : recommencer efface la partie.'],
+    ready: true, color: '#b08d2e', aliases: ['or', 'argent', 'cristal', 'oac', 'or argent cristal', 'johto']
   },
   {
     id: 'xy', name: 'X / Y', short: 'X/Y', platform: '3ds', gen: 6, year: 2013,

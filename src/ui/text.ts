@@ -23,7 +23,8 @@ export const MODE_LABEL: Record<EncMode, string> = {
   dimension: 'dimension sauvage (Extra Illumis)',
   sos: 'appel à l’aide (SOS)', scan: 'Scanner des Îles', plage: 'Poké Loisir', breche: 'Ultra-Brèche',
   horde: 'horde (5 Pokémon)', safari: 'Safari des Amis',
-  dexnav: 'DexNav (caché)', plongee: 'sous l’eau (Plongée)', mirage: 'Lieu Mirage'
+  dexnav: 'DexNav (caché)', plongee: 'sous l’eau (Plongée)', mirage: 'Lieu Mirage',
+  'coup-boule': 'Coup d’Boule (arbres)', concours: 'Concours de Capture d’Insectes'
 };
 
 export const isRareMode = (m: EncMode) => m.startsWith('rare');

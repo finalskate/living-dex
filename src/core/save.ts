@@ -266,13 +266,16 @@ export function lgpeCharm(s: SaveData, slot = lgId(s)): { done: number; total: n
   return { done, total: 150, has: done === 150 };
 }
 
+/** Zone de départ quand « Bourg Palette » (défaut) existe aussi dans le jeu sans être le départ
+ *  (Or / Argent / Cristal : Kanto après la Ligue). Les autres jeux retombent sur leur 1re zone. */
+const START_ZONE: Partial<Record<GameId, string>> = { vc2: 'bourg-geon' };
 export interface NewSlot { game: GameId; version: string; label: string; dlc?: string[]; started?: string }
 /** Ajoute une sauvegarde ; la première d'un jeu devient la sauvegarde jouée. */
 export function addSlot(s: SaveData, o: NewSlot): SaveSlot {
   const slot: SaveSlot = { id: `${o.game}-${newId()}`, game: o.game, version: o.version, label: o.label.trim() || 'Sauvegarde', dlc: o.dlc || [], reg: {} };
   if (o.started) slot.started = o.started;
   s.slots.push(slot);
-  s.games[slot.id] = { ...LGPE_DEFAULT };
+  s.games[slot.id] = { ...LGPE_DEFAULT, ...(START_ZONE[o.game] ? { zone: START_ZONE[o.game] } : {}) };
   const cur = s.active[o.game];
   if (!cur || !slotById(s, cur) || slotById(s, cur)!.archived) s.active[o.game] = slot.id;
   return slot;

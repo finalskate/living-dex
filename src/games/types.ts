@@ -36,6 +36,8 @@ export type EncMode =
   | 'horde' | 'safari'
   /* Rubis Oméga / Saphir Alpha : DexNav (Pokémon cachés, après le Pokédex national), sous l'eau (Plongée), Lieux Mirage (un par jour, en volant). */
   | 'dexnav' | 'plongee' | 'mirage'
+  /* Or / Argent / Cristal : Coup d'Boule dans les arbres, Concours de Capture d'Insectes (Parc Naturel). */
+  | 'coup-boule' | 'concours'
   | 'fixe' | 'cadeau' | 'echange' | 'fossile' | 'achat' | 'oeuf';
 
 /** [nom FR, mode, taux %, note?, jalons en plus?, groupe de cadeaux?, échange : nom du Pokémon à donner?] */
