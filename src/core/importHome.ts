@@ -19,7 +19,7 @@
 import { FORMS, keyByEnName, keyByName, nameOf, normalizeName, type FormKey } from '../home/forms';
 import { similar } from '../voice/parse';
 import { ballInText, type BallId } from './balls';
-import { logEvent, settle, newId, type HomeSource, type SaveData, type SpecInfo, type Specimen } from './save';
+import { logEvent, settle, newId, type HomeSource, type OriginMark, type SaveData, type SpecInfo, type Specimen } from './save';
 
 /* ----- 1. CSV ------------------------------------------------------------- */
 
@@ -55,7 +55,7 @@ export function parseCsv(text: string): string[][] {
 /* ----- 2. Colonnes --------------------------------------------------------- */
 
 export type Field =
-  | 'num' | 'name' | 'form' | 'gender' | 'lvl' | 'lang' | 'game' | 'ot' | 'tid' | 'ability' | 'nature' | 'stats'
+  | 'num' | 'name' | 'form' | 'gender' | 'lvl' | 'lang' | 'game' | 'mark' | 'ot' | 'tid' | 'ability' | 'nature' | 'stats'
   | 'moves' | 'origin' | 'notes' | 'shiny' | 'ball' | 'box' | 'slot' | 'status' | 'judge' | 'shadow' | 'costume' | 'cp';
 
 const HEADERS: [Field, RegExp][] = [
@@ -66,6 +66,7 @@ const HEADERS: [Field, RegExp][] = [
   ['lvl', /^niv|^niveau|^lv|^level/],
   ['lang', /^langue|^lang/],
   ['game', /^jeu|^logo|^game|^venu/],
+  ['mark', /^marque d|^marque$|^symbole|^origin mark/],
   ['ot', /^d\s?o$|^do$|dresseur|^ot$/],
   ['tid', /^n\W*id$|^id$|^tid|identifiant/],
   ['ability', /^talent|^ability/],
@@ -181,6 +182,22 @@ const SOURCES: [RegExp, HomeSource, string?][] = [
   [/\bhome\b|cadeau/, 'home']
 ];
 
+/** Marque d'origine lue → marque. Let's Go avant GO (« Let's Go » contient « go »). */
+const MARKS: [RegExp, OriginMark][] = [
+  [/\baucune?\b|\bpas de\b|\bsans\b|\bnone\b|^non$/, 'none'],
+  [/pentagon|\b6 ?g\b/, '6g'], [/trefle|clover|\balola\b|\b7 ?g\b/, '7g'], [/game ?boy|console virtuelle|\bgb\b/, 'vc'],
+  [/let s go|\blg\b/, 'lgpe'], [/\bgo\b/, 'go'],
+  [/\bgalar\b/, 'galar'], [/\bsinnoh\b|\bdeps\b|\bdiamant\b|\bperle\b/, 'sinnoh'], [/\bhisui\b|\barceus\b/, 'hisui'],
+  [/\bpaldea\b|\becarlate\b|\bviolet\b/, 'paldea'], [/\bz a\b|\bza\b|\billumis\b/, 'za'], [/rouge feu|vert feuille|\bkanto\b/, 'frlg']
+];
+
+/** « Galar », « Pentagone », « GO », « Aucune »… → marque d'origine. */
+export function parseOriginMark(raw: string): OriginMark | null {
+  const t = normalizeName(raw).replace(/[^a-z0-9]+/g, ' ').trim();
+  if (!t || /^(inconnu|illisible|vide)$/.test(t)) return null;
+  return MARKS.find(([re]) => re.test(t))?.[1] ?? 'other';
+}
+
 /** « Bouclier », « Pokémon Bank », « GO »… → source du Pokémon dans HOME. */
 export function parseHomeSource(raw: string): { came: HomeSource; ver?: string } | null {
   const t = normalizeName(raw).replace(/[^a-z0-9]+/g, ' ').trim();
@@ -195,6 +212,8 @@ export interface ImportRow {
   line: number;
   /** Jeu d'où il est arrivé dans HOME (logo de la fiche). */
   came?: { came: HomeSource; ver?: string } | null;
+  /** Marque d'origine (où il a été attrapé). */
+  mark?: OriginMark | null;
   raw: Record<string, string>;
   match: Match;
   shiny: boolean;
@@ -247,6 +266,7 @@ export function parseImport(text: string): ParsedImport {
     };
     const row: ImportRow = { line: i + 2, raw, match: matchMon(raw.name || '', raw.num || '', raw.form || ''), shiny, ball: ballInText(text), info };
     if (raw.game) row.came = parseHomeSource(raw.game);
+    if (raw.mark) row.mark = parseOriginMark(raw.mark);
     if (kind === 'dex') row.registered = raw.status ? !/^(non|no|false|0|manquant|absent|pas)/i.test(raw.status.trim()) : true;
     return row;
   });
@@ -313,6 +333,7 @@ export function applyImport(s: SaveData, plan: ImportPlan): string {
     if (a.row.shiny) sp.shiny = true;
     if (a.row.ball) sp.ball = a.row.ball;
     if (a.row.came) { sp.came = a.row.came.came; if (a.row.came.ver) sp.cameVer = a.row.came.ver; }
+    if (a.row.mark) sp.mark = a.row.mark;
     s.specimens.push(sp);
     ids.push(sp.id);
     s.homeSeen[a.key] = true;
@@ -335,7 +356,7 @@ export const GEMINI_PROMPT_BOXES = `Tu regardes une vidéo (ou des captures d'é
 Fais la liste de TOUS les Pokémon vus, un par ligne, dans l'ordre, SANS en sauter ni en inventer. Si deux Pokémon identiques se suivent, écris deux lignes.
 
 Réponds UNIQUEMENT par un bloc CSV (séparateur virgule, guillemets autour des cellules qui contiennent une virgule), avec exactement ces colonnes :
-N° Dex,Pokémon,Forme,Sexe,Niv.,Langue,Jeu (logo),D.O.,N° ID,Talent,Nature,PV / Atq / Déf / Atq. Spé / Déf. Spé / Vit,Juge,Attaques,Provenance / Date / Lieu,Chromatique,Ball,"Spécificités (Marque, Gigamax, Favori, etc.)"
+N° Dex,Pokémon,Forme,Sexe,Niv.,Langue,Jeu (logo),Marque d'origine,D.O.,N° ID,Talent,Nature,PV / Atq / Déf / Atq. Spé / Déf. Spé / Vit,Juge,Attaques,Provenance / Date / Lieu,Chromatique,Ball,"Spécificités (Marque, Gigamax, Favori, etc.)"
 
 Règles :
 - « Jeu (logo) » = TRÈS IMPORTANT, ne jamais laisser vide si le logo est visible : le petit logo carré en haut à droite de la fiche, juste à droite de la langue (FRA). Écris le nom du jeu qu'il représente, EXACTEMENT avec un de ces mots :
@@ -350,6 +371,14 @@ Règles :
   · « Légendes Z-A » (logo Z-A vert) ;
   · « Rouge Feu » (flamme) ou « Vert Feuille » (feuille) ;
   · sinon, décris le logo en quelques mots. Ne confonds pas avec les petites icônes de jeux en bas à droite de l'illustration (ce sont les jeux où il peut aller).
+- « Marque d'origine » = TRÈS IMPORTANT aussi : le petit symbole noir de la fiche, à gauche de la rangée de formes ● ▲ ■ ♥ ★ ◆ (pas l'étoile des chromatiques, qui peut être juste à côté). Il dit où le Pokémon a été ATTRAPÉ ; il peut être différent du logo (ex. logo Évoli mais marque GO : attrapé dans GO puis passé par Let's Go). Écris un de ces mots :
+  · « Pentagone » (6e génération : X, Y, Rubis Oméga, Saphir Alpha) ;
+  · « Trèfle » (symbole d'Alola, 7e génération : Soleil, Lune, Ultra-Soleil, Ultra-Lune) ;
+  · « Game Boy » (Console virtuelle : Rouge, Bleu, Jaune, Or, Argent, Cristal) ;
+  · « GO » (Pokémon GO) ; « Let's Go » (Let's Go Pikachu / Évoli) ;
+  · « Galar » (Épée / Bouclier) ; « Sinnoh » (Diamant Étincelant / Perle Scintillante) ; « Hisui » (Légendes Arceus) ;
+  · « Paldea » (Écarlate / Violet) ; « Z-A » (Légendes Z-A) ;
+  · « Aucune » s'il n'y a pas de symbole ; sinon, décris-le en quelques mots.
 Autres règles :
 - « Pokémon » = le nom FRANÇAIS officiel de l'espèce (ex. Taupiqueur, M. Mime, Nidoran♀).
 - « Forme » = la forme régionale ou spéciale si elle existe (ex. « d'Alola », « de Galar », « de Hisui », « de Paldea Race Combative »), sinon vide.

@@ -11,7 +11,7 @@
  * ========================================================================== */
 
 import { FORMS, dexNum, type FormKey } from '../home/forms';
-import type { HomeSource, SaveData } from './save';
+import type { HomeSource, OriginMark, SaveData, Specimen } from './save';
 import { CHANNELS, CHANNEL_BY_ID, type GameId } from './games';
 import { GAME_BY_ID, versionName } from './catalog';
 import { hasKit, kitFor } from '../games/current';
@@ -90,6 +90,21 @@ export function sourceLabel(came: HomeSource, ver?: string): string {
   if (!g) return SOURCE_NAME[came] || came;
   return ver && g.versions.some(v => v.id === ver) ? versionName(g.id, ver) : g.short;
 }
+
+/** Jeu où une marque d'origine dit qu'il a été attrapé (6G, 7G, Console
+ *  virtuelle : plusieurs jeux possibles, donc aucun). */
+const MARK_GAME: Partial<Record<OriginMark, GameId | 'go'>> = {
+  go: 'go', lgpe: 'lgpe', galar: 'swsh', sinnoh: 'bdsp', hisui: 'pla', paldea: 'sv', za: 'za', frlg: 'frlg'
+};
+export const MARK_NAME: Record<OriginMark, string> = {
+  '6g': 'pentagone (6e génération)', '7g': 'trèfle (Alola, 7e génération)', vc: 'Game Boy (Console virtuelle)', go: 'GO',
+  lgpe: 'Let’s Go', galar: 'Galar', sinnoh: 'Sinnoh (DEPS)', hisui: 'Hisui', paldea: 'Paldea', za: 'Z-A', frlg: 'Rouge Feu / Vert Feuille',
+  none: 'aucune', other: 'autre'
+};
+/** Jeu où il a été ATTRAPÉ (récompenses de HOME) : la marque d'origine si elle
+ *  désigne un jeu, sinon sa sauvegarde ou le logo de sa fiche. */
+export const caughtIn = (s: SaveData, x: Specimen): GameId | 'go' | null =>
+  (x.mark && MARK_GAME[x.mark]) || originGame(s, x);
 
 /** Jeu d'où vient un Pokémon de HOME : le logo lu, sinon sa sauvegarde d'origine. */
 export const sourceOf = (s: SaveData, x: SaveData['specimens'][number]): HomeSource | null => x.came ?? originGame(s, x);
@@ -173,7 +188,7 @@ export function celebiCount(s: SaveData, slot?: string) {
   const done = new Set<string>();
   for (const x of s.specimens) {
     const n = Number(x.form);
-    if (!(n >= 1 && n <= 150) || originGame(s, x) !== 'frlg') continue;
+    if (!(n >= 1 && n <= 150) || caughtIn(s, x) !== 'frlg') continue;
     if (slot && (x.from ?? x.loc) !== slot) continue;
     // Parti du jeu (aller simple) = passé par HOME, donc enregistré à son Pokédex.
     if (slotById(s, x.loc)?.game !== 'frlg') done.add(x.form);
@@ -190,7 +205,7 @@ export function homeDexProgress(s: SaveData, game: string, keys: Set<string>, sl
   for (const x of s.specimens) {
     // bySpecies : une forme compte pour son espèce (Miaouss de Galar → Miaouss), comme dans HOME.
     const k = bySpecies ? x.form.split('-')[0] : x.form;
-    if (!keys.has(k) || originGame(s, x) !== game) continue;
+    if (!keys.has(k) || caughtIn(s, x) !== game) continue;
     if (slot && (x.from ?? x.loc) !== slot) continue;
     if (slotById(s, x.loc)?.game !== game) done.add(k); else wait.add(k);
   }
@@ -202,7 +217,7 @@ export function celebiWaiting(s: SaveData) {
   const done = new Set<string>(), wait = new Set<string>();
   for (const x of s.specimens) {
     const n = Number(x.form);
-    if (!(n >= 1 && n <= 150) || originGame(s, x) !== 'frlg') continue;
+    if (!(n >= 1 && n <= 150) || caughtIn(s, x) !== 'frlg') continue;
     if (slotById(s, x.loc)?.game !== 'frlg') done.add(x.form); else wait.add(x.form);
   }
   return [...wait].filter(k => !done.has(k)).length;

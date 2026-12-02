@@ -12,7 +12,7 @@
 import { useMemo } from 'preact/hooks';
 import { FORMS, TYPE_LABEL, nameOf, numLabel, typesOf, type FormKey } from '../home/forms';
 import {
-  HOME_STATE_LABEL, NATIONAL_KEYS, genOf, homeGameProgress, homeStates, homeSummary, nationalBoxes, sourceLabel,
+  HOME_STATE_LABEL, NATIONAL_KEYS, genOf, homeGameProgress, homeStates, homeSummary, nationalBoxes, sourceLabel, MARK_NAME,
   type HomeGameProgress, type HomeState, type HomeSummary
 } from '../core/home';
 import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptAny, markShiny, sendToHome } from '../core/save';
@@ -409,7 +409,7 @@ function HomeSpecimens({ k }: { k: FormKey }) {
                 {x.ball && <span class="note">{BALL_BY_ID[x.ball]?.name}</span>}
               </span>
               <span class="note">{[i.ot && `D.O. ${i.ot}${i.tid ? ` (${i.tid})` : ''}`, i.lang, i.nature, i.ability].filter(Boolean).join(' · ')}</span>
-              {x.came && <span class="note"><b>Venu de</b> {sourceLabel(x.came, x.cameVer)}</span>}
+              {(x.came || x.mark) && <span class="note">{x.came && <><b>Venu de</b> {sourceLabel(x.came, x.cameVer)}</>}{x.came && x.mark && ' · '}{x.mark && <><b>Marque</b> {MARK_NAME[x.mark]}</>}</span>}
               {i.origin && <span class="note">{i.origin}</span>}
               {i.moves && <span class="note">{i.moves}</span>}
               {i.judge && <span class="note"><b>Juge</b> {i.judge}</span>}

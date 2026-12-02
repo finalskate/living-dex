@@ -72,7 +72,15 @@ export interface Specimen {
   came?: HomeSource;
   /** Version lue avec le logo (« bouclier », « evoli »…), si elle se distingue. */
   cameVer?: string;
+  /** Marque d'origine (petit symbole de la fiche HOME) : où il a été ATTRAPÉ.
+   *  Les récompenses de HOME (Keldeo, Meloetta…) la demandent. */
+  mark?: OriginMark;
 }
+
+/** Marques d'origine : 6G (pentagone), 7G (trèfle d'Alola), Console virtuelle
+ *  (Game Boy), GO, Let's Go, Galar, Sinnoh (DEPS), Hisui, Paldea, Z-A,
+ *  Rouge Feu / Vert Feuille, aucune, autre. */
+export type OriginMark = '6g' | '7g' | 'vc' | 'go' | 'lgpe' | 'galar' | 'sinnoh' | 'hisui' | 'paldea' | 'za' | 'frlg' | 'none' | 'other';
 
 /** Logo du jeu sur la fiche HOME : un jeu de l'appli, ou GO, HOME (cadeau),
  *  Pokémon Bank (tout ce qui vient de la 3DS), Pokémon Champions, autre. */

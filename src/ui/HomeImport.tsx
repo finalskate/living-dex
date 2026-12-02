@@ -11,6 +11,7 @@ import { FORMS, nameOf, numLabel, type FormKey } from '../home/forms';
 import { applyImport, GEMINI_PROMPT_BOXES, GEMINI_PROMPT_DEX, parseImport, planImport, type ImportRow } from '../core/importHome';
 import { applyGameImport, gameImportSteps, geminiPromptGame, GEMINI_PROMPT_GO, planGameImport, type GamePlan } from '../core/importGames';
 import { activeSlot, slotById } from '../core/save';
+import { MARK_NAME, sourceLabel } from '../core/home';
 import { CHANNEL_BY_ID } from '../core/games';
 import { hasKit, kitFor } from '../games/current';
 import { BALL_BY_ID } from '../core/balls';
@@ -172,6 +173,13 @@ export function HomeImport() {
             {plan.doubts.length > 0 && <span class="warn-txt"><b>{plan.doubts.length}</b> à vérifier</span>}
             {plan.skipped.length > 0 && <span class="warn-txt"><b>{plan.skipped.length}</b> introuvables</span>}
           </div>
+          {plan.kind === 'boxes' && (() => {
+            const noGame = kept!.rows.filter(r => !r.came).length, noMark = kept!.rows.filter(r => !r.mark).length;
+            return (noGame > 0 || noMark > 0) && <p class="banner"><Icon name="warn" /><span>
+              {noGame > 0 && <><b>{noGame}</b> ligne{noGame > 1 ? 's' : ''} sans <b>jeu (logo)</b> : ces Pokémon ne compteront dans aucun Pokédex de l’onglet « Jeux ». </>}
+              {noMark > 0 && <><b>{noMark}</b> sans <b>marque d’origine</b> : pour les récompenses, l’appli se rabattra sur le logo. </>}
+              Si c’est presque toutes les lignes, Gemini n’a pas suivi les consignes : recopie-les.</span></p>;
+          })()}
           {parsed.kind !== kind && <p class="note">Ce tableau ressemble à un import « {parsed.kind === 'dex' ? 'Pokédex' : 'boîtes'} » : il sera traité comme tel.</p>}
           {plan.kind === 'boxes' && plan.range && (
             <label class="check-row">
@@ -200,7 +208,7 @@ export function HomeImport() {
             <summary class="note">Voir les {kept!.rows.length} lignes</summary>
             <div class="import-table-wrap">
               <table class="import-table">
-                <thead><tr><th>Ligne</th><th>Pokémon</th><th>Lu</th>{plan.kind === 'boxes' ? <><th>Niv.</th><th>D.O.</th><th>Ball</th><th>Détails</th></> : <th>Statut</th>}</tr></thead>
+                <thead><tr><th>Ligne</th><th>Pokémon</th><th>Lu</th>{plan.kind === 'boxes' ? <><th>Niv.</th><th>Jeu</th><th>Marque</th><th>D.O.</th><th>Ball</th><th>Détails</th></> : <th>Statut</th>}</tr></thead>
                 <tbody>
                   {kept!.rows.map(r => (
                     <tr class={r.match.status !== 'ok' ? 'doubt' : ''}>
@@ -208,7 +216,7 @@ export function HomeImport() {
                       <td>{r.match.key ? <>{numLabel(r.match.key)} {nameOf(r.match.key)}{r.shiny && ' ✨'}</> : '—'}</td>
                       <td class="note">{r.raw.num} {r.raw.name} {r.raw.form}</td>
                       {plan.kind === 'boxes' ? <>
-                        <td>{r.info.lvl ?? ''}</td><td>{r.info.ot ?? ''}</td><td>{r.ball ? BALL_BY_ID[r.ball]?.name : ''}</td>
+                        <td>{r.info.lvl ?? ''}</td><td>{r.came ? sourceLabel(r.came.came, r.came.ver) : ''}</td><td>{r.mark ? MARK_NAME[r.mark] : ''}</td><td>{r.info.ot ?? ''}</td><td>{r.ball ? BALL_BY_ID[r.ball]?.name : ''}</td>
                         <td class="note">{[r.info.gmax && 'Gigamax', r.info.fav && 'favori', r.info.origin].filter(Boolean).join(' · ')}</td>
                       </> : <td>{r.registered ? 'enregistré' : 'non'}</td>}
                     </tr>
