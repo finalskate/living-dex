@@ -17,7 +17,8 @@ import { useApp } from './ctx';
 import { BoxIcon, Icon, Ring } from './bits';
 import { cardStatus, gameKeys, rowBlocker } from './text';
 import { localDay } from './Journal';
-import { rankedZones, celebiCount } from './Session';
+import { rankedZones } from './rankZones';
+import { celebiCount } from '../core/home';
 
 import { lgId, lg, inBoxMap, originGame } from '../core/save';
 import { homeSummary } from '../core/home';

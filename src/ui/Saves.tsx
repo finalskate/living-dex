@@ -15,7 +15,7 @@ import {
   type SaveData, type SaveSlot
 } from '../core/save';
 import { ALL_KEYS } from '../games/lgpe/engine';
-import { celebiCount } from './Session';
+import { celebiCount } from '../core/home';
 import { useApp } from './ctx';
 import { Icon } from './bits';
 

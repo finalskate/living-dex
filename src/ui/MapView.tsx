@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RouteResult, RouteStep } from '../games/route';
 import { RouteBox, TourPanel, TripOverlay, linkD } from './Trip';
-import { rankedZones } from './Session';
+import { rankedZones } from './rankZones';
 import { G } from '../games/current';
 import { nameOf } from '../home/forms';
 import { lg, isKept, isShiny, spareCount, tradeIn } from '../core/save';
