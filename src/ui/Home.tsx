@@ -13,10 +13,10 @@ import { useMemo } from 'preact/hooks';
 import { FORMS, TYPE_LABEL, nameOf, numLabel, typesOf, type FormKey } from '../home/forms';
 import {
   HOME_STATE_LABEL, NATIONAL_KEYS, genOf, homeGameProgress, homeStates, homeSummary, nationalBoxes, sourceLabel, MARK_NAME,
-  HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, gameDexSpecies, homeGameDexId, homeGameStates,
-  type HomeGameProgress, type HomeState, type HomeSummary
+  HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, gameDexDetail, gameDexSpecies, homeGameDexId, homeGameStates, notCountingWhy,
+  type HomeGameDex, type HomeGameProgress, type HomeState, type HomeSummary
 } from '../core/home';
-import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptAny, markShiny, sendToHome } from '../core/save';
+import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptAny, markShiny, sendSpecimenToHome, sendToHome, type Specimen } from '../core/save';
 import { DEX_BY_ID, REGION_DEXES, dexKeys, speciesState, type DexProgress } from '../core/dexes';
 import { G } from '../games/current';
 import { slotById } from '../core/save';
@@ -345,7 +345,7 @@ export function HomeDex() {
           })}
           {!list.length && <p class="empty">Aucun Pokémon pour ces filtres.</p>}
         </div>
-        {desktop && selected && <HomeDetail k={selected} />}
+        {desktop && selected && <HomeDetail k={selected} gdex={gdex} />}
       </div>
     </section>
   );
@@ -399,10 +399,10 @@ export function HomeBoxes() {
 }
 
 /** Les spécimens de cette forme dans HOME, avec ce que Gemini a lu (niveau, D.O., Ball…). */
-function HomeSpecimens({ k }: { k: FormKey }) {
+function HomeSpecimens({ k, gdex }: { k: FormKey; gdex?: HomeGameDex }) {
   const { save } = useApp();
-  const list = save.specimens.filter(x => x.form === k && x.loc === 'home');
-  if (!list.length || !list.some(x => x.info)) return null;
+  const list = save.specimens.filter(x => x.loc === 'home' && (gdex ? FORMS[x.form]?.n === FORMS[k].n : x.form === k));
+  if (!list.length || (!gdex && !list.some(x => x.info))) return null;
   return (
     <section class="detail-sec">
       <span class="eyebrow">Dans tes boîtes HOME ({list.length})</span>
@@ -416,7 +416,9 @@ function HomeSpecimens({ k }: { k: FormKey }) {
                 {x.shiny && <span class="badge badge-shiny">✨</span>}
                 {i.gmax && <span class="badge">Gigamax</span>}
                 {i.fav && <span class="badge">Favori</span>}
-                {x.kept && <span class="badge hbadge-home">remplit la case</span>}
+                {gdex
+                  ? (why => why ? <span class="badge" title={`Ne compte pas dans ${gdex.name}`}>ne compte pas ici</span> : <span class="badge hbadge-home">compte ici</span>)(notCountingWhy(save, x, gdex.source))
+                  : x.kept && <span class="badge hbadge-home">remplit la case</span>}
                 {x.ball && <span class="note">{BALL_BY_ID[x.ball]?.name}</span>}
               </span>
               <span class="note">{[i.ot && `D.O. ${i.ot}${i.tid ? ` (${i.tid})` : ''}`, i.lang, i.nature, i.ability].filter(Boolean).join(' · ')}</span>
@@ -433,10 +435,49 @@ function HomeSpecimens({ k }: { k: FormKey }) {
 }
 
 /* ----- Fiche HOME ------------------------------------------------------------------ */
-export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
+
+const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? 's' : ''}`;
+
+/** Fiche ouverte depuis un Pokédex de jeu (onglet « Jeux » de HOME) : l'état
+ *  DANS ce Pokédex, pourquoi tes Pokémon de HOME n'y comptent pas, et un
+ *  transfert qui déplace un Pokémon de la partie qui comptera. */
+function GameDexSec({ k, gdex, s }: { k: FormKey; gdex: HomeGameDex; s: HomeState }) {
+  const { save, act } = useApp();
+  const name = nameOf(k);
+  const game = sourceLabel(gdex.source);
+  const d = gameDexDetail(save, gdex, FORMS[k].n);
+  const counting = d.home.filter(x => !notCountingWhy(save, x, gdex.source));
+  const why = [...new Set(d.home.map(x => notCountingWhy(save, x, gdex.source)).filter(Boolean))];
+  const slotsOf = (xs: Specimen[]) => [...new Set(xs.map(x => {
+    const sl = slotById(save, x.loc);
+    return sl ? (save.slots.filter(y => y.game === sl.game).length > 1 ? `${CHANNEL_BY_ID[sl.game]?.name} (${sl.label})` : CHANNEL_BY_ID[sl.game]?.name) : '';
+  }).filter(Boolean))].join(', ');
+  const best = d.ready[0];
+  return (
+    <section class="detail-sec">
+      <span class="eyebrow">{gdex.name}</span>
+      <p class="note">{{
+        home: `${plural(counting.length, 'Pokémon')} venu${counting.length > 1 ? 's' : ''} de ${game} dans tes boîtes HOME : l’espèce compte.`,
+        transfer: `Tu en as ${d.ready.length} dans ${slotsOf(d.ready)}, pas encore transféré${d.ready.length > 1 ? 's' : ''} : il comptera une fois dans HOME.`,
+        seen: `Enregistré d’après la lecture du Pokédex dans HOME, mais aucun Pokémon venu de ${game} dans tes boîtes.`,
+        missing: `Aucun Pokémon venu de ${game} dans HOME, ni dans tes parties.`
+      }[s]}</p>
+      {s !== 'home' && why.length > 0 && <p class="note">Tes {plural(d.home.length - counting.length, 'Pokémon')} de HOME ne comptent pas ici : {why.join(' ; ')}.</p>}
+      {d.blocked.length > 0 && <p class="note">{plural(d.blocked.length, 'Pokémon')} dans {slotsOf(d.blocked)} ne comptera pas une fois transféré : marque GO (reçu au Parc GO).</p>}
+      {best && s === 'transfer' && (
+        <div class="chips">
+          <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(dd => { sendSpecimenToHome(dd, best.id); }, `${name} transféré dans HOME`)}><Icon name="home" size={16} /> Transféré dans HOME</button>
+        </div>
+      )}
+    </section>
+  );
+}
+export function HomeDetail({ k, onClose, gdex }: { k: FormKey; onClose?: () => void; gdex?: HomeGameDex }) {
   const { save, plan, act, setGame, openMon } = useApp();
   const { st } = useHome();
-  const s = st[k];
+  /** Dans un Pokédex de jeu : l'état de l'espèce DANS ce Pokédex. */
+  const gst = useMemo(() => gdex ? homeGameStates(save, gdex) : null, [save, gdex]);
+  const s = gst ? gst[FORMS[k].n] || 'missing' : st[k];
   const kept = keptAny(save, k);
   const row = LGPE.has(k) ? plan.rows.find(r => r.key === k) : undefined;
   const name = nameOf(k);
@@ -462,7 +503,7 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
           </div>
         </div>
 
-        <section class="detail-sec">
+        {gdex ? <GameDexSec k={k} gdex={gdex} s={s} /> : <section class="detail-sec">
           <span class="eyebrow">Dans HOME</span>
           <p class="note">{{
             home: kept?.loc === 'home' ? 'Dans tes boîtes HOME : il compte pour le living dex.' : '',
@@ -478,9 +519,9 @@ export function HomeDetail({ k, onClose }: { k: FormKey; onClose?: () => void })
             {s === 'home' && LGPE.has(k) && kept?.loc === 'home' && !kept.info && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${name} revenu dans ${G.D.title}`)}>Ramené dans {G.D.title}</button>}
             {s === 'home' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeRemove(d, k); }, `${name} : plus dans tes boîtes HOME`)}>Plus dans mes boîtes</button>}
           </div>
-        </section>
+        </section>}
 
-        <HomeSpecimens k={k} />
+        <HomeSpecimens k={k} gdex={gdex} />
 
         {kept && (
           <div class="spare-row">

@@ -25,6 +25,7 @@ import { Settings } from './ui/Settings';
 import { Journal } from './ui/Journal';
 import { MicButton, VoiceProvider } from './voice/VoiceUI';
 import { HomeBar, HomeBoxes, HomeDetail, HomeDex, HomeLegend, HomeSummaryView, TransfersView, useHome } from './ui/Home';
+import { gameDexOf } from './core/home';
 import { WhereView } from './ui/Where';
 import { RescueView } from './ui/Rescue';
 import { SearchPalette, useSearchShortcut } from './ui/Search';
@@ -372,7 +373,7 @@ export function App({ initial }: { initial: SaveData }) {
           <div class="sheet-backdrop sheet-full" onClick={e => { if (e.target === e.currentTarget) api.setUi({ mon: null }); }}>
             <div class="sheet sheet-detail" role="dialog" aria-label="Fiche Pokémon">
               {ui.game === 'home' || !G.E.ALL_KEYS.includes(ui.mon) || !slotId
-                ? <HomeDetail k={ui.mon} onClose={() => api.setUi({ mon: null })} />
+                ? <HomeDetail k={ui.mon} gdex={ui.tab === 'hdex' ? gameDexOf(ui.homeDex) : undefined} onClose={() => api.setUi({ mon: null })} />
                 : <Detail k={ui.mon} onClose={() => api.setUi({ mon: null })} />}
             </div>
           </div>

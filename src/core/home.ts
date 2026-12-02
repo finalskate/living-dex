@@ -174,6 +174,32 @@ export const willCountFor = (s: SaveData, x: Specimen, source: HomeSource): bool
   x.loc !== 'home' && x.loc !== 'go' && originGame(s, x) === source
   && (!x.mark || !MARK_GAME[x.mark] || MARK_GAME[x.mark] === source);
 
+/** Le Pokédex de jeu d'un id d'écran (anciens ids compris), sinon undefined. */
+export const gameDexOf = (id: string): HomeGameDex | undefined => HOME_GAME_DEX_BY_ID[homeGameDexId(id) || ''];
+
+/** Pourquoi un Pokémon de HOME ne compte pas dans ce Pokédex de jeu (null : il compte). */
+export function notCountingWhy(s: SaveData, x: Specimen, source: HomeSource): string | null {
+  if (countsFor(s, x, source)) return null;
+  const came = sourceOf(s, x);
+  if (!came) return 'jeu inconnu (logo pas lu)';
+  if (came !== source) return 'venu de ' + sourceLabel(came, x.cameVer);
+  return 'marque ' + MARK_NAME[x.mark!];
+}
+
+/** Pour une espèce d'un Pokédex de jeu : ses Pokémon dans HOME, ceux des
+ *  parties qui compteront une fois transférés (le meilleur d'abord), et ceux
+ *  des parties qui ne compteront pas (reçus au Parc GO…). */
+export function gameDexDetail(s: SaveData, dex: HomeGameDex, n: number) {
+  const mine = s.specimens.filter(x => FORMS[x.form]?.n === n);
+  const inGame = mine.filter(x => x.loc !== 'home' && x.loc !== 'go' && originGame(s, x) === dex.source);
+  return {
+    home: mine.filter(x => x.loc === 'home'),
+    ready: inGame.filter(x => willCountFor(s, x, dex.source))
+      .sort((a, b) => +!!b.shiny - +!!a.shiny || +b.kept - +a.kept || (a.at || '').localeCompare(b.at || '')),
+    blocked: inGame.filter(x => !willCountFor(s, x, dex.source))
+  };
+}
+
 export function homeGameProgress(s: SaveData): HomeGameProgress[] {
   const home = s.specimens.filter(x => x.loc === 'home');
   const unknown = home.filter(x => !sourceOf(s, x)).length;

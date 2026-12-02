@@ -8,7 +8,7 @@ import { G } from '../games/current';
 import { howText } from '../games/engine';
 import { evoItems } from '../games/bag';
 import { useState } from 'preact/hooks';
-import { lg, lgId, inBoxMap, toggleReg, bringBack, catchOne, evolve, goneSpecimen, isKept, keptOf, markShiny, pinSpecimen, sendToHome, setBall, slotById, specimensOf, tradeIn, undoSpecimen, type SaveData, type Specimen } from '../core/save';
+import { lg, lgId, inBoxMap, toggleReg, bringBack, catchOne, evolve, goneSpecimen, isKept, keptOf, markShiny, pinSpecimen, sendSpecimenToHome, setBall, slotById, specimensOf, tradeIn, undoSpecimen, type SaveData, type Specimen } from '../core/save';
 import { BALL_BY_ID } from '../core/balls';
 import { BallSelect } from './Journal';
 import { useApp } from './ctx';
@@ -171,7 +171,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
                         {!inHome && evos.map(e => (
                           <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => evolve(d, k, e.to, x.id, evoItems(k, e.to))); }}>A évolué en {nameOf(e.to)}</button>
                         ))}
-                        {x.kept && !inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { sendToHome(d, [k], x.loc); }, `${nameOf(k)} transféré dans HOME`)}><Icon name="home" size={14} /> Transféré dans HOME</button>}
+                        {!inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { sendSpecimenToHome(d, x.id); }, `${nameOf(k)} transféré dans HOME`)}><Icon name="home" size={14} /> Transféré dans HOME</button>}
                         {x.kept && inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${nameOf(k)} revenu dans ${G.D.title}`)}>Ramené dans {G.D.title}</button>}
                         <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => goneSpecimen(d, x.id)); }}>Parti : relâché, envoyé au Prof., échangé</button>
                         <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => { undoSpecimen(d, x.id); }, `${nameOf(k)} effacé (erreur de saisie)`); }}><Icon name="undo" size={14} /> Effacer : erreur de saisie</button>

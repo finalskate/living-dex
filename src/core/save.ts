@@ -624,6 +624,14 @@ export function sendToHome(s: SaveData, forms: FormKey[], from: SlotId = lgId(s)
   const n = moved.length;
   if (n) { settle(s, forms); logEvent(s, { game: 'home', kind: 'home', n, form: n === 1 ? forms[0] : undefined, specs: moved }); }
 }
+/** Transfère CE Pokémon d'une partie vers HOME (même s'il est en double). */
+export function sendSpecimenToHome(s: SaveData, id: string) {
+  const x = s.specimens.find(y => y.id === id);
+  if (!x || x.loc === 'home' || x.loc === 'go') return;
+  x.from ||= x.loc; x.loc = 'home'; s.homeSeen[x.form] = true;
+  settle(s, [x.form]);
+  logEvent(s, { game: 'home', kind: 'home', n: 1, form: x.form, specs: [x.id] });
+}
 export function bringBack(s: SaveData, form: FormKey) {
   const k = s.specimens.find(x => x.form === form && x.kept && x.loc === 'home');
   if (k) { k.loc = k.from && slotById(s, k.from) && !slotById(s, k.from)!.archived ? k.from : lgId(s); settle(s, [form]); }

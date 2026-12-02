@@ -1,8 +1,8 @@
 /* Import HOME : le logo du jeu (fiche HOME) et les Pokédex de l'onglet « Jeux ». */
 import { describe, expect, it } from 'vitest';
-import { catchOne, defaultSave, migrate } from '../src/core/save';
+import { catchOne, defaultSave, migrate, sendSpecimenToHome } from '../src/core/save';
 import { applyImport, parseHomeSource, parseImport, parseOriginMark, planImport } from '../src/core/importHome';
-import { HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, caughtIn, homeDexProgress, homeGameProgress, homeGameStates, sourceLabel } from '../src/core/home';
+import { HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, caughtIn, gameDexDetail, notCountingWhy, homeDexProgress, homeGameProgress, homeGameStates, sourceLabel } from '../src/core/home';
 
 const fresh = () => { const s = defaultSave(); s.specimens = []; return s; };
 
@@ -132,7 +132,11 @@ describe('Pokédex Let’s Go de HOME : à transférer', () => {
     expect(mine.kept).toBe(false);                     // celui de HOME remplit la case du living dex Let's Go
     const dex = HOME_GAME_DEX_BY_ID.lgpe;
     expect(homeGameStates(s, dex)[4]).toBe('transfer');
-    expect(homeGameProgress(s).find(g => g.dex.id === 'lgpe')!.waiting).toBe(1);
+    expect(homeGameProgress(s).find(g => g.dex.id === 'lgpe')!.waiting).toBe(1);    const d = gameDexDetail(s, dex, 4);
+    expect(d.ready.map(x => x.id)).toEqual([mine.id]);
+    expect(notCountingWhy(s, d.home[0], 'lgpe')).toBe('marque GO');
+    sendSpecimenToHome(s, mine.id);            // le double part dans HOME : il compte
+    expect(homeGameStates(s, dex)[4]).toBe('home');
   });
 
   it('reçu au Parc GO : marque GO, il ne comptera pas', () => {
