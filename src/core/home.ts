@@ -82,7 +82,7 @@ export const homeGameDexId = (id: string): string | undefined => HOME_GAME_DEX_B
 export function gameDexSpecies(s: SaveData, dex: HomeGameDex): number[] {
   if (dex.species) return [...new Set(dex.species)];
   const set = new Set<number>();
-  for (const x of s.specimens) if (x.loc === 'home' && sourceOf(s, x) === dex.source && FORMS[x.form]) set.add(FORMS[x.form].n);
+  for (const x of s.specimens) if (x.loc === 'home' && countsFor(s, x, dex.source) && FORMS[x.form]) set.add(FORMS[x.form].n);
   for (const [n, on] of Object.entries(s.homeGames?.[dex.id]?.entries || {})) if (on) set.add(Number(n));
   return [...set].sort((a, b) => a - b);
 }
@@ -99,7 +99,7 @@ export function homeGameStates(s: SaveData, dex: HomeGameDex): Record<number, Ho
   for (const x of s.specimens) {
     const n = FORMS[x.form]?.n;
     if (!n) continue;
-    if (x.loc === 'home') { if (sourceOf(s, x) === dex.source) st[n] = 'home'; }
+    if (x.loc === 'home') { if (countsFor(s, x, dex.source)) st[n] = 'home'; }
     else if (x.loc !== 'go' && x.kept && originGame(s, x) === dex.source && st[n] !== 'home') st[n] = 'transfer';
   }
   const read = s.homeGames?.[dex.id]?.entries || {};
@@ -158,6 +158,13 @@ export const caughtIn = (s: SaveData, x: Specimen): GameId | 'go' | null =>
 /** Jeu d'où vient un Pokémon de HOME : le logo lu, sinon sa sauvegarde d'origine. */
 export const sourceOf = (s: SaveData, x: SaveData['specimens'][number]): HomeSource | null => x.came ?? originGame(s, x);
 
+/** Compte-t-il dans le Pokédex de ce jeu dans HOME ? Le logo de ce jeu, SAUF si
+ *  sa marque d'origine désigne un autre jeu (marque GO avec le logo Évoli :
+ *  attrapé dans GO, il ne compte pas dans le Pokédex Let's Go de HOME).
+ *  Marques 6G, 7G, Console virtuelle, aucune ou inconnue : le logo seul. */
+export const countsFor = (s: SaveData, x: Specimen, source: HomeSource): boolean =>
+  sourceOf(s, x) === source && (!x.mark || !MARK_GAME[x.mark] || MARK_GAME[x.mark] === source);
+
 export function homeGameProgress(s: SaveData): HomeGameProgress[] {
   const home = s.specimens.filter(x => x.loc === 'home');
   const unknown = home.filter(x => !sourceOf(s, x)).length;
@@ -167,7 +174,7 @@ export function homeGameProgress(s: SaveData): HomeGameProgress[] {
     for (const x of s.specimens) {
       const n = FORMS[x.form]?.n;
       if (!n || (inDex && !inDex.has(n))) continue;
-      if (x.loc === 'home') { if (sourceOf(s, x) === dex.source) got.add(n); }
+      if (x.loc === 'home') { if (countsFor(s, x, dex.source)) got.add(n); }
       else if (x.loc !== 'go' && x.kept && originGame(s, x) === dex.source) wait.add(n);
     }
     const r = s.homeGames?.[dex.id];

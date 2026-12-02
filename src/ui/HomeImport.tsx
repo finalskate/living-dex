@@ -11,7 +11,7 @@ import { FORMS, nameOf, numLabel, type FormKey } from '../home/forms';
 import { applyGameDexImport, applyImport, GEMINI_PROMPT_BOXES, GEMINI_PROMPT_DEX, geminiPromptGameDex, parseGameDexImport, parseImport, planImport, type ImportRow } from '../core/importHome';
 import { applyGameImport, gameImportSteps, geminiPromptGame, GEMINI_PROMPT_GO, planGameImport, type GamePlan } from '../core/importGames';
 import { activeSlot, slotById } from '../core/save';
-import { HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, MARK_NAME, homeGameProgress, sourceLabel, sourceOf } from '../core/home';
+import { HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, MARK_NAME, homeGameProgress, sourceLabel, countsFor } from '../core/home';
 import { CHANNEL_BY_ID } from '../core/games';
 import { hasKit, kitFor } from '../games/current';
 import { BALL_BY_ID } from '../core/balls';
@@ -268,7 +268,7 @@ function GameDexReview({ read, dexId, onImport }: { read: ReturnType<typeof pars
   const app = homeGameProgress(save).find(p => p.dex.id === dexId)!;
   const reg = Object.entries(read.entries).filter(([, on]) => on).map(([n]) => n);
   const counted = new Set<string>();
-  for (const x of save.specimens) if (x.loc === 'home' && sourceOf(save, x) === dex.source && FORMS[x.form]) counted.add(String(FORMS[x.form].n));
+  for (const x of save.specimens) if (x.loc === 'home' && countsFor(save, x, dex.source) && FORMS[x.form]) counted.add(String(FORMS[x.form].n));
   const onlyApp = [...counted].filter(n => n in read.entries && !read.entries[n]);
   const onlyHome = reg.filter(n => !counted.has(n));
   return (

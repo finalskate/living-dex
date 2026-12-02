@@ -23,7 +23,7 @@ describe('marque d’origine', () => {
     expect(parseOriginMark('')).toBeNull();
   });
 
-  it('les récompenses suivent la marque, l’onglet Jeux suit le logo', () => {
+  it('les récompenses suivent la marque ; l’onglet Jeux suit le logo, sauf marque d’un autre jeu', () => {
     const s = fresh();
     const csv = [
       "N° Dex,Pokémon,Jeu (logo),Marque d'origine,D.O.",
@@ -39,7 +39,8 @@ describe('marque d’origine', () => {
     expect(caughtIn(s, sala)).toBe('go');
     expect(caughtIn(s, ouis)).toBe('swsh');
     const by = Object.fromEntries(homeGameProgress(s).map(g => [g.dex.id, g]));
-    expect(by.lgpe.inHome).toBe(1);            // onglet Jeux : logo Évoli
+    expect(by.lgpe.inHome).toBe(0);            // logo Évoli mais marque GO : pas dans le Pokédex Let's Go de HOME
+    expect(by['sv-paldea'].inHome).toBe(0);    // logo Écarlate mais marque Galar
     expect(by['swsh-galar'].inHome).toBe(1);   // Flambino seulement (Ouistempo a le logo Écarlate)
     // Récompense de Galar : les deux sont marqués Galar.
     expect(homeDexProgress(s, 'swsh', new Set(['810', '813']), undefined, true).done).toBe(2);
