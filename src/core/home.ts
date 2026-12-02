@@ -90,7 +90,7 @@ export function gameDexSpecies(s: SaveData, dex: HomeGameDex): number[] {
 /**
  * État de chaque espèce DANS un Pokédex de jeu de HOME :
  *   home     — un Pokémon venu de ce jeu (logo) est dans tes boîtes HOME ;
- *   transfer — gardé dans ta partie de ce jeu, pas encore dans HOME ;
+ *   transfer — dans ta partie de ce jeu (même en double), pas encore dans HOME ;
  *   seen     — HOME le dit enregistré (Pokédex lu), sans Pokémon de ce jeu en boîte ;
  *   missing  — rien, même si l'espèce est dans HOME depuis un AUTRE jeu.
  */
@@ -100,7 +100,7 @@ export function homeGameStates(s: SaveData, dex: HomeGameDex): Record<number, Ho
     const n = FORMS[x.form]?.n;
     if (!n) continue;
     if (x.loc === 'home') { if (countsFor(s, x, dex.source)) st[n] = 'home'; }
-    else if (x.loc !== 'go' && x.kept && originGame(s, x) === dex.source && st[n] !== 'home') st[n] = 'transfer';
+    else if (willCountFor(s, x, dex.source) && st[n] !== 'home') st[n] = 'transfer';
   }
   const read = s.homeGames?.[dex.id]?.entries || {};
   for (const n of gameDexSpecies(s, dex)) if (!st[n]) st[n] = read[n] ? 'seen' : 'missing';
@@ -111,7 +111,7 @@ export interface HomeGameProgress {
   dex: HomeGameDex;
   /** Espèces du Pokédex dont un Pokémon VENU DE CE JEU est dans HOME. */
   inHome: number;
-  /** Espèces encore dans une sauvegarde de ce jeu (gardées), pas encore dans HOME. */
+  /** Espèces encore dans une sauvegarde de ce jeu, pas encore dans HOME. */
   waiting: number;
   total: number | null;
   /** Pokémon de HOME dont l'appli ne connaît pas le jeu (import sans logo). */
@@ -165,6 +165,15 @@ export const sourceOf = (s: SaveData, x: SaveData['specimens'][number]): HomeSou
 export const countsFor = (s: SaveData, x: Specimen, source: HomeSource): boolean =>
   sourceOf(s, x) === source && (!x.mark || !MARK_GAME[x.mark] || MARK_GAME[x.mark] === source);
 
+/** Dans une partie de ce jeu, comptera-t-il une fois transféré ? N'importe
+ *  lequel de la partie, pas seulement celui qui remplit la case du living dex
+ *  du jeu : un Pokémon déjà dans HOME avec le logo de ce jeu peut tenir cette
+ *  case sans compter au Pokédex de HOME (marque GO). Un Pokémon reçu au Parc
+ *  GO (marque GO) ne comptera pas. */
+export const willCountFor = (s: SaveData, x: Specimen, source: HomeSource): boolean =>
+  x.loc !== 'home' && x.loc !== 'go' && originGame(s, x) === source
+  && (!x.mark || !MARK_GAME[x.mark] || MARK_GAME[x.mark] === source);
+
 export function homeGameProgress(s: SaveData): HomeGameProgress[] {
   const home = s.specimens.filter(x => x.loc === 'home');
   const unknown = home.filter(x => !sourceOf(s, x)).length;
@@ -175,7 +184,7 @@ export function homeGameProgress(s: SaveData): HomeGameProgress[] {
       const n = FORMS[x.form]?.n;
       if (!n || (inDex && !inDex.has(n))) continue;
       if (x.loc === 'home') { if (countsFor(s, x, dex.source)) got.add(n); }
-      else if (x.loc !== 'go' && x.kept && originGame(s, x) === dex.source) wait.add(n);
+      else if (willCountFor(s, x, dex.source)) wait.add(n);
     }
     const r = s.homeGames?.[dex.id];
     const read = r && (() => {

@@ -486,6 +486,8 @@ export function catchOne(s: SaveData, form: FormKey, o: CatchOpts = {}): Specime
   const sp = add(s, form, lgId(s), kind === 'have' ? null : o.at);
   const ball = o.ball === undefined ? (kind === 'catch' ? g.ball : null) : o.ball;
   if (ball) sp.ball = ball;
+  // Reçu au Parc GO : il porte la marque GO (ne compte pas au Pokédex Let's Go de HOME).
+  if (kind === 'go' && PLAYING === 'lgpe') sp.mark = 'go';
   logEvent(s, { at: sp.at, ...lgLog(s), ...(kind === 'go' && PLAYING === 'lgpe' ? { game: 'go' as const } : {}), kind, form, spec: sp.id, kept: sp.kept });
   // Combo : seulement les captures sauvages notées « maintenant ».
   if (kind === 'catch' && !o.at && PLAYING === 'lgpe') g.combo = g.combo?.form === form ? { form, n: g.combo.n + 1 } : { form, n: 1 };
@@ -846,7 +848,12 @@ export function migrate(s: SaveData): SaveData {
     games[x.id] = { ...newProgress(), ...(s.games?.[x.id] || (x.id === 'lgpe' ? d.games.lgpe : {})) };
   });
   // Origine de chaque spécimen encore dans une boîte de jeu (living dex par jeu).
-  const specimens = (s.specimens || []).map(x => !x.from && x.loc !== 'home' && x.loc !== 'go' ? { ...x, from: x.loc } : x);
+  // Reçu au Parc GO (journal) sans marque lue : marque GO.
+  const fromGo = new Set(log.filter(e => e.kind === 'go' && e.spec).map(e => e.spec!));
+  const specimens = (s.specimens || []).map(x => {
+    const y = !x.from && x.loc !== 'home' && x.loc !== 'go' ? { ...x, from: x.loc } : x;
+    return !y.mark && fromGo.has(y.id) ? { ...y, mark: 'go' as const } : y;
+  });
   const out: SaveData = {
     ...d, ...s,
     specimens,

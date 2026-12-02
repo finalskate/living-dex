@@ -1,8 +1,8 @@
 /* Import HOME : le logo du jeu (fiche HOME) et les Pokédex de l'onglet « Jeux ». */
 import { describe, expect, it } from 'vitest';
-import { defaultSave } from '../src/core/save';
+import { catchOne, defaultSave, migrate } from '../src/core/save';
 import { applyImport, parseHomeSource, parseImport, parseOriginMark, planImport } from '../src/core/importHome';
-import { HOME_GAME_DEXES, caughtIn, homeDexProgress, homeGameProgress, sourceLabel } from '../src/core/home';
+import { HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, caughtIn, homeDexProgress, homeGameProgress, homeGameStates, sourceLabel } from '../src/core/home';
 
 const fresh = () => { const s = defaultSave(); s.specimens = []; return s; };
 
@@ -121,5 +121,28 @@ describe('Pokédex d’un jeu dans HOME', () => {
     expect(p.read!.registered).toBe(2);
     expect(p.read!.onlyHome).toEqual([811]);   // enregistré dans HOME, pas en boîte
     expect(p.read!.onlyApp).toEqual([813]);    // compté par l'appli, pas enregistré : logo à vérifier
+  });
+});
+
+describe('Pokédex Let’s Go de HOME : à transférer', () => {
+  it('un Pokémon de la partie reste à transférer même si un Pokémon logo Évoli / marque GO tient la case', () => {
+    const s = fresh();
+    applyImport(s, planImport(s, parseImport(["N° Dex,Pokémon,Jeu (logo),Marque d'origine", '0004,Salamèche,Évoli,GO'].join('\n'))));
+    const mine = catchOne(s, '4');
+    expect(mine.kept).toBe(false);                     // celui de HOME remplit la case du living dex Let's Go
+    const dex = HOME_GAME_DEX_BY_ID.lgpe;
+    expect(homeGameStates(s, dex)[4]).toBe('transfer');
+    expect(homeGameProgress(s).find(g => g.dex.id === 'lgpe')!.waiting).toBe(1);
+  });
+
+  it('reçu au Parc GO : marque GO, il ne comptera pas', () => {
+    const s = fresh();
+    const go = catchOne(s, '1', { kind: 'go' });
+    expect(go.mark).toBe('go');
+    expect(homeGameStates(s, HOME_GAME_DEX_BY_ID.lgpe)[1]).toBe('missing');
+    // Ancienne sauvegarde : la marque est retrouvée dans le journal.
+    delete go.mark;
+    const again = migrate(JSON.parse(JSON.stringify(s)));
+    expect(again.specimens.find(x => x.id === go.id)!.mark).toBe('go');
   });
 });
