@@ -349,6 +349,50 @@ export function applyImport(s: SaveData, plan: ImportPlan): string {
   return `${plan.added.length} Pokémon importés dans HOME${plan.newForms.length ? ` · ${plan.newForms.length} nouvelles formes` : ''}`;
 }
 
+/* ----- 5 bis. Pokédex d'un jeu dans HOME (onglet « Jeux ») ------------------ */
+
+export interface GameDexRead {
+  rows: ImportRow[];
+  /** n° national → enregistré. */
+  entries: Record<string, boolean>;
+  doubts: ImportRow[];
+  skipped: ImportRow[];
+  error?: string;
+}
+
+/**
+ * Un Pokédex de jeu lu par Gemini : les numéros sont ceux DU JEU (Galar n° 1 =
+ * Ouistempo). On les traduit en n° national avec la liste du Pokédex, puis on
+ * vérifie le nom (un désaccord est signalé, jamais corrigé en silence).
+ */
+export function parseGameDexImport(text: string, species: number[] | null): GameDexRead {
+  const p = parseImport(text);
+  if (p.error) return { rows: [], entries: {}, doubts: [], skipped: [], error: p.error };
+  const rows = p.rows.map(r => {
+    const local = Number.parseInt((r.raw.num || '').replace(/[^0-9]/g, ''), 10);
+    const nat = species && Number.isFinite(local) ? species[local - 1] : Number.isFinite(local) ? local : undefined;
+    const registered = r.raw.status ? !/^(non|no|false|0|manquant|absent|pas)/i.test(r.raw.status.trim()) : true;
+    return { ...r, registered, match: matchMon(r.raw.name || '', nat ? String(nat) : '', r.raw.form || '') };
+  });
+  const entries: Record<string, boolean> = {};
+  for (const r of rows) {
+    if (!r.match.key) continue;
+    const n = String(FORMS[r.match.key].n);
+    entries[n] = entries[n] || !!r.registered;
+  }
+  return { rows, entries, doubts: rows.filter(r => r.match.key && r.match.status !== 'ok'), skipped: rows.filter(r => !r.match.key) };
+}
+
+/** Garde la lecture (complète la précédente : les numéros lus remplacent les anciens). */
+export function applyGameDexImport(s: SaveData, dexId: string, name: string, read: GameDexRead): string {
+  s.homeGames ||= {};
+  const prev = s.homeGames[dexId]?.entries || {};
+  s.homeGames[dexId] = { at: new Date().toISOString(), entries: { ...prev, ...read.entries } };
+  const reg = Object.values(read.entries).filter(Boolean).length;
+  logEvent(s, { game: 'home', kind: 'import', n: reg, text: `Lecture du ${name} de HOME (Gemini) · ${reg} enregistrés sur ${Object.keys(read.entries).length} lus` });
+  return `${name} : ${reg} enregistrés lus`;
+}
+
 /* ----- 6. Consignes pour Gemini ------------------------------------------- */
 
 export const GEMINI_PROMPT_BOXES = `Tu regardes une vidéo (ou des captures d'écran) de mon application Pokémon HOME, où je fais défiler mes Pokémon un par un (écran de résumé de chaque Pokémon), triés par numéro du Pokédex.
@@ -388,6 +432,19 @@ Autres règles :
 - « Juge » = seulement si l'écran du Juge est affiché pour ce Pokémon : les 6 appréciations dans l'ordre PV / Atq / Déf / Atq. Spé / Déf. Spé / Vit, séparées par « / », recopiées telles quelles (ex. « Exceptionnel / Très bien / Bien / Pas mal / Exceptionnel / Pas terrible »). Sinon vide.
 - Si une information n'est pas lisible, laisse la cellule vide. Ne devine pas.
 - Si je m'arrête au milieu, liste seulement ce qui a été vu.`;
+
+export const geminiPromptGameDex = (name: string) => `Tu regardes des captures d'écran du « ${name} » dans mon application Pokémon HOME (onglet « Jeux »).
+
+Pour CHAQUE entrée visible, dis si elle est enregistrée : une icône du Pokémon en couleur = enregistré ; une silhouette grise, « ??? » ou une case vide = non enregistré.
+
+Réponds UNIQUEMENT par un bloc CSV (séparateur virgule) avec ces colonnes :
+N°,Pokémon,Statut
+
+Règles :
+- « N° » = le numéro affiché dans CE Pokédex (pas le numéro national), sans le « # ».
+- « Pokémon » = le nom français si l'icône est visible ou le nom affiché, sinon vide.
+- « Statut » = Enregistré ou Non.
+- Une ligne par numéro visible, dans l'ordre ; ne saute aucun numéro visible et n'invente pas ceux qui ne sont pas à l'écran. Si un numéro apparaît sur deux captures, écris-le une seule fois.`;
 
 export const GEMINI_PROMPT_DEX = `Tu regardes des captures d'écran du Pokédex de mon application Pokémon HOME (Pokédex national, grille avec les numéros).
 

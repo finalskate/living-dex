@@ -72,6 +72,41 @@ export const HOME_GAME_DEXES: HomeGameDex[] = [
   { id: 'go', name: 'Pokédex (Pokémon GO)', source: 'go', species: null }
 ];
 
+export const HOME_GAME_DEX_BY_ID: Record<string, HomeGameDex> = Object.fromEntries(HOME_GAME_DEXES.map(d => [d.id, d]));
+/** Anciens ids (Pokédex de jeu de PokéAPI) → Pokédex de l'onglet « Jeux ». */
+const LEGACY_DEX: Record<string, string> = { swsh: 'swsh-galar', sv: 'sv-paldea', za: 'za-illumis' };
+export const homeGameDexId = (id: string): string | undefined => HOME_GAME_DEX_BY_ID[id] ? id : LEGACY_DEX[id];
+
+/** Espèces d'un Pokédex de jeu : sa liste, sinon (GO) celles qu'on a vues venir
+ *  de ce jeu ou que HOME dit enregistrées. */
+export function gameDexSpecies(s: SaveData, dex: HomeGameDex): number[] {
+  if (dex.species) return [...new Set(dex.species)];
+  const set = new Set<number>();
+  for (const x of s.specimens) if (x.loc === 'home' && sourceOf(s, x) === dex.source && FORMS[x.form]) set.add(FORMS[x.form].n);
+  for (const [n, on] of Object.entries(s.homeGames?.[dex.id]?.entries || {})) if (on) set.add(Number(n));
+  return [...set].sort((a, b) => a - b);
+}
+
+/**
+ * État de chaque espèce DANS un Pokédex de jeu de HOME :
+ *   home     — un Pokémon venu de ce jeu (logo) est dans tes boîtes HOME ;
+ *   transfer — gardé dans ta partie de ce jeu, pas encore dans HOME ;
+ *   seen     — HOME le dit enregistré (Pokédex lu), sans Pokémon de ce jeu en boîte ;
+ *   missing  — rien, même si l'espèce est dans HOME depuis un AUTRE jeu.
+ */
+export function homeGameStates(s: SaveData, dex: HomeGameDex): Record<number, HomeState> {
+  const st: Record<number, HomeState> = {};
+  for (const x of s.specimens) {
+    const n = FORMS[x.form]?.n;
+    if (!n) continue;
+    if (x.loc === 'home') { if (sourceOf(s, x) === dex.source) st[n] = 'home'; }
+    else if (x.loc !== 'go' && x.kept && originGame(s, x) === dex.source && st[n] !== 'home') st[n] = 'transfer';
+  }
+  const read = s.homeGames?.[dex.id]?.entries || {};
+  for (const n of gameDexSpecies(s, dex)) if (!st[n]) st[n] = read[n] ? 'seen' : 'missing';
+  return st;
+}
+
 export interface HomeGameProgress {
   dex: HomeGameDex;
   /** Espèces du Pokédex dont un Pokémon VENU DE CE JEU est dans HOME. */
@@ -81,6 +116,20 @@ export interface HomeGameProgress {
   total: number | null;
   /** Pokémon de HOME dont l'appli ne connaît pas le jeu (import sans logo). */
   unknown: number;
+  /** Lecture du Pokédex de ce jeu dans HOME (Gemini), s'il a été lu. */
+  read?: {
+    at: string;
+    /** Enregistrés d'après HOME. */
+    registered: number;
+    /** Numéros lus (enregistrés ou non) : la lecture est-elle complète ? */
+    covered: number;
+    /** HOME le dit enregistré, mais aucun Pokémon venu de ce jeu dans tes boîtes
+     *  (parti de HOME depuis, ou logo mal lu). */
+    onlyHome: number[];
+    /** L'appli le compte (logo), mais HOME ne l'a pas enregistré : logo mal lu,
+     *  ou règle à revoir. */
+    onlyApp: number[];
+  };
 }
 
 const SOURCE_NAME: Partial<Record<HomeSource, string>> = { go: 'Pokémon GO', home: 'Pokémon HOME (cadeau)', bank: 'Pokémon Bank (3DS)', champions: 'Pokémon Champions', other: 'autre jeu' };
@@ -121,7 +170,17 @@ export function homeGameProgress(s: SaveData): HomeGameProgress[] {
       if (x.loc === 'home') { if (sourceOf(s, x) === dex.source) got.add(n); }
       else if (x.loc !== 'go' && x.kept && originGame(s, x) === dex.source) wait.add(n);
     }
-    return { dex, inHome: got.size, waiting: [...wait].filter(n => !got.has(n)).length, total: dex.species ? new Set(dex.species).size : null, unknown };
+    const r = s.homeGames?.[dex.id];
+    const read = r && (() => {
+      const reg = Object.entries(r.entries).filter(([, on]) => on).map(([n]) => Number(n));
+      const regSet = new Set(reg);
+      return {
+        at: r.at, registered: reg.length, covered: Object.keys(r.entries).length,
+        onlyHome: reg.filter(n => !got.has(n)).sort((a, b) => a - b),
+        onlyApp: [...got].filter(n => n in r.entries && !regSet.has(n)).sort((a, b) => a - b)
+      };
+    })();
+    return { dex, inHome: got.size, waiting: [...wait].filter(n => !got.has(n)).length, total: dex.species ? new Set(dex.species).size : null, unknown, ...(read && { read }) };
   });
 }
 

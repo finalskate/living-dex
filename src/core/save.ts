@@ -194,6 +194,10 @@ export interface SaveData {
   reports?: Report[];
   /** Sauvetage 3DS (HOME → Sauvetage 3DS) : étape cochée → date (ISO). */
   rescue?: Record<string, string>;
+  /** Pokédex de l'onglet « Jeux » de HOME lus par Gemini : id du Pokédex →
+   *  date de lecture et, par n° national, enregistré ou non. Sert à vérifier
+   *  le classement par logo, jamais à retirer des Pokémon. */
+  homeGames?: Record<string, { at: string; entries: Record<string, boolean> }>;
   /** model 3 = « je l'ai » déduit (settle). */
   meta: { updatedAt: string; lastExportAt?: string; model?: number };
 }
@@ -854,6 +858,7 @@ export function migrate(s: SaveData): SaveData {
     eventsGot: s.eventsGot || {},
     reports: Array.isArray(s.reports) ? s.reports : [],
     rescue: s.rescue && typeof s.rescue === 'object' ? s.rescue : {},
+    homeGames: s.homeGames && typeof s.homeGames === 'object' ? s.homeGames : {},
     meta: { ...d.meta, model: undefined, ...(s.meta || {}) }
   };
   // Modèle 3 : « je l'ai » devient déduit. Un ancien gardé qui ne serait pas

@@ -13,10 +13,11 @@ import { useMemo } from 'preact/hooks';
 import { FORMS, TYPE_LABEL, nameOf, numLabel, typesOf, type FormKey } from '../home/forms';
 import {
   HOME_STATE_LABEL, NATIONAL_KEYS, genOf, homeGameProgress, homeStates, homeSummary, nationalBoxes, sourceLabel, MARK_NAME,
+  HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, gameDexSpecies, homeGameDexId, homeGameStates,
   type HomeGameProgress, type HomeState, type HomeSummary
 } from '../core/home';
 import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptAny, markShiny, sendToHome } from '../core/save';
-import { DEX_BY_ID, GAME_DEXES, REGION_DEXES, dexKeys, speciesState, type DexProgress } from '../core/dexes';
+import { DEX_BY_ID, REGION_DEXES, dexKeys, speciesState, type DexProgress } from '../core/dexes';
 import { G } from '../games/current';
 import { slotById } from '../core/save';
 import { CHANNEL_BY_ID } from '../core/games';
@@ -183,10 +184,10 @@ function HomeGameList({ registered, total }: { registered: number; total: number
 }
 
 function HomeGameRow({ p }: { p: HomeGameProgress }) {
-  const { setGame, setUi } = useApp();
+  const { setUi } = useApp();
   const total = p.total ?? 0;
   const pc = (n: number) => `${(100 * n / Math.max(1, total)).toFixed(2)}%`;
-  const open = () => p.dex.source === 'go' ? setUi({ tab: 'go' }) : setGame(p.dex.source as GameView, 'bilan');
+  const open = () => setUi({ tab: 'hdex', homeDex: p.dex.id, homeFilter: 'all', mon: null });
   return (
     <button type="button" class="hg-row" onClick={open} aria-label={`${p.dex.name} dans HOME : ${p.inHome}${p.total ? ` sur ${p.total}` : ''}`}>
       <span class="hg-line"><span>{p.dex.name}{p.total && p.inHome === p.total ? ' ✓' : ''}</span><span>{p.total ? `${p.inHome} / ${p.total}` : p.inHome}</span></span>
@@ -194,6 +195,7 @@ function HomeGameRow({ p }: { p: HomeGameProgress }) {
         ? <span class="home-bar" aria-hidden="true"><i class="hb-home" style={{ width: pc(p.inHome) }} /><i class="hb-seen" style={{ width: pc(p.waiting) }} /></span>
         : <span class="note">{p.dex.source === 'go' ? 'Espèces venues de Pokémon GO (HOME ne donne pas de total)' : 'Liste pas encore dans l’appli'}</span>}
       {p.waiting > 0 && <span class="note">{p.waiting} encore dans ta partie, à transférer</span>}
+      {p.read && <span class={'note' + (p.read.onlyApp.length ? ' warn-txt' : '')}>HOME : <b>{p.read.registered}</b> enregistrés (lu le {new Date(p.read.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}){p.read.onlyApp.length > 0 && ` · ${p.read.onlyApp.length} comptés à tort ?`}</span>}
     </button>
   );
 }
@@ -262,10 +264,10 @@ function useTap() {
 function DexSelect() {
   const { ui, setUi } = useApp();
   return (
-    <select class="pill pill-select" value={ui.homeDex} aria-label="Pokédex"
+    <select class="pill pill-select" value={homeGameDexId(ui.homeDex) || ui.homeDex} aria-label="Pokédex"
       onChange={e => setUi({ homeDex: (e.target as HTMLSelectElement).value, homeFilter: 'all' })}>
       <option value="national">National (toutes les formes)</option>
-      <optgroup label="Par jeu">{GAME_DEXES.map(d => <option value={d.id}>{d.name}</option>)}</optgroup>
+      <optgroup label="Jeux (comme dans HOME)">{HOME_GAME_DEXES.filter(d => d.id !== 'za-mega').map(d => <option value={d.id}>{d.name}</option>)}</optgroup>
       <optgroup label="Par région">{REGION_DEXES.map(d => <option value={d.id}>{d.name}</option>)}</optgroup>
     </select>
   );
@@ -275,10 +277,15 @@ export function HomeDex() {
   const { ui, setUi, desktop, save } = useApp();
   const { st } = useHome();
   const tap = useTap();
-  const dex = ui.homeDex !== 'national' ? DEX_BY_ID[ui.homeDex] : undefined;
-  /** Dans un Pokédex de jeu, une case = une espèce (état = meilleure forme). */
-  const stateOf = (k: FormKey): HomeState => dex ? speciesState(FORMS[k].n, st) : st[k];
-  const base = (dex ? dexKeys(dex) : NATIONAL_KEYS.filter(k => ui.homeGen === 'all' || genOf(k) === ui.homeGen)).filter(k => matchQ(k, ui.q));
+  /** Pokédex de l'onglet « Jeux » de HOME : compté avec les Pokémon VENUS de ce jeu. */
+  const gdex = ui.homeDex !== 'national' ? HOME_GAME_DEX_BY_ID[homeGameDexId(ui.homeDex) || ''] : undefined;
+  /** Région : une espèce compte dès qu'une de ses formes est enregistrée. */
+  const dex = !gdex && ui.homeDex !== 'national' ? DEX_BY_ID[ui.homeDex] : undefined;
+  const gst = useMemo(() => gdex ? homeGameStates(save, gdex) : null, [save, gdex]);
+  const gkeys = useMemo(() => gdex ? gameDexSpecies(save, gdex).map(String).filter(k => FORMS[k]) : [], [save, gdex]);
+  /** Dans un Pokédex de jeu ou de région, une case = une espèce. */
+  const stateOf = (k: FormKey): HomeState => gst ? gst[FORMS[k].n] || 'missing' : dex ? speciesState(FORMS[k].n, st) : st[k];
+  const base = (gdex ? gkeys : dex ? dexKeys(dex) : NATIONAL_KEYS.filter(k => ui.homeGen === 'all' || genOf(k) === ui.homeGen)).filter(k => matchQ(k, ui.q));
   const inGo = useMemo(() => new Set(save.specimens.filter(x => x.loc === 'go').map(x => x.form)), [save]);
   const keep = (k: FormKey, f: (typeof FILTERS)[number][0]) => f === 'all' || (f === 'go' ? stateOf(k) !== 'home' && inGo.has(k) : stateOf(k) === f);
   const counts = Object.fromEntries(FILTERS.map(([f]) => [f, base.filter(k => keep(k, f)).length]));
@@ -287,18 +294,22 @@ export function HomeDex() {
   /** Numéro dans le Pokédex du jeu (1er sous-Pokédex où l'espèce apparaît). */
   const localNum = useMemo(() => {
     const m: Record<string, string> = {};
-    dex?.parts.forEach((p, pi) => p.species.forEach((n, i) => {
+    gdex?.species?.forEach((n, i) => { if (!m[n]) m[n] = '#' + String(i + 1).padStart(3, '0'); });
+    dex?.parts.forEach(p => p.species.forEach((n, i) => {
       if (!m[n]) m[n] = (dex.parts.length > 1 ? p.name.slice(0, 3) + ' ' : '') + '#' + String(i + 1).padStart(3, '0');
     }));
     return m;
-  }, [dex]);
+  }, [dex, gdex]);
+  const title = gdex ? gdex.name : dex ? dex.name : 'Pokédex national';
+  const numOf = (k: FormKey) => localNum[FORMS[k].n] || numLabel(k);
 
   return (
-    <section class="dex hdex" aria-label={dex ? `Pokédex ${dex.name}` : 'Pokédex national'}>
+    <section class="dex hdex" aria-label={title}>
       <div class="dex-head">
         <div>
-          <h1 class="h1">{dex ? dex.name : 'Pokédex national'}</h1>
-          <span class="note">{list.length} {dex ? 'espèce' : 'forme'}{list.length > 1 ? 's' : ''} affichée{list.length > 1 ? 's' : ''}{ui.q && ` · « ${ui.q} »`}{dex && dex.parts.length > 1 && ` · ${dex.parts.map(p => `${p.name} ${p.species.length}`).join(' + ')}`}</span>
+          <h1 class="h1">{title}</h1>
+          <span class="note">{list.length} {gdex || dex ? 'espèce' : 'forme'}{list.length > 1 ? 's' : ''} affichée{list.length > 1 ? 's' : ''}{ui.q && ` · « ${ui.q} »`}{dex && dex.parts.length > 1 && ` · ${dex.parts.map(p => `${p.name} ${p.species.length}`).join(' + ')}`}</span>
+          {gdex && <p class="note dex-rule">Comme dans HOME : une espèce compte avec un Pokémon <b>venu de ce jeu</b> (logo de sa fiche). « Plus en boîte » = enregistrée d’après la lecture du Pokédex dans HOME.{!save.homeGames?.[gdex.id] && ' Pas encore lu : Import → HOME · Pokédex d’un jeu.'}</p>}
         </div>
         <label class="search search-inline">
           <Icon name="search" size={18} />
@@ -326,7 +337,7 @@ export function HomeDex() {
               <button type="button" key={k} class={`htile htile-${s}${desktop && k === selected && !ui.homeQuick ? ' sel' : ''}`} onClick={() => tap(k)}
                 aria-label={`${nameOf(k)} : ${HOME_STATE_LABEL[s]}`}>
                 <BoxIcon k={k} scale={2} />
-                <span class="htile-num">{dex ? localNum[FORMS[k].n] : numLabel(k)}</span>
+                <span class="htile-num">{gdex || dex ? numOf(k) : numLabel(k)}</span>
                 <span class="htile-name">{nameOf(k)}</span>
                 {s === 'home' && <span class="htile-mark"><Icon name="check" size={12} stroke={3.4} /></span>}
               </button>

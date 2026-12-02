@@ -8,10 +8,10 @@
 
 import { useMemo, useState } from 'preact/hooks';
 import { FORMS, nameOf, numLabel, type FormKey } from '../home/forms';
-import { applyImport, GEMINI_PROMPT_BOXES, GEMINI_PROMPT_DEX, parseImport, planImport, type ImportRow } from '../core/importHome';
+import { applyGameDexImport, applyImport, GEMINI_PROMPT_BOXES, GEMINI_PROMPT_DEX, geminiPromptGameDex, parseGameDexImport, parseImport, planImport, type ImportRow } from '../core/importHome';
 import { applyGameImport, gameImportSteps, geminiPromptGame, GEMINI_PROMPT_GO, planGameImport, type GamePlan } from '../core/importGames';
 import { activeSlot, slotById } from '../core/save';
-import { MARK_NAME, sourceLabel } from '../core/home';
+import { HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, MARK_NAME, homeGameProgress, sourceLabel, sourceOf } from '../core/home';
 import { CHANNEL_BY_ID } from '../core/games';
 import { hasKit, kitFor } from '../games/current';
 import { BALL_BY_ID } from '../core/balls';
@@ -35,6 +35,15 @@ const KINDS: { id: Kind; label: string; title: string; prompt: string; steps: st
       'Fais des captures d’écran en descendant (ou une vidéo).',
       'Dans l’appli Gemini, joins-les et colle les consignes ci-dessous.',
       'Copie la réponse de Gemini et colle-la ici.'
+    ]
+  },
+  {
+    // Titre et consignes : selon le Pokédex choisi (voir HomeImport).
+    id: 'gamedex', label: 'HOME · Pokédex d’un jeu', title: '', prompt: '', steps: [
+      'Dans HOME, onglet « Jeux », ouvre le Pokédex à lire (Galar, Paldea…).',
+      'Fais des captures d’écran en descendant jusqu’au bout de la liste.',
+      'Dans l’appli Gemini, joins-les et colle les consignes ci-dessous.',
+      'Copie la réponse de Gemini et colle-la ici : l’appli compare avec son classement, sans rien retirer.'
     ]
   },
   {
@@ -62,8 +71,11 @@ export function HomeImport() {
   const kitSel = slotSel && kitFor(slotSel.game, slotSel.version, slotSel.dlc);
   const gameTitle = kitSel ? `Pokémon ${kitSel.D.title}` : '';
   const K0 = KINDS.find(x => x.id === kind)!;
+  const [gdexId, setGdexId] = useState('swsh-galar');
+  const gdex = HOME_GAME_DEX_BY_ID[gdexId];
   const K = kind === 'game' && slotSel
     ? { ...K0, title: `Ta boîte de ${kitSel!.D.title}`, prompt: geminiPromptGame(slotSel.game, gameTitle), steps: gameImportSteps(slotSel.game) }
+    : kind === 'gamedex' ? { ...K0, title: `Le ${gdex.name} de HOME`, prompt: geminiPromptGameDex(gdex.name) }
     : K0;
   const game = kind === 'go' ? 'go' : kind === 'game' ? slotSel?.id ?? null : null;
   const [text, setText] = useState('');
@@ -90,14 +102,16 @@ export function HomeImport() {
   const noCp = !!cols && !!parsed && parsed.rows.every(r => !r.info.cp);
   const looksGame = kind === 'go' && !!cols && (!goCols || noCp);
   const looksGo = kind === 'game' && goCols;
-  const plan = useMemo(() => kept && !kept.error && !game ? planImport(save, kept, replace) : null, [kept, save, replace, game]);
+  const plan = useMemo(() => kept && !kept.error && !game && kind !== 'gamedex' ? planImport(save, kept, replace) : null, [kept, save, replace, game, kind]);
+  const gread = useMemo(() => kind === 'gamedex' && text.trim() ? parseGameDexImport(text, gdex.species) : null, [kind, text, gdex]);
   const gplan = useMemo(() => kept && !kept.error && game ? planGameImport(save, kept, game, replace, fromStart) : null, [kept, save, replace, game, fromStart]);
 
   const copy = () => navigator.clipboard?.writeText(prompt).then(() => toast('Consignes copiées : colle-les dans Gemini'), () => toast('Copie impossible : sélectionne le texte à la main'));
   const openFile = (f: File | undefined) => { if (f) f.text().then(t => { setText(t); reset(); }); };
   const doImport = () => {
     if (!kept) return;
-    if (game) act(d => applyGameImport(d, planGameImport(d, kept, game, replace, fromStart)));
+    if (kind === 'gamedex' && gread && !gread.error) act(d => applyGameDexImport(d, gdexId, gdex.name, gread));
+    else if (game) act(d => applyGameImport(d, planGameImport(d, kept, game, replace, fromStart)));
     else if (plan) act(d => applyImport(d, planImport(d, kept, replace)));
     else return;
     setText(''); reset();
@@ -121,6 +135,14 @@ export function HomeImport() {
           </label>
         )}
         {kind === 'game' && !slotSel && <p class="note">Aucune sauvegarde de jeu : ajoute-la dans Réglages → Mes sauvegardes.</p>}
+        {kind === 'gamedex' && (
+          <label class="select-wrap">
+            <span class="sr">Pokédex</span>
+            <select value={gdexId} onChange={e => { setGdexId((e.target as HTMLSelectElement).value); setText(''); reset(); }}>
+              {HOME_GAME_DEXES.filter(d => d.id !== 'za-mega').map(d => <option value={d.id}>{d.name}{save.homeGames?.[d.id] ? ' · déjà lu' : ''}</option>)}
+            </select>
+          </label>
+        )}
         <h2 class="h3">{K.title}</h2>
         <ol class="import-steps">{K.steps.map(s => <li>{s}</li>)}</ol>
         <details class="import-prompt">
@@ -158,6 +180,8 @@ export function HomeImport() {
           </div>
         )}
       </div>
+
+      {gread && <GameDexReview read={gread} dexId={gdexId} onImport={doImport} />}
 
       {parsed && !parsed.error && gplan && <GameReview plan={gplan} replace={replace} setReplace={setReplace} fromStart={fromStart} setFromStart={setFromStart} rows={kept!.rows.length}
         onToggle={toggleSkip} skipRows={parsed.rows.filter(r => skip.has(r.line))} onImport={doImport} openMon={openMon}
@@ -232,6 +256,53 @@ export function HomeImport() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Relecture d'un Pokédex de jeu lu dans HOME : ce que HOME dit, comparé au classement de l'appli. */
+function GameDexReview({ read, dexId, onImport }: { read: ReturnType<typeof parseGameDexImport>; dexId: string; onImport: () => void }) {
+  const { save, openMon } = useApp();
+  if (read.error) return <div class="panel"><p class="banner"><Icon name="warn" /><span>{read.error}</span></p></div>;
+  const dex = HOME_GAME_DEX_BY_ID[dexId];
+  const app = homeGameProgress(save).find(p => p.dex.id === dexId)!;
+  const reg = Object.entries(read.entries).filter(([, on]) => on).map(([n]) => n);
+  const counted = new Set<string>();
+  for (const x of save.specimens) if (x.loc === 'home' && sourceOf(save, x) === dex.source && FORMS[x.form]) counted.add(String(FORMS[x.form].n));
+  const onlyApp = [...counted].filter(n => n in read.entries && !read.entries[n]);
+  const onlyHome = reg.filter(n => !counted.has(n));
+  return (
+    <div class="panel import-review">
+      <h2 class="h2">Relecture · {dex.name}</h2>
+      <div class="import-stats">
+        <span><b>{read.rows.length}</b> lignes lues</span>
+        <span><b>{reg.length}</b> enregistrés d’après HOME</span>
+        <span><b>{app.inHome}</b> comptés par l’appli (logo)</span>
+        {read.doubts.length > 0 && <span class="warn-txt"><b>{read.doubts.length}</b> à vérifier</span>}
+        {read.skipped.length > 0 && <span class="warn-txt"><b>{read.skipped.length}</b> introuvables</span>}
+      </div>
+      <p class="note">Rien n’est retiré : la lecture sert à vérifier le classement de tes Pokémon de HOME par jeu.</p>
+      {onlyApp.length > 0 && <>
+        <span class="eyebrow">Comptés par l’appli, pas enregistrés dans ce Pokédex de HOME · {onlyApp.length}</span>
+        <p class="note">Leur logo a sans doute été mal lu : ouvre leur fiche pour vérifier.</p>
+        <div class="icon-row">{onlyApp.map(n => <button type="button" class="slot" title={nameOf(n)} onClick={() => openMon(n)}><BoxIcon k={n} scale={1} /></button>)}</div>
+      </>}
+      {onlyHome.length > 0 && <>
+        <span class="eyebrow">Enregistrés dans HOME, sans Pokémon de ce jeu dans tes boîtes · {onlyHome.length}</span>
+        <p class="note">Partis de HOME depuis (évolués, renvoyés dans un jeu), ou rangés sous un autre logo.</p>
+        <div class="icon-row">{onlyHome.map(n => <button type="button" class="slot" title={nameOf(n)} onClick={() => openMon(n)}><BoxIcon k={n} scale={1} /></button>)}</div>
+      </>}
+      {(read.doubts.length > 0 || read.skipped.length > 0) && <>
+        <span class="eyebrow">À vérifier</span>
+        <ul class="import-doubts">{[...read.skipped, ...read.doubts].map(r => (
+          <li class="import-doubt"><Icon name="warn" /><span><b>Ligne {r.line}</b> · {r.match.why}<span class="note"> (lu : {[r.raw.num, r.raw.name].filter(Boolean).join(' ')})</span></span></li>
+        ))}</ul>
+      </>}
+      <div class="sheet-foot">
+        <button type="button" class="btn btn-yellow" disabled={!read.rows.length} onClick={onImport}>
+          <Icon name="upload" size={18} /> Garder cette lecture ({reg.length} enregistrés)
+        </button>
+      </div>
     </div>
   );
 }

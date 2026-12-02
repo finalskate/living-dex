@@ -90,3 +90,35 @@ describe('logo du jeu', () => {
     expect(HOME_GAME_DEXES).toHaveLength(14);
   });
 });
+
+describe('Pokédex d’un jeu dans HOME', () => {
+  it('une espèce venue d’un autre jeu n’est pas comptée dans ce Pokédex', async () => {
+    const { homeGameStates, HOME_GAME_DEX_BY_ID } = await import('../src/core/home');
+    const s = fresh();
+    const csv = ["N° Dex,Pokémon,Jeu (logo)", '0001,Bulbizarre,Pokémon GO', '0004,Salamèche,Évoli'].join('\n');
+    applyImport(s, planImport(s, parseImport(csv)));
+    const lg = homeGameStates(s, HOME_GAME_DEX_BY_ID.lgpe);
+    expect(lg[4]).toBe('home');       // Salamèche venu de Let's Go
+    expect(lg[1]).toBe('missing');    // Bulbizarre venu de GO : pas dans le Pokédex Let's Go
+    expect(homeGameStates(s, HOME_GAME_DEX_BY_ID.frlg)[4]).toBe('missing');
+  });
+
+  it('lit un Pokédex de jeu (n° du jeu → n° national) et compare sans rien retirer', async () => {
+    const { parseGameDexImport, applyGameDexImport } = await import('../src/core/importHome');
+    const { HOME_GAME_DEX_BY_ID } = await import('../src/core/home');
+    const s = fresh();
+    applyImport(s, planImport(s, parseImport(["N° Dex,Pokémon,Jeu (logo)", '0810,Ouistempo,Bouclier', '0813,Flambino,Bouclier'].join('\n'))));
+    const galar = HOME_GAME_DEX_BY_ID['swsh-galar'];
+    expect(galar.species![0]).toBe(810);
+    const read = parseGameDexImport(['N°,Pokémon,Statut', '1,Ouistempo,Enregistré', '2,Badabouin,Enregistré', '4,Flambino,Non'].join('\n'), galar.species);
+    expect(read.entries).toEqual({ '810': true, '811': true, '813': false });
+    expect(read.doubts).toHaveLength(0);
+    const before = s.specimens.length;
+    applyGameDexImport(s, 'swsh-galar', galar.name, read);
+    expect(s.specimens.length).toBe(before);   // rien retiré
+    const p = homeGameProgress(s).find(g => g.dex.id === 'swsh-galar')!;
+    expect(p.read!.registered).toBe(2);
+    expect(p.read!.onlyHome).toEqual([811]);   // enregistré dans HOME, pas en boîte
+    expect(p.read!.onlyApp).toEqual([813]);    // compté par l'appli, pas enregistré : logo à vérifier
+  });
+});

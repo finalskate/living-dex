@@ -43,7 +43,7 @@ export interface UiPrefs {
   story?: boolean;
 }
 /** 'lgpe' = ancien nom de 'game' (préférences déjà enregistrées). */
-export type ImportKind = 'boxes' | 'dex' | 'game' | 'lgpe' | 'go';
+export type ImportKind = 'boxes' | 'dex' | 'gamedex' | 'game' | 'lgpe' | 'go';
 
 export interface AppApi {
   save: SaveData;
