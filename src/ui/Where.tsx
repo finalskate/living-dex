@@ -11,11 +11,12 @@ import { useMemo, useState } from 'preact/hooks';
 import { FORMS, nameOf, numLabel, type FormKey } from '../home/forms';
 import { whereToFind, OBTAINABLE, type Offer, type OfferStatus, type WhereEntry, type WhereResult } from '../core/where';
 import { BANK_END, GAME_BY_ID, type GameId } from '../core/catalog';
+import { rescueProgress } from '../core/rescue';
 import { setActiveSlot } from '../core/save';
 import type { GameView } from '../core/nav';
 import { useApp } from './ctx';
 import { BoxIcon, Icon } from './bits';
-import { HomeDetail, useHome } from './Home';
+import { HomeDetail } from './Home';
 
 /** Résultat mémorisé par sauvegarde (le calcul passe par le plan de chaque partie). */
 let LAST: { save: unknown; res: WhereResult } | null = null;
@@ -153,27 +154,20 @@ function PlayTonight({ w }: { w: WhereResult }) {
   );
 }
 
-/** Sauvetage 3DS : ce qui est encore sur tes cartouches, ce que seule la 3DS peut donner. */
+/** Sauvetage 3DS : le résumé ; la marche à suivre est dans HOME → Sauvetage 3DS. */
 function Rescue({ w }: { w: WhereResult }) {
   const { save, setUi } = useApp();
-  const { sum } = useHome();
   const days = bankDays();
   if (days <= 0) return null;
-  const waiting = sum.transferBy.filter(t => t.n > 0 && GAME_BY_ID[t.game]?.platform === '3ds');
-  const only = w.entries.filter(e => e.only3ds);
-  const has3ds = save.slots.some(x => !x.archived && GAME_BY_ID[x.game]?.platform === '3ds');
+  const only = w.entries.filter(e => e.only3ds).length;
+  const p = rescueProgress(save);
   return (
     <div class="panel where-rescue">
       <h2 class="h2">Sauvetage 3DS <span class="badge badge-later">{days} jour{days > 1 ? 's' : ''}</span></h2>
-      <p class="note">Pokémon Bank ferme le <b>26 février 2027 à 4 h</b> : ensuite, plus rien ne passe de la 3DS à HOME.</p>
-      {waiting.length > 0 && <p class="note"><b>Encore sur tes cartouches :</b> {waiting.map(t => `${t.name} ${t.n}`).join(' · ')}. À transférer en premier.</p>}
-      <p class="note">{only.length
-        ? <>Pour le Pokédex national de HOME, la 3DS n’est indispensable que pour <b>{only.length}</b> forme{only.length > 1 ? 's' : ''} (hors Pokémon GO et événements) :</>
-        : <>Pour le Pokédex national de HOME, tout ce qui te manque se trouve aussi sur Switch (hors événements).</>}</p>
-      {only.length > 0 && <div class="icon-row">{only.map(e => (
-        <button type="button" class="slot" title={`${nameOf(e.key)} : ${e.offers.filter(o => OBTAINABLE.has(o.status)).map(o => o.name).join(', ')}`} onClick={() => setUi({ mon: e.key })}><BoxIcon k={e.key} scale={1} /></button>
-      ))}</div>}
-      {!has3ds && <p class="note">Déclare tes parties 3DS (Réglages → Mes sauvegardes) pour voir exactement ce que tes cartouches peuvent donner.</p>}
+      <p class="note">Pokémon Bank ferme le <b>26 février 2027 à 4 h</b>. {only
+        ? <><b>{only}</b> forme{only > 1 ? 's' : ''} ne se trouve{only > 1 ? 'nt' : ''} que sur 3DS.</>
+        : <>Tout ce qui te manque se trouve aussi sur Switch (hors événements).</>} Marche à suivre : <b>{p.done} / {p.total}</b> étapes faites.</p>
+      <span><button type="button" class="btn btn-yellow btn-sm" onClick={() => setUi({ tab: 'hrescue' })}>Ouvrir le plan de sauvetage</button></span>
     </div>
   );
 }

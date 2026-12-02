@@ -1059,3 +1059,21 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
 }
 .where-play .eyebrow { margin-top: 4px; }
 .where-play .chips .game-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* ===== HOME → Sauvetage 3DS =============================================== */
+.rescue { display: flex; flex-direction: column; gap: 14px; max-width: 980px; }
+.rescue-head, .rescue-step { display: flex; flex-direction: column; gap: 10px; }
+.rescue .h1, .rescue .h2 { margin: 0; }
+.rescue-step .h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rescue-step > .note, .rescue-head > .note { margin: 0; }
+.rescue-n { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--yellow); color: var(--page-bg); font-size: 15px; font-weight: 800; flex: none; }
+.rescue-check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 16px; background: var(--row-bg); border: 1px solid var(--row-border); cursor: pointer; }
+.rescue-check input { margin-top: 3px; width: 20px; height: 20px; flex: none; }
+.rescue-check.done { opacity: .75; }
+.rescue-check.done .where-text > b { text-decoration: line-through; text-decoration-thickness: 2px; }
+.rescue-check.done .where-text > b .badge { text-decoration: none; }
+.rescue-check .btn { margin-top: 6px; }
+.rescue-game { align-items: flex-start; }
+.rescue-game .game-dot { margin-top: 4px; }
+.rescue-list { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.rescue-list .slot { padding: 0; border: 0; background: transparent; cursor: pointer; }

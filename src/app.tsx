@@ -26,6 +26,7 @@ import { Journal } from './ui/Journal';
 import { MicButton, VoiceProvider } from './voice/VoiceUI';
 import { HomeBar, HomeBoxes, HomeDetail, HomeDex, HomeLegend, HomeSummaryView, TransfersView, useHome } from './ui/Home';
 import { WhereView } from './ui/Where';
+import { RescueView } from './ui/Rescue';
 import { SearchPalette, useSearchShortcut } from './ui/Search';
 import { QrSheet, type QrStart } from './ui/QrCodes';
 import { HomeImport } from './ui/HomeImport';
@@ -472,6 +473,7 @@ function Screen({ tab }: { tab: Tab }) {
     case 'settings': return <><PlusTabs /><Settings /></>;
     case 'home': return <HomeSummaryView />;
     case 'hwhere': return <><PlusTabs /><WhereView /></>;
+    case 'hrescue': return <><PlusTabs /><RescueView /></>;
     case 'transfers': return <TransfersView />;
     case 'hdex': return <HomeDex />;
     case 'hboxes': return <HomeBoxes />;
@@ -481,7 +483,7 @@ function Screen({ tab }: { tab: Tab }) {
 }
 
 /** Sur téléphone, « Plus » regroupe le Journal, Pokémon GO et les Réglages. */
-const PLUS_TABS: [Tab, string][] = [['hwhere', 'Où trouver'], ['bilan', 'Bilan'], ['journal', 'Journal'], ['events', 'Événements'], ['go', 'GO & échanges'], ['himport', 'Import'], ['settings', 'Réglages']];
+const PLUS_TABS: [Tab, string][] = [['hwhere', 'Où trouver'], ['hrescue', 'Sauvetage 3DS'], ['bilan', 'Bilan'], ['journal', 'Journal'], ['events', 'Événements'], ['go', 'GO & échanges'], ['himport', 'Import'], ['settings', 'Réglages']];
 const isPlus = (t: Tab) => PLUS_TABS.some(([x]) => x === t);
 function PlusTabs() {
   const { ui, setUi, desktop } = useApp();
@@ -613,7 +615,7 @@ function MobileShell() {
     session: ['Ma partie · tu es ici', zone?.name || ''], map: [lgpe ? 'Kanto' : 'Kanto · Îles Sevii', 'Carte'], dex: [`Pokédex ${G.D.title}`, `${plan.stats.owned} / ${plan.stats.total}`],
     boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: lgpe ? ['Parc GO', 'Pokémon GO'] : ['Avec un ami', 'Échanges'], settings: ['Progression', 'Réglages'],
     events: ['Jeux, HOME et GO', 'Événements'], himport: ['Avec Gemini', 'Import'], bilan: [G.D.title, 'Bilan'],
-    home: ['', ''], hwhere: ['', ''], transfers: ['', ''], hdex: ['', ''], hboxes: ['', '']
+    home: ['', ''], hwhere: ['', ''], hrescue: ['', ''], transfers: ['', ''], hdex: ['', ''], hboxes: ['', '']
   };
   const [eyebrow, title] = titles[ui.tab];
   return (

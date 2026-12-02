@@ -15,7 +15,7 @@ export const GAME_VIEWS: GameView[] = ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 's
 
 export type Tab =
   | 'session' | 'map' | 'dex' | 'boxes' | 'bilan'     // écrans d'un jeu
-  | 'home' | 'hwhere' | 'transfers' | 'hdex' | 'hboxes' // HOME
+  | 'home' | 'hwhere' | 'hrescue' | 'transfers' | 'hdex' | 'hboxes' // HOME
   | 'himport' | 'journal' | 'events' | 'go' | 'settings'; // communs
 
 export interface NavItem {
@@ -38,7 +38,8 @@ export const NAV: NavItem[] = [
   { tab: 'boxes', view: 'game', label: 'Boîtes', title: 'Boîtes HOME du jeu', icon: 'boxes', words: ['boites', 'boite', 'rangement', 'cases'] },
   { tab: 'bilan', view: 'game', label: 'Bilan', title: 'Bilan du jeu', icon: 'star', words: ['bilan', 'resume let s go', 'ou j en suis', 'progression', 'statistiques', 'stats', 'ce qu il reste', 'reste a faire'] },
   { tab: 'home', view: 'home', label: 'Résumé', title: 'Pokémon HOME · Résumé', icon: 'home', words: ['home', 'pokemon home', 'resume', 'resume home', 'ecarts'] },
-  { tab: 'hwhere', view: 'home', label: 'Où trouver', title: 'Où trouver ce qui me manque (HOME)', icon: 'search', words: ['ou trouver', 'ou le trouver', 'ou les trouver', 'ce qui me manque', 'il me manque', 'manquants', 'quel jeu', 'quel jeu lancer', 'a quel jeu jouer', 'sauvetage', 'sauvetage 3ds', '3ds', 'bank', 'pokemon bank'] },
+  { tab: 'hwhere', view: 'home', label: 'Où trouver', title: 'Où trouver ce qui me manque (HOME)', icon: 'search', words: ['ou trouver', 'ou le trouver', 'ou les trouver', 'ce qui me manque', 'il me manque', 'manquants', 'quel jeu', 'quel jeu lancer', 'a quel jeu jouer'] },
+  { tab: 'hrescue', view: 'home', label: 'Sauvetage 3DS', title: 'Sauvetage 3DS (avant la fin de Pokémon Bank)', icon: 'warn', words: ['sauvetage', 'sauvetage 3ds', '3ds', 'bank', 'pokemon bank', 'transporter', 'poke transporter', 'cartouches', 'fin de bank', 'fermeture de bank'] },
   { tab: 'transfers', view: 'home', label: 'Transferts', title: 'Transferts vers HOME', icon: 'trade', words: ['transferts', 'transfert', 'a transferer', 'transferer'] },
   { tab: 'hdex', view: 'home', label: 'Pokédex', title: 'Pokédex national (HOME)', icon: 'dex', words: ['pokedex', 'dex', 'pokedex national', 'national', 'pokedex home', 'collection'] },
   { tab: 'hboxes', view: 'home', label: 'Boîtes', title: 'Boîtes HOME (national)', icon: 'boxes', words: ['boites', 'boite', 'boites home', 'rangement', 'cases'] },

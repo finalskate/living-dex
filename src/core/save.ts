@@ -173,6 +173,8 @@ export interface SaveData {
   eventsGot: Record<string, string>;
   /** Erreurs signalées dans les données (Réglages → Erreurs signalées). */
   reports?: Report[];
+  /** Sauvetage 3DS (HOME → Sauvetage 3DS) : étape cochée → date (ISO). */
+  rescue?: Record<string, string>;
   /** model 3 = « je l'ai » déduit (settle). */
   meta: { updatedAt: string; lastExportAt?: string; model?: number };
 }
@@ -183,10 +185,13 @@ export const newId = () => Date.now().toString(36) + (seq++).toString(36) + Math
 /** La partie Let's Go suivie depuis le début (id historique 'lgpe'). */
 const FIRST_SLOT: Omit<SaveSlot, 'reg'> = { id: 'lgpe', game: 'lgpe', version: 'evoli', label: 'Sauvegarde 1', dlc: [] };
 
-export const LGPE_DEFAULT: LgpeProgress = {
-  milestones: {}, gifts: {}, choices: {}, method: {}, showAlola: true, zone: 'bourg-palette', importNotice: false,
-  combo: null, lure: false, charm: false, ball: null
-};
+/** Progression vide, en lecture seule (gelée) : pour une partie neuve, `newProgress()`. */
+export const LGPE_DEFAULT: Readonly<LgpeProgress> = Object.freeze({
+  milestones: Object.freeze({}), gifts: Object.freeze({}), choices: Object.freeze({}), method: Object.freeze({}),
+  showAlola: true, zone: 'bourg-palette', importNotice: false, combo: null, lure: false, charm: false, ball: null
+}) as LgpeProgress;
+/** Progression vide d'une partie, avec ses propres objets (jamais partagés entre sauvegardes). */
+export const newProgress = (): LgpeProgress => ({ ...LGPE_DEFAULT, milestones: {}, gifts: {}, choices: {}, method: {} });
 
 /**
  * État initial : ce qui était coché dans le tableur (sauf Évoli partenaire,
@@ -202,7 +207,7 @@ export function defaultSave(): SaveData {
     active: { lgpe: 'lgpe' },
     games: {
       lgpe: {
-        ...LGPE_DEFAULT,
+        ...newProgress(),
         milestones: { roche: true, cascade: true, billet: true, tranchage: true, foudre: true, lumiere: true },
         gifts: { 'carmin:59': true }, // Arcanin coché dans le tableur → cadeau déjà reçu
         zone: 'grotte-sombre', importNotice: true
@@ -235,7 +240,7 @@ export function activeSlot(s: SaveData, game: GameId = PLAYING): SlotId {
 /** Id de la sauvegarde jouée du jeu en cours (= `loc` de ses Pokémon). */
 export const lgId = (s: SaveData) => activeSlot(s, PLAYING);
 /** Progression de la sauvegarde jouée du jeu en cours. */
-export const lg = (s: SaveData): LgpeProgress => s.games[lgId(s)] || (s.games[lgId(s)] = { ...LGPE_DEFAULT });
+export const lg = (s: SaveData): LgpeProgress => s.games[lgId(s)] || (s.games[lgId(s)] = newProgress());
 /** Formes présentes dans la boîte d'une sauvegarde (parents possibles pour un œuf). */
 export function inBoxMap(s: SaveData, slot: SlotId = lgId(s)): Record<FormKey, boolean> {
   const o: Record<FormKey, boolean> = {};
@@ -275,7 +280,7 @@ export function addSlot(s: SaveData, o: NewSlot): SaveSlot {
   const slot: SaveSlot = { id: `${o.game}-${newId()}`, game: o.game, version: o.version, label: o.label.trim() || 'Sauvegarde', dlc: o.dlc || [], reg: {} };
   if (o.started) slot.started = o.started;
   s.slots.push(slot);
-  s.games[slot.id] = { ...LGPE_DEFAULT, ...(START_ZONE[o.game] ? { zone: START_ZONE[o.game] } : {}) };
+  s.games[slot.id] = { ...newProgress(), ...(START_ZONE[o.game] ? { zone: START_ZONE[o.game] } : {}) };
   const cur = s.active[o.game];
   if (!cur || !slotById(s, cur) || slotById(s, cur)!.archived) s.active[o.game] = slot.id;
   return slot;
@@ -523,7 +528,7 @@ export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey, via: F
 /* ----- Sac : objets utiles au plan ------------------------------------------ */
 
 /** Progression d'une sauvegarde précise (la jouée par défaut). */
-const progressOf = (s: SaveData, slot: SlotId = lgId(s)): LgpeProgress => s.games[slot] || (s.games[slot] = { ...LGPE_DEFAULT });
+const progressOf = (s: SaveData, slot: SlotId = lgId(s)): LgpeProgress => s.games[slot] || (s.games[slot] = newProgress());
 /** Sauvegarde concernée par une ligne du journal. */
 const slotOfEntry = (s: SaveData, e: LogEntry): SlotId => e.slot || activeSlot(s, e.game as GameId);
 
@@ -813,7 +818,7 @@ export function migrate(s: SaveData): SaveData {
     : [{ ...FIRST_SLOT, reg: legacyReg(s, log) }];
   const games: Record<SlotId, LgpeProgress> = { ...(s.games || {}) };
   slots.forEach(x => {
-    games[x.id] = { ...LGPE_DEFAULT, ...(s.games?.[x.id] || (x.id === 'lgpe' ? d.games.lgpe : {})) };
+    games[x.id] = { ...newProgress(), ...(s.games?.[x.id] || (x.id === 'lgpe' ? d.games.lgpe : {})) };
   });
   // Origine de chaque spécimen encore dans une boîte de jeu (living dex par jeu).
   const specimens = (s.specimens || []).map(x => !x.from && x.loc !== 'home' && x.loc !== 'go' ? { ...x, from: x.loc } : x);
@@ -827,6 +832,7 @@ export function migrate(s: SaveData): SaveData {
     log,
     eventsGot: s.eventsGot || {},
     reports: Array.isArray(s.reports) ? s.reports : [],
+    rescue: s.rescue && typeof s.rescue === 'object' ? s.rescue : {},
     meta: { ...d.meta, model: undefined, ...(s.meta || {}) }
   };
   // Modèle 3 : « je l'ai » devient déduit. Un ancien gardé qui ne serait pas
