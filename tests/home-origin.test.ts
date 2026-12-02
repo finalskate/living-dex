@@ -129,7 +129,7 @@ describe('Pokédex Let’s Go de HOME : à transférer', () => {
     const s = fresh();
     applyImport(s, planImport(s, parseImport(["N° Dex,Pokémon,Jeu (logo),Marque d'origine", '0004,Salamèche,Évoli,GO'].join('\n'))));
     const mine = catchOne(s, '4');
-    expect(mine.kept).toBe(false);                     // celui de HOME remplit la case du living dex Let's Go
+    expect(mine.kept).toBe(true);                      // celui de HOME (autre partie) ne prend pas la case de la partie
     const dex = HOME_GAME_DEX_BY_ID.lgpe;
     expect(homeGameStates(s, dex)[4]).toBe('transfer');
     expect(homeGameProgress(s).find(g => g.dex.id === 'lgpe')!.waiting).toBe(1);    const d = gameDexDetail(s, dex, 4);

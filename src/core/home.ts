@@ -153,7 +153,7 @@ export const MARK_NAME: Record<OriginMark, string> = {
 /** Jeu où il a été ATTRAPÉ (récompenses de HOME) : la marque d'origine si elle
  *  désigne un jeu, sinon sa sauvegarde ou le logo de sa fiche. */
 export const caughtIn = (s: SaveData, x: Specimen): GameId | 'go' | null =>
-  (x.mark && MARK_GAME[x.mark]) || originGame(s, x);
+  (x.mark && MARK_GAME[x.mark]) || originGame(s, x) || (x.came && GAME_BY_ID[x.came as GameId] ? x.came as GameId : null);
 
 /** Jeu d'où vient un Pokémon de HOME : le logo lu, sinon sa sauvegarde d'origine. */
 export const sourceOf = (s: SaveData, x: SaveData['specimens'][number]): HomeSource | null => x.came ?? originGame(s, x);

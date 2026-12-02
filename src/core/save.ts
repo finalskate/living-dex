@@ -18,7 +18,6 @@ import type { Method } from '../games/lgpe/types';
 import { IMPORTED_FROM_XLSX } from '../games/lgpe/data';
 import type { Channel, GameId } from './games';
 import type { BallId } from './balls';
-import { GAME_BY_ID } from './catalog';
 
 export type { GameId } from './games';
 /** Identifiant d'une sauvegarde (SaveSlot). La toute première partie de
@@ -356,15 +355,17 @@ export function deleteSlot(s: SaveData, id: SlotId): boolean {
 /* ----- Lectures dérivées ---------------------------------------------------- */
 
 /**
- * Jeu d'origine d'un spécimen (celui de sa sauvegarde d'origine) : chaque jeu
- * a son PROPRE living dex dans HOME (un Pokémon transféré depuis Let's Go,
- * un autre depuis Rouge Feu…). null = origine inconnue (saisi dans HOME).
+ * Jeu d'origine d'un spécimen : celui de SA sauvegarde (où il est, ou d'où il
+ * a été transféré). Chaque jeu a son PROPRE living dex (un Pokémon transféré
+ * depuis Let's Go, un autre depuis Rouge Feu…). null = aucune sauvegarde
+ * suivie par l'appli : saisi ou importé dans HOME. Le logo de sa fiche HOME
+ * (`came`) ne suffit pas : un Pokémon au logo Évoli peut venir d'une ANCIENNE
+ * partie, il ne remplit pas la case du living dex de la partie suivie (il
+ * compte quand même au Pokédex Let's Go de HOME : voir core/home.ts).
  */
 export function originGame(s: SaveData, x: Specimen): GameId | null {
   const id = x.from ?? (x.loc !== 'home' && x.loc !== 'go' ? x.loc : undefined);
-  if (id) return slotById(s, id)?.game ?? null;
-  // Importé de HOME : le logo de sa fiche dit de quel jeu il vient.
-  return x.came && GAME_BY_ID[x.came as GameId] ? x.came as GameId : null;
+  return id ? slotById(s, id)?.game ?? null : null;
 }
 /** Le spécimen « gardé » d'une forme pour le living dex d'un jeu (par défaut
  *  le jeu joué ; null = les gardés d'origine inconnue, saisis dans HOME). */
