@@ -18,6 +18,7 @@ import type { Method } from '../games/lgpe/types';
 import { IMPORTED_FROM_XLSX } from '../games/lgpe/data';
 import type { Channel, GameId } from './games';
 import type { BallId } from './balls';
+import { GAME_BY_ID } from './catalog';
 
 export type { GameId } from './games';
 /** Identifiant d'une sauvegarde (SaveSlot). La toute première partie de
@@ -65,7 +66,17 @@ export interface Specimen {
   info?: SpecInfo;
   /** Sauvegarde d'origine (où il a été obtenu) : suit le Pokémon dans HOME. */
   from?: SlotId;
+  /** Jeu d'où il est arrivé dans HOME : le logo en haut à droite de sa fiche
+   *  HOME (lu par Gemini). C'est lui qui le fait compter dans le Pokédex de ce
+   *  jeu dans HOME (onglet « Jeux »). */
+  came?: HomeSource;
+  /** Version lue avec le logo (« bouclier », « evoli »…), si elle se distingue. */
+  cameVer?: string;
 }
+
+/** Logo du jeu sur la fiche HOME : un jeu de l'appli, ou GO, HOME (cadeau),
+ *  Pokémon Bank (tout ce qui vient de la 3DS), Pokémon Champions, autre. */
+export type HomeSource = GameId | 'go' | 'home' | 'bank' | 'champions' | 'other';
 
 export interface SpecInfo {
   gender?: string;    // ♂ / ♀ / —
@@ -339,7 +350,9 @@ export function deleteSlot(s: SaveData, id: SlotId): boolean {
  */
 export function originGame(s: SaveData, x: Specimen): GameId | null {
   const id = x.from ?? (x.loc !== 'home' && x.loc !== 'go' ? x.loc : undefined);
-  return id ? slotById(s, id)?.game ?? null : null;
+  if (id) return slotById(s, id)?.game ?? null;
+  // Importé de HOME : le logo de sa fiche dit de quel jeu il vient.
+  return x.came && GAME_BY_ID[x.came as GameId] ? x.came as GameId : null;
 }
 /** Le spécimen « gardé » d'une forme pour le living dex d'un jeu (par défaut
  *  le jeu joué ; null = les gardés d'origine inconnue, saisis dans HOME). */

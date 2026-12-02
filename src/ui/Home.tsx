@@ -12,7 +12,8 @@
 import { useMemo } from 'preact/hooks';
 import { FORMS, TYPE_LABEL, nameOf, numLabel, typesOf, type FormKey } from '../home/forms';
 import {
-  HOME_STATE_LABEL, NATIONAL_KEYS, genOf, homeStates, homeSummary, nationalBoxes, type HomeState, type HomeSummary
+  HOME_STATE_LABEL, NATIONAL_KEYS, genOf, homeGameProgress, homeStates, homeSummary, nationalBoxes, sourceLabel,
+  type HomeGameProgress, type HomeState, type HomeSummary
 } from '../core/home';
 import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptAny, markShiny, sendToHome } from '../core/save';
 import { DEX_BY_ID, GAME_DEXES, REGION_DEXES, dexKeys, speciesState, type DexProgress } from '../core/dexes';
@@ -118,16 +119,9 @@ export function HomeSummaryView() {
           </div>
         </section>
 
-        <section class="home-col" aria-label="Pokédex de HOME par jeu">
-          <h2 class="h2">Living dex de chaque jeu dans HOME</h2>
-          <div class="panel home-games">
-            {sum.perGame.map(p => <LivingRow p={p} />)}
-            <p class="note">Une case par Pokémon du jeu, remplie par un Pokémon <b>transféré depuis ce jeu</b> (un Bulbizarre de Let’s Go ne compte pas pour Rouge Feu). Vert = dans HOME, jaune = encore dans le jeu, à transférer.</p>
-          </div>
-          <h2 class="h2">Pokédex de HOME par jeu</h2>
-          <div class="panel home-games">
-            {sum.dexes.filter(d => d.dex.kind === 'game').map(d => <DexRow d={d} />)}
-          </div>
+        <section class="home-col" aria-label="Pokédex de HOME">
+          <h2 class="h2">Pokédex de HOME</h2>
+          <HomeGameList registered={sum.registered} total={sum.total} />
           <details class="panel home-games home-regions">
             <summary><span class="h3">Par région</span><span class="note">{sum.dexes.filter(d => d.dex.kind === 'region' && d.registered === d.total).length} / {REGION_DEXES.length} complètes</span></summary>
             {sum.dexes.filter(d => d.dex.kind === 'region').map(d => <DexRow d={d} />)}
@@ -168,19 +162,38 @@ function DexRow({ d }: { d: DexProgress }) {
   );
 }
 
-/** Living dex d’un jeu dans HOME : vert = transféré depuis ce jeu, jaune = encore dans le jeu. */
-function LivingRow({ p }: { p: HomeSummary['perGame'][number] }) {
-  const { setGame } = useApp();
-  const pc = (n: number) => `${(100 * n / Math.max(1, p.total)).toFixed(2)}%`;
+/** Les Pokédex de l'onglet « Jeux » de HOME, dans son ordre, + le national. */
+function HomeGameList({ registered, total }: { registered: number; total: number }) {
+  const { save, setUi } = useApp();
+  const list = useMemo(() => homeGameProgress(save), [save]);
+  const unknown = list[0]?.unknown || 0;
   return (
-    <button type="button" class="hg-row" onClick={() => setGame(p.game as GameView, 'bilan')}
-      aria-label={`Living dex ${p.name} dans HOME : ${p.inHome} sur ${p.total}`}>
-      <span class="hg-line"><span>{p.name}{p.inHome === p.total && ' ✓'}</span><span>{p.inHome} / {p.total}</span></span>
-      <span class="home-bar" aria-hidden="true">
-        <i class="hb-home" style={{ width: pc(p.inHome) }} />
-        <i class="hb-seen" style={{ width: pc(p.waiting) }} />
-      </span>
-      {p.waiting > 0 && <span class="note">{p.waiting} encore dans le jeu, à transférer</span>}
+    <div class="panel home-games">
+      <button type="button" class="hg-row" onClick={() => setUi({ tab: 'hdex', homeDex: 'national', homeFilter: 'all' })}
+        aria-label={`Pokédex national : ${registered} sur ${total} enregistrés`}>
+        <span class="hg-line"><span>Pokédex national</span><span>{registered} / {total}</span></span>
+        <span class="home-bar" aria-hidden="true"><i class="hb-home" style={{ width: `${(100 * registered / total).toFixed(2)}%` }} /></span>
+      </button>
+      <span class="eyebrow">Jeux</span>
+      {list.map(p => <HomeGameRow p={p} />)}
+      <p class="note">Comme l’onglet « Jeux » de HOME : un Pokédex de jeu se remplit avec les Pokémon <b>venus de ce jeu</b> (logo du jeu sur leur fiche HOME), pas avec n’importe quel Pokémon de l’espèce. Vert = dans HOME, jaune = encore dans ta partie, à transférer.
+        {unknown > 0 && <> <b>{unknown}</b> Pokémon de HOME sans logo connu : réimporte-les (Import → HOME, colonne « Jeu (logo) »).</>}</p>
+    </div>
+  );
+}
+
+function HomeGameRow({ p }: { p: HomeGameProgress }) {
+  const { setGame, setUi } = useApp();
+  const total = p.total ?? 0;
+  const pc = (n: number) => `${(100 * n / Math.max(1, total)).toFixed(2)}%`;
+  const open = () => p.dex.source === 'go' ? setUi({ tab: 'go' }) : setGame(p.dex.source as GameView, 'bilan');
+  return (
+    <button type="button" class="hg-row" onClick={open} aria-label={`${p.dex.name} dans HOME : ${p.inHome}${p.total ? ` sur ${p.total}` : ''}`}>
+      <span class="hg-line"><span>{p.dex.name}{p.total && p.inHome === p.total ? ' ✓' : ''}</span><span>{p.total ? `${p.inHome} / ${p.total}` : p.inHome}</span></span>
+      {p.total
+        ? <span class="home-bar" aria-hidden="true"><i class="hb-home" style={{ width: pc(p.inHome) }} /><i class="hb-seen" style={{ width: pc(p.waiting) }} /></span>
+        : <span class="note">{p.dex.source === 'go' ? 'Espèces venues de Pokémon GO (HOME ne donne pas de total)' : 'Liste pas encore dans l’appli'}</span>}
+      {p.waiting > 0 && <span class="note">{p.waiting} encore dans ta partie, à transférer</span>}
     </button>
   );
 }
@@ -396,6 +409,7 @@ function HomeSpecimens({ k }: { k: FormKey }) {
                 {x.ball && <span class="note">{BALL_BY_ID[x.ball]?.name}</span>}
               </span>
               <span class="note">{[i.ot && `D.O. ${i.ot}${i.tid ? ` (${i.tid})` : ''}`, i.lang, i.nature, i.ability].filter(Boolean).join(' · ')}</span>
+              {x.came && <span class="note"><b>Venu de</b> {sourceLabel(x.came, x.cameVer)}</span>}
               {i.origin && <span class="note">{i.origin}</span>}
               {i.moves && <span class="note">{i.moves}</span>}
               {i.judge && <span class="note"><b>Juge</b> {i.judge}</span>}

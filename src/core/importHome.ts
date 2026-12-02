@@ -19,7 +19,7 @@
 import { FORMS, keyByEnName, keyByName, nameOf, normalizeName, type FormKey } from '../home/forms';
 import { similar } from '../voice/parse';
 import { ballInText, type BallId } from './balls';
-import { logEvent, settle, newId, type SaveData, type SpecInfo, type Specimen } from './save';
+import { logEvent, settle, newId, type HomeSource, type SaveData, type SpecInfo, type Specimen } from './save';
 
 /* ----- 1. CSV ------------------------------------------------------------- */
 
@@ -55,7 +55,7 @@ export function parseCsv(text: string): string[][] {
 /* ----- 2. Colonnes --------------------------------------------------------- */
 
 export type Field =
-  | 'num' | 'name' | 'form' | 'gender' | 'lvl' | 'lang' | 'ot' | 'tid' | 'ability' | 'nature' | 'stats'
+  | 'num' | 'name' | 'form' | 'gender' | 'lvl' | 'lang' | 'game' | 'ot' | 'tid' | 'ability' | 'nature' | 'stats'
   | 'moves' | 'origin' | 'notes' | 'shiny' | 'ball' | 'box' | 'slot' | 'status' | 'judge' | 'shadow' | 'costume' | 'cp';
 
 const HEADERS: [Field, RegExp][] = [
@@ -65,6 +65,7 @@ const HEADERS: [Field, RegExp][] = [
   ['gender', /^sexe|^genre|^gender/],
   ['lvl', /^niv|^niveau|^lv|^level/],
   ['lang', /^langue|^lang/],
+  ['game', /^jeu|^logo|^game|^venu/],
   ['ot', /^d\s?o$|^do$|dresseur|^ot$/],
   ['tid', /^n\W*id$|^id$|^tid|identifiant/],
   ['ability', /^talent|^ability/],
@@ -163,10 +164,37 @@ export function matchMon(rawName: string, rawNum: string, rawForm = ''): Match {
   return { key, status, why };
 }
 
+/* ----- 3 bis. Logo du jeu (fiche HOME) ----------------------------------- */
+
+/** Logo lu → jeu (et version). Ordre : du plus précis au plus vague. */
+const SOURCES: [RegExp, HomeSource, string?][] = [
+  [/\bbank\b|banque/, 'bank'],
+  [/rouge feu|firered|fire red/, 'frlg', 'rouge-feu'], [/vert feuille|leafgreen|leaf green/, 'frlg', 'vert-feuille'],
+  [/let s go pikachu|^pikachu$|\bpikachu\b/, 'lgpe', 'pikachu'], [/let s go evoli|let s go eevee|\bevoli\b|\beevee\b/, 'lgpe', 'evoli'], [/let s go/, 'lgpe'],
+  [/\bepee\b|\bsword\b/, 'swsh', 'epee'], [/\bbouclier\b|\bshield\b/, 'swsh', 'bouclier'],
+  [/diamant|brilliant diamond/, 'bdsp', 'diamant'], [/\bperle\b|shining pearl/, 'bdsp', 'perle'],
+  [/arceus|hisui/, 'pla'],
+  [/ecarlate|scarlet/, 'sv', 'ecarlate'], [/^violet$|pokemon violet|\bviolet\b/, 'sv', 'violet'],
+  [/\bz a\b|\bza\b|illumis|legends z/, 'za'],
+  [/champions/, 'champions'],
+  [/pokemon go|^go$|\bgo\b/, 'go'],
+  [/\bhome\b|cadeau/, 'home']
+];
+
+/** « Bouclier », « Pokémon Bank », « GO »… → source du Pokémon dans HOME. */
+export function parseHomeSource(raw: string): { came: HomeSource; ver?: string } | null {
+  const t = normalizeName(raw).replace(/[^a-z0-9]+/g, ' ').trim();
+  if (!t || /^(\?|inconnu|illisible|vide)$/.test(t)) return null;
+  const hit = SOURCES.find(([re]) => re.test(t));
+  return hit ? { came: hit[1], ...(hit[2] && { ver: hit[2] }) } : { came: 'other' };
+}
+
 /* ----- 4. Lignes ----------------------------------------------------------- */
 
 export interface ImportRow {
   line: number;
+  /** Jeu d'où il est arrivé dans HOME (logo de la fiche). */
+  came?: { came: HomeSource; ver?: string } | null;
   raw: Record<string, string>;
   match: Match;
   shiny: boolean;
@@ -218,6 +246,7 @@ export function parseImport(text: string): ParsedImport {
       ...(/\bfavori/i.test(text) && { fav: true })
     };
     const row: ImportRow = { line: i + 2, raw, match: matchMon(raw.name || '', raw.num || '', raw.form || ''), shiny, ball: ballInText(text), info };
+    if (raw.game) row.came = parseHomeSource(raw.game);
     if (kind === 'dex') row.registered = raw.status ? !/^(non|no|false|0|manquant|absent|pas)/i.test(raw.status.trim()) : true;
     return row;
   });
@@ -283,6 +312,7 @@ export function applyImport(s: SaveData, plan: ImportPlan): string {
     const sp: Specimen = { id: newId(), form: a.key, loc: 'home', kept: false, info: a.row.info };
     if (a.row.shiny) sp.shiny = true;
     if (a.row.ball) sp.ball = a.row.ball;
+    if (a.row.came) { sp.came = a.row.came.came; if (a.row.came.ver) sp.cameVer = a.row.came.ver; }
     s.specimens.push(sp);
     ids.push(sp.id);
     s.homeSeen[a.key] = true;
@@ -305,9 +335,22 @@ export const GEMINI_PROMPT_BOXES = `Tu regardes une vidéo (ou des captures d'é
 Fais la liste de TOUS les Pokémon vus, un par ligne, dans l'ordre, SANS en sauter ni en inventer. Si deux Pokémon identiques se suivent, écris deux lignes.
 
 Réponds UNIQUEMENT par un bloc CSV (séparateur virgule, guillemets autour des cellules qui contiennent une virgule), avec exactement ces colonnes :
-N° Dex,Pokémon,Forme,Sexe,Niv.,Langue,D.O.,N° ID,Talent,Nature,PV / Atq / Déf / Atq. Spé / Déf. Spé / Vit,Juge,Attaques,Provenance / Date / Lieu,Chromatique,Ball,"Spécificités (Marque, Gigamax, Favori, etc.)"
+N° Dex,Pokémon,Forme,Sexe,Niv.,Langue,Jeu (logo),D.O.,N° ID,Talent,Nature,PV / Atq / Déf / Atq. Spé / Déf. Spé / Vit,Juge,Attaques,Provenance / Date / Lieu,Chromatique,Ball,"Spécificités (Marque, Gigamax, Favori, etc.)"
 
 Règles :
+- « Jeu (logo) » = TRÈS IMPORTANT, ne jamais laisser vide si le logo est visible : le petit logo carré en haut à droite de la fiche, juste à droite de la langue (FRA). Écris le nom du jeu qu'il représente, EXACTEMENT avec un de ces mots :
+  · « Pokémon Bank » : boîte orange avec une Poké Ball (Pokémon venus de la 3DS ou de la DS) ;
+  · « Pokémon GO » : Poké Ball sur fond bleu ;
+  · « Pokémon HOME » : logo coloré de l'appli HOME (cadeaux reçus dans HOME, D.O. souvent « HOME ») ;
+  · « Pikachu » ou « Évoli » : tête de Pikachu (jaune) ou d'Évoli (marron) = Let's Go ;
+  · « Épée » (épée bleue) ou « Bouclier » (bouclier rouge) ;
+  · « Diamant Étincelant » (diamant bleu) ou « Perle Scintillante » (perle) ;
+  · « Légendes Arceus » (emblème doré d'Arceus) ;
+  · « Écarlate » (dragon rouge, Koraidon) ou « Violet » (dragon violet, Miraidon) ;
+  · « Légendes Z-A » (logo Z-A vert) ;
+  · « Rouge Feu » (flamme) ou « Vert Feuille » (feuille) ;
+  · sinon, décris le logo en quelques mots. Ne confonds pas avec les petites icônes de jeux en bas à droite de l'illustration (ce sont les jeux où il peut aller).
+Autres règles :
 - « Pokémon » = le nom FRANÇAIS officiel de l'espèce (ex. Taupiqueur, M. Mime, Nidoran♀).
 - « Forme » = la forme régionale ou spéciale si elle existe (ex. « d'Alola », « de Galar », « de Hisui », « de Paldea Race Combative »), sinon vide.
 - « N° Dex » = le numéro national sur 4 chiffres (0050 pour Taupiqueur, même d'Alola).

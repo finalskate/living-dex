@@ -11,10 +11,11 @@
  * ========================================================================== */
 
 import { FORMS, dexNum, type FormKey } from '../home/forms';
-import type { SaveData } from './save';
+import type { HomeSource, SaveData } from './save';
 import { CHANNELS, CHANNEL_BY_ID, type GameId } from './games';
+import { GAME_BY_ID, versionName } from './catalog';
 import { hasKit, kitFor } from '../games/current';
-import { ALL_DEXES, dexProgress, type DexProgress } from './dexes';
+import { ALL_DEXES, DEX_BY_ID, dexProgress, type DexProgress } from './dexes';
 
 import { activeSlot, originGame, slotById } from './save';
 export type HomeState = 'home' | 'transfer' | 'seen' | 'missing';
@@ -44,6 +45,69 @@ export function homeStates(s: SaveData): Record<FormKey, HomeState> {
     if (!st[k]) st[k] = s.homeSeen[k] ? 'seen' : 'missing';
   }
   return st;
+}
+
+/* ----- Onglet « Jeux » de HOME ------------------------------------------- */
+
+/** Un Pokédex de l'onglet « Jeux » de HOME. Il se remplit avec les Pokémon
+ *  venus de CE jeu (logo du jeu sur leur fiche HOME), pas avec n'importe quel
+ *  Pokémon de l'espèce. `species` null : liste pas connue de l'appli. */
+export interface HomeGameDex { id: string; name: string; source: HomeSource; species: number[] | null }
+const part = (dex: string, name: string) => DEX_BY_ID[dex].parts.find(p => p.name === name)!.species;
+/** Dans l'ordre de HOME (onglet « Jeux »). */
+export const HOME_GAME_DEXES: HomeGameDex[] = [
+  { id: 'frlg', name: 'Pokédex de Kanto (GBA)', source: 'frlg', species: part('frlg', 'Kanto') },
+  { id: 'za-illumis', name: 'Pokédex d’Illumis', source: 'za', species: part('za', 'Illumis') },
+  { id: 'za-extra', name: 'Extra Dex', source: 'za', species: part('za', 'Extra Illumis') },
+  { id: 'za-mega', name: 'Méga-Dex', source: 'za', species: null },
+  { id: 'sv-paldea', name: 'Pokédex de Paldea', source: 'sv', species: part('sv', 'Paldea') },
+  { id: 'sv-septentria', name: 'Pokédex de Septentria', source: 'sv', species: part('sv', 'Septentria') },
+  { id: 'sv-myrtille', name: 'Pokédex Myrtille', source: 'sv', species: part('sv', 'Myrtille') },
+  { id: 'pla', name: 'Pokédex de Hisui', source: 'pla', species: part('pla', 'Hisui') },
+  { id: 'bdsp', name: 'Pokédex de Sinnoh', source: 'bdsp', species: part('bdsp', 'Sinnoh initial') },
+  { id: 'swsh-galar', name: 'Pokédex de Galar', source: 'swsh', species: part('swsh', 'Galar') },
+  { id: 'swsh-isolarmure', name: 'Pokédex d’Isolarmure', source: 'swsh', species: part('swsh', 'Isolarmure') },
+  { id: 'swsh-couronneige', name: 'Pokédex de Couronneige', source: 'swsh', species: part('swsh', 'Couronneige') },
+  { id: 'lgpe', name: 'Pokédex de Kanto (Let’s Go)', source: 'lgpe', species: part('lgpe', "Let's Go Kanto") },
+  { id: 'go', name: 'Pokédex (Pokémon GO)', source: 'go', species: null }
+];
+
+export interface HomeGameProgress {
+  dex: HomeGameDex;
+  /** Espèces du Pokédex dont un Pokémon VENU DE CE JEU est dans HOME. */
+  inHome: number;
+  /** Espèces encore dans une sauvegarde de ce jeu (gardées), pas encore dans HOME. */
+  waiting: number;
+  total: number | null;
+  /** Pokémon de HOME dont l'appli ne connaît pas le jeu (import sans logo). */
+  unknown: number;
+}
+
+const SOURCE_NAME: Partial<Record<HomeSource, string>> = { go: 'Pokémon GO', home: 'Pokémon HOME (cadeau)', bank: 'Pokémon Bank (3DS)', champions: 'Pokémon Champions', other: 'autre jeu' };
+/** « Bouclier », « Pokémon GO », « Pokémon Bank (3DS) »… */
+export function sourceLabel(came: HomeSource, ver?: string): string {
+  const g = GAME_BY_ID[came as GameId];
+  if (!g) return SOURCE_NAME[came] || came;
+  return ver && g.versions.some(v => v.id === ver) ? versionName(g.id, ver) : g.short;
+}
+
+/** Jeu d'où vient un Pokémon de HOME : le logo lu, sinon sa sauvegarde d'origine. */
+export const sourceOf = (s: SaveData, x: SaveData['specimens'][number]): HomeSource | null => x.came ?? originGame(s, x);
+
+export function homeGameProgress(s: SaveData): HomeGameProgress[] {
+  const home = s.specimens.filter(x => x.loc === 'home');
+  const unknown = home.filter(x => !sourceOf(s, x)).length;
+  return HOME_GAME_DEXES.map(dex => {
+    const inDex = dex.species ? new Set(dex.species) : null;
+    const got = new Set<number>(), wait = new Set<number>();
+    for (const x of s.specimens) {
+      const n = FORMS[x.form]?.n;
+      if (!n || (inDex && !inDex.has(n))) continue;
+      if (x.loc === 'home') { if (sourceOf(s, x) === dex.source) got.add(n); }
+      else if (x.loc !== 'go' && x.kept && originGame(s, x) === dex.source) wait.add(n);
+    }
+    return { dex, inHome: got.size, waiting: [...wait].filter(n => !got.has(n)).length, total: dex.species ? new Set(dex.species).size : null, unknown };
+  });
 }
 
 export interface HomeSummary {
