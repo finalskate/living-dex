@@ -174,6 +174,32 @@ export const willCountFor = (s: SaveData, x: Specimen, source: HomeSource): bool
   x.loc !== 'home' && x.loc !== 'go' && originGame(s, x) === source
   && (!x.mark || !MARK_GAME[x.mark] || MARK_GAME[x.mark] === source);
 
+/** Peut-il revenir de HOME dans une partie de ce jeu ? Let's Go : seulement
+ *  ses propres Pokémon (logo Let's Go : jamais passés par un autre jeu). */
+export function homeReturn(x: Specimen, game: string): { ok: boolean; why: string } {
+  const g = GAME_BY_ID[game as GameId];
+  if (!g) return { ok: false, why: 'jeu inconnu' };
+  if (g.home === 'aller-retour') return { ok: true, why: `HOME → ${g.short} : il peut y retourner` };
+  if (g.home === 'retour-du-jeu') {
+    if (x.came === game) return { ok: true, why: `logo ${g.short} : il peut y retourner` };
+    return { ok: false, why: (x.came ? `venu de ${sourceLabel(x.came, x.cameVer)}` : 'logo pas lu')
+      + ` : seuls les Pokémon au logo ${g.short} retournent dans ${g.short}` };
+  }
+  return { ok: false, why: `HOME ne renvoie rien vers ${g.short}` };
+}
+
+/** Pokémon de HOME d'une forme qui ne comptent pas au living dex de ce jeu
+ *  (autre partie, autre jeu, saisis dans HOME) : ceux qui peuvent revenir
+ *  dans la partie d'abord. */
+export function homeOthers(s: SaveData, form: FormKey, game: string) {
+  return s.specimens.filter(x => x.form === form && x.loc === 'home' && originGame(s, x) !== game)
+    .map(x => ({ x, ...homeReturn(x, game) }))
+    .sort((a, b) => +b.ok - +a.ok || +!!b.x.shiny - +!!a.x.shiny);
+}
+/** Un Pokémon de HOME peut-il remplir cette case manquante du living dex ? */
+export const canBringBack = (s: SaveData, form: FormKey, game: string) =>
+  homeOthers(s, form, game).some(o => o.ok);
+
 /** Le Pokédex de jeu d'un id d'écran (anciens ids compris), sinon undefined. */
 export const gameDexOf = (id: string): HomeGameDex | undefined => HOME_GAME_DEX_BY_ID[homeGameDexId(id) || ''];
 

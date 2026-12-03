@@ -21,7 +21,8 @@ export type GameId =
   | 'lgpe' | 'frlg' | 'swsh' | 'bdsp' | 'pla' | 'sv' | 'za';
 
 /** Lien avec HOME : aller-retour (Switch récents), aller simple, ou via Pokémon Bank (3DS). */
-export type HomeLink = 'aller-retour' | 'aller-simple' | 'bank' | 'transporter';
+/** retour-du-jeu : seuls ses propres Pokémon reviennent de HOME (Let's Go). */
+export type HomeLink = 'aller-retour' | 'retour-du-jeu' | 'aller-simple' | 'bank' | 'transporter';
 /** Forme du monde : routes reliées, grandes zones + camps, monde ouvert, zones dans une ville. */
 export type World = 'routes' | 'zones' | 'ouvert' | 'ville';
 
@@ -140,7 +141,7 @@ export const GAMES: GameModule[] = [
   {
     id: 'lgpe', name: 'Let’s Go Pikachu / Évoli', short: 'Let’s Go', platform: 'switch', gen: 7, year: 2018,
     versions: [{ id: 'pikachu', name: 'Pikachu', color: '#f2c200' }, { id: 'evoli', name: 'Évoli', color: '#c98a4b' }],
-    dlc: [], world: 'routes', breeding: false, home: 'aller-simple',
+    dlc: [], world: 'routes', breeding: false, home: 'retour-du-jeu',
     trade: { online: true, code: '3 icônes de Pokémon', note: 'Échange en ligne : code de 3 icônes à convenir avec ton ami (pas de code communautaire connu).' },
     homeDex: 'lgpe',
     charm: { text: 'Les 150 Pokémon de Kanto enregistrés (sans Mew, Meltan, Melmetal)' },
@@ -219,6 +220,7 @@ export const versionName = (g: GameId, v: string) => GAME_BY_ID[g]?.versions.fin
 
 export const HOME_LINK_TEXT: Record<HomeLink, string> = {
   'aller-retour': 'HOME aller-retour : passe d’une version à l’autre par HOME',
+  'retour-du-jeu': 'Vers HOME ; retour possible seulement pour ses propres Pokémon (logo Let’s Go, jamais passés par un autre jeu) : ni GO, ni Bank, ni les autres jeux',
   'aller-simple': 'Vers HOME sans retour : entre deux sauvegardes, il faut échanger (deux consoles)',
   bank: 'Pokémon Bank → HOME sans retour, jusqu’au 25 février 2027 au soir ; Bank fait passer d’une version à l’autre',
   transporter: 'Poké Transporter → Bank → HOME, sans retour, jusqu’au 25 février 2027 au soir'

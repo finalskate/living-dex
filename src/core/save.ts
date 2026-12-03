@@ -633,6 +633,21 @@ export function sendSpecimenToHome(s: SaveData, id: string) {
   settle(s, [x.form]);
   logEvent(s, { game: 'home', kind: 'home', n: 1, form: x.form, specs: [x.id] });
 }
+/** Ramène CE Pokémon de HOME dans une partie : il appartient désormais à
+ *  cette sauvegarde (il en remplit la case) et n'a plus de logo HOME. */
+export function bringFromHome(s: SaveData, id: string, slot: SlotId): string {
+  const x = s.specimens.find(y => y.id === id);
+  const sl = slotById(s, slot);
+  if (!x || x.loc !== 'home' || !sl) return '';
+  const snap = { ...x };
+  x.loc = slot; x.from = slot;
+  delete x.came; delete x.cameVer;
+  register(s, slot, x.form);
+  settle(s, [x.form]);
+  logEvent(s, { game: sl.game, ...(s.slots.length > 1 && { slot }), kind: 'home', n: 1, form: x.form, specs: [x.id], snap, kept: x.kept,
+    text: `${nameOf(x.form)} ramené de HOME${x.kept ? ' · nouveau ✓' : ' · en double'}` });
+  return `${nameOf(x.form)} ramené de HOME — ${x.kept ? 'nouveau ✓' : 'en double'}`;
+}
 export function bringBack(s: SaveData, form: FormKey) {
   const k = s.specimens.find(x => x.form === form && x.kept && x.loc === 'home');
   if (k) { k.loc = k.from && slotById(s, k.from) && !slotById(s, k.from)!.archived ? k.from : lgId(s); settle(s, [form]); }
@@ -725,7 +740,7 @@ export function canUndo(s: SaveData, e: LogEntry): boolean {
     case 'evolve': return !!sp && sp.form === e.form;
     case 'trade': return true;
     case 'gone': return !!e.snap && !s.specimens.some(x => x.id === e.snap!.id);
-    case 'home': return !!e.specs?.length;
+    case 'home': return e.snap ? !!sp || s.specimens.some(x => x.id === e.snap!.id) : !!e.specs?.length;
     case 'import': return !!e.undo;
     case 'item': return !!e.text;
     default: return false;
@@ -765,6 +780,12 @@ export function undoEntry(s: SaveData, id: string): string {
       s.specimens.push({ ...e.snap! }); settle(s, [e.snap!.form]); drop();
       return `${nameOf(e.snap!.form)} est revenu`;
     case 'home':
+      if (e.snap) { // ramené de HOME : il y retourne, tel qu'il était
+        const i = s.specimens.findIndex(x => x.id === e.snap!.id);
+        if (i >= 0) s.specimens[i] = { ...e.snap };
+        settle(s, [e.snap.form]); drop();
+        return `${nameOf(e.snap.form)} est retourné dans HOME`;
+      }
       e.specs!.forEach(sid => {
         const x = s.specimens.find(y => y.id === sid);
         if (x && x.loc === 'home' && x.from && slotById(s, x.from) && !slotById(s, x.from)!.archived) x.loc = x.from;

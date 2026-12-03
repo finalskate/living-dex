@@ -10,6 +10,7 @@ import { useApp, type DexFilter } from './ctx';
 import { Art, BallMark, Icon, Sparkles, TypeChips, typeVars } from './bits';
 import { lg, isShiny, inBoxMap, keptOf } from '../core/save';
 import { G } from '../games/current';
+import { canBringBack } from '../core/home';
 import { boxPlace, cardInfo, cardStatus, matchesQuery, type CardStatus } from './text';
 import { Detail } from './Detail';
 import type { Row } from '../games/types';
@@ -81,11 +82,12 @@ function Card({ row, status, sel, shiny }: { row: Row; status: CardStatus; sel: 
   const { plan, openMon, save } = useApp();
   const k: FormKey = row.key;
   const inHome = status === 'own' && keptOf(save, k)?.loc === 'home';
-  const info = cardInfo(row, plan, status, boxPlace(k) + (inHome ? ' · dans HOME' : ''));
+  const back = status !== 'own' && G.D.goal !== 'dex' && canBringBack(save, k, G.D.game);
+  const info = back ? 'Dans HOME · à ramener' : cardInfo(row, plan, status, boxPlace(k) + (inHome ? ' · dans HOME' : ''));
   const labels: Record<CardStatus, string> = { own: G.D.goal === 'dex' ? 'au Pokédex' : 'je l’ai', now: 'faisable maintenant', go: G.D.game === 'lgpe' ? 'via Pokémon GO' : 'avec un ami', later: 'plus tard' };
   return (
     <button type="button" class={`card card-${status}${shiny ? ' card-shiny' : ''}${sel ? ' sel' : ''}`} style={typeVars(k)} data-mon={k}
-      onClick={() => openMon(k, true)} aria-label={`${nameOf(k)}, ${labels[status]}${shiny ? ', chromatique' : ''}`}>
+      onClick={() => openMon(k, true)} aria-label={`${nameOf(k)}, ${labels[status]}${back ? ', dans HOME, à ramener' : ''}${shiny ? ', chromatique' : ''}`}>
       <div class="card-win">
         <BallMark class="card-ball" />
         <span class="card-num">{numLabel(k)}</span>

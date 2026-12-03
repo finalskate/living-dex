@@ -8,7 +8,8 @@ import { G } from '../games/current';
 import { howText } from '../games/engine';
 import { evoItems } from '../games/bag';
 import { useState } from 'preact/hooks';
-import { lg, lgId, inBoxMap, toggleReg, bringBack, catchOne, evolve, goneSpecimen, isKept, keptOf, markShiny, pinSpecimen, sendSpecimenToHome, setBall, slotById, specimensOf, tradeIn, undoSpecimen, type SaveData, type Specimen } from '../core/save';
+import { homeOthers, sourceLabel } from '../core/home';
+import { lg, lgId, inBoxMap, toggleReg, bringBack, bringFromHome, catchOne, evolve, goneSpecimen, isKept, keptOf, markShiny, pinSpecimen, sendSpecimenToHome, setBall, slotById, specimensOf, tradeIn, undoSpecimen, type SaveData, type Specimen } from '../core/save';
 import { BALL_BY_ID } from '../core/balls';
 import { BallSelect } from './Journal';
 import { useApp } from './ctx';
@@ -61,6 +62,8 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
   const here = save.specimens.filter(x => x.form === k && x.loc === lgId(save)).length;
   /** Pokédex du jeu (Rouge Feu) : « fait » = enregistré dans la partie. */
   const dex = G.D.goal === 'dex';
+  /** Dans HOME, mais d'une autre partie ou d'un autre jeu : ne remplit pas la case. */
+  const fromHome = !dex && !row.owned ? homeOthers(save, k, G.D.game) : [];
   /** Échanges du jeu qui donnent ce Pokémon (« donne un Ossatueur ») : le donné part. */
   const gives = [...new Set((SOURCES[k] || []).filter(x => x.mode === 'echange' && x.give).map(x => x.give!))];
   const got = (kind: 'catch' | 'egg' | 'friend' | 'have') => {
@@ -134,6 +137,28 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
             </div>
             <p class="note">Reçu contre un de tes Pokémon d’un ami ? Note-le ici, puis dans la fiche de celui que tu as donné : « Évolué, relâché… » → « Parti ». Tout s’inscrit au journal, d’où tu peux l’annuler. Pour une capture d’un autre jour : Journal → « Capture oubliée ».</p>
           </div>
+        )}
+
+        {fromHome.length > 0 && (
+          <section class="detail-sec">
+            <span class="eyebrow">Dans HOME, pas de ta partie ({fromHome.length})</span>
+            <ul class="spec-list">
+              {fromHome.map(({ x, ok, why }) => (
+                <li class="spec-item">
+                  <span class="spec-head">
+                    {x.shiny && <span class="badge badge-shiny">✨</span>}
+                    <span>{x.came ? `Logo ${sourceLabel(x.came, x.cameVer)}` : 'Noté dans HOME'}</span>
+                    <span class="note">{why}</span>
+                  </span>
+                  {ok && <span class="spec-tools">
+                    <button type="button" class="btn btn-yellow btn-sm" title={`Tu l’as renvoyé de HOME dans ${G.D.title} : il remplit la case`}
+                      onClick={() => act(d => bringFromHome(d, x.id, lgId(d)))}><Icon name="home" size={14} /> Ramené dans {G.D.title}</button>
+                  </span>}
+                </li>
+              ))}
+            </ul>
+            <p class="note">{fromHome.some(o => o.ok) ? `Renvoie-le de HOME dans ${G.D.title}, ou capture-le : la case se remplit dans les deux cas.` : `Il compte dans HOME, mais pas pour ta partie de ${G.D.title} : capture-le.`}</p>
+          </section>
         )}
 
         <section class="detail-sec">
