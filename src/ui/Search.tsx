@@ -33,7 +33,8 @@ const ORD = ['premier', 'deuxième', 'troisième', 'quatrième', 'cinquième', '
 const GAME_LABEL = { own: 'je l’ai', now: 'faisable maintenant', go: 'ailleurs', later: 'plus tard' } as const;
 const KIND_WORDS: Record<string, string[]> = {
   catch: ['capture', 'capturé', 'attrapé'], gift: ['cadeau', 'reçu'], go: ['go', 'parc go'], trade: ['échange'],
-  evolve: ['évolution', 'évolué'], shiny: ['shiny', 'chromatique'], milestone: ['jalon'], home: ['transfert', 'home']
+  evolve: ['évolution', 'évolué'], shiny: ['shiny', 'chromatique'], milestone: ['jalon'], home: ['transfert', 'home'],
+  item: ['objet', 'ramassé', 'sac'], event: ['distribution', 'cadeau mystère', 'événement']
 };
 
 /**
@@ -108,7 +109,7 @@ function buildItems(api: AppApi, extra: { undoLast: () => boolean; openHelp?: ()
   // Journal : les 1500 lignes les plus récentes
   const now = localDay(new Date().toISOString());
   save.log.slice(-1500).forEach(e => {
-    if (!e.form && e.kind !== 'milestone') return;
+    if (!e.form && e.kind !== 'milestone' && e.kind !== 'item' && e.kind !== 'event') return;
     const d = new Date(e.at);
     const day = localDay(e.at);
     const sp = e.spec ? save.specimens.find(x => x.id === e.spec) : undefined;

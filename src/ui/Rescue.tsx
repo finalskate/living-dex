@@ -85,7 +85,7 @@ function Check({ id, title, text, extra }: { id: string; title: string; text: st
   const done = save.rescue?.[id];
   return (
     <label class={'rescue-check' + (done ? ' done' : '')}>
-      <input type="checkbox" checked={!!done} onChange={() => act(d => { toggleRescue(d, id); }, done ? `« ${title} » décoché` : `Fait : ${title}`)} />
+      <input type="checkbox" checked={!!done} onChange={() => act(d => { toggleRescue(d, id, !done, title); }, done ? `« ${title} » décoché` : `Fait : ${title}`)} />
       <span class="where-text">
         <b>{title}{done && <span class="badge badge-now">le {fmtShort(done)}</span>}</b>
         <span class="note">{text}</span>

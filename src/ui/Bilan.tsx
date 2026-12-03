@@ -16,7 +16,7 @@ import { goHave, goSendable } from '../core/importGames';
 import { useApp } from './ctx';
 import { BoxIcon, Icon, Ring } from './bits';
 import { cardStatus, gameKeys, rowBlocker } from './text';
-import { localDay } from './Journal';
+import { GOT, isEvo, localDay } from './Journal';
 import { rankedZones } from './rankZones';
 import { canBringBack, celebiCount } from '../core/home';
 
@@ -73,7 +73,8 @@ export function Bilan() {
 
   const log = useMemo(() => {
     const list = save.log.filter(e => (e.game === G.D.game && (!e.slot || e.slot === here)) || (G.D.game === 'lgpe' && e.game === 'go'));
-    const catches = list.filter(e => ['catch', 'gift', 'egg', 'go', 'trade'].includes(e.kind));
+    const catches = list.filter(e => GOT.includes(e.kind));
+    const evos = list.filter(isEvo);
     const perDay = new Map<string, number>();
     catches.forEach(e => perDay.set(localDay(e.at), (perDay.get(localDay(e.at)) || 0) + 1));
     const days = new Set(list.map(e => localDay(e.at)));
@@ -85,7 +86,7 @@ export function Bilan() {
     save.specimens.filter(x => x.loc === here && x.ball).forEach(x => balls.set(x.ball!, (balls.get(x.ball!) || 0) + 1));
     const ball = [...balls.entries()].sort((a, b) => b[1] - a[1])[0];
     const first = [...days].sort()[0];
-    return { catches: catches.length, days: days.size, best, top, ball, first, news: catches.filter(e => e.kept).length };
+    return { catches: catches.length, evos: evos.length, days: days.size, best, top, ball, first, news: list.filter(e => e.kept && e.kind !== 'have').length };
   }, [save.log, save.specimens]);
 
   // Living dex de ce jeu DANS HOME (transférés depuis ce jeu).
@@ -170,10 +171,11 @@ export function Bilan() {
 
           <h2 class="h2">Ton parcours</h2>
           <div class="panel bilan-log">
-            {log.catches ? <>
+            {log.catches || log.evos ? <>
               <div class="bilan-tiles">
                 <Tile n={String(log.days)} label={log.days > 1 ? 'jours de jeu notés' : 'jour de jeu noté'} />
                 <Tile n={String(log.catches)} label="captures et cadeaux" />
+                {log.evos > 0 && <Tile n={String(log.evos)} label={log.evos > 1 ? 'évolutions' : 'évolution'} />}
                 <Tile n={String(log.news)} label="nouveaux au Pokédex" />
                 {log.best && <Tile n={String(log.best[1])} label={`meilleure journée (${new Date(log.best[0] + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })})`} />}
               </div>

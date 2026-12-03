@@ -9,6 +9,8 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { FORMS, nameOf } from '../home/forms';
 import { formOfMon, isUseful, loadEvents, phaseOf, refreshEvents, usefulMons, whenText, frDate, type EventsFile, type GameEvent } from '../core/events';
+import { setEventGot } from '../core/save';
+import { CHANNELS, type Channel } from '../core/games';
 import { useApp } from './ctx';
 import { useHome } from './Home';
 import { BoxIcon, Icon } from './bits';
@@ -17,6 +19,20 @@ const FILTERS: [NonNullable<ReturnType<typeof useApp>['ui']['eventsFilter']>, st
   ['useful', 'Utiles pour moi'], ['games', 'Jeux & HOME'], ['go', 'Pokémon GO'], ['all', 'Tout']
 ];
 const PHASES: [ReturnType<typeof phaseOf>, string][] = [['soon-over', 'Bientôt fini'], ['now', 'En cours'], ['upcoming', 'À venir']];
+
+const norm = (t: string) => ` ${t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+/** Canal du journal d'une distribution : le jeu de l'appli qu'elle cite (le nom le
+ *  plus long l'emporte : « Rouge Feu » avant « Rouge »), sinon HOME. */
+function eventChannel(e: GameEvent): Channel {
+  if (e.kind === 'home') return 'home';
+  const names = e.games.map(norm);
+  let best: Channel = 'home', len = 0;
+  for (const c of CHANNELS) {
+    if (c.id === 'go' || c.id === 'home') continue;
+    for (const a of [c.name, ...c.aliases].map(norm)) if (a.length > len && names.some(n => n.includes(a))) { best = c.id; len = a.length; }
+  }
+  return best;
+}
 
 /** Charge la liste une fois par ouverture de l'appli (partagé entre écrans). */
 let memo: Promise<{ file: EventsFile | null; from: string }> | null = null;
@@ -142,7 +158,7 @@ function EventCard({ e }: { e: GameEvent }) {
         <a class="chip" href={e.link} target="_blank" rel="noopener noreferrer"><Icon name="link" size={14} /> Détails</a>
         {e.kind !== 'go' && (
           <button type="button" class={'chip' + (got ? ' chip-on' : '')} aria-pressed={!!got}
-            onClick={() => act(d => { if (got) delete d.eventsGot[e.id]; else d.eventsGot[e.id] = new Date().toISOString(); }, got ? 'Marqué comme pas récupéré' : 'Récupéré ✓')}>
+            onClick={() => act(d => { setEventGot(d, { id: e.id, title: e.title, game: eventChannel(e), form: mons.map(formOfMon).find(k => FORMS[k]) }, !got); }, got ? 'Marqué comme pas récupéré' : 'Récupéré ✓')}>
             <Icon name="check" size={14} stroke={2.6} /> {got ? 'Récupéré' : 'Je l’ai récupéré'}
           </button>
         )}

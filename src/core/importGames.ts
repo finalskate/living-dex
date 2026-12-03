@@ -201,6 +201,9 @@ export function applyGameImport(s: SaveData, plan: GamePlan): string {
   }
   // 5. « Je l'ai / en double » : déduit (le chromatique d'abord).
   settle(s);
+  // Évolutions lues : le journal dit si elles ont rempli une case.
+  const evoLogs = new Set(undo.logs);
+  s.log.forEach(l => { if (evoLogs.has(l.id)) l.kept = !!s.specimens.find(x => x.id === l.spec)?.kept; });
 
   const r = plan.range;
   const where = isGame ? `la boîte (${CHANNEL_BY_ID[slot!.game]?.name ?? slot!.game})` : 'ton stockage Pokémon GO';

@@ -17,7 +17,7 @@
 import type { FormKey } from '../home/forms';
 import { kitFor } from '../games/current';
 import { BANK_END, GAMES, GAME_BY_ID, versionName, type GameId } from './catalog';
-import { addSlot, type SaveData, type SaveSlot } from './save';
+import { addSlot, logEvent, type SaveData, type SaveSlot } from './save';
 import { OBTAINABLE, type Offer, type WhereResult } from './where';
 
 /** Dernier délai conseillé : une semaine de marge avant la fermeture. */
@@ -28,10 +28,15 @@ export const daysLeft = (end: number, now = Date.now()) => Math.ceil((end - now)
 export const DS5_STEP = 'bank:ds5';
 
 export const isDone = (s: SaveData, id: string) => !!s.rescue?.[id];
-/** Coche / décoche une étape (date du jour). */
-export function toggleRescue(s: SaveData, id: string, on = !isDone(s, id)) {
+/** Coche / décoche une étape (date du jour). Avec son libellé, elle s'inscrit
+ *  au journal (canal HOME) ; décochée, la ligne s'en va. */
+export function toggleRescue(s: SaveData, id: string, on = !isDone(s, id), label?: string) {
   s.rescue ||= {};
   if (on) s.rescue[id] = new Date().toISOString(); else delete s.rescue[id];
+  if (!label) return;
+  const text = `Sauvetage 3DS : ${label}`;
+  s.log = s.log.filter(e => !(e.kind === 'milestone' && e.game === 'home' && e.text === text));
+  if (on) logEvent(s, { game: 'home', kind: 'milestone', text });
 }
 
 /** Toutes les étapes de l'histoire cochées (partie finie, Ligue battue). */
@@ -39,7 +44,9 @@ export function finishStory(s: SaveData, slot: SaveSlot) {
   const D = kitFor(slot.game, slot.version, slot.dlc).D;
   const g = s.games[slot.id];
   if (!g) return;
-  for (const m of D.MILESTONES) g.milestones[m.id] = true;
+  const left = D.MILESTONES.filter(m => !g.milestones[m.id]);
+  for (const m of left) g.milestones[m.id] = true;
+  if (left.length) logEvent(s, { game: slot.game, ...(s.slots.length > 1 && { slot: slot.id }), kind: 'milestone', text: `Histoire finie (${left.length} étape${left.length > 1 ? 's' : ''} cochée${left.length > 1 ? 's' : ''})` });
 }
 
 /** Déclare une cartouche (jeu + version), histoire finie ou non. */

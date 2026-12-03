@@ -41,7 +41,11 @@ function dayTitle(day: string) {
 /** Lignes qui ont une date et une Ball modifiables (un Pokémon obtenu). */
 const EDITABLE: LogEntry['kind'][] = ['catch', 'gift', 'egg', 'go', 'friend'];
 /** Ce qui compte comme « obtenu » ce jour-là (pas les rattrapages sans date). */
-const GOT: LogEntry['kind'][] = ['catch', 'gift', 'egg', 'go', 'friend', 'trade'];
+export const GOT: LogEntry['kind'][] = ['catch', 'gift', 'egg', 'go', 'friend', 'trade'];
+/** Les évolutions comptent à part : le Pokémon était déjà là (par pierre,
+ *  niveau, échange, ou lues par un import). */
+export const isEvo = (e: LogEntry) => e.kind === 'evolve';
+const plural = (n: number, one: string, many = one + 's') => `${n} ${n > 1 ? many : one}`;
 
 interface Group { key: string; game: Channel; kind: LogEntry['kind']; form?: FormKey; entries: LogEntry[] }
 
@@ -76,17 +80,18 @@ function groupText(g: Group): string {
     case 'have': return `${name}${n > 1 ? ` ×${n}` : ''} noté sans date (déjà là)${tail}`;
     case 'gone': return `${nameOf(e.snap?.form || e.form!)} parti (échangé, relâché)`;
     case 'trade': return `Échange : ${nameOf(e.from!)} → ${name}`;
-    case 'evolve': return `${nameOf(e.from!)} a évolué en ${name}${e.kept ? ' · nouveau ✓' : ''}`;
+    case 'evolve': return `${nameOf(e.from!)} a évolué en ${name}${(e.tools || e.items)?.length ? ` (${(e.tools || e.items)!.join(', ')})` : ''}${e.kept ? ' · nouveau ✓' : ''}`;
     case 'shiny': return `✨ ${name} chromatique !`;
     case 'milestone': return `Étape : ${e.text}`;
     case 'import': return e.text || 'Import';
     case 'item': return `${e.text}${(e.n || 1) > 1 ? ` ×${e.n}` : ''} ramassée${(e.n || 1) > 1 ? 's' : ''} · dans ton sac`;
     case 'home': return e.text ? e.text : e.n === 1 && e.form ? `${name} transféré dans HOME` : `${e.n} Pokémon transférés dans HOME`;
+    case 'event': return `Distribution récupérée : ${e.text}`;
   }
   return '';
 }
 export const KIND_ICON: Record<LogEntry['kind'], string> = {
-  catch: 'plus', gift: 'gift', egg: 'gift', go: 'go', friend: 'trade', have: 'check', gone: 'arrow', trade: 'trade', evolve: 'evolve', shiny: 'sparkle', milestone: 'star', home: 'home', import: 'upload', item: 'evolve'
+  catch: 'plus', gift: 'gift', egg: 'gift', go: 'go', friend: 'trade', have: 'check', gone: 'arrow', trade: 'trade', evolve: 'evolve', shiny: 'sparkle', milestone: 'star', home: 'home', import: 'upload', item: 'evolve', event: 'gift'
 };
 
 /**
@@ -128,7 +133,10 @@ export function Journal() {
     return [...map.entries()];
   }, [save.log, filter]);
 
-  const catches = save.log.filter(e => (filter === 'all' || e.game === filter) && GOT.includes(e.kind)).length;
+  const shown = save.log.filter(e => filter === 'all' || e.game === filter);
+  const catches = shown.filter(e => GOT.includes(e.kind)).length;
+  const evos = shown.filter(isEvo).length;
+  const news = shown.filter(e => e.kept && e.kind !== 'have').length;
   const lastDay = days[0]?.[0];
   const since = lastDay ? Math.round((dayDate(localDay(new Date().toISOString())).getTime() - dayDate(lastDay).getTime()) / DAY) : null;
 
@@ -138,7 +146,7 @@ export function Journal() {
         <div>
           <h1 class="h1">Journal</h1>
           <p class="note">
-            {days.length ? `${days.length} jour${days.length > 1 ? 's' : ''} de jeu · ${catches} Pokémon obtenus` : 'Rien encore : chaque +1, cadeau, évolution ou jalon s’inscrit ici.'}
+            {days.length ? [plural(days.length, 'jour') + ' de jeu', `${catches} Pokémon obtenu${catches > 1 ? 's' : ''}`, evos ? plural(evos, 'évolution') : '', news ? plural(news, 'nouveau', 'nouveaux') + ' au Pokédex' : ''].filter(Boolean).join(' · ') : 'Rien encore : chaque +1, cadeau, évolution ou jalon s’inscrit ici.'}
             {since !== null && since > 0 && ` · dernière session il y a ${since} jour${since > 1 ? 's' : ''}`}
           </p>
         </div>
@@ -170,10 +178,11 @@ export function Journal() {
 function DayCard({ day, entries }: { day: string; entries: LogEntry[] }) {
   // Lignes dans l'ordre chronologique du jour, regroupées.
   const groups = groupEntries(entries.slice().reverse());
-  const perGame = new Map<Channel, { n: number; news: number; shiny: number; imported: number }>();
+  const perGame = new Map<Channel, { n: number; evo: number; news: number; shiny: number; imported: number }>();
   entries.forEach(e => {
-    const s = perGame.get(e.game) || { n: 0, news: 0, shiny: 0, imported: 0 };
+    const s = perGame.get(e.game) || { n: 0, evo: 0, news: 0, shiny: 0, imported: 0 };
     if (GOT.includes(e.kind)) s.n++;
+    if (isEvo(e)) s.evo++;
     if (e.kind === 'import') s.imported += e.specs?.length || 0;
     if (e.kept && e.kind !== 'have') s.news++;
     if (e.kind === 'shiny') s.shiny++;
@@ -188,7 +197,7 @@ function DayCard({ day, entries }: { day: string; entries: LogEntry[] }) {
           <span class="chips">
             {[...perGame.entries()].map(([g, s]) => (
               <span class="chip chip-static"><span class="game-dot" style={{ background: CHANNEL_BY_ID[g]?.color }} />
-                {CHANNEL_BY_ID[g]?.short}{s.n ? ` · ${s.n} obtenu${s.n > 1 ? 's' : ''}` : ''}{s.news ? ` · ${s.news} nouveau${s.news > 1 ? 'x' : ''}` : ''}{s.imported ? ` · +${s.imported} par import` : ''}{s.shiny ? ` · ✨${s.shiny}` : ''}
+                {CHANNEL_BY_ID[g]?.short}{s.n ? ` · ${s.n} obtenu${s.n > 1 ? 's' : ''}` : ''}{s.evo ? ` · ${plural(s.evo, 'évolution')}` : ''}{s.news ? ` · ${s.news} nouveau${s.news > 1 ? 'x' : ''}` : ''}{s.imported ? ` · +${s.imported} par import` : ''}{s.shiny ? ` · ✨${s.shiny}` : ''}
               </span>
             ))}
           </span>

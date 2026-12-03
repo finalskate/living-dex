@@ -109,8 +109,8 @@ export interface SpecInfo {
 }
 
 /** have = noté « déjà là » (rattrapage, sans date) ; gone = parti (échangé,
- *  relâché) ; friend = reçu d'un ami. */
-export type LogKind = 'catch' | 'gift' | 'egg' | 'trade' | 'go' | 'friend' | 'have' | 'gone' | 'evolve' | 'shiny' | 'milestone' | 'home' | 'import' | 'item';
+ *  relâché) ; friend = reçu d'un ami ; event = distribution récupérée. */
+export type LogKind = 'catch' | 'gift' | 'egg' | 'trade' | 'go' | 'friend' | 'have' | 'gone' | 'evolve' | 'shiny' | 'milestone' | 'home' | 'import' | 'item' | 'event';
 
 /** Une ligne du journal. `game` = canal (jeu, HOME, GO) : filtre de la frise. */
 export interface LogEntry {
@@ -136,6 +136,10 @@ export interface LogEntry {
   undo?: { removed: Specimen[]; changed: [string, FormKey][]; shiny: string[]; logs: string[] };
   /** Évolution : objets pris dans le sac (rendus si on l'annule). Objet ramassé : `text` = son nom. */
   items?: string[];
+  /** Évolution : objets utilisés (pierre…), même s'ils n'étaient pas notés dans le sac (affichage). */
+  tools?: string[];
+  /** Distribution récupérée : son identifiant (Événements). */
+  ev?: string;
 }
 
 /** Combo de captures Let's Go (même espèce à la suite → chances de shiny). */
@@ -532,7 +536,7 @@ export function evolve(s: SaveData, from: FormKey, to: FormKey, id?: string, ite
     target = sp;
   } else target = add(s, to);
   const used = useItems(s, items);
-  logEvent(s, { ...lgLog(s), kind: 'evolve', form: to, from, spec: target.id, kept: target.kept, ...(sp ? {} : { made: true }), ...(used.length ? { items: used } : {}) });
+  logEvent(s, { ...lgLog(s), kind: 'evolve', form: to, from, spec: target.id, kept: target.kept, ...(sp ? {} : { made: true }), ...(used.length ? { items: used } : {}), ...toolsOf(items) });
   const lost = sp && !isKept(s, from) ? ` · il te manque de nouveau ${nameOf(from)}` : '';
   return `${nameOf(from)} → ${nameOf(to)}${target.kept ? ' · nouveau ✓' : ' · en double'}${lost}${itemsText(items, used)}`;
 }
@@ -550,7 +554,7 @@ export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey, via: F
   register(s, sp.loc, target);
   settle(s, [raw, target]);
   const used = useItems(s, items);
-  logEvent(s, { ...lgLog(s), kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept, ...(used.length ? { items: used } : {}) });
+  logEvent(s, { ...lgLog(s), kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept, ...(used.length ? { items: used } : {}), ...toolsOf(items) });
 }
 
 /* ----- Sac : objets utiles au plan ------------------------------------------ */
@@ -581,6 +585,9 @@ export function pickItem(s: SaveData, item: string, n = 1) {
   setBag(s, item, bagCount(s, item) + n);
   logEvent(s, { ...lgLog(s), kind: 'item', text: item, n });
 }
+
+/** Objets de l'évolution, pour le journal (sans doublon). */
+const toolsOf = (items: string[]) => (items.length ? { tools: [...new Set(items)] } : {});
 
 /** Prend dans le sac les objets utilisés (ceux qu'il a). Renvoie ceux pris. */
 function useItems(s: SaveData, items: string[]): string[] {
@@ -648,9 +655,17 @@ export function bringFromHome(s: SaveData, id: string, slot: SlotId): string {
     text: `${nameOf(x.form)} ramené de HOME${x.kept ? ' · nouveau ✓' : ' · en double'}` });
   return `${nameOf(x.form)} ramené de HOME — ${x.kept ? 'nouveau ✓' : 'en double'}`;
 }
+/** Le Pokémon de HOME qui remplit la case revient dans sa partie d'origine
+ *  (la partie jouée à défaut). Une ligne de journal, annulable. */
 export function bringBack(s: SaveData, form: FormKey) {
   const k = s.specimens.find(x => x.form === form && x.kept && x.loc === 'home');
-  if (k) { k.loc = k.from && slotById(s, k.from) && !slotById(s, k.from)!.archived ? k.from : lgId(s); settle(s, [form]); }
+  if (!k) return;
+  const snap = { ...k };
+  k.loc = k.from && slotById(s, k.from) && !slotById(s, k.from)!.archived ? k.from : lgId(s);
+  settle(s, [form]);
+  const sl = slotById(s, k.loc)!;
+  logEvent(s, { game: sl.game, ...(s.slots.length > 1 && { slot: sl.id }), kind: 'home', n: 1, form, specs: [k.id], snap, kept: k.kept,
+    text: `${nameOf(form)} ramené de HOME dans la partie` });
 }
 
 /* ----- HOME : saisie de la collection ------------------------------------- */
@@ -697,7 +712,11 @@ export function homeCycle(s: SaveData, form: FormKey): 'home' | 'seen' | 'missin
 export function setMilestone(s: SaveData, id: string, on: boolean, label: string) {
   lg(s).milestones[id] = on;
   if (on) logEvent(s, { ...lgLog(s), kind: 'milestone', text: label });
-  else s.log = s.log.filter(e => !(e.kind === 'milestone' && e.text === label));
+  // Décoché : la ligne de CETTE partie s'en va (pas celle d'un autre jeu au même libellé).
+  else {
+    const here = lgId(s);
+    s.log = s.log.filter(e => !(e.kind === 'milestone' && e.text === label && e.game === PLAYING && (!e.slot || e.slot === here)));
+  }
 }
 
 /**
@@ -713,7 +732,7 @@ export function markShiny(s: SaveData, id: string, on = true): string {
   s.log = s.log.filter(e => !(e.kind === 'shiny' && e.spec === id));
   if (!on) { settle(s, [sp.form]); return 'Plus chromatique'; }
   const catchEntry = s.log.find(e => e.spec === id && (e.kind === 'catch' || e.kind === 'gift' || e.kind === 'egg' || e.kind === 'go' || e.kind === 'friend' || e.kind === 'have'));
-  logEvent(s, { at: catchEntry?.at, game: catchEntry?.game || 'lgpe', kind: 'shiny', form: sp.form, spec: id });
+  logEvent(s, { at: catchEntry?.at, ...(catchEntry ? { game: catchEntry.game, ...(catchEntry.slot && { slot: catchEntry.slot }) } : channelOf(s, sp)), kind: 'shiny', form: sp.form, spec: id });
   const wasKept = sp.kept;
   const g = groupOf(s, sp);
   s.specimens.forEach(x => { if (x.form === sp.form && groupOf(s, x) === g) delete x.pin; });
@@ -721,6 +740,20 @@ export function markShiny(s: SaveData, id: string, on = true): string {
   if (wasKept) return '✨ Chromatique !';
   if (!sp.kept) return '✨ Chromatique, en double (un autre remplit déjà la case)';
   return specimensOf(s, sp.form, originGame(s, sp)).length > 1 ? '✨ Chromatique : c’est lui qui remplit la case, l’autre passe en double' : '✨ Chromatique !';
+}
+/** Canal du journal d'un spécimen sans ligne de capture (importé, noté dans HOME…). */
+function channelOf(s: SaveData, sp: Specimen): { game: Channel; slot?: SlotId } {
+  if (sp.loc === 'go') return { game: 'go' };
+  const sl = slotById(s, sp.loc === 'home' ? '' : sp.loc);
+  return sl ? { game: sl.game, ...(s.slots.length > 1 && { slot: sl.id }) } : { game: 'home' };
+}
+
+/** Distribution récupérée (ou plus) : la date est retenue, une ligne au journal. */
+export function setEventGot(s: SaveData, ev: { id: string; title: string; game: Channel; form?: FormKey }, on: boolean) {
+  s.log = s.log.filter(e => !(e.kind === 'event' && e.ev === ev.id));
+  if (!on) { delete s.eventsGot[ev.id]; return; }
+  s.eventsGot[ev.id] = new Date().toISOString();
+  logEvent(s, { game: ev.game, kind: 'event', ev: ev.id, text: ev.title, ...(ev.form && { form: ev.form }) });
 }
 export const isShiny = (s: SaveData, form: FormKey) => !!keptOf(s, form)?.shiny;
 export const shinyCount = (s: SaveData) => s.specimens.filter(x => x.kept && x.shiny).length;
@@ -743,6 +776,7 @@ export function canUndo(s: SaveData, e: LogEntry): boolean {
     case 'home': return e.snap ? !!sp || s.specimens.some(x => x.id === e.snap!.id) : !!e.specs?.length;
     case 'import': return !!e.undo;
     case 'item': return !!e.text;
+    case 'event': return !!e.ev;
     default: return false;
   }
 }
@@ -807,6 +841,9 @@ export function undoEntry(s: SaveData, id: string): string {
     case 'item':
       setBag(s, e.text!, bagCount(s, e.text!, slotOfEntry(s, e)) - (e.n || 1), slotOfEntry(s, e)); drop();
       return `${e.text} retirée du sac`;
+    case 'event':
+      delete s.eventsGot[e.ev!]; drop();
+      return 'Distribution marquée comme pas récupérée';
   }
   return '';
 }
