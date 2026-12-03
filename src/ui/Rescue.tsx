@@ -7,12 +7,11 @@
 import { useState } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
 import { BANK_END, GAME_BY_ID, type GameId } from '../core/catalog';
-import { setActiveSlot, type SaveSlot } from '../core/save';
+import { sendSlotToHome, setActiveSlot, slotSpecimens, type SaveSlot } from '../core/save';
 import { DS5_STEP, RESCUE_TARGET, addCartridge, cartridges, daysLeft, finishStory, rescueGroups, rescueProgress, rescueSlots, toggleRescue, type RescueGroup } from '../core/rescue';
 import type { GameView } from '../core/nav';
 import { useApp } from './ctx';
 import { BoxIcon, Bar, Icon } from './bits';
-import { useHome } from './Home';
 import { useWhere } from './Where';
 
 const fmtDay = (t: number | string) => new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -97,16 +96,21 @@ function Check({ id, title, text, extra }: { id: string; title: string; text: st
 
 /** Une cartouche à vider : Bank directement, ou Poké Transporter. */
 function SlotCheck({ slot }: { slot: SaveSlot }) {
-  const { sum } = useHome();
+  const { save, act } = useApp();
   const g = GAME_BY_ID[slot.game];
   const v = g.versions.find(x => x.id === slot.version);
-  const n = sum.transferBy.find(t => t.slot === slot.id)?.n || 0;
+  // Tout ce que l'appli croit encore sur la cartouche (gardés ET doubles) : tout part.
+  const n = slotSpecimens(save, slot.id).length;
   const vc = g.home === 'transporter';
   const text = vc
     ? 'Console virtuelle → Poké Transporter → Bank : il prend les Pokémon des boîtes du PC, pas ceux de l’équipe. Objets tenus perdus (à confirmer avec Gemini).'
     : 'Ouvre Pokémon Bank, choisis ce jeu, puis glisse les Pokémon de ses boîtes vers celles de Bank.';
   return <Check id={`bank:${slot.id}`} title={`${v?.name || g.short}${slot.label && !/^Cartouche$|^Compte 1$/.test(slot.label) ? ` · ${slot.label}` : ''}`}
-    text={text + (n ? ` L’appli en connaît ${n} encore dans cette partie.` : '')} />;
+    text={text + (n ? ` L’appli en connaît ${n} encore dans cette partie.` : '')}
+    extra={n > 0 && save.rescue?.[`bank:${slot.id}`] ? <span class="note">
+      Ceux que tu as laissés dans le jeu (équipe, parents) y restent ; les autres seront reconnus à l’import de HOME (étape 3), ou maintenant :{' '}
+      <button type="button" class="btn btn-ghost btn-sm" onClick={e => { e.preventDefault(); act(d => `${sendSlotToHome(d, slot.id)} Pokémon passés dans HOME`); }}>
+        <Icon name="home" size={14} /> Les {n} sont partis</button></span> : undefined} />;
 }
 
 /** Import de HOME après le transfert (Gemini). */

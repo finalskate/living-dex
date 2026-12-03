@@ -11,7 +11,7 @@
 import { useState } from 'preact/hooks';
 import { GAMES, GAME_BY_ID, HOME_LINK_TEXT, versionName, type GameId, type GameModule } from '../core/catalog';
 import {
-  addSlot, deleteSlot, lgpeCharm, restartSlot, setActiveSlot, slotSpecimens, activeSlot,
+  addSlot, canDeleteSlot, deleteSlot, lgpeCharm, restartSlot, setActiveSlot, slotSpecimens, activeSlot,
   type SaveData, type SaveSlot
 } from '../core/save';
 import { ALL_KEYS } from '../games/lgpe/engine';
@@ -117,10 +117,7 @@ function lgpeDex(save: SaveData, x: SaveSlot) {
   return `Pokédex ${n}/153${c.has ? ' · Charme Chroma ✓' : ''}`;
 }
 
-function canDelete(s: SaveData, x: SaveSlot) {
-  if (slotSpecimens(s, x.id).length || s.log.some(e => e.slot === x.id)) return false;
-  return !(x.game === 'lgpe' && (x.id === 'lgpe' || !s.slots.some(y => y.game === 'lgpe' && !y.archived && y.id !== x.id)));
-}
+const canDelete = (s: SaveData, x: SaveSlot) => canDeleteSlot(s, x.id);
 
 function EditSlot({ x, g, onDone }: { x: SaveSlot; g: GameModule; onDone: () => void }) {
   const { act } = useApp();

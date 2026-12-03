@@ -17,6 +17,7 @@ import { nameOf, type FormKey } from '../home/forms';
 import type { Method } from '../games/lgpe/types';
 import { IMPORTED_FROM_XLSX } from '../games/lgpe/data';
 import { CHANNEL_BY_ID, type Channel, type GameId } from './games';
+import { GAME_BY_ID } from './catalog';
 import type { BallId } from './balls';
 
 export type { GameId } from './games';
@@ -133,13 +134,29 @@ export interface LogEntry {
   /** Transfert HOME / import : spécimens concernés (créés ou déplacés). */
   specs?: string[];
   /** Import : de quoi revenir en arrière. */
-  undo?: { removed: Specimen[]; changed: [string, FormKey][]; shiny: string[]; logs: string[] };
+  undo?: { removed: Specimen[]; changed: [string, FormKey][]; shiny: string[]; logs: string[];
+    /** Spécimens reconnus et mis à jour par l'import, tels qu'ils étaient. */
+    before?: Specimen[];
+    /** Formes enregistrées au Pokédex de la sauvegarde par l'import. */
+    reg?: { slot: SlotId; forms: FormKey[] } };
   /** Évolution : objets pris dans le sac (rendus si on l'annule). Objet ramassé : `text` = son nom. */
   items?: string[];
   /** Évolution : objets utilisés (pierre…), même s'ils n'étaient pas notés dans le sac (affichage). */
   tools?: string[];
   /** Distribution récupérée : son identifiant (Événements). */
   ev?: string;
+  /** Formes que CETTE action a enregistrées au Pokédex d'une sauvegarde
+   *  (annuler les retire, sauf si un autre de tes Pokémon les y garde). */
+  reg?: { slot: SlotId; forms: FormKey[] };
+  /** Cadeau du jeu reçu (id) et choix unique fait (groupe) : annuler les défait. */
+  gift?: string;
+  choice?: string;
+  /** Formes que cette action a fait enregistrer au Pokédex de HOME. */
+  seen?: FormKey[];
+  /** Étapes d'histoire cochées par cette ligne (annulable du journal). */
+  ms?: string[];
+  /** Étape du sauvetage 3DS cochée par cette ligne. */
+  rescue?: string;
 }
 
 /** Combo de captures Let's Go (même espèce à la suite → chances de shiny). */
@@ -276,9 +293,27 @@ export function inBoxMap(s: SaveData, slot: SlotId = lgId(s)): Record<FormKey, b
 export const slotById = (s: SaveData, id: SlotId) => s.slots.find(x => x.id === id);
 export const slotsOf = (s: SaveData, game: GameId) => s.slots.filter(x => x.game === game);
 /** La forme est enregistrée dans le Pokédex de cette sauvegarde. */
-export function register(s: SaveData, slot: SlotId, form: FormKey) {
+export function register(s: SaveData, slot: SlotId, form: FormKey, acc?: FormKey[]): boolean {
   const x = slotById(s, slot);
-  if (x) x.reg[form] = true;
+  if (!x || x.reg[form]) return false;
+  x.reg[form] = true;
+  if (acc && !acc.includes(form)) acc.push(form);
+  return true;
+}
+/** Annule des enregistrements faits par une action, sauf les formes qu'un
+ *  autre Pokémon de cette sauvegarde (en boîte ou transféré) justifie encore. */
+export function unregister(s: SaveData, r: { slot: SlotId; forms: FormKey[] } | undefined) {
+  const x = r && slotById(s, r.slot);
+  if (!x) return;
+  r!.forms.forEach(f => { if (!s.specimens.some(y => y.form === f && (y.from ?? y.loc) === r!.slot)) delete x.reg[f]; });
+}
+const regOf = (slot: SlotId, forms: FormKey[]) => (forms.length ? { reg: { slot, forms } } : {});
+/** Sauvegarde qui peut être supprimée : vide, jamais jouée, aucun Pokémon
+ *  transféré depuis elle (ils perdraient leur jeu d'origine). */
+export function canDeleteSlot(s: SaveData, id: SlotId): boolean {
+  const old = slotById(s, id);
+  if (!old || s.specimens.some(x => x.loc === id || x.from === id) || s.log.some(e => e.slot === id)) return false;
+  return !(old.game === 'lgpe' && (id === 'lgpe' || !slotsOf(s, 'lgpe').some(x => !x.archived && x.id !== id)));
 }
 /** Coche / décoche une forme au Pokédex de la partie jouée (Pokédex du jeu,
  *  quand l'appli n'a pas vu la capture). Renvoie le nouvel état. */
@@ -346,8 +381,7 @@ export function archiveSlot(s: SaveData, id: SlotId) {
 /** Supprime une sauvegarde déclarée par erreur (vide, jamais jouée). */
 export function deleteSlot(s: SaveData, id: SlotId): boolean {
   const old = slotById(s, id);
-  if (!old || slotSpecimens(s, id).length || s.log.some(e => e.slot === id)) return false;
-  if (old.game === 'lgpe' && (id === 'lgpe' || !slotsOf(s, 'lgpe').some(x => !x.archived && x.id !== id))) return false;
+  if (!old || !canDeleteSlot(s, id)) return false;
   s.slots = s.slots.filter(x => x.id !== id);
   delete s.games[id];
   if (s.active[old.game] === id) {
@@ -371,6 +405,15 @@ export function deleteSlot(s: SaveData, id: SlotId): boolean {
 export function originGame(s: SaveData, x: Specimen): GameId | null {
   const id = x.from ?? (x.loc !== 'home' && x.loc !== 'go' ? x.loc : undefined);
   return id ? slotById(s, id)?.game ?? null : null;
+}
+/** Logo que HOME affiche (ou affichera) sur sa fiche : celui lu, sinon le jeu
+ *  de sa sauvegarde — Pokémon Bank pour tout ce qui vient de la 3DS. */
+export function logoOf(s: SaveData, x: Specimen): HomeSource | null {
+  if (x.came) return x.came;
+  const g = originGame(s, x);
+  if (!g) return null;
+  const h = GAME_BY_ID[g]?.home;
+  return h === 'bank' || h === 'transporter' ? 'bank' : g;
 }
 /** Le spécimen « gardé » d'une forme pour le living dex d'un jeu (par défaut
  *  le jeu joué ; null = les gardés d'origine inconnue, saisis dans HOME). */
@@ -460,10 +503,10 @@ export function logEvent(s: SaveData, e: Omit<LogEntry, 'id' | 'at'> & { at?: st
 
 /** Ajoute un spécimen (date = maintenant ; `at: null` = sans date) puis remet
  *  « je l'ai / en double » d'aplomb pour sa forme. */
-function add(s: SaveData, form: FormKey, loc: Loc = lgId(s), at?: string | null): Specimen {
+function add(s: SaveData, form: FormKey, loc: Loc = lgId(s), at?: string | null, regs?: FormKey[]): Specimen {
   const sp: Specimen = { id: newId(), form, loc, kept: false };
   if (at !== null) sp.at = at || new Date().toISOString();
-  if (loc !== 'home' && loc !== 'go') { sp.from = loc; register(s, loc, form); }
+  if (loc !== 'home' && loc !== 'go') { sp.from = loc; register(s, loc, form, regs); }
   s.specimens.push(sp);
   settle(s, [form]);
   return sp;
@@ -483,18 +526,42 @@ export interface CatchOpts {
   at?: string;        // capture oubliée : date choisie
   ball?: BallId | null;
   shiny?: boolean;
+  /** Cadeau du jeu reçu (id de la source) : coché dans l'histoire, décoché si on annule. */
+  gift?: string;
+  /** Choix unique (starter…) : ce groupe retient ce Pokémon. */
+  choice?: string;
+}
+
+/** Reçu dans Let's Go depuis le Parc GO : il quitte le stockage GO (le plus
+ *  ordinaire de cette forme, s'il y en a un). Renvoie celui retiré. */
+export function leaveGo(s: SaveData, k: FormKey): Specimen | undefined {
+  const list = s.specimens.filter(x => x.loc === 'go' && x.form === k && !x.info?.shadow && !x.info?.costume);
+  if (!list.length) return;
+  const pick = list.find(x => !x.shiny) || list[0];
+  s.specimens = s.specimens.filter(x => x.id !== pick.id);
+  return pick;
 }
 
 /** Un Pokémon obtenu : il remplit la case si elle était vide, sinon il est en double. */
 export function catchOne(s: SaveData, form: FormKey, o: CatchOpts = {}): Specimen {
   const kind = o.kind || 'catch';
   const g = lg(s);
-  const sp = add(s, form, lgId(s), kind === 'have' ? null : o.at);
+  const slot = lgId(s);
+  const regs: FormKey[] = [];
+  const sp = add(s, form, slot, kind === 'have' ? null : o.at, regs);
   const ball = o.ball === undefined ? (kind === 'catch' ? g.ball : null) : o.ball;
   if (ball) sp.ball = ball;
-  // Reçu au Parc GO : il porte la marque GO (ne compte pas au Pokédex Let's Go de HOME).
-  if (kind === 'go' && PLAYING === 'lgpe') sp.mark = 'go';
-  logEvent(s, { at: sp.at, ...lgLog(s), ...(kind === 'go' && PLAYING === 'lgpe' ? { game: 'go' as const } : {}), kind, form, spec: sp.id, kept: sp.kept });
+  // Reçu au Parc GO : il porte la marque GO (ne compte pas au Pokédex Let's Go
+  // de HOME) et quitte le stockage GO (il y revient si on annule).
+  const parc = kind === 'go' && PLAYING === 'lgpe';
+  const fromGo = parc ? leaveGo(s, form) : undefined;
+  if (parc) sp.mark = 'go';
+  const gift = o.gift && !g.gifts[o.gift] ? o.gift : undefined;
+  if (o.gift) g.gifts[o.gift] = true;
+  const choice = o.choice && g.choices[o.choice] !== form ? o.choice : undefined;
+  if (o.choice) g.choices[o.choice] = form;
+  logEvent(s, { at: sp.at, ...lgLog(s), ...(parc ? { game: 'go' as const, slot } : {}), kind, form, spec: sp.id, kept: sp.kept,
+    ...regOf(slot, regs), ...(gift && { gift }), ...(choice && { choice }), ...(fromGo && { snap: { ...fromGo } }) });
   // Combo : seulement les captures sauvages notées « maintenant ».
   if (kind === 'catch' && !o.at && PLAYING === 'lgpe') g.combo = g.combo?.form === form ? { form, n: g.combo.n + 1 } : { form, n: 1 };
   if (o.shiny) markShiny(s, sp.id);
@@ -509,8 +576,9 @@ export function goneSpecimen(s: SaveData, id: string): string {
   const sp = s.specimens.find(x => x.id === id);
   if (!sp) return '';
   const wasKept = sp.kept;
+  const where = channelOf(s, sp);
   remove(s, id);
-  logEvent(s, { ...lgLog(s), kind: 'gone', form: sp.form, snap: { ...sp } });
+  logEvent(s, { ...where, kind: 'gone', form: sp.form, snap: { ...sp } });
   const left = specimensOf(s, sp.form, originGame(s, sp)).length;
   return `${nameOf(sp.form)} parti${wasKept ? left ? ' · un double remplit la case' : ' · il te manque de nouveau' : ''}`;
 }
@@ -529,16 +597,20 @@ const pickToEvolve = (s: SaveData, from: FormKey) => {
  */
 export function evolve(s: SaveData, from: FormKey, to: FormKey, id?: string, items: string[] = []): string {
   const sp = (id && s.specimens.find(x => x.id === id && x.form === from)) || pickToEvolve(s, from);
+  const regs: FormKey[] = [];
   let target: Specimen;
+  // La ligne va à la sauvegarde où il est (une autre partie du même jeu, choisie dans la fiche).
+  const where = sp ? channelOf(s, sp) : lgLog(s);
+  const slot = sp ? sp.loc : lgId(s);
   if (sp) {
     reform(sp, to);
-    if (sp.loc !== 'home' && sp.loc !== 'go') register(s, sp.loc, to);
+    if (sp.loc !== 'home' && sp.loc !== 'go') register(s, sp.loc, to, regs);
     settle(s, [from, to]);
     target = sp;
-  } else target = add(s, to);
+  } else target = add(s, to, lgId(s), undefined, regs);
   const used = useItems(s, items);
-  logEvent(s, { ...lgLog(s), kind: 'evolve', form: to, from, spec: target.id, kept: target.kept, ...(sp ? {} : { made: true }), ...(used.length ? { items: used } : {}), ...toolsOf(items) });
-  const lost = sp && !isKept(s, from) ? ` · il te manque de nouveau ${nameOf(from)}` : '';
+  logEvent(s, { ...where, kind: 'evolve', form: to, from, spec: target.id, kept: target.kept, ...(sp ? {} : { made: true }), ...(used.length ? { items: used } : {}), ...toolsOf(items), ...regOf(slot, regs) });
+  const lost = sp && !isKept(s, from, originGame(s, sp)) ? ` · il te manque de nouveau ${nameOf(from)}` : '';
   return `${nameOf(from)} → ${nameOf(to)}${target.kept ? ' · nouveau ✓' : ' · en double'}${lost}${itemsText(items, used)}`;
 }
 
@@ -550,12 +622,13 @@ export function evolve(s: SaveData, from: FormKey, to: FormKey, id?: string, ite
 export function evolveSpareTo(s: SaveData, raw: FormKey, target: FormKey, via: FormKey[] = [], items: string[] = []) {
   const sp = pickToEvolve(s, raw);
   if (!sp) return;
+  const regs: FormKey[] = [];
   reform(sp, target);
-  via.forEach(f => register(s, sp.loc, f));
-  register(s, sp.loc, target);
+  via.forEach(f => register(s, sp.loc, f, regs));
+  register(s, sp.loc, target, regs);
   settle(s, [raw, target]);
   const used = useItems(s, items);
-  logEvent(s, { ...lgLog(s), kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept, ...(used.length ? { items: used } : {}), ...toolsOf(items) });
+  logEvent(s, { ...lgLog(s), kind: 'evolve', form: target, from: raw, spec: sp.id, kept: sp.kept, ...(used.length ? { items: used } : {}), ...toolsOf(items), ...regOf(sp.loc, regs) });
 }
 
 /* ----- Sac : objets utiles au plan ------------------------------------------ */
@@ -615,8 +688,9 @@ export function tradeIn(s: SaveData, give: FormKey, get: FormKey): string {
   const k = keptOf(s, give);
   const sp = spare || (k?.loc === lgId(s) ? k : undefined);
   if (sp) remove(s, sp.id);
-  const got = add(s, get);
-  logEvent(s, { ...lgLog(s), kind: 'trade', form: get, from: give, spec: got.id, kept: got.kept, ...(sp ? { snap: { ...sp } } : {}) });
+  const regs: FormKey[] = [];
+  const got = add(s, get, lgId(s), undefined, regs);
+  logEvent(s, { ...lgLog(s), kind: 'trade', form: get, from: give, spec: got.id, kept: got.kept, ...(sp ? { snap: { ...sp } } : {}), ...regOf(lgId(s), regs) });
   const what = got.kept ? 'nouveau ✓' : 'en double (pour évoluer)';
   return sp && !spare ? `${nameOf(get)} reçu, ${what} · ton seul ${nameOf(give)} est parti : il te manque de nouveau`
     : `${nameOf(get)} reçu, ${what}`;
@@ -626,20 +700,35 @@ export function tradeIn(s: SaveData, give: FormKey, get: FormKey): string {
  *  Let's Go jouée ; « Remettre » ne sert qu'à corriger une erreur de saisie). */
 export function sendToHome(s: SaveData, forms: FormKey[], from: SlotId = lgId(s)) {
   const set = new Set(forms);
-  const moved: string[] = [];
-  s.specimens.forEach(x => {
-    if (x.kept && x.loc === from && set.has(x.form)) { x.from ||= x.loc; x.loc = 'home'; s.homeSeen[x.form] = true; moved.push(x.id); }
+  moveToHome(s, s.specimens.filter(x => x.kept && x.loc === from && set.has(x.form)));
+}
+/** Déplace ces Pokémon dans HOME : une ligne de journal (annulable), qui
+ *  retient les formes nouvellement enregistrées au Pokédex de HOME. */
+function moveToHome(s: SaveData, list: Specimen[], text?: string): number {
+  const moved: string[] = [], seen: FormKey[] = [];
+  list.forEach(x => {
+    if (x.loc === 'home' || x.loc === 'go') return;
+    x.from ||= x.loc; x.loc = 'home';
+    if (!s.homeSeen[x.form] && !seen.includes(x.form)) seen.push(x.form);
+    s.homeSeen[x.form] = true; moved.push(x.id);
   });
   const n = moved.length;
-  if (n) { settle(s, forms); logEvent(s, { game: 'home', kind: 'home', n, form: n === 1 ? forms[0] : undefined, specs: moved }); }
+  if (!n) return 0;
+  settle(s, list.map(x => x.form));
+  logEvent(s, { game: 'home', kind: 'home', n, form: new Set(list.map(x => x.form)).size === 1 ? list[0].form : undefined, specs: moved, ...(seen.length ? { seen } : {}), ...(text ? { text } : {}) });
+  return n;
+}
+/** Tous les Pokémon d'une sauvegarde (gardés et doubles) sont partis dans HOME
+ *  (cartouche 3DS vidée dans Bank puis HOME). Renvoie combien. */
+export function sendSlotToHome(s: SaveData, slot: SlotId): number {
+  const sl = slotById(s, slot);
+  const list = s.specimens.filter(x => x.loc === slot);
+  return moveToHome(s, list, sl && `${list.length} Pokémon de ${CHANNEL_BY_ID[sl.game]?.name ?? sl.game} (${sl.label}) passés dans HOME`);
 }
 /** Transfère CE Pokémon d'une partie vers HOME (même s'il est en double). */
 export function sendSpecimenToHome(s: SaveData, id: string) {
   const x = s.specimens.find(y => y.id === id);
-  if (!x || x.loc === 'home' || x.loc === 'go') return;
-  x.from ||= x.loc; x.loc = 'home'; s.homeSeen[x.form] = true;
-  settle(s, [x.form]);
-  logEvent(s, { game: 'home', kind: 'home', n: 1, form: x.form, specs: [x.id] });
+  if (x) moveToHome(s, [x]);
 }
 /** Ramène CE Pokémon de HOME dans une partie : il appartient désormais à
  *  cette sauvegarde (il en remplit la case) et n'a plus de logo HOME. */
@@ -650,25 +739,29 @@ export function bringFromHome(s: SaveData, id: string, slot: SlotId): string {
   const snap = { ...x };
   x.loc = slot; x.from = slot;
   delete x.came; delete x.cameVer;
-  register(s, slot, x.form);
+  const regs: FormKey[] = [];
+  register(s, slot, x.form, regs);
   settle(s, [x.form]);
-  logEvent(s, { game: sl.game, ...(s.slots.length > 1 && { slot }), kind: 'home', n: 1, form: x.form, specs: [x.id], snap, kept: x.kept,
-    text: `${nameOf(x.form)} ramené de HOME${x.kept ? ' · nouveau ✓' : ' · en double'}` });
-  return `${nameOf(x.form)} ramené de HOME — ${x.kept ? 'nouveau ✓' : 'en double'}`;
+  const where = CHANNEL_BY_ID[sl.game]?.name ?? sl.game;
+  logEvent(s, { game: sl.game, ...(s.slots.length > 1 && { slot }), kind: 'home', n: 1, form: x.form, specs: [x.id], snap, kept: x.kept, ...regOf(slot, regs),
+    text: `${nameOf(x.form)} ramené de HOME dans ${where}${x.kept ? ' · nouveau ✓' : ' · en double'}` });
+  return `${nameOf(x.form)} revenu dans ${where} — ${x.kept ? 'nouveau ✓' : 'en double'}`;
+}
+/** Sauvegarde où ce Pokémon de HOME reviendrait : celle d'où il est parti
+ *  (si elle existe encore), sinon la partie jouée de son jeu (du jeu en cours
+ *  s'il a été saisi dans HOME). '' : aucune. */
+export function returnSlot(s: SaveData, x: Specimen): SlotId {
+  const f = x.from ? slotById(s, x.from) : undefined;
+  if (f && !f.archived) return f.id;
+  return activeSlot(s, originGame(s, x) ?? PLAYING);
 }
 /** Le Pokémon de HOME qui remplit la case (ou CE Pokémon : `id`) revient dans
  *  sa partie d'origine (la partie jouée à défaut). Une ligne de journal,
  *  annulable. Renvoie le message du toast. */
 export function bringBack(s: SaveData, form: FormKey, id?: string): string {
   const k = s.specimens.find(x => (id ? x.id === id : x.form === form && x.kept) && x.loc === 'home');
-  if (!k) return '';
-  const snap = { ...k };
-  k.loc = k.from && slotById(s, k.from) && !slotById(s, k.from)!.archived ? k.from : lgId(s);
-  settle(s, [form]);
-  const sl = slotById(s, k.loc)!;
-  logEvent(s, { game: sl.game, ...(s.slots.length > 1 && { slot: sl.id }), kind: 'home', n: 1, form: k.form, specs: [k.id], snap, kept: k.kept,
-    text: `${nameOf(k.form)} ramené de HOME dans la partie` });
-  return `${nameOf(k.form)} revenu dans ${CHANNEL_BY_ID[sl.game]?.name ?? sl.game}`;
+  const slot = k ? returnSlot(s, k) : '';
+  return k && slot ? bringFromHome(s, k.id, slot) : '';
 }
 
 /* ----- HOME : saisie de la collection ------------------------------------- */
@@ -689,7 +782,12 @@ export function homeAdd(s: SaveData, form: FormKey) {
 }
 /** Retiré des boîtes HOME (il reste enregistré au Pokédex de HOME). */
 export function homeRemove(s: SaveData, form: FormKey) {
-  s.specimens = s.specimens.filter(x => !(x.form === form && x.kept && x.loc === 'home'));
+  // Un Pokémon venu d'une de tes parties a une histoire : il « part » (ligne
+  // de journal, annulable). Un Pokémon seulement noté dans HOME est effacé.
+  s.specimens.filter(x => x.form === form && x.kept && x.loc === 'home').forEach(x => {
+    if (originGame(s, x)) { s.specimens = s.specimens.filter(y => y.id !== x.id); logEvent(s, { game: 'home', kind: 'gone', form, snap: { ...x } }); }
+    else s.specimens = s.specimens.filter(y => y.id !== x.id);
+  });
   s.homeSeen[form] = true;
   settle(s, [form]);
 }
@@ -714,13 +812,18 @@ export function homeCycle(s: SaveData, form: FormKey): 'home' | 'seen' | 'missin
 
 export function setMilestone(s: SaveData, id: string, on: boolean, label: string) {
   lg(s).milestones[id] = on;
-  if (on) logEvent(s, { ...lgLog(s), kind: 'milestone', text: label });
-  // Décoché : la ligne de CETTE partie s'en va (pas celle d'un autre jeu au même libellé).
+  if (on) logEvent(s, { ...lgLog(s), kind: 'milestone', text: label, ms: [id] });
+  // Décoché : la ligne de CETTE partie s'en va (pas celle d'un autre jeu au
+  // même libellé) ; « Histoire finie (N étapes) » en compte une de moins.
   else {
     const here = lgId(s);
-    s.log = s.log.filter(e => !(e.kind === 'milestone' && e.text === label && e.game === PLAYING && (!e.slot || e.slot === here)));
+    const mine = (e: LogEntry) => e.kind === 'milestone' && e.game === PLAYING && (!e.slot || e.slot === here);
+    s.log = s.log.filter(e => !(mine(e) && (e.ms ? e.ms.length === 1 && e.ms[0] === id : e.text === label)));
+    s.log.forEach(e => { if (mine(e) && e.ms && e.ms.length > 1 && e.ms.includes(id)) { e.ms = e.ms.filter(x => x !== id); e.text = storyText(e.ms.length); } });
   }
 }
+/** Libellé de la ligne « l'histoire est finie » (plusieurs étapes d'un coup). */
+export const storyText = (n: number) => `Histoire finie (${n} étape${n > 1 ? 's' : ''} cochée${n > 1 ? 's' : ''})`;
 
 /**
  * Marque un spécimen chromatique (ou non). Un chromatique passe devant pour
@@ -764,8 +867,26 @@ export const shinyCount = (s: SaveData) => s.specimens.filter(x => x.kept && x.s
 /** Efface un spécimen noté par erreur, avec ses lignes de journal. Un double
  *  reprend la case s'il y en a un (déduit). */
 export function undoSpecimen(s: SaveData, id: string) {
+  const lines = s.log.filter(e => e.spec === id);
   remove(s, id);
   s.log = s.log.filter(e => e.spec !== id);
+  // Les transferts qui le citaient l'oublient (et s'en vont s'il était seul).
+  s.log = s.log.filter(e => {
+    if (e.kind !== 'home' || e.snap || !e.specs?.includes(id)) return true;
+    e.specs = e.specs.filter(x => x !== id); e.n = e.specs.length;
+    return e.specs.length > 0;
+  });
+  lines.forEach(e => revertSide(s, e));
+}
+/** Défait ce qu'une ligne de capture avait changé autour du Pokémon :
+ *  Pokédex de la partie, cadeau / choix cochés, stockage GO quitté. */
+function revertSide(s: SaveData, e: LogEntry) {
+  unregister(s, e.reg);
+  const g = s.games[e.reg?.slot || slotOfEntry(s, e)];
+  if (g && e.gift) delete g.gifts[e.gift];
+  if (g && e.choice && g.choices[e.choice] === e.form) delete g.choices[e.choice];
+  // Reçu au Parc GO : il retourne dans le stockage GO. Reçu en échange : celui donné revient.
+  if (e.snap && (e.snap.loc === 'go' || e.kind === 'trade') && !s.specimens.some(x => x.id === e.snap!.id)) { s.specimens.push({ ...e.snap }); settle(s, [e.snap.form]); }
 }
 
 /** Les lignes du journal qu'on sait défaire une à une. */
@@ -780,6 +901,7 @@ export function canUndo(s: SaveData, e: LogEntry): boolean {
     case 'import': return !!e.undo;
     case 'item': return !!e.text;
     case 'event': return !!e.ev;
+    case 'milestone': return !!e.ms?.length || !!e.rescue;
     default: return false;
   }
 }
@@ -805,12 +927,14 @@ export function undoEntry(s: SaveData, id: string): string {
     case 'evolve':
       if (e.made) remove(s, sp!.id);
       else { reform(sp!, e.from!); settle(s, [e.form!, e.from!]); }
+      unregister(s, e.reg);
       giveBack(s, e);
       drop();
       return e.made ? `${nameOf(e.form!)} effacé` : `Évolution défaite : ${nameOf(e.from!)} est revenu`;
     case 'trade':
       if (sp) remove(s, sp.id);
       if (e.snap) { s.specimens.push({ ...e.snap }); settle(s, [e.snap.form]); }
+      unregister(s, e.reg);
       drop();
       return `Échange défait${e.snap ? ` : ${nameOf(e.snap.form)} est revenu` : ''}`;
     case 'gone':
@@ -820,6 +944,7 @@ export function undoEntry(s: SaveData, id: string): string {
       if (e.snap) { // ramené de HOME : il y retourne, tel qu'il était
         const i = s.specimens.findIndex(x => x.id === e.snap!.id);
         if (i >= 0) s.specimens[i] = { ...e.snap };
+        unregister(s, e.reg);
         settle(s, [e.snap.form]); drop();
         return `${nameOf(e.snap.form)} est retourné dans HOME`;
       }
@@ -827,6 +952,8 @@ export function undoEntry(s: SaveData, id: string): string {
         const x = s.specimens.find(y => y.id === sid);
         if (x && x.loc === 'home' && x.from && slotById(s, x.from) && !slotById(s, x.from)!.archived) x.loc = x.from;
       });
+      // Jamais vus dans HOME avant ce transfert : plus enregistrés.
+      (e.seen || []).forEach(f => { if (!s.specimens.some(x => x.form === f && x.loc === 'home')) delete s.homeSeen[f]; });
       settle(s); drop();
       return 'Transfert défait : de retour dans le jeu';
     case 'import': {
@@ -836,6 +963,8 @@ export function undoEntry(s: SaveData, id: string): string {
       u.changed.forEach(([sid, f]) => { const x = s.specimens.find(y => y.id === sid); if (x) reform(x, f); });
       u.shiny.forEach(sid => { const x = s.specimens.find(y => y.id === sid); if (x) delete x.shiny; });
       s.specimens.push(...u.removed.map(x => ({ ...x })));
+      (u.before || []).forEach(b => { const i = s.specimens.findIndex(x => x.id === b.id); if (i >= 0) s.specimens[i] = { ...b }; });
+      unregister(s, u.reg);
       const logs = new Set(u.logs);
       s.log = s.log.filter(x => !logs.has(x.id));
       settle(s); drop();
@@ -847,6 +976,13 @@ export function undoEntry(s: SaveData, id: string): string {
     case 'event':
       delete s.eventsGot[e.ev!]; drop();
       return 'Distribution marquée comme pas récupérée';
+    case 'milestone': {
+      if (e.rescue) { delete s.rescue?.[e.rescue]; drop(); return 'Étape du sauvetage décochée'; }
+      const g = s.games[slotOfEntry(s, e)];
+      if (g) e.ms!.forEach(m => { g.milestones[m] = false; });
+      drop();
+      return e.ms!.length > 1 ? `${e.ms!.length} étapes décochées` : `Étape décochée : ${e.text}`;
+    }
   }
   return '';
 }
@@ -919,9 +1055,14 @@ export function migrate(s: SaveData): SaveData {
   });
   // Origine de chaque spécimen encore dans une boîte de jeu (living dex par jeu).
   // Reçu au Parc GO (journal) sans marque lue : marque GO.
-  const fromGo = new Set(log.filter(e => e.kind === 'go' && e.spec).map(e => e.spec!));
+  // Seulement le Parc GO de Let's Go : « reçu d'un ami » dans un autre jeu
+  // était noté pareil et avait reçu la marque GO à tort (on la retire).
+  const parcGo = (e: LogEntry) => e.kind === 'go' && !!e.spec && (e.game === 'go' || e.game === 'lgpe');
+  const fromGo = new Set(log.filter(parcGo).map(e => e.spec!));
+  const friend = new Set(log.filter(e => e.kind === 'go' && e.spec && !parcGo(e)).map(e => e.spec!));
   const specimens = (s.specimens || []).map(x => {
     const y = !x.from && x.loc !== 'home' && x.loc !== 'go' ? { ...x, from: x.loc } : x;
+    if (y.mark === 'go' && friend.has(y.id) && !y.info) { const { mark: _m, ...z } = y; return z as Specimen; }
     return !y.mark && fromGo.has(y.id) ? { ...y, mark: 'go' as const } : y;
   });
   const out: SaveData = {

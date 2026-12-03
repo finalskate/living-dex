@@ -17,7 +17,7 @@ import { GAME_BY_ID, versionName } from './catalog';
 import { hasKit, kitFor } from '../games/current';
 import { ALL_DEXES, DEX_BY_ID, dexProgress, type DexProgress } from './dexes';
 
-import { activeSlot, originGame, slotById } from './save';
+import { activeSlot, logoOf, originGame, slotById } from './save';
 export type HomeState = 'home' | 'transfer' | 'seen' | 'missing';
 
 export const HOME_STATE_LABEL: Record<HomeState, string> = {
@@ -175,14 +175,16 @@ export const willCountFor = (s: SaveData, x: Specimen, source: HomeSource): bool
   && (!x.mark || !MARK_GAME[x.mark] || MARK_GAME[x.mark] === source);
 
 /** Peut-il revenir de HOME dans une partie de ce jeu ? Let's Go : seulement
- *  ses propres Pokémon (logo Let's Go : jamais passés par un autre jeu). */
-export function homeReturn(x: Specimen, game: string): { ok: boolean; why: string } {
+ *  ses propres Pokémon (logo Let's Go : jamais passés par un autre jeu). Avec
+ *  la sauvegarde `s`, un Pokémon transféré par l'appli a le logo de sa partie. */
+export function homeReturn(x: Specimen, game: string, s?: SaveData): { ok: boolean; why: string } {
   const g = GAME_BY_ID[game as GameId];
   if (!g) return { ok: false, why: 'jeu inconnu' };
   if (g.home === 'aller-retour') return { ok: true, why: `HOME → ${g.short} : il peut y retourner` };
   if (g.home === 'retour-du-jeu') {
-    if (x.came === game) return { ok: true, why: `logo ${g.short} : il peut y retourner` };
-    return { ok: false, why: (x.came ? `venu de ${sourceLabel(x.came, x.cameVer)}` : 'logo pas lu')
+    const came = x.came ?? (s ? logoOf(s, x) ?? undefined : undefined);
+    if (came === game) return { ok: true, why: `logo ${g.short} : il peut y retourner` };
+    return { ok: false, why: (came ? `venu de ${sourceLabel(came, x.cameVer)}` : 'logo pas lu')
       + ` : seuls les Pokémon au logo ${g.short} retournent dans ${g.short}` };
   }
   return { ok: false, why: `HOME ne renvoie rien vers ${g.short}` };
@@ -193,7 +195,7 @@ export function homeReturn(x: Specimen, game: string): { ok: boolean; why: strin
  *  dans la partie d'abord. */
 export function homeOthers(s: SaveData, form: FormKey, game: string) {
   return s.specimens.filter(x => x.form === form && x.loc === 'home' && originGame(s, x) !== game)
-    .map(x => ({ x, ...homeReturn(x, game) }))
+    .map(x => ({ x, ...homeReturn(x, game, s) }))
     .sort((a, b) => +b.ok - +a.ok || +!!b.x.shiny - +!!a.x.shiny);
 }
 /** Un Pokémon de HOME peut-il remplir cette case manquante du living dex ? */

@@ -8,8 +8,8 @@ import { G } from '../games/current';
 import { howText } from '../games/engine';
 import { evoItems } from '../games/bag';
 import { useState } from 'preact/hooks';
-import { homeOthers, sourceLabel } from '../core/home';
-import { lg, lgId, inBoxMap, toggleReg, bringBack, bringFromHome, catchOne, evolve, goneSpecimen, isKept, keptOf, markShiny, pinSpecimen, sendSpecimenToHome, setBall, slotById, specimensOf, tradeIn, undoSpecimen, type SaveData, type Specimen } from '../core/save';
+import { homeOthers, homeReturn, sourceLabel } from '../core/home';
+import { lg, lgId, inBoxMap, toggleReg, bringFromHome, catchOne, evolve, evolveSpareTo, goneSpecimen, isKept, keptOf, markShiny, pinSpecimen, returnSlot, sendSpecimenToHome, setBall, slotById, specimensOf, tradeIn, undoSpecimen, type CatchOpts, type SaveData, type Specimen } from '../core/save';
 import { BALL_BY_ID } from '../core/balls';
 import { BallSelect } from './Journal';
 import { useApp } from './ctx';
@@ -17,7 +17,7 @@ import { ReportButton } from './Report';
 import { hasQrScanner } from './QrCodes';
 import { Art, BallMark, Icon, RatePill, Sparkles, TypeChips, typeVars } from './bits';
 import { boxPlace, cardStatus, MODE_LABEL, planSteps, type CardStatus } from './text';
-import type { Method } from '../games/types';
+import type { Method, Plan, Row } from '../games/types';
 
 const badge = (s: CardStatus) => s === 'go' ? G.D.away.badge : ({ own: G.D.goal === 'dex' ? 'Au Pokédex' : 'Je l’ai', now: 'À faire maintenant', later: 'Plus tard' } as Record<CardStatus, string>)[s];
 
@@ -37,6 +37,41 @@ function originText(save: SaveData, x: Specimen): string {
     case 'have': return 'Noté sans date';
   }
   return x.at ? `Obtenu le ${dateFr(x.at)}` : 'Sans date';
+}
+
+type Got = NonNullable<CatchOpts['kind']>;
+const GOT_VERB: Record<Got, string> = { catch: 'capturé', gift: 'reçu en cadeau', egg: 'éclos', go: 'reçu du Parc GO', friend: 'reçu', have: 'noté (sans date)' };
+
+/**
+ * La prochaine étape du plan pour cette case, avec SON bouton (le même que
+ * sur le fil de « Ma partie ») : attraper / recevoir le Pokémon de départ,
+ * puis le faire évoluer ou l'échanger. null : rien à noter ici (cas
+ * particulier, ou déjà fait).
+ */
+function nextStep(row: Row, plan: Plan): { label: string; run: (d: SaveData) => string } | null {
+  const p = row.plan;
+  if (!p || row.owned) return null;
+  const k = row.key, raw = p.raw;
+  if (p.via === 'reserve') {
+    if (!p.steps.length) return null;
+    const last = p.steps[p.steps.length - 1];
+    return {
+      label: `${last.type === 'echange' && p.steps.length === 1 ? 'Échangé' : 'Fait'} : ${nameOf(raw)} → ${nameOf(k)}`,
+      run: d => { evolveSpareTo(d, raw, k, p.steps.map(st => st.to), p.items); return `${nameOf(raw)} → ${nameOf(k)} ✓${p.items.length ? ` · sac : ${p.items.map(it => `−1 ${it}`).join(', ')}` : ''}`; }
+    };
+  }
+  const gift = p.via === 'cadeau' ? p.gift || plan.giftTodo.find(x => x.key === raw)?.src : undefined;
+  const kind: Got | null = p.via === 'capture' || p.via === 'fixe' ? 'catch' : p.via === 'cadeau' ? 'gift' : p.via === 'oeuf' ? 'egg'
+    : p.via === 'go' ? (G.D.game === 'lgpe' ? 'go' : 'friend') : null;
+  if (!kind) return null;
+  const label = { catch: 'Capturé', gift: 'Reçu en cadeau', egg: 'Éclos', go: 'Reçu du Parc GO', friend: 'Reçu d’un ami', have: '' }[kind];
+  return {
+    label: raw === k ? label : `${label} : ${nameOf(raw)}`,
+    run: d => {
+      const sp = catchOne(d, raw, { kind, ...(gift?.giftId ? { gift: gift.giftId } : {}), ...(gift?.group ? { choice: gift.group } : {}) });
+      return `${nameOf(raw)} ${GOT_VERB[kind]}${raw !== k ? ` · prochaine étape pour ${nameOf(k)} sur sa fiche` : sp.kept ? ' — nouveau ✓' : ' — en double'}`;
+    }
+  };
 }
 
 export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
@@ -66,14 +101,18 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
   const fromHome = !dex && !row.owned ? homeOthers(save, k, G.D.game) : [];
   /** Échanges du jeu qui donnent ce Pokémon (« donne un Ossatueur ») : le donné part. */
   const gives = [...new Set((SOURCES[k] || []).filter(x => x.mode === 'echange' && x.give).map(x => x.give!))];
-  const got = (kind: 'catch' | 'egg' | 'friend' | 'have') => {
+  const got = (kind: Got, o: CatchOpts = {}) => {
     setHow(false);
     act(d => {
-      const sp = catchOne(d, k, { kind });
-      const verb = { catch: 'capturé', egg: 'éclos', friend: 'reçu', have: 'noté (sans date)' }[kind];
-      return `${nameOf(k)} ${verb} — ${sp.kept ? 'nouveau ✓' : 'en double'}`;
+      const wasReg = !!slotById(d, lgId(d))?.reg[k];
+      const sp = catchOne(d, k, { kind, ...o });
+      return `${nameOf(k)} ${GOT_VERB[kind]} — ${dex ? (wasReg ? 'déjà au Pokédex' : 'nouveau au Pokédex ✓') : sp.kept ? 'nouveau ✓' : 'en double'}`;
     });
   };
+  const next = nextStep(row, plan);
+  /** Cadeau du jeu qui donne ce Pokémon (pas encore reçu d'abord). */
+  const giftSrc = (SOURCES[k] || []).filter(x => x.mode === 'cadeau' && x.giftId).sort((a, b) => +!!g.gifts[a.giftId!] - +!!g.gifts[b.giftId!])[0];
+  const keptHere = kept?.loc === lgId(save);
 
   return (
     <aside class={'detail' + (kept?.shiny ? ' is-shiny' : '')} style={typeVars(k)} aria-label={`Fiche de ${nameOf(k)}`}>
@@ -96,27 +135,16 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
         </div>
 
         <div class="detail-actions">
-          {dex ? (
-            <button type="button" class={row.owned ? 'btn btn-ok' : 'btn btn-yellow'} title="Au Pokédex de ta partie (capturé au moins une fois)" onClick={() => act(d => toggleReg(d, k)
+          {/* 1. La prochaine étape du plan, en un appui. 2. Toute autre façon de l'avoir eu. */}
+          {next && <button type="button" class="btn btn-yellow" onClick={() => { setHow(false); act(next.run); }}>{next.label}</button>}
+          <button type="button" class={next || row.owned ? 'btn btn-ghost' : 'btn btn-yellow'} aria-expanded={how} onClick={() => setHow(h => !h)}>
+            <Icon name="plus" stroke={3} /> {row.owned ? 'J’en ai un de plus' : next ? 'Eu autrement…' : 'J’en ai un'}
+          </button>
+          {dex && (
+            <button type="button" class={row.owned ? 'btn btn-ok btn-sm' : 'btn btn-ghost btn-sm'} title="Le Pokédex de ta partie, sans noter de Pokémon (déjà enregistré avant l’appli)" onClick={() => act(d => toggleReg(d, k)
               ? `${nameOf(k)} au Pokédex ✓` : `${nameOf(k)} retiré du Pokédex`)}>
-              {row.owned ? <><Icon name="check" stroke={3} /> Au Pokédex</> : 'Marquer au Pokédex'}
+              {row.owned ? <><Icon name="check" stroke={3} /> Au Pokédex</> : 'Déjà au Pokédex'}
             </button>
-          ) : (
-            <button type="button" class={row.owned ? 'btn btn-ghost' : 'btn btn-yellow'} aria-expanded={how} onClick={() => setHow(h => !h)}>
-              <Icon name="plus" stroke={3} /> {row.owned ? 'J’en ai un de plus' : 'J’en ai un'}
-            </button>
-          )}
-          {!row.owned && row.options.length > 1 && (
-            <label class="select-wrap">
-              <span class="sr">Méthode</span>
-              <select value={g.method[k] || ''} onChange={e => {
-                const v = (e.target as HTMLSelectElement).value as Method | '';
-                act(d => { if (v) lg(d).method[k] = v; else delete lg(d).method[k]; });
-              }}>
-                <option value="">Méthode auto ({METHOD_LABELS[(row.forced ? row.auto : row.method)!]})</option>
-                {row.options.map(m => <option value={m}>{METHOD_LABELS[m]}</option>)}
-              </select>
-            </label>
           )}
           {hasQrScanner() && (
             <button type="button" class="btn btn-ghost btn-sm" onClick={() => openQr(k)} title="Le montrer au Scanner QR de la 3DS : noté « vu », 10 points pour le Scanner des Îles">
@@ -124,14 +152,16 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
             </button>
           )}
         </div>
-        {how && !dex && (
+        {how && (
           <div class="how-panel" role="group" aria-label="Comment l’as-tu eu ?">
-            <span class="eyebrow">Comment ?</span>
+            <span class="eyebrow">Comment l’as-tu eu ?</span>
             <div class="chips">
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('catch')}>Capturé</button>
+              {giftSrc && <button type="button" class="btn btn-ghost btn-sm" title={`${giftSrc.zoneName} : ${giftSrc.note}`} onClick={() => got('gift', { gift: giftSrc.giftId!, ...(giftSrc.group ? { choice: giftSrc.group } : {}) })}>Reçu en cadeau ({giftSrc.zoneName})</button>}
               {hasPrevo && <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setHow(false); act(d => evolve(d, prevo!, k, undefined, evoItems(prevo!, k))); }}>Évolué depuis {nameOf(prevo!)}</button>}
               {gives.map(gv => <button type="button" class="btn btn-ghost btn-sm" title={`Ton ${nameOf(gv)} part, ${nameOf(k)} arrive`} onClick={() => { setHow(false); act(d => tradeIn(d, gv, k)); }}><Icon name="trade" size={14} /> Échangé contre ton {nameOf(gv)}</button>)}
-              <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('friend')}>{gives.length ? 'Reçu d’un ami (cadeau, échange)' : 'Reçu (échange, cadeau)'}</button>
+              {G.D.game === 'lgpe' && row.options.includes('go') && <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('go')}>Reçu du Parc GO</button>}
+              <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('friend')}>Reçu d’un ami (échange, cadeau)</button>
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('egg')}>Éclos d’un œuf</button>
               <button type="button" class="btn btn-ghost btn-sm" onClick={() => got('have')}>Déjà là (oublié de le noter)</button>
             </div>
@@ -152,7 +182,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
                   </span>
                   {ok && <span class="spec-tools">
                     <button type="button" class="btn btn-yellow btn-sm" title={`Tu l’as renvoyé de HOME dans ${G.D.title} : il remplit la case`}
-                      onClick={() => act(d => bringFromHome(d, x.id, lgId(d)))}><Icon name="home" size={14} /> Ramené dans {G.D.title}</button>
+                      onClick={() => act(d => bringFromHome(d, x.id, returnSlot(d, x)))}><Icon name="home" size={14} /> Ramené dans {G.D.title}</button>
                   </span>}
                 </li>
               ))}
@@ -164,9 +194,21 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
         <section class="detail-sec">
           <span class="eyebrow">Plan · {dex ? (row.owned ? 'au Pokédex de ta partie' : 'à enregistrer au Pokédex') : famMissing ? `${famMissing} Pokémon de la lignée qu’il te manque` : 'lignée complète'}</span>
           <ol class="steps">{steps.map((t, i) => <li key={i}><span class="step-n">{i + 1}</span><span>{t}</span></li>)}</ol>
+          {!row.owned && row.options.length > 1 && (
+            <label class="select-wrap" title="Le plan choisit tout seul la méthode la plus simple ; tu peux en imposer une autre.">
+              <span class="note">Méthode prévue</span>
+              <select value={g.method[k] || ''} onChange={e => {
+                const v = (e.target as HTMLSelectElement).value as Method | '';
+                act(d => { if (v) lg(d).method[k] = v; else delete lg(d).method[k]; });
+              }}>
+                <option value="">Au plus simple ({METHOD_LABELS[(row.forced ? row.auto : row.method)!]})</option>
+                {row.options.map(m => <option value={m}>{METHOD_LABELS[m]}</option>)}
+              </select>
+            </label>
+          )}
         </section>
 
-        {!dex && mine.length > 0 && (
+        {mine.length > 0 && (
           <section class="detail-sec">
             <span class="eyebrow">Tes {nameOf(k)} ({mine.length})</span>
             <ul class="spec-list">
@@ -197,7 +239,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
                           <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => evolve(d, k, e.to, x.id, evoItems(k, e.to))); }}>A évolué en {nameOf(e.to)}</button>
                         ))}
                         {!inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { sendSpecimenToHome(d, x.id); }, `${nameOf(k)} transféré dans HOME`)}><Icon name="home" size={14} /> Transféré dans HOME</button>}
-                        {x.kept && inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => bringBack(d, k, x.id))}>Ramené dans {G.D.title}</button>}
+                        {inHome && homeReturn(x, G.D.game, save).ok && returnSlot(save, x) && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => bringFromHome(d, x.id, returnSlot(d, x)))}>Ramené dans {G.D.title}</button>}
                         <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => goneSpecimen(d, x.id)); }}>Parti : relâché, envoyé au Prof., échangé</button>
                         <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => { undoSpecimen(d, x.id); }, `${nameOf(k)} effacé (erreur de saisie)`); }}><Icon name="undo" size={14} /> Effacer : erreur de saisie</button>
                       </span>
@@ -210,7 +252,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
           </section>
         )}
 
-        {!dex && here > 0 && evos.length > 0 && (
+        {here > 0 && evos.length > 0 && (
           <section class="detail-sec">
             <span class="eyebrow">Un de tes {nameOf(k)} a évolué ?</span>
             <div class="chips">
@@ -218,7 +260,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
                 <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => evolve(d, k, e.to, undefined, evoItems(k, e.to)))}>→ {nameOf(e.to)} ({howText(e.how)})</button>
               ))}
             </div>
-            <p class="note">{here > 1 ? 'Un double évolue d’abord : ta case reste remplie.' : `C’était ton seul ${nameOf(k)} : il te manquera de nouveau.`}</p>
+            <p class="note">{dex ? `${nameOf(k)} reste au Pokédex de ta partie.` : here > 1 || !keptHere ? 'Un double évolue d’abord : ta case reste remplie.' : `C’était ton seul ${nameOf(k)} : il te manquera de nouveau.`}</p>
           </section>
         )}
 

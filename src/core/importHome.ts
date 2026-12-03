@@ -19,7 +19,7 @@
 import { FORMS, keyByEnName, keyByName, nameOf, normalizeName, type FormKey } from '../home/forms';
 import { similar } from '../voice/parse';
 import { ballInText, type BallId } from './balls';
-import { logEvent, settle, newId, type HomeSource, type OriginMark, type SaveData, type SpecInfo, type Specimen } from './save';
+import { logEvent, logoOf, settle, newId, type HomeSource, type OriginMark, type SaveData, type SpecInfo, type Specimen } from './save';
 
 /* ----- 1. CSV ------------------------------------------------------------- */
 
@@ -281,6 +281,12 @@ export interface ImportPlan {
   range: [number, number] | null;
   /** Spécimens HOME actuels remplacés (dans la plage). */
   removed: Specimen[];
+  /** Lignes reconnues : un Pokémon que l'appli suit déjà (dans HOME, ou dans
+   *  une cartouche vidée du Sauvetage 3DS). Il est mis à jour, pas recréé : il
+   *  garde sa partie d'origine, sa date, son journal. n° de ligne → spécimen. */
+  links: Map<number, string>;
+  /** Parmi eux, ceux qui étaient encore dans une cartouche vidée (ils passent dans HOME). */
+  moved: number;
   added: { row: ImportRow; key: FormKey }[];
   /** Formes qui deviennent présentes dans HOME / enregistrées. */
   newForms: FormKey[];
@@ -307,14 +313,49 @@ export function planImport(s: SaveData, p: ParsedImport, replace = true): Import
   if (p.kind === 'dex') {
     const reg = ok.filter(r => r.registered);
     const newForms = [...new Set(reg.map(r => r.match.key!))].filter(k => !s.homeSeen[k] && !homeBefore.has(k));
-    return { kind: 'dex', range, removed: [], added: reg.map(r => ({ row: r, key: r.match.key! })), newForms, goneForms: [], doubts, skipped };
+    return { kind: 'dex', range, removed: [], added: reg.map(r => ({ row: r, key: r.match.key! })), links: new Map(), moved: 0, newForms, goneForms: [], doubts, skipped };
   }
-  const removed = replace ? s.specimens.filter(x => x.loc === 'home' && inRange(x.form)) : [];
   const added = ok.map(r => ({ row: r, key: r.match.key! }));
-  const after = new Set([...[...homeBefore].filter(k => !replace || !inRange(k)), ...added.map(a => a.key)]);
+  const { links, moved } = linkRows(s, added);
+  const linked = new Set(links.values());
+  const removed = replace ? s.specimens.filter(x => x.loc === 'home' && inRange(x.form) && !linked.has(x.id)) : [];
+  const gone = new Set(removed.map(x => x.id));
+  const after = new Set([...s.specimens.filter(x => x.loc === 'home' && !gone.has(x.id)).map(x => x.form), ...added.map(a => a.key)]);
   const newForms = [...after].filter(k => !homeBefore.has(k));
   const goneForms = [...homeBefore].filter(k => !after.has(k));
-  return { kind: 'boxes', range, removed, added, newForms, goneForms, doubts, skipped };
+  return { kind: 'boxes', range, removed, added, links, moved, newForms, goneForms, doubts, skipped };
+}
+
+/**
+ * Rapproche chaque ligne lue d'un Pokémon que l'appli connaît déjà, au lieu
+ * de le recréer sans histoire : d'abord ceux de HOME, puis ceux d'une
+ * cartouche cochée « vidée dans Bank » (Sauvetage 3DS) si le logo lu est
+ * Pokémon Bank. Même forme ; un logo ou une marque connus des deux côtés
+ * doivent concorder ; chromatique et Ball départagent.
+ */
+function linkRows(s: SaveData, added: { row: ImportRow; key: FormKey }[]) {
+  const emptied = new Set(Object.keys(s.rescue || {}).filter(k => k.startsWith('bank:')).map(k => k.slice(5)));
+  const used = new Set<string>();
+  const links = new Map<number, string>();
+  let moved = 0;
+  const score = (x: Specimen, r: ImportRow): number => {
+    const lx = logoOf(s, x), lr = r.came?.came;
+    if (lx && lr && lx !== lr) return -1;
+    if (x.mark && r.mark && x.mark !== r.mark) return -1;
+    return (!!x.shiny === r.shiny ? 4 : 0) + (x.ball && r.ball && x.ball === r.ball ? 2 : 0) + (lx && lr ? 2 : 0) + (x.from ? 1 : 0);
+  };
+  const pick = (pool: Specimen[], r: ImportRow) => {
+    let best: Specimen | undefined, bs = -1;
+    for (const x of pool) { if (used.has(x.id)) continue; const v = score(x, r); if (v > bs) { best = x; bs = v; } }
+    return best;
+  };
+  for (const a of added) {
+    const same = s.specimens.filter(x => x.form === a.key);
+    let x = pick(same.filter(y => y.loc === 'home'), a.row);
+    if (!x && a.row.came?.came === 'bank') { x = pick(same.filter(y => emptied.has(y.loc)), a.row); if (x) moved++; }
+    if (x) { used.add(x.id); links.set(a.row.line, x.id); }
+  }
+  return { links, moved };
 }
 
 /** Applique un import préparé. Renvoie le message du toast. */
@@ -328,7 +369,21 @@ export function applyImport(s: SaveData, plan: ImportPlan): string {
   const removed = s.specimens.filter(x => gone.has(x.id)).map(x => ({ ...x }));
   s.specimens = s.specimens.filter(x => !gone.has(x.id));
   const ids: string[] = [];
+  const before: Specimen[] = [];
   for (const a of plan.added) {
+    // Déjà suivi : mis à jour avec ce que HOME montre (il garde son histoire).
+    const known = s.specimens.find(x => x.id === plan.links.get(a.row.line));
+    if (known) {
+      before.push(structuredClone(known));
+      if (known.loc !== 'home') { known.from ||= known.loc; known.loc = 'home'; }
+      known.info = a.row.info;
+      if (a.row.shiny) known.shiny = true;
+      if (a.row.ball) known.ball = a.row.ball;
+      if (a.row.came) { known.came = a.row.came.came; if (a.row.came.ver) known.cameVer = a.row.came.ver; }
+      if (a.row.mark) known.mark = a.row.mark;
+      s.homeSeen[a.key] = true;
+      continue;
+    }
     const sp: Specimen = { id: newId(), form: a.key, loc: 'home', kept: false, info: a.row.info };
     if (a.row.shiny) sp.shiny = true;
     if (a.row.ball) sp.ball = a.row.ball;
@@ -343,10 +398,10 @@ export function applyImport(s: SaveData, plan: ImportPlan): string {
   plan.removed.forEach(x => { s.homeSeen[x.form] = true; }); // déjà vus : restent enregistrés
   const r = plan.range;
   logEvent(s, {
-    game: 'home', kind: 'import', n: plan.added.length, specs: ids, undo: { removed, changed: [], shiny: [], logs: [] },
-    text: `Import des boîtes HOME (Gemini) · ${plan.added.length} Pokémon${r ? ` · n° ${r[0]} à ${r[1]}` : ''}`
+    game: 'home', kind: 'import', n: plan.added.length, specs: ids, undo: { removed, changed: [], shiny: [], logs: [], before },
+    text: `Import des boîtes HOME (Gemini) · ${plan.added.length} Pokémon${before.length ? ` (${before.length} reconnus)` : ''}${r ? ` · n° ${r[0]} à ${r[1]}` : ''}`
   });
-  return `${plan.added.length} Pokémon importés dans HOME${plan.newForms.length ? ` · ${plan.newForms.length} nouvelles formes` : ''}`;
+  return `${plan.added.length} Pokémon importés dans HOME${before.length ? ` · ${before.length} reconnus` : ''}${plan.moved ? ` (${plan.moved} sortis d’une cartouche vidée)` : ''}${plan.newForms.length ? ` · ${plan.newForms.length} nouvelles formes` : ''}`;
 }
 
 /* ----- 5 bis. Pokédex d'un jeu dans HOME (onglet « Jeux ») ------------------ */

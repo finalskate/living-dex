@@ -13,10 +13,10 @@ import { useMemo } from 'preact/hooks';
 import { FORMS, TYPE_LABEL, nameOf, numLabel, typesOf, type FormKey } from '../home/forms';
 import {
   HOME_STATE_LABEL, NATIONAL_KEYS, genOf, homeGameProgress, homeStates, homeSummary, nationalBoxes, sourceLabel, MARK_NAME,
-  HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, gameDexDetail, gameDexSpecies, homeGameDexId, homeGameStates, notCountingWhy,
+  HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, gameDexDetail, gameDexSpecies, homeGameDexId, homeGameStates, homeReturn, notCountingWhy,
   type HomeGameDex, type HomeGameProgress, type HomeState, type HomeSummary
 } from '../core/home';
-import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptAny, markShiny, originGame, sendSpecimenToHome, type Specimen } from '../core/save';
+import { bringFromHome, homeAdd, homeCycle, homeRemove, homeSetSeen, keptAny, markShiny, originGame, returnSlot, sendSpecimenToHome, type Specimen } from '../core/save';
 import { DEX_BY_ID, REGION_DEXES, dexKeys, speciesState, type DexProgress } from '../core/dexes';
 import { G } from '../games/current';
 import { slotById } from '../core/save';
@@ -484,6 +484,10 @@ export function HomeDetail({ k, onClose, gdex }: { k: FormKey; onClose?: () => v
   const name = nameOf(k);
   const gen = genOf(k);
   const go = goHave(save, k);
+  // « Ramené dans le jeu en cours » : seulement s'il peut y retourner (Let's Go :
+  // ses propres Pokémon) et s'il y a une partie pour l'accueillir.
+  const backSlot = kept?.loc === 'home' && LGPE.has(k) && [null, G.D.game].includes(originGame(save, kept)) && homeReturn(kept, G.D.game, save).ok ? returnSlot(save, kept) : '';
+  const back = s === 'home' && backSlot && slotById(save, backSlot)?.game === G.D.game ? backSlot : '';
 
   return (
     <aside class={'detail' + (kept?.shiny ? ' is-shiny' : '')} style={typeVars(k)} aria-label={`Fiche de ${name}`}>
@@ -517,7 +521,7 @@ export function HomeDetail({ k, onClose, gdex }: { k: FormKey; onClose?: () => v
             {(s === 'missing' || s === 'seen') && <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { homeAdd(d, k); }, `${name} noté dans tes boîtes HOME`)}><Icon name="check" size={16} stroke={2.6} /> Il est dans mes boîtes HOME</button>}
             {s === 'missing' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeSetSeen(d, k, true); }, `${name} : enregistré, plus en boîte`)}>Enregistré, mais plus en boîte</button>}
             {s === 'seen' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeSetSeen(d, k, false); }, `${name} : pas enregistré`)}>Pas enregistré en fait</button>}
-            {s === 'home' && LGPE.has(k) && kept?.loc === 'home' && !kept.info && [null, G.D.game].includes(originGame(save, kept)) && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => bringBack(d, k, kept.id))}>Ramené dans {G.D.title}</button>}
+            {back && <button type="button" class="btn btn-ghost btn-sm" title={homeReturn(kept!, G.D.game, save).why} onClick={() => act(d => bringFromHome(d, kept!.id, back))}>Ramené dans {G.D.title}</button>}
             {s === 'home' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeRemove(d, k); }, `${name} : plus dans tes boîtes HOME`)}>Plus dans mes boîtes</button>}
           </div>
         </section>}

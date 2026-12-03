@@ -150,6 +150,7 @@ export function applyGameImport(s: SaveData, plan: GamePlan): string {
   const isGame = loc !== 'go';
   const slot = isGame ? slotById(s, loc) : undefined;
   const undo: NonNullable<LogEntry['undo']> = { removed: [], changed: [], shiny: [], logs: [] };
+  const regs: FormKey[] = [];
   const addedIds: string[] = [];
   const now = new Date().toISOString();
 
@@ -159,7 +160,7 @@ export function applyGameImport(s: SaveData, plan: GamePlan): string {
     pool.slice(0, e.n).forEach(x => {
       undo.changed.push([x.id, e.from]);
       reform(x, e.to);
-      if (isGame) register(s, loc, e.to);
+      if (isGame) register(s, loc, e.to, regs);
       const l = logEvent(s, { at: now, game: slot!.game, ...(s.slots.filter(y => y.game === slot!.game).length > 1 ? { slot: loc } : {}), kind: 'evolve', form: e.to, from: e.from, spec: x.id });
       undo.logs.push(l.id);
     });
@@ -180,7 +181,7 @@ export function applyGameImport(s: SaveData, plan: GamePlan): string {
     for (let i = have.length; i < d.after; i++) {
       const r = extra[i - have.length];
       const sp: Specimen = { id: newId(), form: d.key, loc, kept: false };
-      if (isGame) { sp.from = loc; register(s, loc, d.key); }
+      if (isGame) { sp.from = loc; register(s, loc, d.key, regs); }
       if (r?.ball) sp.ball = r.ball;
       if (r && Object.keys(r.info).length > 1) sp.info = r.info;
       s.specimens.push(sp);
@@ -199,6 +200,7 @@ export function applyGameImport(s: SaveData, plan: GamePlan): string {
       if (!r.info.costume) delete x.info.costume;
     });
   }
+  if (isGame && regs.length) undo.reg = { slot: loc, forms: regs };
   // 5. « Je l'ai / en double » : déduit (le chromatique d'abord).
   settle(s);
   // Évolutions lues : le journal dit si elles ont rempli une case.
@@ -242,16 +244,8 @@ export function goHaveText(h: GoHave): string {
 /** Envoyable par le Parc GO : ni obscur, ni costumé. */
 export const goSendable = (h: GoHave | null) => !!h && h.n - h.shadow - h.costume > 0;
 
-/**
- * Reçu dans Let's Go depuis le Parc GO : il quitte le stockage GO (on retire
- * le spécimen GO le plus ordinaire de cette forme, s'il y en a un).
- */
-export function leaveGo(s: SaveData, k: FormKey): void {
-  const list = s.specimens.filter(x => x.loc === 'go' && x.form === k && !x.info?.shadow && !x.info?.costume);
-  if (!list.length) return;
-  const pick = list.find(x => !x.shiny) || list[0];
-  s.specimens = s.specimens.filter(x => x.id !== pick.id);
-}
+/** Reçu dans Let's Go depuis le Parc GO : il quitte le stockage GO (voir core/save.ts). */
+export { leaveGo } from './save';
 
 /* ----- Consignes pour Gemini ----------------------------------------------- */
 

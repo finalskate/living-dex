@@ -6,7 +6,7 @@
 import { useState } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
 import { G } from '../games/current';
-import { lg, catchOne, evolveSpareTo, setMilestone, tradeIn, pickItem, setBag, setLater } from '../core/save';
+import { catchOne, evolveSpareTo, setMilestone, tradeIn, pickItem, setBag, setLater } from '../core/save';
 import { storyCount, type ThreadItem } from '../games/thread';
 import { type TownTrade } from '../games/trades';
 import { type Tip } from '../games/tips';
@@ -93,9 +93,7 @@ export function FilItem({ it, compact, onCatch, onStory }: { it: ThreadItem; com
         <ActionRow it={it} compact={compact} k={it.key!} icon="gift" title={ask ? `${nameOf(it.key!)} · au choix` : `${nameOf(it.key!)} en cadeau`}
           text={ask ? `${x.note} : ${ask.keys.map(nameOf).join(', ')}. Les autres viendront plus tard (autre source du jeu, ou un ami).` : x.note}
           label={ask ? 'Je le choisis' : 'Reçu'} onDo={() => act(d => {
-            lg(d).gifts[x.giftId!] = true;
-            if (x.group) lg(d).choices[x.group] = it.key!;
-            catchOne(d, it.key!, { kind: 'gift' });
+            catchOne(d, it.key!, { kind: 'gift', gift: x.giftId ?? undefined, choice: x.group ?? undefined });
           }, `${nameOf(it.key!)} reçu ✓`)} />
       );
     }
@@ -104,8 +102,7 @@ export function FilItem({ it, compact, onCatch, onStory }: { it: ThreadItem; com
       const gift = x.mode === 'cadeau';
       return <ActionRow it={it} compact={compact} k={it.key!} icon={gift ? 'gift' : 'star'} title={gift ? `${nameOf(it.key!)} en cadeau` : nameOf(it.key!)}
         text={`${wait} · ${x.note}`} label={gift ? 'Reçu' : 'Capturé'} onDo={() => act(d => {
-          if (gift && x.giftId) lg(d).gifts[x.giftId] = true;
-          catchOne(d, it.key!, { kind: gift ? 'gift' : 'catch' });
+          catchOne(d, it.key!, { kind: gift ? 'gift' : 'catch', ...(gift && x.giftId ? { gift: x.giftId } : {}) });
         }, `${nameOf(it.key!)} ${gift ? 'reçu' : 'capturé'} ✓`)} />;
     }
     case 'trade':

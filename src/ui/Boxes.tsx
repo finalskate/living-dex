@@ -28,7 +28,9 @@ export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
   const inGame = all.filter(k => where(k) === 'lgpe');
   const toMove = inGame.filter(k => !keepInGame.has(k));
   const held = inGame.filter(k => keepInGame.has(k));
-  const missing = all.length - inHome - inGame.length;
+  // Gardé dans une AUTRE partie de ce jeu : la case est remplie, mais pas d'ici.
+  const elsewhere = all.filter(k => where(k) === 'other').length;
+  const missing = all.length - inHome - inGame.length - elsewhere;
 
   return (
     <div class="boxes-view">
@@ -40,6 +42,7 @@ export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
         <div class="legend">
           <span><i class="slot-home" /> dans HOME <b>{inHome}</b></span>
           <span><i class="slot-lgpe" /> à transférer <b>{toMove.length}</b></span>
+          {elsewhere > 0 && <span><i class="slot-lgpe" /> dans ton autre partie <b>{elsewhere}</b></span>}
           <span><i class="slot-missing" /> il me manque <b>{missing}</b></span>
         </div>
         <button type="button" class="btn btn-ghost btn-sm" onClick={() => setUi({ tab: 'himport', importKind: 'game' })}>

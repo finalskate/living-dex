@@ -194,6 +194,7 @@ export function HomeImport() {
             <span><b>{parsed.rows.length}</b> lignes lues</span>
             <span><b>{plan.added.length}</b> {plan.kind === 'dex' ? 'enregistrés' : 'Pokémon à importer'}</span>
             <span><b>{plan.newForms.length}</b> nouvelles formes</span>
+            {plan.links.size > 0 && <span title="Déjà suivis par l’appli : ils sont mis à jour et gardent leur partie d’origine, leur date et leur journal"><b>{plan.links.size}</b> reconnus</span>}
             {plan.doubts.length > 0 && <span class="warn-txt"><b>{plan.doubts.length}</b> à vérifier</span>}
             {plan.skipped.length > 0 && <span class="warn-txt"><b>{plan.skipped.length}</b> introuvables</span>}
           </div>
@@ -209,13 +210,14 @@ export function HomeImport() {
             <label class="check-row">
               <input type="checkbox" checked={replace} onChange={e => setReplace((e.target as HTMLInputElement).checked)} />
               <span>Remplacer ce que l’appli sait de tes boîtes HOME pour les <b>n° {plan.range[0]} à {plan.range[1]}</b>
-                {replace && plan.removed.length > 0 && <> ({plan.removed.length} Pokémon notés avant, remplacés par le tableau)</>}.
-                <span class="note"> Décoché : on ajoute sans rien retirer (attention aux doublons si tu réimportes).</span></span>
+                {replace && plan.removed.length > 0 && <> ({plan.removed.length} Pokémon notés avant, absents du tableau, retirés)</>}.
+                <span class="note"> Les Pokémon que l’appli suit déjà sont reconnus et mis à jour, pas recréés. Décoché : on ne retire rien.</span></span>
             </label>
           )}
           {replace && plan.goneForms.length > 0 && (
             <p class="banner"><Icon name="warn" /><span>Plus dans tes boîtes d’après le tableau (ils restent enregistrés au Pokédex) : {plan.goneForms.map(nameOf).join(', ')}.</span></p>
           )}
+          {plan.moved > 0 && <p class="note"><b>{plan.moved}</b> reconnu{plan.moved > 1 ? 's' : ''} parmi ce que l’appli croyait encore sur une cartouche cochée « vidée » (Sauvetage 3DS) : {plan.moved > 1 ? 'ils passent' : 'il passe'} dans HOME avec {plan.moved > 1 ? 'leur' : 'sa'} partie d’origine.</p>}
           {plan.newForms.length > 0 && <>
             <span class="eyebrow">Nouveau dans HOME</span>
             <div class="icon-row">{plan.newForms.map(k => <button type="button" class="slot slot-home" title={nameOf(k)} onClick={() => openMon(k)}><BoxIcon k={k} scale={1} /></button>)}</div>
