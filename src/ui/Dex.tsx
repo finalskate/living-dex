@@ -63,7 +63,7 @@ export function Dex({ embedded }: { embedded?: boolean }) {
         <li><i class="lg-sw lg-now" />Cadre jaune : faisable maintenant</li>
         <li><i class="lg-sw lg-later" />Sans cadre : plus tard (après une étape de l’histoire)</li>
         <li><i class="lg-sw lg-go" />Silhouette : {G.D.game === 'lgpe' ? 'par le Parc GO ou avec un ami' : 'avec un ami (autre version, échange, starter non choisi)'}</li>
-        <li><i class="lg-sw lg-own"><Icon name="check" size={10} stroke={3.4} /></i>Coche verte : je l’ai</li>
+        <li><i class="lg-sw lg-own"><Icon name="check" size={10} stroke={3.4} /></i>Coche verte : {G.D.goal === 'dex' ? 'au Pokédex' : 'je l’ai'}</li>
         {desktop && <li><i class="lg-sw lg-sel" />Contour blanc : la carte affichée à droite</li>}
       </ul>
 

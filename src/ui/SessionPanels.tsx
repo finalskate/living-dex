@@ -6,7 +6,7 @@
 import { useMemo } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
 import { G } from '../games/current';
-import { lg, lgId, catchOne, evolveSpareTo, setMilestone, shinyCount, inBoxMap, setLater, canUndo, undoEntry, type LogEntry } from '../core/save';
+import { lg, lgId, catchOne, evolveSpareTo, setMilestone, originGame, inBoxMap, setLater, canUndo, undoEntry, type LogEntry } from '../core/save';
 import { type Thread, type ThreadItem } from '../games/thread';
 import { ImportDetail, KIND_ICON, dayTitle, entryText, localDay } from './Journal';
 import { readyEvolutions, usedItems } from '../games/bag';
@@ -32,6 +32,8 @@ export function ProgressPanel({ onDone }: { onDone: (id: string) => void }) {
   const pct = Math.round(100 * plan.stats.owned / plan.stats.total);
   const todo = G.D.MILESTONES.filter(m => m.id !== 'depart' && !plan.done.has(m.id));
   const doneN = G.D.MILESTONES.length - todo.length;
+  // Chromatiques de CE jeu (comme le Bilan), pas de toute la collection.
+  const shinies = save.specimens.filter(x => x.kept && x.shiny && originGame(save, x) === G.D.game).length;
   const unlocks = (id: string) => plan.captureList.filter(c => c.nextMilestone === id).reduce((n, c) => n + c.count, 0);
   return (
     <section class="panel progress-mini" aria-label="Progression">
@@ -46,7 +48,7 @@ export function ProgressPanel({ onDone }: { onDone: (id: string) => void }) {
           <Bar value={plan.stats.alolaOwned} total={plan.stats.alolaTotal} color="var(--alola)" /></div>}
         <RewardBar game={G.D.game} />
         {hasQrScanner() && <button type="button" class="chip qr-open" onClick={() => openQr('scan')}><Icon name="qr" size={16} /> Codes QR · Scanner des Îles, Magearna</button>}
-        {shinyCount(save) > 0 && <span class="note shiny-count">✨ {shinyCount(save)} chromatique{shinyCount(save) > 1 ? 's' : ''}</span>}
+        {shinies > 0 && <span class="note shiny-count">✨ {shinies} chromatique{shinies > 1 ? 's' : ''}</span>}
       </div>
 
       <span class="eyebrow pm-steps">Prochaines étapes</span>

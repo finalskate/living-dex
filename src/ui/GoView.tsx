@@ -7,7 +7,7 @@ import { ALL_KEYS } from '../games/lgpe/engine';
 import { useApp } from './ctx';
 import { goHave, goHaveText, goSendable, leaveGo } from '../core/importGames';
 import { Art, Icon, typeVars } from './bits';
-import { GAME_BY_ID, versionName } from '../core/catalog';
+import { GAME_BY_ID, HOME_LINK_TEXT, versionName } from '../core/catalog';
 import { G } from '../games/current';
 import { needsFriend } from './text';
 
@@ -112,11 +112,11 @@ function WithFriend() {
 }
 
 /**
- * Rouge Feu / Vert Feuille (et les jeux sans Pokémon GO) : tout ce qui se
- * fait avec quelqu'un, en échange local (deux consoles côte à côte) :
+ * Les jeux sans Parc GO (Rouge Feu, Écarlate, 3DS…) : tout ce qui se fait
+ * avec quelqu'un (local ou en ligne selon le jeu, d'après le catalogue) :
  * évolutions par échange (aller-retour ou miroir), exclusivités de l'autre
  * version et starters non choisis (de l'ami, ou de ta partie de l'autre
- * version), cas particuliers. HOME est sans retour : il ne sert pas de relais.
+ * version), cas particuliers. HOME ne sert de relais que pour les jeux aller-retour.
  */
 function FriendTrades() {
   const { plan, act, openMon, save } = useApp();
@@ -132,7 +132,8 @@ function FriendTrades() {
         <h1 class="h1">Échanges · {G.D.title}</h1>
         <div class="banner banner-info">
           <Icon name="warn" />
-          <span>Échange <b>local sans fil</b> uniquement : deux consoles côte à côte, au 1er étage d’un Centre Pokémon (Club Sans Fil ou salle Union). {cat?.name} → HOME est <b>sans retour</b> : HOME ne peut pas servir de relais entre deux parties.</span>
+          {/* Chaque jeu a ses règles (local / en ligne, HOME aller-retour ou non) : celles du catalogue. */}
+          <span>{cat?.trade.note} {cat && <b>{HOME_LINK_TEXT[cat.home]}.</b>}</span>
         </div>
         <p class="note">{evo.length} évolution{evo.length > 1 ? 's' : ''} par échange · {plan.stats.goCount} Pokémon à recevoir{mine ? ` · ta partie ${versionName(game, mine.version)} « ${mine.label} » peut fournir ses exclusivités` : ''}.</p>
       </div>

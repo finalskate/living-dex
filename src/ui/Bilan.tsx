@@ -52,8 +52,10 @@ export function Bilan() {
     return { now, go, friend, later: laterList };
   }, [rows, plan]);
 
-  const story = { done: G.D.MILESTONES.filter(m => g.milestones[m.id]).length, total: G.D.MILESTONES.length };
-  const nextMs = G.D.MILESTONES.find(m => !g.milestones[m.id]);
+  // Même compte que « Ma partie » et l'histoire : le départ est toujours fait.
+  const msDone = (id: string) => id === 'depart' || plan.done.has(id);
+  const story = { done: G.D.MILESTONES.filter(m => msDone(m.id)).length, total: G.D.MILESTONES.length };
+  const nextMs = G.D.MILESTONES.find(m => !msDone(m.id));
   const frlg = G.D.game === 'frlg';
   const celebi = frlg ? celebiCount(save) : 0;
   const mine = save.specimens.filter(x => keys.has(x.form));

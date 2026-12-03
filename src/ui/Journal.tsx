@@ -176,8 +176,8 @@ export function Journal() {
 }
 
 function DayCard({ day, entries }: { day: string; entries: LogEntry[] }) {
-  // Lignes dans l'ordre chronologique du jour, regroupées.
-  const groups = groupEntries(entries.slice().reverse());
+  // Lignes du plus récent au plus ancien (comme les jours), regroupées.
+  const groups = groupEntries(entries);
   const perGame = new Map<Channel, { n: number; evo: number; news: number; shiny: number; imported: number }>();
   entries.forEach(e => {
     const s = perGame.get(e.game) || { n: 0, evo: 0, news: 0, shiny: 0, imported: 0 };

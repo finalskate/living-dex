@@ -9,13 +9,15 @@ import { lgId, lg, keptOf, sendToHome } from '../core/save';
 import { useApp } from './ctx';
 import { BoxIcon, Icon } from './bits';
 import { G } from '../games/current';
+import { GAME_BY_ID, type GameId } from '../core/catalog';
 import { boxLayout } from './text';
 
 export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
   const { save, act, openMon, desktop, plan, setUi } = useApp();
   const boxes = boxLayout(lg(save).showAlola);
-  // Rouge Feu → HOME est sans retour : une famille qui doit encore pondre garde son parent dans le jeu.
-  const oneWay = G.D.game !== 'lgpe';
+  // Sans retour (Rouge Feu, 3DS par Bank…) : une famille qui doit encore pondre garde son parent dans le jeu.
+  const link = GAME_BY_ID[G.D.game as GameId]?.home;
+  const oneWay = link !== 'aller-retour' && link !== 'retour-du-jeu';
   const keepInGame = new Set(oneWay ? Object.keys(plan.eggTodo).flatMap(k => G.E.familyOf(k).map(x => x.k)) : []);
   const where = (k: string) => {
     const sp = keptOf(save, k);
@@ -69,7 +71,7 @@ export function Boxes({ title = 'Boîtes HOME' }: { title?: string }) {
               <div class="box-grid">
                 {Array.from({ length: 30 }, (_, i) => box[i]).map(k => k
                   ? <button type="button" class={'slot slot-' + (where(k) === 'home' ? 'home' : where(k) === 'lgpe' ? 'lgpe' : 'missing')}
-                      onClick={() => openMon(k)} title={`${numLabel(k)} ${nameOf(k)}`} aria-label={`${nameOf(k)} : ${where(k) === 'home' ? 'dans HOME' : where(k) ? 'à transférer' : 'manquant'}`}>
+                      onClick={() => openMon(k)} title={`${numLabel(k)} ${nameOf(k)}`} aria-label={`${nameOf(k)} : ${where(k) === 'home' ? 'dans HOME' : where(k) === 'lgpe' ? 'à transférer' : where(k) ? 'dans une autre sauvegarde' : 'manquant'}`}>
                       <BoxIcon k={k} scale={desktop ? 2 : 1} />
                       {!!keptOf(save, k)?.shiny && <span class="slot-shiny" aria-label="chromatique">✨</span>}
                     </button>

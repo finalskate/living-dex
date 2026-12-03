@@ -197,7 +197,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
                           <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => evolve(d, k, e.to, x.id, evoItems(k, e.to))); }}>A évolué en {nameOf(e.to)}</button>
                         ))}
                         {!inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { sendSpecimenToHome(d, x.id); }, `${nameOf(k)} transféré dans HOME`)}><Icon name="home" size={14} /> Transféré dans HOME</button>}
-                        {x.kept && inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${nameOf(k)} revenu dans ${G.D.title}`)}>Ramené dans {G.D.title}</button>}
+                        {x.kept && inHome && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => bringBack(d, k, x.id))}>Ramené dans {G.D.title}</button>}
                         <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => goneSpecimen(d, x.id)); }}>Parti : relâché, envoyé au Prof., échangé</button>
                         <button type="button" class="btn btn-ghost btn-sm" onClick={() => { setMenu(null); act(d => { undoSpecimen(d, x.id); }, `${nameOf(k)} effacé (erreur de saisie)`); }}><Icon name="undo" size={14} /> Effacer : erreur de saisie</button>
                       </span>

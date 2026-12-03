@@ -16,7 +16,7 @@
 import { nameOf, type FormKey } from '../home/forms';
 import type { Method } from '../games/lgpe/types';
 import { IMPORTED_FROM_XLSX } from '../games/lgpe/data';
-import type { Channel, GameId } from './games';
+import { CHANNEL_BY_ID, type Channel, type GameId } from './games';
 import type { BallId } from './balls';
 
 export type { GameId } from './games';
@@ -329,6 +329,7 @@ export function restartSlot(s: SaveData, id: SlotId): SaveSlot | undefined {
   archiveSlot(s, id);
   const fresh = addSlot(s, { game: old.game, version: old.version, label: old.label, dlc: [...old.dlc], started: new Date().toISOString() });
   s.active[old.game] = fresh.id;
+  logEvent(s, { game: old.game, ...(s.slots.length > 1 && { slot: fresh.id }), kind: 'milestone', text: `Partie recommencée (${old.label}) : l’ancienne est effacée` });
   return fresh;
 }
 /** Archive une sauvegarde (partie effacée) : sa boîte est vidée. */
@@ -655,17 +656,19 @@ export function bringFromHome(s: SaveData, id: string, slot: SlotId): string {
     text: `${nameOf(x.form)} ramené de HOME${x.kept ? ' · nouveau ✓' : ' · en double'}` });
   return `${nameOf(x.form)} ramené de HOME — ${x.kept ? 'nouveau ✓' : 'en double'}`;
 }
-/** Le Pokémon de HOME qui remplit la case revient dans sa partie d'origine
- *  (la partie jouée à défaut). Une ligne de journal, annulable. */
-export function bringBack(s: SaveData, form: FormKey) {
-  const k = s.specimens.find(x => x.form === form && x.kept && x.loc === 'home');
-  if (!k) return;
+/** Le Pokémon de HOME qui remplit la case (ou CE Pokémon : `id`) revient dans
+ *  sa partie d'origine (la partie jouée à défaut). Une ligne de journal,
+ *  annulable. Renvoie le message du toast. */
+export function bringBack(s: SaveData, form: FormKey, id?: string): string {
+  const k = s.specimens.find(x => (id ? x.id === id : x.form === form && x.kept) && x.loc === 'home');
+  if (!k) return '';
   const snap = { ...k };
   k.loc = k.from && slotById(s, k.from) && !slotById(s, k.from)!.archived ? k.from : lgId(s);
   settle(s, [form]);
   const sl = slotById(s, k.loc)!;
-  logEvent(s, { game: sl.game, ...(s.slots.length > 1 && { slot: sl.id }), kind: 'home', n: 1, form, specs: [k.id], snap, kept: k.kept,
-    text: `${nameOf(form)} ramené de HOME dans la partie` });
+  logEvent(s, { game: sl.game, ...(s.slots.length > 1 && { slot: sl.id }), kind: 'home', n: 1, form: k.form, specs: [k.id], snap, kept: k.kept,
+    text: `${nameOf(k.form)} ramené de HOME dans la partie` });
+  return `${nameOf(k.form)} revenu dans ${CHANNEL_BY_ID[sl.game]?.name ?? sl.game}`;
 }
 
 /* ----- HOME : saisie de la collection ------------------------------------- */

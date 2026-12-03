@@ -16,7 +16,7 @@ import {
   HOME_GAME_DEXES, HOME_GAME_DEX_BY_ID, gameDexDetail, gameDexSpecies, homeGameDexId, homeGameStates, notCountingWhy,
   type HomeGameDex, type HomeGameProgress, type HomeState, type HomeSummary
 } from '../core/home';
-import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptAny, markShiny, sendSpecimenToHome, sendToHome, type Specimen } from '../core/save';
+import { bringBack, homeAdd, homeCycle, homeRemove, homeSetSeen, keptAny, markShiny, originGame, sendSpecimenToHome, type Specimen } from '../core/save';
 import { DEX_BY_ID, REGION_DEXES, dexKeys, speciesState, type DexProgress } from '../core/dexes';
 import { G } from '../games/current';
 import { slotById } from '../core/save';
@@ -116,13 +116,13 @@ export function HomeSummaryView() {
           )}
           <div class="banner">
             <Icon name="warn" />
-            <span>Un Pokémon venu de Let’s Go peut y retourner depuis HOME. <b>Rouge Feu / Vert Feuille → HOME est à sens unique</b> : ne transfère pas un Pokémon dont tu as encore besoin dans le jeu (parent pour les œufs, évolution, échange).</span>
+            <span>Les jeux Switch peuvent récupérer un Pokémon depuis HOME (Let’s Go : seulement ceux qui en viennent). <b>Rouge Feu / Vert Feuille et la 3DS (par Bank) → HOME, c’est à sens unique</b> : ne transfère pas un Pokémon dont tu as encore besoin dans le jeu (parent pour les œufs, évolution, échange).</span>
           </div>
         </section>
 
         <section class="home-col" aria-label="Pokédex de HOME">
           <h2 class="h2">Pokédex de HOME</h2>
-          <HomeGameList registered={sum.registered} total={sum.total} />
+          <HomeGameList sum={sum} />
           <details class="panel home-games home-regions">
             <summary><span class="h3">Par région</span><span class="note">{sum.dexes.filter(d => d.dex.kind === 'region' && d.registered === d.total).length} / {REGION_DEXES.length} complètes</span></summary>
             {sum.dexes.filter(d => d.dex.kind === 'region').map(d => <DexRow d={d} />)}
@@ -164,7 +164,8 @@ function DexRow({ d }: { d: DexProgress }) {
 }
 
 /** Les Pokédex de l'onglet « Jeux » de HOME, dans son ordre, + le national. */
-function HomeGameList({ registered, total }: { registered: number; total: number }) {
+function HomeGameList({ sum }: { sum: HomeSummary }) {
+  const { registered, total } = sum;
   const { save, setUi } = useApp();
   const list = useMemo(() => homeGameProgress(save), [save]);
   const unknown = list[0]?.unknown || 0;
@@ -173,7 +174,7 @@ function HomeGameList({ registered, total }: { registered: number; total: number
       <button type="button" class="hg-row" onClick={() => setUi({ tab: 'hdex', homeDex: 'national', homeFilter: 'all' })}
         aria-label={`Pokédex national : ${registered} sur ${total} enregistrés`}>
         <span class="hg-line"><span>Pokédex national</span><span>{registered} / {total}</span></span>
-        <span class="home-bar" aria-hidden="true"><i class="hb-home" style={{ width: `${(100 * registered / total).toFixed(2)}%` }} /></span>
+        <HomeBar sum={sum} />
       </button>
       <span class="eyebrow">Jeux</span>
       {list.map(p => <HomeGameRow p={p} />)}
@@ -512,11 +513,11 @@ export function HomeDetail({ k, onClose, gdex }: { k: FormKey; onClose?: () => v
             missing: 'Jamais enregistré dans HOME.'
           }[s]}</p>
           <div class="chips">
-            {s === 'transfer' && <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { sendToHome(d, [k]); }, `${name} transféré dans HOME`)}><Icon name="home" size={16} /> Transféré dans HOME</button>}
+            {s === 'transfer' && <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { homeAdd(d, k); }, `${name} transféré dans HOME`)}><Icon name="home" size={16} /> Transféré dans HOME</button>}
             {(s === 'missing' || s === 'seen') && <button type="button" class="btn btn-yellow btn-sm" onClick={() => act(d => { homeAdd(d, k); }, `${name} noté dans tes boîtes HOME`)}><Icon name="check" size={16} stroke={2.6} /> Il est dans mes boîtes HOME</button>}
             {s === 'missing' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeSetSeen(d, k, true); }, `${name} : enregistré, plus en boîte`)}>Enregistré, mais plus en boîte</button>}
             {s === 'seen' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeSetSeen(d, k, false); }, `${name} : pas enregistré`)}>Pas enregistré en fait</button>}
-            {s === 'home' && LGPE.has(k) && kept?.loc === 'home' && !kept.info && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { bringBack(d, k); }, `${name} revenu dans ${G.D.title}`)}>Ramené dans {G.D.title}</button>}
+            {s === 'home' && LGPE.has(k) && kept?.loc === 'home' && !kept.info && [null, G.D.game].includes(originGame(save, kept)) && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => bringBack(d, k, kept.id))}>Ramené dans {G.D.title}</button>}
             {s === 'home' && <button type="button" class="btn btn-ghost btn-sm" onClick={() => act(d => { homeRemove(d, k); }, `${name} : plus dans tes boîtes HOME`)}>Plus dans mes boîtes</button>}
           </div>
         </section>}

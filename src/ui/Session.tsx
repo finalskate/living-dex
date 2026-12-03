@@ -37,7 +37,9 @@ export function Session() {
   const [picker, setPicker] = useState(false);
   /** Étape qui vient d'être validée : on propose les zones qu'elle débloque. */
   const [unlocked, setUnlocked] = useState<string | null>(null);
-  const [caught, setCaught] = useState<{ key: FormKey; id: string }[]>([]);
+  const [caughtRaw, setCaught] = useState<{ key: FormKey; id: string }[]>([]);
+  // Une capture annulée ailleurs (journal, Dernièrement, fiche) quitte aussi la bande.
+  const caught = caughtRaw.filter(c => save.specimens.some(x => x.id === c.id));
   const ranked = useMemo(() => rankedZones(plan), [plan]);
   const bag = useMemo(() => bagItems(plan, save, zone.id), [plan, save, zone.id]);
   const evo = useMemo(() => readyEvolutions(plan, save), [plan, save]);

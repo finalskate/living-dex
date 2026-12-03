@@ -81,3 +81,25 @@ describe('journal complet', () => {
     expect(s.log.some(e => e.text?.startsWith('Sauvetage'))).toBe(false);
   });
 });
+
+describe('audit', () => {
+  it('« Ramené » vise CE Pokémon, pas le premier de HOME d’un autre jeu', () => {
+    const s = fresh();
+    const fr = addSlot(s, { game: 'frlg', version: 'rouge-feu', label: 'RF' });
+    catchOne(s, '1');                          // Let's Go
+    sendToHome(s, ['1']);
+    const other = { id: 'x1', form: '1', loc: 'home' as const, kept: true, from: fr.id };
+    s.specimens.unshift(other);                // un Bulbizarre de Rouge Feu, rangé avant
+    const mine = s.specimens.find(x => x.form === '1' && x.from === 'lgpe')!;
+    expect(bringBack(s, '1', mine.id)).toMatch(/Let/);
+    expect(s.specimens.find(x => x.id === 'x1')!.loc).toBe('home');
+    expect(mine.loc).toBe('lgpe');
+  });
+
+  it('recommencer une partie s’inscrit au journal', async () => {
+    const { restartSlot } = await import('../src/core/save');
+    const s = fresh();
+    restartSlot(s, 'lgpe');
+    expect(s.log.at(-1)).toMatchObject({ kind: 'milestone', game: 'lgpe' });
+  });
+});

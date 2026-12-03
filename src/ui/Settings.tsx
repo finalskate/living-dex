@@ -58,7 +58,7 @@ export function Settings() {
 
         <div class="panel" id="set-erreurs">
           <h2 class="h2">Erreurs signalées</h2>
-          <p class="note">Les zones et les taux viennent de sources publiques (Let’s Go : saisis à la main ; Rouge Feu / Vert Feuille : PokéAPI). Si le jeu dit autre chose, signale-le depuis la fiche de la zone (carte) ou du Pokémon : la correction profitera à tous les appareils.</p>
+          <p class="note">Les zones et les taux viennent de sources publiques (Let’s Go : saisis à la main ; les autres jeux : PokéAPI et Serebii). Si le jeu dit autre chose, signale-le depuis la fiche de la zone (carte) ou du Pokémon : la correction profitera à tous les appareils.</p>
           <ReportList />
         </div>
 
