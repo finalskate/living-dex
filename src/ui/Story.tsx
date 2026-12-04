@@ -1,7 +1,7 @@
 /* ==========================================================================
  * Story — « Toute l'histoire » : étapes à cocher, choix uniques, cadeaux reçus.
  * C'est la progression de la partie (pas un réglage) : ouverte depuis
- * « Ma partie », la recherche (Ctrl+K) et la voix.
+ * « Ma partie », le Bilan, la recherche (Ctrl+K) et la voix.
  * ========================================================================== */
 
 import { nameOf, type FormKey } from '../home/forms';

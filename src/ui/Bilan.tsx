@@ -14,19 +14,20 @@ import { G } from '../games/current';
 import { BALL_BY_ID } from '../core/balls';
 import { goHave, goSendable } from '../core/importGames';
 import { useApp } from './ctx';
-import { BoxIcon, Icon, Ring } from './bits';
+import { Bar, BoxIcon, Icon, Ring } from './bits';
+import { StorySheet } from './Story';
 import { cardStatus, gameKeys, rowBlocker } from './text';
 import { GOT, isEvo, localDay } from './Journal';
 import { rankedZones } from './rankZones';
 import { canBringBack, celebiCount } from '../core/home';
 
-import { lgId, lg, inBoxMap, originGame } from '../core/save';
+import { lgId, lg, inBoxMap, originGame, setMilestone } from '../core/save';
 import { homeSummary } from '../core/home';
 const milestoneLabel = (id: string) => G.E.milestoneLabel(id);
 const plural = (n: number, one: string, many = one + 's') => `${n} ${n > 1 ? many : one}`;
 
 export function Bilan() {
-  const { save, plan, setUi, openMon } = useApp();
+  const { save, plan, setUi, openMon, act, ui } = useApp();
   const g = lg(save);
   const keys = useMemo(() => new Set(gameKeys(g.showAlola)), [g.showAlola]);
   const rows = plan.rows.filter(r => keys.has(r.key));
@@ -56,6 +57,8 @@ export function Bilan() {
   const msDone = (id: string) => id === 'depart' || plan.done.has(id);
   const story = { done: G.D.MILESTONES.filter(m => msDone(m.id)).length, total: G.D.MILESTONES.length };
   const nextMs = G.D.MILESTONES.find(m => !msDone(m.id));
+  const nextSteps = G.D.MILESTONES.filter(m => !msDone(m.id)).slice(0, 3);
+  const unlocks = (id: string) => plan.captureList.filter(c => c.nextMilestone === id).reduce((n, c) => n + c.count, 0);
   const frlg = G.D.game === 'frlg';
   const celebi = frlg ? celebiCount(save) : 0;
   const mine = save.specimens.filter(x => keys.has(x.form));
@@ -120,7 +123,7 @@ export function Bilan() {
           <span class="note">{G.D.mainLabel} {plan.stats.speciesOwned} / {plan.stats.speciesTotal}{g.showAlola && ` · ${G.D.extra.short} ${plan.stats.alolaOwned} / ${plan.stats.alolaTotal}`}{frlg && ` · Celebi ${celebi} / 150`}</span>
         </div>
         <div class="bilan-tiles">
-          <Tile n={`${story.done} / ${story.total}`} label="étapes d’histoire" />
+          <Tile n={`${story.done} / ${story.total}`} label="étapes d’histoire" onClick={() => setUi({ story: true })} />
           <Tile n={String(shinies)} label={shinies > 1 ? 'chromatiques au living dex' : 'chromatique au living dex'} />
           <Tile n={`${inHome}`} label="déjà dans HOME" />
           <Tile n={`${zones.done} / ${zones.open}`} label="zones ouvertes vidées" />
@@ -159,6 +162,23 @@ export function Bilan() {
         </section>
 
         <section class="home-col" aria-label="Ton parcours">
+          <h2 class="h2">L’histoire</h2>
+          <div class="panel progress-mini" id="bilan-story">
+            <div class="pm-big"><span class="h2">{story.done} <small>/ {story.total}</small></span><span class="note">étapes faites</span></div>
+            <Bar value={story.done} total={story.total} />
+            {nextSteps.length ? nextSteps.map(m => {
+              const n = unlocks(m.id);
+              return (
+                <label class="step-check" data-ms={m.id}>
+                  <input type="checkbox" checked={false} onChange={() => act(d => { setMilestone(d, m.id, true, m.label); }, `Étape faite : ${m.label}`)} />
+                  <span class="step-body"><b>{m.label}</b>
+                    <span class="note">{[m.where ? G.E.ZONE_BY_ID[m.where]?.name : '', n ? `débloque ${plural(n, 'capture')}` : m.hint].filter(Boolean).join(' · ')}</span></span>
+                </label>
+              );
+            }) : <p class="note">Toute l’histoire est faite ✓</p>}
+            <button type="button" class="btn btn-ghost btn-sm story-open" onClick={() => setUi({ story: true })}>Toutes les étapes, choix et cadeaux</button>
+          </div>
+
           <h2 class="h2">Avant de passer à un autre jeu</h2>
           <ul class="panel bilan-checks">
             {checks.map(([ok, text, go]) => (
@@ -189,10 +209,13 @@ export function Bilan() {
           </div>
         </section>
       </div>
+      {ui.story && <StorySheet onClose={() => setUi({ story: false })} />}
     </div>
   );
 }
 
-function Tile({ n, label }: { n: string; label: string }) {
-  return <span class="bilan-tile"><b>{n}</b><span>{label}</span></span>;
+function Tile({ n, label, onClick }: { n: string; label: string; onClick?: () => void }) {
+  return onClick
+    ? <button type="button" class="bilan-tile" onClick={onClick}><b>{n}</b><span>{label} →</span></button>
+    : <span class="bilan-tile"><b>{n}</b><span>{label}</span></span>;
 }

@@ -614,7 +614,7 @@ function MobileShell() {
   const lgpe = G.D.game === 'lgpe';
   const titles: Record<Tab, [string, string]> = {
     session: ['Ma partie · tu es ici', zone?.name || ''], map: [lgpe ? 'Kanto' : 'Kanto · Îles Sevii', 'Carte'], dex: [`Pokédex ${G.D.title}`, `${plan.stats.owned} / ${plan.stats.total}`],
-    boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: lgpe ? ['Parc GO', 'Pokémon GO'] : ['Avec un ami', 'Échanges'], settings: ['Progression', 'Réglages'],
+    boxes: ['Pokémon HOME', 'Boîtes'], journal: ['Tous tes jeux', 'Journal'], go: lgpe ? ['Parc GO', 'Pokémon GO'] : ['Avec un ami', 'Échanges'], settings: ['Sauvegardes et appli', 'Réglages'],
     events: ['Jeux, HOME et GO', 'Événements'], himport: ['Avec Gemini', 'Import'], bilan: [G.D.title, 'Bilan'],
     home: ['', ''], hwhere: ['', ''], hrescue: ['', ''], transfers: ['', ''], hdex: ['', ''], hboxes: ['', '']
   };

@@ -192,7 +192,7 @@ select option { background: var(--sheet-bg); color: var(--ink); }
 .step-check input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--red); cursor: pointer; }
 .step-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .step-body b { font-family: var(--font-title); font-weight: 600; font-size: 16px; }
-#open-story { align-self: flex-start; }
+#open-story, .story-open { align-self: flex-start; }
 .around { display: flex; flex-direction: column; gap: 10px; }
 .mini-map { border-radius: 18px; overflow: hidden; background: var(--map-sea-2); }
 .mini-map .map, .is-mobile .mini-map .map { width: 100%; min-width: 0; margin: 0; }
@@ -915,6 +915,8 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
 .bilan-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; flex: 1 1 100%; }
 .bilan-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); }
 .bilan-log .bilan-tile { background: var(--slot-bg); }
+button.bilan-tile { border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.bilan-tile:hover { background: rgba(255, 255, 255, 0.16); }
 .bilan-tile b { font-family: var(--font-title); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .bilan-tile span { font-size: 12px; font-weight: 700; opacity: 0.85; }
 .bilan .home-col { display: flex; flex-direction: column; gap: 10px; }
