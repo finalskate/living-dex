@@ -322,6 +322,7 @@ select option { background: var(--sheet-bg); color: var(--ink); }
 .select-wrap { flex: 1 1 180px; display: flex; }
 .select-wrap select { width: 100%; min-height: 48px; border-radius: 999px; }
 .detail-sec { display: flex; flex-direction: column; gap: 8px; }
+.detail-sec .select-wrap { flex: none; align-items: center; gap: 10px; }
 .steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; font-weight: 600; }
 .step-n { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--red); color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
@@ -1080,3 +1081,30 @@ button.bilan-tile:hover { background: rgba(255, 255, 255, 0.16); }
 .rescue-list { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
 .rescue-list .slot { padding: 0; border: 0; background: transparent; cursor: pointer; }
 .dex-rule { margin: 4px 0 0; max-width: 820px; }
+
+/* ----- Guides pas à pas (src/ui/Guide.tsx) ----------------------------------- */
+.btn-xs { min-height: 28px; padding: 0 10px; font-size: 12px; }
+.guide-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.guide-intro { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
+.guide-spot { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--row-bg); }
+.guide-spot-head { display: flex; align-items: center; gap: 10px; }
+.guide-spot-n { width: 26px; height: 26px; flex: none; border-radius: 8px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.guide-spot-title { flex: 1; min-width: 0; font-weight: 800; font-size: 15px; }
+.guide-shot { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.guide-shot img { display: block; width: 100%; max-width: 640px; height: auto; border-radius: 10px; border: 1px solid var(--line); image-rendering: auto; background: var(--panel-bg); }
+.guide-shot img[src*="RFVF"], .guide-shot img[src*="_3G"] { image-rendering: pixelated; }
+.guide-shot figcaption { color: var(--ink-2); font-size: 13px; font-weight: 600; }
+.guide-credit { color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+.guide-shot-off { display: block; padding: 14px; border: 1px dashed var(--line); border-radius: 10px; color: var(--link); font-weight: 700; }
+.guide-check { display: flex; gap: 6px; align-items: flex-start; margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--banner-bg); color: var(--banner-ink); border: 1px solid var(--banner-border); font-size: 13px; font-weight: 600; }
+.guide-check svg { flex: none; margin-top: 2px; }
+.guide-hunt { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; line-height: 1.45; }
+.guide-sources a { color: var(--link); }
+.guide-schema { width: 100%; max-width: 480px; height: auto; }
+.gs-box { fill: var(--panel-bg); stroke: var(--ink-3); stroke-width: 1.5; }
+.gs-entry { fill: var(--yellow); stroke: var(--ink-3); stroke-width: 1.5; }
+.gs-title.gs-entry-t { fill: #1b1b1b; }
+.gs-link { stroke: var(--ink-2); stroke-width: 3; stroke-dasharray: 5 4; fill: none; }
+.gs-title { text-anchor: middle; font: 800 13px var(--font-title, sans-serif); fill: var(--ink); }
+.gs-line { text-anchor: middle; font: 600 12px var(--font-body, sans-serif); fill: var(--ink-2); }
+.gs-strong { font-weight: 800; fill: var(--red); }

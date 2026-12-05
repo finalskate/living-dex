@@ -15,6 +15,7 @@ import { BallSelect } from './Journal';
 import { useApp } from './ctx';
 import { ReportButton } from './Report';
 import { hasQrScanner } from './QrCodes';
+import { GuideButtons } from './Guide';
 import { Art, BallMark, Icon, RatePill, Sparkles, TypeChips, typeVars } from './bits';
 import { boxPlace, cardStatus, MODE_LABEL, planSteps, type CardStatus } from './text';
 import type { Method, Plan, Row } from '../games/types';
@@ -194,6 +195,7 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
         <section class="detail-sec">
           <span class="eyebrow">Plan · {dex ? (row.owned ? 'au Pokédex de ta partie' : 'à enregistrer au Pokédex') : famMissing ? `${famMissing} Pokémon de la lignée qu’il te manque` : 'lignée complète'}</span>
           <ol class="steps">{steps.map((t, i) => <li key={i}><span class="step-n">{i + 1}</span><span>{t}</span></li>)}</ol>
+          {!row.owned && <GuideButtons forms={row.plan ? [k, row.plan.raw] : [k]} items={row.plan?.items} />}
           {!row.owned && row.options.length > 1 && (
             <label class="select-wrap" title="Le plan choisit tout seul la méthode la plus simple ; tu peux en imposer une autre.">
               <span class="note">Méthode prévue</span>

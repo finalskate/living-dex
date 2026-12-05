@@ -434,8 +434,8 @@ export const STONES: Record<string, Stone> = {
     spots:[{ zone:"route-2", note:"au sol" }, { zone:"route-victoire", note:"au rez-de-chaussée" }] },
   "Pierre Glace":  { price:5000, req:"grotte",    free:"Tour Pokémon (4e), Îles Écume (sous-sol -2)",
     spots:[{ zone:"tour-pokemon", note:"au 4e étage" }, { zone:"iles-ecume", note:"au sous-sol -2" }] },
-  "Pierre Lune":   { price:null, req:"roche",     free:"Mont Sélénite (cratères du 2e sous-sol, une par jour), Safrania (cachée)",
-    spots:[{ zone:"mont-selenite", note:"dans les cratères du 2e sous-sol", daily:true }, { zone:"safrania", note:"cachée près de la maison de la copieuse" }] }
+  "Pierre Lune":   { price:null, req:"roche",     free:"Mont Sélénite (2 cratères du 2e sous-sol), Safrania (chez la Copieuse, au pied du lit) ; cachées, chacune revient 24 h après",
+    spots:[{ zone:"mont-selenite", note:"cachées dans 2 cratères du 2e sous-sol (nord et sud)", daily:true }, { zone:"safrania", note:"cachée dans la chambre de la Copieuse, au pied du lit", daily:true }] }
 };
 
 /* État initial proposé : repris du tableur que tu m'as envoyé (cases [x]),

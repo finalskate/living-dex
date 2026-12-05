@@ -14,6 +14,7 @@ import { stillNeeded, type BagItem } from '../games/bag';
 import { useApp } from './ctx';
 import { Art, Icon, RatePill, BoxIcon, typeVars } from './bits';
 import { isRareMode, whyText, stepText, whereText } from './text';
+import { GuideButtons } from './Guide';
 
 /* ----- Objets ------------------------------------------------------------------ */
 
@@ -231,6 +232,7 @@ export function BagRow({ b, first }: { b: BagItem; first: boolean }) {
           ))}
         </ul>
         <p class="note">{b.info ? <>Où : {b.info.free}{b.info.price ? ` · ${b.info.price.toLocaleString('fr-FR')} ₽ (${G.D.shop.text})` : ''}</> : 'Lieu pas encore noté pour ce jeu.'}</p>
+        <GuideButtons items={[b.item]} />
       </>}
     </li>
   );
@@ -251,6 +253,7 @@ export function Target(p: { it?: ThreadItem; compact?: boolean; k: FormKey; coun
           <RatePill rate={p.rate} mode={p.mode} />
         </div>
         <span class="why">{p.why}</span>
+        {!p.compact && <GuideButtons forms={[p.k]} small />}
       </div>
       <button type="button" class="btn-catch" onClick={p.onCatch} aria-label={`+1 ${nameOf(p.k)} capturé`}>
         <Icon name="plus" size={22} stroke={3} /><span class="btn-catch-label">+1 capturé</span>
