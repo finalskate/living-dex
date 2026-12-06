@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-05T14:25:01.266Z",
+ "generated": "2026-12-06T14:27:25.842Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-05T14:25:01.266Z",
+   "at": "2026-12-06T14:27:25.842Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-05T14:25:01.266Z",
+   "at": "2026-12-06T14:27:25.842Z",
    "n": 68
   }
  ],
@@ -319,24 +319,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/shadow-dialga-in-shadow-raids-december-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-gigantamax-inteleon-max-battle-day-2026",
-   "kind": "go",
-   "title": "Gigantamax Inteleon Max Battle Day",
-   "type": "Max Battles",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-05",
-   "end": "2026-12-05",
-   "startAt": "2026-12-05T14:00:00.000",
-   "endAt": "2026-12-05T17:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/gigantamax-inteleon-max-battle-day-2026/",
    "source": "leekduck"
   },
   {
