@@ -1,22 +1,40 @@
 {
- "generated": "2026-12-06T14:27:25.842Z",
+ "generated": "2026-12-07T17:04:15.455Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-06T14:27:25.842Z",
+   "at": "2026-12-07T17:04:15.455Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-06T14:27:25.842Z",
+   "at": "2026-12-07T17:04:15.455Z",
    "n": 68
   }
  ],
  "events": [
+  {
+   "id": "go-gigantamax-inteleon-max-battle-day-2026",
+   "kind": "go",
+   "title": "Gigantamax Inteleon Max Battle Day",
+   "type": "Max Battles",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": null,
+   "end": null,
+   "startAt": null,
+   "endAt": null,
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/gigantamax-inteleon-max-battle-day-2026/",
+   "source": "leekduck"
+  },
   {
    "id": "sb-1j2crdj",
    "kind": "home",
