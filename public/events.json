@@ -1,40 +1,22 @@
 {
- "generated": "2026-12-07T17:04:15.455Z",
+ "generated": "2026-12-08T16:46:43.959Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-07T17:04:15.455Z",
+   "at": "2026-12-08T16:46:43.959Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-07T17:04:15.455Z",
-   "n": 68
+   "at": "2026-12-08T16:46:43.959Z",
+   "n": 67
   }
  ],
  "events": [
-  {
-   "id": "go-gigantamax-inteleon-max-battle-day-2026",
-   "kind": "go",
-   "title": "Gigantamax Inteleon Max Battle Day",
-   "type": "Max Battles",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": null,
-   "end": null,
-   "startAt": null,
-   "endAt": null,
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/gigantamax-inteleon-max-battle-day-2026/",
-   "source": "leekduck"
-  },
   {
    "id": "sb-1j2crdj",
    "kind": "home",
@@ -200,24 +182,6 @@
    "source": "leekduck"
   },
   {
-   "id": "go-tropical-paradise-2026",
-   "kind": "go",
-   "title": "Tropical Paradise",
-   "type": "Événement",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-01",
-   "end": "2026-12-07",
-   "startAt": "2026-12-01T10:00:00.000",
-   "endAt": "2026-12-07T20:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/tropical-paradise-2026/",
-   "source": "leekduck"
-  },
-  {
    "id": "go-gbl-daydream-destinations_great-league-mega-edition_ultra-league-mega-edition_master-league-mega-edition-split-1",
    "kind": "go",
    "title": "Great League: Mega Edition, Ultra League: Mega Edition, and Master League: Mega Edition | Daydream Destinations",
@@ -340,24 +304,6 @@
    "source": "leekduck"
   },
   {
-   "id": "go-max-mondays-2026-12-07",
-   "kind": "go",
-   "title": "Dynamax Deino during Max Monday",
-   "type": "Lundi Dynamax",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-07",
-   "end": "2026-12-07",
-   "startAt": "2026-12-07T06:00:00.000",
-   "endAt": "2026-12-07T21:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/max-mondays-2026-12-07/",
-   "source": "leekduck"
-  },
-  {
    "id": "go-pokemon-champions-celebration-event-2026",
    "kind": "go",
    "title": "Pokémon Champions Celebration Event 2026",
@@ -396,7 +342,7 @@
   {
    "id": "go-raidhour20261209",
    "kind": "go",
-   "title": "Unannounced Raid Hour",
+   "title": "Latias, Latios, Heatran, Cobalion, Terrakion, Virizion, Regieleki, and Regidrago Raid Hour",
    "type": "Heure de Raids",
    "mons": [],
    "games": [
