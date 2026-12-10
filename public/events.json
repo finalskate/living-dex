@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-09T18:59:53.829Z",
+ "generated": "2026-12-10T20:55:46.817Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-09T18:59:53.829Z",
+   "at": "2026-12-10T20:55:46.817Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-09T18:59:53.829Z",
+   "at": "2026-12-10T20:55:46.817Z",
    "n": 66
   }
  ],
@@ -309,24 +309,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/gbl-daydream-destinations_great-league-mega-edition_mountain-cup-great-league-edition/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-raidhour20261209",
-   "kind": "go",
-   "title": "Latias, Latios, Heatran, Cobalion, Terrakion, Virizion, Regieleki, and Regidrago Raid Hour",
-   "type": "Heure de Raids",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-09",
-   "end": "2026-12-09",
-   "startAt": "2026-12-09T18:00:00.000",
-   "endAt": "2026-12-09T19:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/raidhour20261209/",
    "source": "leekduck"
   },
   {
