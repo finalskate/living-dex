@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-10T20:55:46.817Z",
+ "generated": "2026-12-11T22:00:00.410Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-10T20:55:46.817Z",
+   "at": "2026-12-11T22:00:00.410Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-10T20:55:46.817Z",
+   "at": "2026-12-11T22:00:00.410Z",
    "n": 66
   }
  ],
@@ -406,30 +406,6 @@
    "region": "global",
    "link": "https://www.serebii.net/events/2026.shtml",
    "source": "serebii"
-  },
-  {
-   "id": "go-pokemonspotlighthour2026-12-10",
-   "kind": "go",
-   "title": "Starly Spotlight Hour",
-   "type": "Heure Vedette",
-   "mons": [
-    {
-     "n": 396,
-     "shiny": true
-    }
-   ],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-10",
-   "end": "2026-12-10",
-   "startAt": "2026-12-10T18:00:00.000",
-   "endAt": "2026-12-10T19:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-10/",
-   "note": "2× Catch Stardust",
-   "source": "leekduck"
   },
   {
    "id": "go-minior-showers-geminids-2026",
