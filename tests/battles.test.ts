@@ -410,7 +410,7 @@ describe('combats d’Écarlate / Violet', () => {
     expect(ted.types).toEqual(['normal']);
     expect(ted.tera).toBe('insecte');
     // Feu bat tout le monde chez Éra, Combat ne touche plus Teddiursa en super efficace.
-    const best = bestAttackTypes(era.team, 9);
+    const best = bestAttackTypes(era.team, 6);
     expect(best[0].type).toBe('feu');
     expect(best.find(x => x.type === 'combat')?.strong ?? 0).toBe(0);
   });
