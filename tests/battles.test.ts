@@ -275,11 +275,11 @@ describe('combats de X / Y', () => {
 });
 
 describe('combats de Rubis Oméga / Saphir Alpha', () => {
-  const kit = kitFor('oras', 'rubis');
   const all = battlesOf('oras');
-  it('chaque combat a un jalon et une zone qui existent, des Pokémon reconnus', () => {
+  it('chaque combat a un jalon et une zone qui existent (dans sa version), des Pokémon reconnus', () => {
     expect(all.length).toBeGreaterThanOrEqual(45);
     for (const b of all) {
+      const kit = kitFor('oras', b.version || 'rubis');
       expect(kit.D.MILESTONES.some(m => m.id === b.milestone), `${b.id} : ${b.milestone}`).toBe(true);
       expect(kit.E.ZONE_BY_ID[b.zone!], `${b.id} : ${b.zone}`).toBeTruthy();
       b.team.forEach(m => expect(monKey(m), m.name).toBeTruthy());
