@@ -173,3 +173,35 @@ describe('combats de Légendes Z-A et de Méga-Dimension', () => {
     expect(all.filter(b => b.role === 'Pokémon Méga-Ferox')).toHaveLength(24);
   });
 });
+
+describe('combats de Rouge Feu / Vert Feuille', () => {
+  const kit = kitFor('frlg', 'rouge-feu');
+  const all = battlesOf('frlg');
+  it('chaque combat a un jalon et une zone qui existent, des Pokémon reconnus, sans type Fée', () => {
+    expect(all.length).toBeGreaterThanOrEqual(45);
+    for (const b of all) {
+      expect(kit.D.MILESTONES.some(m => m.id === b.milestone), `${b.id} : ${b.milestone}`).toBe(true);
+      expect(kit.E.ZONE_BY_ID[b.zone!], `${b.id} : ${b.zone}`).toBeTruthy();
+      for (const m of b.team) {
+        expect(monKey(m), m.name).toBeTruthy();
+        expect(m.types, m.name).not.toContain('fee');
+      }
+    }
+  });
+  it('le rival a le starter fort contre le tien', () => {
+    const lab = battlesOf('frlg', 'rouge-feu', '4').filter(b => b.id === 'rival-1');
+    expect(lab).toHaveLength(1);
+    expect(lab[0].team.map(m => m.name)).toEqual(['Carapuce']);
+    expect(lab[0].name).toBe('Blue (rival)');
+    expect(all.filter(b => b.id === 'rival-1')).toHaveLength(3);
+  });
+  it('Conseil 4 et Maître : revanche après le Saphir', () => {
+    const mine = battlesOf('frlg', 'rouge-feu', '1');
+    const done = (ms: string[]) => (b: { milestone?: string }) => ms.includes(b.milestone!);
+    expect(battlesHere(mine, 'plateau-indigo', done([])).map(b => b.id)).toEqual(['olga', 'aldo', 'agatha', 'peter', 'blue-maitre']);
+    expect(battlesHere(mine, 'plateau-indigo', done(['ligue']))).toEqual([]);
+    const again = battlesHere(mine, 'plateau-indigo', done(['ligue', 'saphir']));
+    expect(again.map(b => b.id)).toEqual(['olga', 'aldo', 'agatha', 'peter', 'blue-maitre']);
+    expect(again.every(b => b.rematch && b.note)).toBe(true);
+  });
+});

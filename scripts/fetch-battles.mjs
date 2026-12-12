@@ -31,6 +31,7 @@ const UA = { 'User-Agent': 'living-dex-battles (personal offline Pokédex app)' 
  *  `all` : garder tous les tableaux trouvés (combat en plusieurs phases) ;
  *  `mission` : mission de l'appli (« p7 », « s89 ») où proposer ce combat ;
  *  `name` : nom affiché (« Aurel / Lucia » : le rival dépend du héros). */
+const RIVAL_FRLG = 'Blue/Équipes dans Pokémon Rouge Feu et Vert Feuille';
 const BATTLES = {
   pla: {
     code: 'LPA',
@@ -57,9 +58,44 @@ const BATTLES = {
   // de Beau-Vert = cour de l'Hôtel Z). Missions vérifiées dans leurs objectifs
   // (« Affrontez Inno dans la cour de l'Hôtel Z », « … match qualificatif contre Nivis »).
   // `starter` : un tableau par starter du joueur (Boro / Cety gardent les deux autres).
+  // Rouge Feu / Vert Feuille : les revanches du Conseil 4 et de Blue ouvrent après le Saphir
+  // (Réseau rétabli, Île 1). Rival : un tableau par starter du joueur (« pokémon-départ »).
+  frlg: {
+    code: 'RFVF',
+    versions: {},
+    starters: [1, 4, 7],
+    rematchMilestone: 'saphir',
+    rematchNote: 'Revanche : possible une fois le Saphir rapporté (Réseau rétabli sur l’Île 1).',
+    list: [
+      { id: 'rival-1', page: RIVAL_FRLG, name: 'Blue (rival)', section: 'Premier combat', starter: true, role: 'Rival, Laboratoire du Prof. Chen', milestone: 'depart', zone: 'bourg-palette' },
+      { id: 'rival-2', page: RIVAL_FRLG, name: 'Blue (rival)', section: 'Deuxième combat', starter: true, role: 'Rival (facultatif si tu évites la Route 22)', milestone: 'roche', zone: 'route-22' },
+      { id: 'pierre', page: 'Pierre (Kanto)', role: 'Champion d’Arène', milestone: 'roche', zone: 'argenta' },
+      { id: 'rival-3', page: RIVAL_FRLG, name: 'Blue (rival)', section: 'Troisième combat', starter: true, role: 'Rival, Pont Pépite (nord d’Azuria)', milestone: 'cascade', zone: 'azuria' },
+      { id: 'ondine', page: 'Ondine', role: 'Championne d’Arène', milestone: 'cascade', zone: 'azuria' },
+      { id: 'rival-4', page: RIVAL_FRLG, name: 'Blue (rival)', section: 'Quatrième combat', starter: true, role: 'Rival, à bord de l’Océane', milestone: 'coupe', zone: 'carmin' },
+      { id: 'major-bob', page: 'Major Bob', role: 'Champion d’Arène', milestone: 'foudre', zone: 'carmin' },
+      { id: 'erika', page: 'Erika', role: 'Championne d’Arène', milestone: 'prisme', zone: 'celadopole' },
+      { id: 'giovanni-repaire', page: 'Giovanni', name: 'Giovanni', section: 'Repaire Rocket', role: 'Chef de la Team Rocket', milestone: 'rocket', zone: 'celadopole' },
+      { id: 'rival-5', page: RIVAL_FRLG, name: 'Blue (rival)', section: 'Cinquième combat', starter: true, role: 'Rival, Tour Pokémon', milestone: 'flute', zone: 'tour-pokemon' },
+      { id: 'koga', page: 'Koga', role: 'Champion d’Arène', milestone: 'ame', zone: 'parmanie' },
+      { id: 'rival-6', page: RIVAL_FRLG, name: 'Blue (rival)', section: 'Sixième combat', starter: true, role: 'Rival, Sylphe SARL', milestone: 'sylphe', zone: 'safrania' },
+      { id: 'giovanni-sylphe', page: 'Giovanni', section: 'Safrania', role: 'Chef de la Team Rocket (Sylphe SARL)', milestone: 'sylphe', zone: 'safrania' },
+      { id: 'morgane', page: 'Morgane', role: 'Championne d’Arène', milestone: 'marais', zone: 'safrania' },
+      { id: 'auguste', page: 'Auguste', role: 'Champion d’Arène', milestone: 'volcan', zone: 'cramoisile' },
+      { id: 'giovanni', page: 'Giovanni', section: 'Jadielle', role: 'Champion d’Arène', milestone: 'terre', zone: 'jadielle' },
+      { id: 'rival-7', page: RIVAL_FRLG, name: 'Blue (rival)', section: 'Septième combat', starter: true, role: 'Rival, Route 22 (avant la Route Victoire)', milestone: 'ligue', zone: 'route-22' },
+      { id: 'olga', page: 'Olga (Conseil 4)', role: 'Conseil 4 (1)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'aldo', page: 'Aldo', again: 'Deuxième combat', role: 'Conseil 4 (2)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'agatha', page: 'Agatha (Conseil 4)', again: 'Deuxième combat', role: 'Conseil 4 (3)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'peter', page: 'Peter', again: 'Deuxième combat', role: 'Conseil 4 (4)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'blue-maitre', page: RIVAL_FRLG, name: 'Blue', section: 'Première confrontation', starter: true, role: 'Maître de la Ligue', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'blue-maitre', page: RIVAL_FRLG, name: 'Blue', section: 'Seconde confrontation', starter: true, rematch: true, role: 'Maître de la Ligue', milestone: 'ligue', zone: 'plateau-indigo' }
+    ]
+  },
   za: {
     code: 'LPZA',
     versions: {},
+    starters: [152, 498, 158],
     list: [
       { id: 'boro-3', page: 'Boro', name: 'Boro / Cety', section: 'Beau-Vert (1<sup>er</sup> combat)', starter: true, role: 'Team MZ', zone: 'hotelz', mission: 'p3' },
       { id: 'inno-7', page: 'Inno', section: 'Beau-Vert (1<sup>er</sup> combat)', role: 'Team MZ', zone: 'hotelz', mission: 'p7' },
@@ -129,8 +165,11 @@ const TYPE_ID = {
   combat: 'combat', poison: 'poison', sol: 'sol', vol: 'vol', psy: 'psy', insecte: 'insecte',
   roche: 'roche', spectre: 'spectre', dragon: 'dragon', 'ténèbres': 'tenebres', acier: 'acier', 'fée': 'fee'
 };
-/** Starters de Z-A (n° du Pokédex national) et leurs lignées. */
+/** Starters (n° du Pokédex national) et leurs lignées. Chaque jeu dit les siens (`starters`). */
 const STARTER_LINES = {
+  1: ['Bulbizarre', 'Herbizarre', 'Florizarre'],
+  4: ['Salamèche', 'Reptincel', 'Dracaufeu'],
+  7: ['Carapuce', 'Carabaffe', 'Tortank'],
   152: ['Germignon', 'Macronium', 'Méganium'],
   498: ['Gruikui', 'Grotichon', 'Roitiflam'],
   158: ['Kaiminus', 'Crocrodil', 'Aligatueur']
@@ -179,6 +218,14 @@ function tables(text, code) {
   }
   return out;
 }
+
+/** Nom du dresseur : « [[Champion]]<br>Pierre<br>[[Fichier:…|Badge Roche]] » → « Pierre »,
+ *  « Nacchara<br>du Clan Perle » → « Nacchara » (titre, image du badge et complément enlevés). */
+const trainerName = (s) => {
+  let parts = s.split(/<br\s*\/?>/i).map(p => p.trim()).filter(p => p && !/Fichier:/i.test(p) && !/^[a-zé]/.test(clean(p)));
+  if (parts.length > 1) parts = parts.filter(p => !/^\[\[[^\]]*\]\]$/.test(p) && !/^(Champion(ne)?|Boss|Conseil 4|Maître|Rival)$/.test(clean(p)));
+  return clean(parts[0] || s).replace(/ (du|de la|le|la) .*$/, '');
+};
 
 const clean = (s) => s.replace(/{{!}}/g, '|').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/'''?/g, '').replace(/\s+/g, ' ').trim();
 
@@ -235,8 +282,11 @@ async function main() {
       let found = b.cond ? all.filter(x => x.field('condition').replace(/[«»"]/g, '').includes(b.cond))
         : b.section ? all.filter(x => x.section.includes(b.section)) : all.slice(0, 1);
       if (b.cond) found = found.slice(0, 1);
-      // Revanche (après la Ligue) : le 1er tableau sous un titre « Revanche ».
-      const again = picked ? [] : all.filter(x => /revanche/i.test(x.section)).slice(0, 1).map(x => ({ ...x, rematch: true }));
+      // Revanche (après la Ligue) : le 1er tableau sous un titre « Revanche » (ou `again` : « Deuxième combat »).
+      const againRe = new RegExp(b.again || 'revanche', 'i');
+      const again = picked ? [] : all.filter(x => againRe.test(x.section)).slice(0, 1).map(x => ({ ...x, rematch: true }));
+      if (b.again && !again.length) throw new Error(`${b.id} : pas de tableau sous « ${b.again} »`);
+      if (b.rematch) found = found.map(x => ({ ...x, rematch: true }));
       // Deux tableaux pour un même combat = un par version (condition lgp / lge), sauf combat en plusieurs phases.
       if (b.section && !b.all && !b.starter) found = found.filter((x, i, a) => x.field('type-condition') ? a.findIndex(y => y.field('type-condition') === x.field('type-condition')) === i : i === 0);
       if (!found.length) throw new Error(`aucun tableau ${conf.code} pour ${b.id} (${b.page}${picked ? ' / ' + picked : ''})`);
@@ -263,19 +313,24 @@ async function main() {
           });
         }
         if (!team.length) throw new Error(`équipe vide pour ${b.id}`);
-        // Variante selon le starter du joueur : la lignée absente de l'équipe adverse.
+        // Variante selon le starter du joueur : le champ « pokémon-départ » du tableau,
+        // sinon la lignée absente de l'équipe adverse (Z-A : Boro garde les deux autres).
         let starter;
         if (b.starter) {
-          const mine = Object.entries(STARTER_LINES).filter(([, line]) => !team.some(p => line.includes(p.name)));
-          if (mine.length !== 1) throw new Error(`${b.id} : starter du joueur introuvable (${team.map(p => p.name).join(', ')})`);
+          const lines = Object.entries(STARTER_LINES).filter(([k]) => conf.starters.includes(Number(k)));
+          const dep = clean(f.field('pokémon-départ'));
+          const mine = dep ? lines.filter(([, line]) => line.includes(dep)) : lines.filter(([, line]) => !team.some(p => line.includes(p.name)));
+          if (mine.length !== 1) throw new Error(`${b.id} : starter du joueur introuvable (${dep || team.map(p => p.name).join(', ')})`);
           starter = mine[0][0];
         }
         const cond = f.field('type-condition');
         // Combat en plusieurs phases : la phase dans le nom (« Percupio · Seconde phase »).
         const phase = b.all && found.length > 1 ? clean(f.field('condition')) : '';
         battles.push({
-          id: b.id, name: (b.name || clean(f.field('d-nom')).replace(/ (du|de la|le|la) .*$/, '')) + (phase ? ` · ${phase}` : ''), role: b.role,
-          ...(b.milestone ? { milestone: b.milestone } : {}), ...(b.zone ? { zone: b.zone } : {}), ...(b.mission ? { mission: b.mission } : {}),
+          id: b.id, name: (b.name || trainerName(f.field('d-nom'))) + (phase ? ` · ${phase}` : ''), role: b.role,
+          ...(b.milestone ? { milestone: f.rematch && conf.rematchMilestone ? conf.rematchMilestone : b.milestone } : {}),
+          ...(b.zone ? { zone: b.zone } : {}), ...(b.mission ? { mission: b.mission } : {}),
+          ...(b.note || (f.rematch && conf.rematchNote) ? { note: b.note || conf.rematchNote } : {}),
           version: cond ? conf.versions[cond] : undefined,
           ...(starter ? { starter } : {}),
           ...(f.rematch ? { rematch: true } : {}), team
