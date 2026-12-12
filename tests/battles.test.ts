@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { chartGen, defense, effect, typesIn, typesExisting, bestStab } from '../src/core/typechart';
 import { battlesHere, battlesOf, bestAttackTypes, monKey, picksFor } from '../src/games/battles';
 import { kitFor } from '../src/games/current';
+import { missionsOf } from '../src/games/missions';
 
 describe('table des types', () => {
   it('6e génération et après', () => {
@@ -48,7 +49,7 @@ describe('grands combats de Let’s Go', () => {
     expect(all.length).toBeGreaterThanOrEqual(15);
     for (const b of all) {
       expect(kit.D.MILESTONES.some(m => m.id === b.milestone), b.id).toBe(true);
-      expect(kit.E.ZONE_BY_ID[b.zone], b.id).toBeTruthy();
+      expect(kit.E.ZONE_BY_ID[b.zone!], b.id).toBeTruthy();
       expect(b.team.length, b.id).toBeGreaterThan(0);
       for (const m of b.team) {
         expect(monKey(m), m.name).toBeTruthy();
@@ -80,18 +81,56 @@ describe('grands combats de Let’s Go', () => {
     expect(picks).toContain('82');
     expect(picks).not.toContain('81');
   });
-  it('Plateau Indigo : la Ligue avant, la revanche après (Trace n’en a pas : il reste)', () => {
+  it('Plateau Indigo : la Ligue avant, la revanche après (Trace n’en a pas : il disparaît)', () => {
     const all = battlesOf('lgpe', 'evoli');
     const before = battlesHere(all, 'plateau-indigo', () => false);
     const after = battlesHere(all, 'plateau-indigo', () => true);
     expect(before.map(b => b.id)).toEqual(['olga', 'aldo', 'agatha', 'peter', 'trace']);
     expect(before.some(b => b.rematch)).toBe(false);
-    expect(after.map(b => b.id)).toEqual(['olga', 'aldo', 'agatha', 'peter', 'trace']);
-    expect(after.filter(b => b.rematch).map(b => b.id)).toEqual(['olga', 'aldo', 'agatha', 'peter']);
+    expect(after.map(b => b.id)).toEqual(['olga', 'aldo', 'agatha', 'peter']);
+    expect(after.every(b => b.rematch)).toBe(true);
     expect(after[0].team[0].level).toBeGreaterThan(before[0].team[0].level!);
   });
   it('Abri, Mur Lumière… ne comptent pas comme une menace', () => {
     const koga = battlesOf('lgpe').find(b => b.id === 'koga')!;
     expect(koga.team.flatMap(m => m.moves).find(x => x.name === 'Abri')?.status).toBe(true);
+  });
+});
+
+describe('combats de Légendes Arceus', () => {
+  const kit = kitFor('pla');
+  const missions = missionsOf('pla')!;
+  const all = battlesOf('pla');
+  it('chaque combat a une étape ou une mission qui existent, ses lieux existent, ses Pokémon sont reconnus', () => {
+    expect(all.length).toBeGreaterThanOrEqual(20);
+    for (const b of all) {
+      expect(!!(b.milestone || b.mission), b.id).toBe(true);
+      if (b.milestone) expect(kit.D.MILESTONES.some(m => m.id === b.milestone), b.id).toBe(true);
+      if (b.zone) expect(kit.E.ZONE_BY_ID[b.zone], `${b.id} : ${b.zone}`).toBeTruthy();
+      if (b.mission) {
+        const n = Number(b.mission.slice(1));
+        expect((b.mission[0] === 'p' ? missions.main : missions.side).some(m => m.n === n), b.mission).toBe(true);
+      }
+      b.team.forEach(m => expect(monKey(m), m.name).toBeTruthy());
+    }
+  });
+  it('Hachécateur (mission 7) : Seigneur Insecte / Roche, conseils de types', () => {
+    const k = all.find(b => b.id === 'seigneur-900')!;
+    expect(k.mission).toBe('p7');
+    expect(k.team[0].types).toEqual(['insecte', 'roche']);
+    const best = bestAttackTypes(k.team, 6).map(x => x.type);
+    expect(best).toEqual(expect.arrayContaining(['eau', 'roche', 'acier']));
+  });
+  it('Percupio : deux phases (la 2e contre Giratina)', () => {
+    const v = all.filter(b => b.id === 'percupio-fin');
+    expect(v).toHaveLength(2);
+    expect(v[1].team.every(m => m.name === 'Giratina')).toBe(true);
+  });
+  it('mission secondaire : le combat disparaît de la zone une fois la mission cochée', () => {
+    const done = new Set<string>();
+    const isDone = (b: { milestone?: string; mission?: string }) => b.milestone ? false : done.has(b.mission!);
+    expect(battlesHere(all, 'lakevalor', isDone).map(b => b.id)).toEqual(['adamantin-89']);
+    done.add('s89');
+    expect(battlesHere(all, 'lakevalor', isDone)).toEqual([]);
   });
 });

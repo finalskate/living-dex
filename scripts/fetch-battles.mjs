@@ -26,8 +26,33 @@ const UA = { 'User-Agent': 'living-dex-battles (personal offline Pokédex app)' 
  *  tableau du jeu sur la page, c'est-à-dire avant « Revanche »).
  *  `milestone` : jalon de l'appli que ce combat permet de cocher (ou qu'il précède).
  *  `zone` : où il a lieu (zone de l'appli).
- *  Sans `section`, on prend aussi la « Revanche » (équipe plus forte, après la Ligue). */
+ *  Sans `section`, on prend aussi la « Revanche » (équipe plus forte, après la Ligue).
+ *  `cond` : texte du champ « condition » du tableau (« Mission principale 7 ») ;
+ *  `all` : garder tous les tableaux trouvés (combat en plusieurs phases) ;
+ *  `mission` : mission de l'appli (« p7 », « s89 ») où proposer ce combat ;
+ *  `name` : nom affiché (« Aurel / Lucia » : le rival dépend du héros). */
 const BATTLES = {
+  pla: {
+    code: 'LPA',
+    versions: {},
+    list: [
+      { id: 'aurel-5', page: 'Aurel', name: 'Aurel / Lucia', cond: 'Mission principale 5', role: 'Rival, Corps des Chercheurs', milestone: 'kleavor', zone: 'jubilifevillage', mission: 'p5' },
+      { id: 'nacchara-7', page: 'Nacchara', cond: 'Mission principale 7', role: 'Cheffe du Clan Perle', milestone: 'kleavor', zone: 'grandtreearena', mission: 'p7' },
+      { id: 'aurel-8', page: 'Aurel', name: 'Aurel / Lucia', cond: 'Mission principale 8', role: 'Rival, Corps des Chercheurs', milestone: 'lilligant', zone: 'jubilifevillage', mission: 'p8' },
+      { id: 'percupio-8', page: 'Percupio', cond: 'Mission principale 8', role: 'Marchand ambulant', milestone: 'lilligant', zone: 'solaceonruins', mission: 'p8' },
+      { id: 'nacchara-10', page: 'Nacchara', cond: 'Mission principale 10', role: 'Cheffe du Clan Perle', milestone: 'arcanin', zone: 'beachsidecamp', mission: 'p10' },
+      { id: 'adamantin-11', page: 'Adamantin', cond: 'Mission principale 11', role: 'Chef du Clan Diamant', milestone: 'electrode', zone: 'jubilifevillage', mission: 'p11' },
+      { id: 'chammal-11', page: 'Chammal', cond: 'Mission principale 11', role: 'Gardien', milestone: 'electrode', mission: 'p11' },
+      { id: 'aurel-12', page: 'Aurel', name: 'Aurel / Lucia', cond: 'Mission principale 12', role: 'Rival, Corps des Chercheurs', milestone: 'seracrawl', zone: 'jubilifevillage', mission: 'p12' },
+      { id: 'cormier-17', page: 'Cormier', cond: 'Mission principale 17', role: 'Dirigeant du Groupe Galaxie', milestone: 'fin', zone: 'templeofsinnoh', mission: 'p17' },
+      { id: 'cormier-25', page: 'Cormier', cond: 'Mission principale 25', role: 'Dirigeant du Groupe Galaxie', milestone: 'volo', mission: 'p25' },
+      { id: 'percupio-fin', page: 'Percupio', name: 'Percupio', section: 'Temple de Sinnoh', all: true, role: 'Percupio, puis Giratina', milestone: 'volo', zone: 'templeofsinnoh', mission: 'p26' },
+      { id: 'adamantin-89', page: 'Adamantin', cond: 'Mission secondaire 89', role: 'Chef du Clan Diamant', zone: 'lakevalor', mission: 's89' },
+      { id: 'nacchara-90', page: 'Nacchara', cond: 'Mission secondaire 90', role: 'Cheffe du Clan Perle', zone: 'pearlsettlement', mission: 's90' },
+      { id: 'adamantin-106', page: 'Adamantin', cond: 'Mission secondaire 106', role: 'Chef du Clan Diamant', mission: 's106' },
+      { id: 'nacchara-107', page: 'Nacchara', cond: 'Mission secondaire 107', role: 'Cheffe du Clan Perle', zone: 'diamondsettlement', mission: 's107' }
+    ]
+  },
   lgpe: {
     code: 'LGPE',
     versions: { lgp: 'pikachu', lge: 'evoli' },
@@ -114,12 +139,15 @@ async function main() {
       const t = txt[b.page];
       if (!t) throw new Error(`page introuvable : ${b.page}`);
       const all = tables(t, conf.code);
-      let found = b.section ? all.filter(x => x.section.includes(b.section)) : all.slice(0, 1);
+      const picked = b.cond || b.section;
+      let found = b.cond ? all.filter(x => x.field('condition').replace(/[«»"]/g, '').includes(b.cond))
+        : b.section ? all.filter(x => x.section.includes(b.section)) : all.slice(0, 1);
+      if (b.cond) found = found.slice(0, 1);
       // Revanche (après la Ligue) : le 1er tableau sous un titre « Revanche ».
-      const again = b.section ? [] : all.filter(x => /revanche/i.test(x.section)).slice(0, 1).map(x => ({ ...x, rematch: true }));
-      // Deux tableaux pour un même combat = un par version (condition lgp / lge).
-      if (b.section) found = found.filter((x, i, a) => x.field('type-condition') ? a.findIndex(y => y.field('type-condition') === x.field('type-condition')) === i : i === 0);
-      if (!found.length) throw new Error(`aucun tableau ${conf.code} pour ${b.id} (${b.page}${b.section ? ' / ' + b.section : ''})`);
+      const again = picked ? [] : all.filter(x => /revanche/i.test(x.section)).slice(0, 1).map(x => ({ ...x, rematch: true }));
+      // Deux tableaux pour un même combat = un par version (condition lgp / lge), sauf combat en plusieurs phases.
+      if (b.section && !b.all) found = found.filter((x, i, a) => x.field('type-condition') ? a.findIndex(y => y.field('type-condition') === x.field('type-condition')) === i : i === 0);
+      if (!found.length) throw new Error(`aucun tableau ${conf.code} pour ${b.id} (${b.page}${picked ? ' / ' + picked : ''})`);
       for (const f of [...found, ...again]) {
         const team = [];
         for (let n = 1; n <= 6; n++) {
@@ -144,9 +172,12 @@ async function main() {
         }
         if (!team.length) throw new Error(`équipe vide pour ${b.id}`);
         const cond = f.field('type-condition');
+        // Combat en plusieurs phases : la phase dans le nom (« Percupio · Seconde phase »).
+        const phase = b.all && found.length > 1 ? clean(f.field('condition')) : '';
         battles.push({
-          id: b.id, name: clean(f.field('d-nom')).replace(/ (du|de la|le|la) .*$/, ''), role: b.role,
-          milestone: b.milestone, zone: b.zone, version: cond ? conf.versions[cond] : undefined,
+          id: b.id, name: (b.name || clean(f.field('d-nom')).replace(/ (du|de la|le|la) .*$/, '')) + (phase ? ` · ${phase}` : ''), role: b.role,
+          ...(b.milestone ? { milestone: b.milestone } : {}), ...(b.zone ? { zone: b.zone } : {}), ...(b.mission ? { mission: b.mission } : {}),
+          version: cond ? conf.versions[cond] : undefined,
           ...(f.rematch ? { rematch: true } : {}), team
         });
       }

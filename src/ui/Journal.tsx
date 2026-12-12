@@ -82,7 +82,7 @@ function groupText(g: Group): string {
     case 'trade': return `Échange : ${nameOf(e.from!)} → ${name}`;
     case 'evolve': return `${nameOf(e.from!)} a évolué en ${name}${(e.tools || e.items)?.length ? ` (${(e.tools || e.items)!.join(', ')})` : ''}${e.kept ? ' · nouveau ✓' : ''}`;
     case 'shiny': return `✨ ${name} chromatique !`;
-    case 'milestone': return `Étape : ${e.text}`;
+    case 'milestone': return e.mission ? `Mission faite : ${e.text}` : `Étape : ${e.text}`;
     case 'import': return e.text || 'Import';
     case 'item': return `${e.text}${(e.n || 1) > 1 ? ` ×${e.n}` : ''} ramassée${(e.n || 1) > 1 ? 's' : ''} · dans ton sac`;
     case 'home': return e.text ? e.text : e.n === 1 && e.form ? `${name} transféré dans HOME` : `${e.n} Pokémon transférés dans HOME`;

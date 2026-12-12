@@ -31,6 +31,8 @@ export interface Guide {
   items?: string[];
   /** Pokémon que ce guide aide à trouver. */
   forms?: FormKey[];
+  /** Missions que ce guide aide à faire (« s22 », « p7 »). */
+  missions?: string[];
   /** Une phrase : ce qu'il faut retenir. */
   intro: string;
   /** Schéma dessiné (src/ui/GuideSchemas.tsx), seulement si le plan est sûr. */

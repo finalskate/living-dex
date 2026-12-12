@@ -2,6 +2,1204 @@
  "source": "Poképédia (pokepedia.fr), modèle « Tableau Dresseur »",
  "generated": "2026-12-12",
  "games": {
+  "pla": [
+   {
+    "id": "aurel-5",
+    "name": "Aurel / Lucia",
+    "role": "Rival, Corps des Chercheurs",
+    "milestone": "kleavor",
+    "zone": "jubilifevillage",
+    "mission": "p5",
+    "team": [
+     {
+      "name": "Pikachu",
+      "level": 9,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Cage Éclair",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Éclair",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nacchara-7",
+    "name": "Nacchara",
+    "role": "Cheffe du Clan Perle",
+    "milestone": "kleavor",
+    "zone": "grandtreearena",
+    "mission": "p7",
+    "team": [
+     {
+      "name": "Givrali",
+      "level": 15,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Poudreuse",
+        "type": "glace"
+       },
+       {
+        "name": "Météores",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "aurel-8",
+    "name": "Aurel / Lucia",
+    "role": "Rival, Corps des Chercheurs",
+    "milestone": "lilligant",
+    "zone": "jubilifevillage",
+    "mission": "p8",
+    "team": [
+     {
+      "name": "Mime Jr.",
+      "level": 19,
+      "types": [
+       "psy",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       },
+       {
+        "name": "Hypnose",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Mur de Fer",
+        "type": "acier",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Pikachu",
+      "level": 20,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Cage Éclair",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Éclair",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "percupio-8",
+    "name": "Percupio",
+    "role": "Marchand ambulant",
+    "milestone": "lilligant",
+    "zone": "solaceonruins",
+    "mission": "p8",
+    "team": [
+     {
+      "name": "Togepi",
+      "level": 22,
+      "types": [
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Vampibaiser",
+        "type": "fee"
+       },
+       {
+        "name": "Charge",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Griknot",
+      "level": 22,
+      "types": [
+       "dragon",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Ouragan",
+        "type": "dragon"
+       },
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nacchara-10",
+    "name": "Nacchara",
+    "role": "Cheffe du Clan Perle",
+    "milestone": "arcanin",
+    "zone": "beachsidecamp",
+    "mission": "p10",
+    "team": [
+     {
+      "name": "Givrali",
+      "level": 30,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Évoli",
+      "level": 15,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "adamantin-11",
+    "name": "Adamantin",
+    "role": "Chef du Clan Diamant",
+    "milestone": "electrode",
+    "zone": "jubilifevillage",
+    "mission": "p11",
+    "team": [
+     {
+      "name": "Phyllali",
+      "level": 36,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Lame Feuille",
+        "type": "plante"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Évoli",
+      "level": 18,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "chammal-11",
+    "name": "Chammal",
+    "role": "Gardien",
+    "milestone": "electrode",
+    "mission": "p11",
+    "team": [
+     {
+      "name": "Machopeur",
+      "level": 41,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Pisto-Poing",
+        "type": "acier"
+       },
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Damoclès",
+        "type": "normal"
+       },
+       {
+        "name": "Éclate-Roc",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Saquedeneu",
+      "level": 41,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Para-Spore",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Éco-Sphère",
+        "type": "plante"
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Scorvol",
+      "level": 42,
+      "types": [
+       "sol",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Boue-Bombe",
+        "type": "sol"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "aurel-12",
+    "name": "Aurel / Lucia",
+    "role": "Rival, Corps des Chercheurs",
+    "milestone": "seracrawl",
+    "zone": "jubilifevillage",
+    "mission": "p12",
+    "team": [
+     {
+      "name": "M. Mime",
+      "level": 46,
+      "types": [
+       "psy",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Hypnose",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Étourvol",
+      "level": 46,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Rapace",
+        "type": "vol"
+       },
+       {
+        "name": "Atterrissage",
+        "type": "vol",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Pikachu",
+      "level": 47,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Queue de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Éclair",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cormier-17",
+    "name": "Cormier",
+    "role": "Dirigeant du Groupe Galaxie",
+    "milestone": "fin",
+    "zone": "templeofsinnoh",
+    "mission": "p17",
+    "team": [
+     {
+      "name": "Gueriaigle de Hisui",
+      "form": "Hisui",
+      "level": 61,
+      "types": [
+       "psy",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Ailes Psycho",
+        "type": "psy"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 62,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       },
+       {
+        "name": "Cavalerie Lourde",
+        "type": "sol"
+       },
+       {
+        "name": "Giga Impact",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Grolem",
+      "level": 61,
+      "types": [
+       "roche",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Piège de Roc",
+        "type": "roche",
+        "status": true
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Damoclès",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Mélodelfe",
+      "level": 61,
+      "types": [
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Vampibaiser",
+        "type": "fee"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cormier-25",
+    "name": "Cormier",
+    "role": "Dirigeant du Groupe Galaxie",
+    "milestone": "volo",
+    "mission": "p25",
+    "team": [
+     {
+      "name": "Grolem",
+      "level": 65,
+      "types": [
+       "roche",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Poing Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 66,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       },
+       {
+        "name": "Cavalerie Lourde",
+        "type": "sol"
+       },
+       {
+        "name": "Giga Impact",
+        "type": "normal"
+       },
+       {
+        "name": "Poing Feu",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Scarhino",
+      "level": 65,
+      "types": [
+       "insecte",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Close Combat",
+        "type": "combat"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Dard Nuée",
+        "type": "insecte"
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Mélodelfe",
+      "level": 65,
+      "types": [
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Vampibaiser",
+        "type": "fee"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       }
+      ]
+     },
+     {
+      "name": "Gueriaigle de Hisui",
+      "form": "Hisui",
+      "level": 65,
+      "types": [
+       "psy",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Ailes Psycho",
+        "type": "psy"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "percupio-fin",
+    "name": "Percupio · Première phase",
+    "role": "Percupio, puis Giratina",
+    "milestone": "volo",
+    "zone": "templeofsinnoh",
+    "mission": "p26",
+    "team": [
+     {
+      "name": "Spiritomb",
+      "level": 68,
+      "types": [
+       "spectre",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Hypnose",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       },
+       {
+        "name": "Extrasenseur",
+        "type": "psy"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Roserade",
+      "level": 68,
+      "types": [
+       "plante",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Danse Fleurs",
+        "type": "plante"
+       },
+       {
+        "name": "Picots",
+        "type": "sol",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Togekiss",
+      "level": 68,
+      "types": [
+       "fee",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       },
+       {
+        "name": "Extrasenseur",
+        "type": "psy"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Arcanin de Hisui",
+      "form": "Hisui",
+      "level": 68,
+      "types": [
+       "feu",
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Grand Courroux",
+        "type": "feu"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Lucario",
+      "level": 68,
+      "types": [
+       "combat",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Close Combat",
+        "type": "combat"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Pisto-Poing",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Carchacrok",
+      "level": 68,
+      "types": [
+       "dragon",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Draco-Griffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "percupio-fin",
+    "name": "Percupio · Seconde phase",
+    "role": "Percupio, puis Giratina",
+    "milestone": "volo",
+    "zone": "templeofsinnoh",
+    "mission": "p26",
+    "team": [
+     {
+      "name": "Giratina",
+      "form": "Alternative",
+      "level": 70,
+      "types": [
+       "spectre",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Aurasphère",
+        "type": "combat"
+       },
+       {
+        "name": "Draco-Griffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       },
+       {
+        "name": "Revenant",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Giratina",
+      "form": "Originelle",
+      "level": 70,
+      "types": [
+       "spectre",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Aurasphère",
+        "type": "combat"
+       },
+       {
+        "name": "Draco-Griffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       },
+       {
+        "name": "Revenant",
+        "type": "spectre"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "adamantin-89",
+    "name": "Adamantin",
+    "role": "Chef du Clan Diamant",
+    "zone": "lakevalor",
+    "mission": "s89",
+    "team": [
+     {
+      "name": "Phyllali",
+      "level": 64,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Lame Feuille",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Noctali",
+      "level": 32,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Aquali",
+      "level": 32,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Hydro-Queue",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nacchara-90",
+    "name": "Nacchara",
+    "role": "Cheffe du Clan Perle",
+    "zone": "pearlsettlement",
+    "mission": "s90",
+    "team": [
+     {
+      "name": "Givrali",
+      "level": 64,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Mentali",
+      "level": 32,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Pyroli",
+      "level": 32,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "adamantin-106",
+    "name": "Adamantin",
+    "role": "Chef du Clan Diamant",
+    "mission": "s106",
+    "team": [
+     {
+      "name": "Phyllali",
+      "level": 65,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Lame Feuille",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Noctali",
+      "level": 34,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Aquali",
+      "level": 34,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Hydro-Queue",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nacchara-107",
+    "name": "Nacchara",
+    "role": "Cheffe du Clan Perle",
+    "zone": "diamondsettlement",
+    "mission": "s107",
+    "team": [
+     {
+      "name": "Givrali",
+      "level": 65,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Mentali",
+      "level": 34,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Pyroli",
+      "level": 34,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       }
+      ]
+     }
+    ]
+   }
+  ],
   "lgpe": [
    {
     "id": "pierre",

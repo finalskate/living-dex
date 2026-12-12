@@ -1,0 +1,51 @@
+{
+ "source": "Poképédia (pokepedia.fr), pages des lieux",
+ "generated": "2026-12-12",
+ "spots": {
+  "Pierre Ovale": [
+   {
+    "place": "Rusti-Cité",
+    "zone": "jubilifevillage",
+    "how": "Donnée par Pitris après avoir trouvé 5 Flammes étranges.",
+    "src": "https://www.pokepedia.fr/images/b/b5/Rusti-Cit%C3%A9_Pierre_Ovale_LPA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Rusti-Cit%C3%A9_Pierre_Ovale_LPA.png"
+   }
+  ],
+  "Pierre Nuit": [
+   {
+    "place": "Rusti-Cité",
+    "zone": "jubilifevillage",
+    "how": "Donnée par Pitris après avoir trouvé 30 Flammes étranges.",
+    "src": "https://www.pokepedia.fr/images/8/87/Rusti-Cit%C3%A9_Pierre_Nuit_LPA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Rusti-Cit%C3%A9_Pierre_Nuit_LPA.png"
+   }
+  ],
+  "Fil de Liaison": [
+   {
+    "place": "Rusti-Cité",
+    "zone": "jubilifevillage",
+    "how": "Donné par Pitris après avoir trouvé 50 Flammes étranges.",
+    "src": "https://www.pokepedia.fr/images/4/4e/Rusti-Cit%C3%A9_Fil_de_Liaison_LPA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Rusti-Cit%C3%A9_Fil_de_Liaison_LPA.png"
+   }
+  ],
+  "Tissu Fauche": [
+   {
+    "place": "Rusti-Cité",
+    "zone": "jubilifevillage",
+    "how": "Donné par Pitris après avoir trouvé 70 Flammes étranges.",
+    "src": "https://www.pokepedia.fr/images/9/92/Rusti-Cit%C3%A9_Tissu_Fauche_LPA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Rusti-Cit%C3%A9_Tissu_Fauche_LPA.png"
+   }
+  ],
+  "Pierre Glace": [
+   {
+    "place": "Terres Immaculées",
+    "zone": "alabastericelands-toute",
+    "how": "Données par Sharly lors de la mission secondaire 86.",
+    "src": "https://www.pokepedia.fr/images/7/72/Terres_Immacul%C3%A9es_Pierre_Glace_LPA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Terres_Immacul%C3%A9es_Pierre_Glace_LPA.png"
+   }
+  ]
+ }
+}

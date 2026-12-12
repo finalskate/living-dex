@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { kitFor, useKit } from '../src/games/current';
 import { gameGuides, guidesFor } from '../src/games/guides';
 
-const KITS = [kitFor('lgpe'), kitFor('frlg', 'rouge-feu'), kitFor('frlg', 'vert-feuille')];
+const KITS = [kitFor('lgpe'), kitFor('frlg', 'rouge-feu'), kitFor('frlg', 'vert-feuille'), kitFor('pla')];
 
 describe('guides pas à pas', () => {
   for (const kit of KITS) {
@@ -34,6 +34,16 @@ describe('guides pas à pas', () => {
       }
     });
   }
+
+  it('Arceus : la mission 22 et Spiritomb mènent au guide des Flammes ; Pierre Glace à sa photo', () => {
+    useKit(kitFor('pla'));
+    expect(guidesFor({ missions: ['s22'] }).map(g => g.id)).toEqual(['pla-flammes']);
+    expect(guidesFor({ forms: ['442'] }).map(g => g.id)).toEqual(['pla-flammes']);
+    expect(guidesFor({ items: ['Fil de Liaison'] }).map(g => g.id)).toContain('pla-flammes');
+    const ice = guidesFor({ items: ['Pierre Glace'] });
+    expect(ice).toHaveLength(1);
+    expect(ice[0].spots[0].images?.[0].src).toMatch(/pokepedia/);
+  });
 
   it('le sac et la fiche trouvent le bon guide', () => {
     useKit(kitFor('lgpe'));

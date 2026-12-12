@@ -15,9 +15,9 @@ import { Icon } from './bits';
 import { GuideSchema } from './GuideSchemas';
 
 /** Boutons des guides qui parlent de ces objets / Pokémon (rien s'il n'y en a pas). */
-export function GuideButtons({ items, forms, small }: { items?: string[]; forms?: FormKey[]; small?: boolean }) {
+export function GuideButtons({ items, forms, missions, small }: { items?: string[]; forms?: FormKey[]; missions?: string[]; small?: boolean }) {
   const [open, setOpen] = useState<Guide | null>(null);
-  const list = guidesFor({ items, forms });
+  const list = guidesFor({ items, forms, missions });
   if (!list.length) return null;
   return (
     <>

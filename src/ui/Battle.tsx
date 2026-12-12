@@ -13,7 +13,7 @@ import { G } from '../games/current';
 import { GAME_BY_ID, type GameId } from '../core/catalog';
 import { chartGen, defense, typesIn, type ChartGen } from '../core/typechart';
 import { battlesHere, battlesOf, bestAttackTypes, hits, monKey, picksFor, BATTLE_SOURCE, type Battle, type BattleMon } from '../games/battles';
-import { lgId, slotById, type SaveData } from '../core/save';
+import { lg, lgId, slotById, type SaveData } from '../core/save';
 import { useApp } from './ctx';
 import { Art, Icon } from './bits';
 
@@ -51,10 +51,24 @@ export function DefenseBlock({ k }: { k: FormKey }) {
 const mineHere = (save: SaveData): FormKey[] => save.specimens.filter(x => x.loc === lgId(save)).map(x => x.form);
 const versionHere = (save: SaveData) => slotById(save, lgId(save))?.version;
 
-/** Combats d'une zone (la revanche une fois le jalon fait). */
+/** Combat déjà gagné : son étape d'histoire cochée, ou sa mission secondaire. */
+export function useBattleDone(): (b: Battle) => boolean {
+  const { save, plan } = useApp();
+  const missions = lg(save).missions || {};
+  return b => b.milestone ? plan.done.has(b.milestone) : !!(b.mission && missions[b.mission]);
+}
+
+/** Combats d'une zone : ceux des deux prochaines étapes (ou d'une mission secondaire), puis la revanche. */
 export function useBattles(zone: string): Battle[] {
   const { save, plan } = useApp();
-  return battlesHere(battlesOf(G.D.game, versionHere(save)), zone, m => plan.done.has(m));
+  const next = new Set(G.D.MILESTONES.filter(m => !plan.done.has(m.id)).slice(0, 2).map(m => m.id));
+  return battlesHere(battlesOf(G.D.game, versionHere(save)), zone, useBattleDone(), b => !b.milestone || next.has(b.milestone));
+}
+
+/** Combats d'une mission. */
+export function useMissionBattles(mission: string): Battle[] {
+  const { save } = useApp();
+  return battlesOf(G.D.game, versionHere(save)).filter(b => b.mission === mission);
 }
 
 export function BattleButton({ battles }: { battles: Battle[] }) {
@@ -76,7 +90,7 @@ function BattleSheet({ battles, onClose }: { battles: Battle[]; onClose: () => v
   const gen = gameGen();
   const best = bestAttackTypes(b.team, gen).slice(0, 4);
   const picks = picksFor(b.team, mineHere(save), gen, k => G.D.EVOLUTIONS[k]?.from).slice(0, 6);
-  const zone = G.E.ZONE_BY_ID[b.zone]?.name;
+  const zone = b.zone ? G.E.ZONE_BY_ID[b.zone]?.name : '';
   return (
     <div class="sheet-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div class="sheet sheet-wide battle-sheet" role="dialog" aria-label={`Préparer le combat contre ${b.name}`}>
@@ -88,6 +102,7 @@ function BattleSheet({ battles, onClose }: { battles: Battle[]; onClose: () => v
           </div>
         )}
         <div class="battle-who"><b class="h3">{b.name}</b><span class="note">{b.role}{b.rematch ? ' · revanche (après la Ligue)' : ''}{zone ? ` · ${zone}` : ''}</span></div>
+        {b.note && <p class="note battle-note">{b.note}</p>}
 
         <span class="eyebrow">Types d’attaque qui marchent le mieux</span>
         <ul class="plain-list battle-best">
@@ -114,7 +129,7 @@ function BattleSheet({ battles, onClose }: { battles: Battle[]; onClose: () => v
         <ul class="plain-list battle-team">
           {b.team.map(m => <FoeRow m={m} gen={gen} />)}
         </ul>
-        <p class="note">Équipe : {BATTLE_SOURCE}.</p>
+        <p class="note">{b.team.some(m => m.moves.length) ? <>Équipe : {BATTLE_SOURCE}.</> : 'Types : ceux du Pokédex de l’appli (ses attaques ne sont pas notées).'}</p>
       </div>
     </div>
   );
@@ -135,9 +150,9 @@ function FoeRow({ m, gen }: { m: BattleMon; gen: ChartGen }) {
           <span class="types-inline">{m.types.map(t => <TypeChip t={t} small />)}</span></div>
         <div class="foe-line"><span class="note">Faible à</span>{weak.map(w => <span class="foe-weak">{w.x4 && <b>×4</b>}<TypeChip t={w.t} small /></span>)}
           {d.zero.length > 0 && <span class="note">· immunisé : {d.zero.map(t => TYPE_LABEL[t]).join(', ')}</span>}</div>
-        <div class="foe-line"><span class="note">Ses attaques</span>
+        {m.moves.length > 0 && <div class="foe-line"><span class="note">Ses attaques</span>
           {hits(m).map(x => <span class="foe-move">{x.name} <TypeChip t={x.type} small /></span>)}
-          {status.length > 0 && <span class="note">+ {status.map(x => x.name).join(', ')}</span>}</div>
+          {status.length > 0 && <span class="note">+ {status.map(x => x.name).join(', ')}</span>}</div>}
       </div>
     </li>
   );

@@ -1130,3 +1130,22 @@ button.bilan-tile:hover { background: rgba(255, 255, 255, 0.16); }
 .foe-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .foe-name, .foe-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .foe-weak, .foe-move { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; }
+
+/* Missions : histoire et secondaires */
+.mission-tools { display: flex; flex-direction: column; gap: 8px; }
+.mission-list { display: flex; flex-direction: column; gap: 6px; }
+.mission { border-top: 1px solid var(--line); padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.mission-head { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: center; }
+.mission-head input { width: 20px; height: 20px; }
+.mission-state { display: inline-flex; justify-content: center; color: var(--green-dark); font-weight: 800; }
+.mission-title { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px 0; color: inherit; text-align: left; cursor: pointer; font: inherit; min-height: 36px; }
+.mission-title .num { font-weight: 800; opacity: 0.6; min-width: 2.2em; }
+.mission-title svg { margin-left: auto; flex: none; }
+.mission.is-done .mission-title b { opacity: 0.6; }
+.mission.is-current .mission-title b { color: var(--link); }
+.mission-use { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 32px; }
+.mission-use .chip img { width: 24px; height: 24px; }
+.mission-body { display: flex; flex-direction: column; gap: 8px; padding-left: 32px; }
+.mission-desc { margin: 0; }
+.mission-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.mission-rewards { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

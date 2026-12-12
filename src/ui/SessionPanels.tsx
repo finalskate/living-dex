@@ -20,6 +20,7 @@ import type { Plan } from '../games/types';
 import { rankedZones } from './rankZones';
 import { battlesOf } from '../games/battles';
 import { BattleButton } from './Battle';
+import { MissionsButton } from './Missions';
 import { FilItem, FilProps, ItemIcon, itemKey, itemLabel } from './SessionFil';
 
 /* Le jeu affiché (G) : données, moteur, itinéraire. */
@@ -69,6 +70,7 @@ export function ProgressPanel({ onDone }: { onDone: (id: string) => void }) {
         </>;
       }) : <p class="note">Toute l’histoire est faite ✓</p>}
       <button type="button" id="open-story" class="btn btn-ghost btn-sm" onClick={() => setUi({ story: true })}>Toute l’histoire, choix et cadeaux ({doneN} / {G.D.MILESTONES.length})</button>
+      <MissionsButton />
     </section>
   );
 }

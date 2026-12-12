@@ -1,20 +1,29 @@
 /* ==========================================================================
  * games/battles.ts — Grands combats (arènes, Conseil 4, Maître) : aide-mémoire
  * --------------------------------------------------------------------------
- * Données : battles.gen.json (scripts/fetch-battles.mjs, depuis Poképédia).
+ * Données : battles.gen.json (scripts/fetch-battles.mjs, depuis Poképédia),
+ * et les Seigneurs de Légendes Arceus (types connus de l'appli, sans attaques).
  * Ici : quels combats pour un jalon ou une zone, et, d'après les TYPES
  * (on ne connaît pas les attaques de tes Pokémon), lesquels de tes Pokémon
  * frappent fort et lesquels risquent gros.
  * ========================================================================== */
 
 import data from './battles.gen.json';
-import { FORMS, keyByName, type FormKey, type TypeId } from '../home/forms';
+import { FORMS, keyByName, nameOf, typesOf, type FormKey, type TypeId } from '../home/forms';
 import { bestStab, effect, typesExisting, typesIn, type ChartGen } from '../core/typechart';
 
 export interface BattleMove { name: string; type: TypeId; status?: boolean }
 export interface BattleMon { name: string; form?: string; level?: number; types: TypeId[]; moves: BattleMove[] }
 export interface Battle {
-  id: string; name: string; role: string; milestone: string; zone: string;
+  id: string; name: string; role: string;
+  /** Jalon de l'histoire que ce combat précède (proposé dans « Prochaines étapes »). */
+  milestone?: string;
+  /** Où il a lieu (proposé dans « Tu es ici »). */
+  zone?: string;
+  /** Mission où il a lieu (« p7 », « s89 »). */
+  mission?: string;
+  /** Conseil propre à ce combat. */
+  note?: string;
   /** Équipe propre à une version (Let's Go Pikachu / Évoli). */
   version?: string;
   /** Revanche, après la Ligue (équipe plus forte). */
@@ -25,17 +34,31 @@ export interface Battle {
 const ALL = (data as unknown as { games: Record<string, Battle[]> }).games;
 export const BATTLE_SOURCE = data.source;
 
+/** Seigneurs de Légendes Arceus : la phase de combat, contre lui seul. */
+const NOBLE_NOTE = 'Seigneur : esquive ses attaques et lance-lui des Baumes ; quand il est étourdi, envoie un Pokémon pour une phase de combat (il reste étourdi plus longtemps s’il perd des PV).';
+const NOBLES: Record<string, { key: FormKey; milestone: string; zone: string; mission: string }[]> = {
+  pla: [
+    { key: '900', milestone: 'kleavor', zone: 'grandtreearena', mission: 'p7' },
+    { key: '549-hisui', milestone: 'lilligant', zone: 'bravaarena', mission: 'p8' },
+    { key: '59-hisui', milestone: 'arcanin', zone: 'moltenarena', mission: 'p10' },
+    { key: '101-hisui', milestone: 'electrode', zone: 'moonviewarena', mission: 'p11' },
+    { key: '713-hisui', milestone: 'seracrawl', zone: 'icepeakarena', mission: 'p12' }
+  ]
+};
+const nobles = (game: string): Battle[] => (NOBLES[game] || []).map(n => ({
+  id: `seigneur-${n.key}`, name: nameOf(n.key), role: 'Seigneur', milestone: n.milestone, zone: n.zone, mission: n.mission, note: NOBLE_NOTE,
+  team: [{ name: nameOf(n.key), types: typesOf(n.key), moves: [] }]
+}));
+
 /** Combats d'un jeu (pour la version de la partie s'il y a une différence). */
 export function battlesOf(game: string, version?: string): Battle[] {
-  return (ALL[game] || []).filter(b => !b.version || !version || b.version === version);
+  return [...nobles(game), ...(ALL[game] || [])].filter(b => !b.version || !version || b.version === version);
 }
 
-/** Combats d'une zone : l'équipe de la revanche une fois le jalon fait (s'il y en a une). */
-export function battlesHere(all: Battle[], zone: string, done: (milestone: string) => boolean): Battle[] {
+/** Combats d'une zone : ceux pas encore gagnés (`soon` : de l'étape en cours), puis la revanche. */
+export function battlesHere(all: Battle[], zone: string, done: (b: Battle) => boolean, soon: (b: Battle) => boolean = () => true): Battle[] {
   const here = all.filter(b => b.zone === zone);
-  return here.filter(b => done(b.milestone)
-    ? b.rematch || !here.some(x => x.rematch && x.id === b.id)
-    : !b.rematch);
+  return here.filter(b => done(b) ? !!b.rematch : !b.rematch && soon(b));
 }
 
 /** Clé de forme pour l'image (Alola si précisé ; la forme Méga garde l'image de base). */

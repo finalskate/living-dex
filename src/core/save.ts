@@ -157,6 +157,8 @@ export interface LogEntry {
   ms?: string[];
   /** Étape du sauvetage 3DS cochée par cette ligne. */
   rescue?: string;
+  /** Mission secondaire cochée par cette ligne (« s20 »). */
+  mission?: string;
 }
 
 /** Combo de captures Let's Go (même espèce à la suite → chances de shiny). */
@@ -181,6 +183,8 @@ export interface LgpeProgress {
   /** « Pas maintenant » : élément du fil → nombre d'étapes d'histoire faites à ce moment-là
    *  (il revient quand une étape de plus est cochée). */
   later?: Record<string, number>;
+  /** Missions secondaires faites (« s20 » → true). Les principales suivent l'histoire. */
+  missions?: Record<string, boolean>;
 }
 
 export type ReportKind = 'absent' | 'missing' | 'rate' | 'access' | 'other';
@@ -822,6 +826,16 @@ export function setMilestone(s: SaveData, id: string, on: boolean, label: string
     s.log.forEach(e => { if (mine(e) && e.ms && e.ms.length > 1 && e.ms.includes(id)) { e.ms = e.ms.filter(x => x !== id); e.text = storyText(e.ms.length); } });
   }
 }
+/** Mission secondaire faite (ou non) : une ligne au journal, annulable. */
+export function setMission(s: SaveData, id: string, on: boolean, label: string) {
+  const g = lg(s);
+  const m = g.missions || (g.missions = {});
+  if (on) { m[id] = true; logEvent(s, { ...lgLog(s), kind: 'milestone', text: label, mission: id }); return; }
+  delete m[id];
+  const here = lgId(s);
+  s.log = s.log.filter(e => !(e.kind === 'milestone' && e.mission === id && e.game === PLAYING && (!e.slot || e.slot === here)));
+}
+
 /** Libellé de la ligne « l'histoire est finie » (plusieurs étapes d'un coup). */
 export const storyText = (n: number) => `Histoire finie (${n} étape${n > 1 ? 's' : ''} cochée${n > 1 ? 's' : ''})`;
 
@@ -901,7 +915,7 @@ export function canUndo(s: SaveData, e: LogEntry): boolean {
     case 'import': return !!e.undo;
     case 'item': return !!e.text;
     case 'event': return !!e.ev;
-    case 'milestone': return !!e.ms?.length || !!e.rescue;
+    case 'milestone': return !!e.ms?.length || !!e.rescue || !!e.mission;
     default: return false;
   }
 }
@@ -979,6 +993,7 @@ export function undoEntry(s: SaveData, id: string): string {
     case 'milestone': {
       if (e.rescue) { delete s.rescue?.[e.rescue]; drop(); return 'Étape du sauvetage décochée'; }
       const g = s.games[slotOfEntry(s, e)];
+      if (e.mission) { if (g?.missions) delete g.missions[e.mission]; drop(); return `Mission décochée : ${e.text}`; }
       if (g) e.ms!.forEach(m => { g.milestones[m] = false; });
       drop();
       return e.ms!.length > 1 ? `${e.ms!.length} étapes décochées` : `Étape décochée : ${e.text}`;
