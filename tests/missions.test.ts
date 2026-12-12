@@ -124,3 +124,81 @@ describe('missions principales cochées à la main (entre deux étapes)', () => 
     expect(mainDone('pla', new Set(['depart', 'kleavor']), { p6: true })).toBe(7);
   });
 });
+
+describe('missions de Légendes Z-A et de Méga-Dimension', () => {
+  const za = missionsOf('za', ['megadimension'])!;
+  const base = missionsOf('za', [])!;
+  const zkit = kitFor('za', 'za', ['megadimension']);
+  const all200 = Array.from({ length: 203 }, (_, i) => i + 1);
+  const c = (mainDone: number, extraDone = 0, side: number[] = [], ms: string[] = []) =>
+    ({ mainDone, extraDone, sideDone: (n: number) => side.includes(n), milestone: (id: string) => ms.includes(id) });
+  const st = (u: string, x: ReturnType<typeof c>) => unlockState('za', u, x);
+
+  it('42 principales, 14 extradimensionnelles, 200 secondaires + 3 EX ; sans le DLC : 119 + 2 EX', () => {
+    expect(za.main.map(m => m.n)).toEqual(Array.from({ length: 42 }, (_, i) => i + 1));
+    expect(za.extra.map(m => m.n)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1));
+    expect(za.side.map(m => m.n)).toEqual(all200);
+    expect(za.side.filter(m => m.tag).map(m => [m.n, m.tag])).toEqual([[201, 'EX-1'], [202, 'EX-2'], [203, 'EX-3']]);
+    expect(base.extra).toEqual([]);
+    expect(base.side.map(m => m.tag || m.n)).toEqual([...Array.from({ length: 119 }, (_, i) => i + 1), 'EX-1', 'EX-2']);
+    expect(zkit.dlc).toEqual(['megadimension']);
+    // Chaque secondaire : où (Poképédia) et quand (Pokébip).
+    za.side.forEach(m => { expect(m.where, `${m.n}`).toBeTruthy(); expect(m.unlock, `${m.n}`).toBeTruthy(); });
+  });
+  it('récompenses lisibles (modèle Objet de Poképédia)', () => {
+    const s1 = za.side.find(m => m.n === 1)!;
+    expect(s1.rewards.map(r => r.text)).toEqual(['400 ₽', 'Eaux Fraîches × 2']);
+    expect(s1.rewards[1].links).toEqual(['Eau Fraîche']);
+  });
+  it('l’histoire et le DLC se cochent avec les étapes', () => {
+    expect(mainDoneUpTo('za', new Set(['m01', 'm05']))).toBe(5);
+    expect(mainDoneUpTo('za', new Set(['fin']))).toBe(38);
+    expect(mainDoneUpTo('za', new Set(['e12']), 'extra')).toBe(12);
+    zkit.D.MILESTONES.filter(m => /^m\d|^fin$/.test(m.id)).forEach(m => expect(mainDoneUpTo('za', new Set([m.id])), m.id).toBeGreaterThan(0));
+    zkit.D.MILESTONES.filter(m => /^e\d/.test(m.id)).forEach(m => expect(mainDoneUpTo('za', new Set([m.id]), 'extra'), m.id).toBeGreaterThan(0));
+  });
+  it('conditions : commencer, terminer, pendant une mission', () => {
+    expect(st('Durant la mission principale 5', c(3))).toBe(false);
+    expect(st('Durant la mission principale 5', c(4))).toBe(true);
+    expect(st('Avoir commencé la mission principale 6', c(5))).toBe(true);
+    expect(st('Commencer les missions principales 21, 22 et 23', c(20))).toBe(true);
+    expect(st('Terminer les missions principales 21, 22 et 23', c(22))).toBe(false);
+    expect(st('Terminer les missions principales 21, 22 et 23', c(23))).toBe(true);
+    // Pendant la mission 8 : on ne sait pas où on en est dedans.
+    expect(st('Battre Rudi durant la mission principale 8', c(6))).toBe(false);
+    expect(st('Battre Rudi durant la mission principale 8', c(7))).toBeNull();
+    expect(st('Battre Rudi durant la mission principale 8', c(8))).toBe(true);
+    expect(st('Après le Nari-Quiz', c(14))).toBe(true);
+    expect(st('Commencer les missions principales 21, 22 et 23, terminer la mission secondaire 47', c(21, 0, []))).toBe(false);
+    expect(st('Commencer les missions principales 21, 22 et 23, terminer la mission secondaire 47', c(21, 0, [47]))).toBe(true);
+  });
+  it('conditions du DLC : missions extradimensionnelles, EX', () => {
+    const u = "Être passé à l'Agence Dérouillard au cours de la mission extradimensionnelle 03 et avoir terminé la mission secondaire 55";
+    expect(st(u, c(42, 1, [55]))).toBe(false);
+    expect(st(u, c(42, 2, [55]))).toBeNull();
+    expect(st(u, c(42, 3, [55]))).toBe(true);
+    expect(st(u, c(42, 3, []))).toBe(false);
+    expect(st('Commencer la mission extradimensionnelle 4', c(42, 3))).toBe(true);
+    // Le DLC ne s'ouvre qu'après la mission principale 38.
+    expect(st('Commencer la mission extradimensionnelle 01', c(37))).toBe(false);
+    expect(st('Commencer la mission extradimensionnelle 01', c(38))).toBe(true);
+    expect(st('Terminer la mission extradimensionnelle 12 et les missions secondaires EX 1 et EX 2', c(42, 12, [201]))).toBe(false);
+    expect(st('Terminer la mission extradimensionnelle 12 et les missions secondaires EX 1 et EX 2', c(42, 12, [201, 202]))).toBe(true);
+  });
+  it('toutes les conditions se lisent ; partie finie, rien ne reste bloqué', () => {
+    const fini = c(42, 14, all200, zkit.D.MILESTONES.map(x => x.id));
+    za.side.forEach(m => expect([true, false, null]).toContain(st(m.unlock!, fini)));
+    expect(za.side.filter(m => st(m.unlock!, fini) === false).map(m => m.n)).toEqual([]);
+    // Début de partie : presque tout est « plus tard ».
+    const debut = c(0);
+    expect(za.side.filter(m => st(m.unlock!, debut) === true).map(m => m.n)).toEqual([]);
+  });
+  it('utiles : Diancie (EX-1), Zeraora (EX-3), Rayquaza (extradimensionnelle 12)', () => {
+    const names = namesFor(zkit.E.ALL_KEYS);
+    const missing = new Set(zkit.E.ALL_KEYS);
+    const f = (kind: 'extra' | 'side', n: number) => missionUse(za[kind].find(m => m.n === n)!, { missing, items: new Set(), names, special: k => onlySpecial(zkit.E.SOURCES[k] || []) }).forms;
+    expect(f('side', 201)).toContain('719');
+    expect(f('side', 203)).toContain('807');
+    expect(f('extra', 12)).toContain('384');
+  });
+});

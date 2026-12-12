@@ -2,6 +2,8 @@
  * Missions — Toutes les missions du jeu : l'histoire et les secondaires
  * --------------------------------------------------------------------------
  * Principales : cochées d'après l'histoire (la prochaine est ouverte).
+ * Z-A avec Méga-Dimension : un onglet de plus pour les missions
+ * extradimensionnelles, qui marchent pareil.
  * Secondaires : à cocher ; « Utiles » d'abord (Pokémon qu'il te manque,
  * objets de ton plan). Chaque mission : qui la confie, objectifs,
  * récompenses, et le guide pas à pas s'il y en a un.
@@ -11,23 +13,27 @@ import { useMemo, useState } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
 import { G } from '../games/current';
 import { lg, setMission } from '../core/save';
-import { hiddenCatch, onlySpecial, unlockState, whereUrl, mainDone, mainDoneUpTo, missionId, missionsOf, missionUse, namesFor, sourceUrl, type Mission, type MissionKind, type MissionUse } from '../games/missions';
+import { hiddenCatch, onlySpecial, unlockState, whereDlcUrl, whereUrl, mainDone, mainDoneUpTo, missionId, missionNo, missionsOf, missionUse, namesFor, sourceUrl, type Mission, type MissionKind, type MissionUse } from '../games/missions';
 import { useApp } from './ctx';
 import { Art, Icon } from './bits';
 import { GuideButtons } from './Guide';
 import { BattleButton, useMissionBattles } from './Battle';
 
+/** Missions du jeu affiché, sans celles d'un DLC que la partie n'a pas. */
+const gameMissions = () => missionsOf(G.D.game, G.dlc);
+
 /** Bouton « Missions » (seulement pour les jeux qui en ont). */
 export function MissionsButton() {
   const { save, plan } = useApp();
   const [open, setOpen] = useState(false);
-  const all = missionsOf(G.D.game);
+  const all = gameMissions();
   if (!all) return null;
   const ms = lg(save).missions || {};
-  const done = mainDone(G.D.game, plan.done, ms) + Object.keys(ms).filter(k => k.startsWith('s')).length;
+  const done = mainDone(G.D.game, plan.done, ms) + (all.extra.length ? mainDone(G.D.game, plan.done, ms, 'extra') : 0)
+    + all.side.filter(m => ms[missionId('side', m.n)]).length;
   return <>
     <button type="button" class="btn btn-ghost btn-sm" onClick={() => setOpen(true)}>
-      <Icon name="check" size={16} /> Missions ({done} / {all.main.length + all.side.length})
+      <Icon name="check" size={16} /> Missions ({done} / {all.main.length + all.extra.length + all.side.length})
     </button>
     {open && <MissionsSheet onClose={() => setOpen(false)} />}
   </>;
@@ -37,11 +43,11 @@ type Filter = 'useful' | 'now' | 'todo' | 'all';
 
 function MissionsSheet({ onClose }: { onClose: () => void }) {
   const { save, plan } = useApp();
-  const all = missionsOf(G.D.game)!;
+  const all = gameMissions()!;
   const doneSide = lg(save).missions || {};
   /** Fini d'après les étapes de l'histoire (non décochable ici), et en tout (avec les missions cochées à la main). */
-  const byStory = mainDoneUpTo(G.D.game, plan.done);
-  const upTo = mainDone(G.D.game, plan.done, doneSide);
+  const byStory = { main: mainDoneUpTo(G.D.game, plan.done), extra: mainDoneUpTo(G.D.game, plan.done, 'extra') };
+  const upTo = { main: mainDone(G.D.game, plan.done, doneSide), extra: mainDone(G.D.game, plan.done, doneSide, 'extra') };
   const [tab, setTab] = useState<MissionKind>('main');
   const [filter, setFilter] = useState<Filter>('useful');
   const [q, setQ] = useState('');
@@ -52,15 +58,15 @@ function MissionsSheet({ onClose }: { onClose: () => void }) {
     const items = new Set(plan.rows.filter(r => !r.owned && r.plan).flatMap(r => r.plan!.items));
     const names = namesFor(G.E.ALL_KEYS);
     const out: Record<string, MissionUse> = {};
-    (['main', 'side'] as MissionKind[]).forEach(k => all[k].forEach(m => { const id = missionId(k, m.n); out[id] = missionUse(m, { missing, items, names, hidden: hiddenCatch(G.D.game, id), special: k => onlySpecial(G.E.SOURCES[k] || []) }); }));
+    (['main', 'extra', 'side'] as MissionKind[]).forEach(k => all[k].forEach(m => { const id = missionId(k, m.n); out[id] = missionUse(m, { missing, items, names, hidden: hiddenCatch(G.D.game, id), special: k => onlySpecial(G.E.SOURCES[k] || []) }); }));
     return out;
   }, [plan, all]);
   const isUseful = (id: string) => uses[id].forms.length + uses[id].items.length > 0;
 
   const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const match = (m: Mission) => !q || norm(`${m.n} ${m.title} ${m.giver} ${m.where || ''} ${m.desc} ${m.objectives.join(' ')} ${m.rewards.map(r => r.text).join(' ')}`).includes(norm(q));
+  const match = (m: Mission) => !q || norm(`${missionNo(m)} ${m.title} ${m.giver} ${m.where || ''} ${m.desc} ${m.objectives.join(' ')} ${m.rewards.map(r => r.text).join(' ')}`).includes(norm(q));
   /** Disponible d'après l'histoire : oui, non, ou on ne sait pas (autre condition). */
-  const ctx = { mainDone: upTo, sideDone: (n: number) => !!doneSide[missionId('side', n)], milestone: (id: string) => plan.done.has(id) };
+  const ctx = { mainDone: upTo.main, extraDone: upTo.extra, sideDone: (n: number) => !!doneSide[missionId('side', n)], milestone: (id: string) => plan.done.has(id) };
   const avail = (m: Mission) => unlockState(G.D.game, m.unlock, ctx, m.where);
   const rank = (m: Mission) => doneSide[missionId('side', m.n)] ? 3 : avail(m) === true ? 0 : avail(m) === null ? 1 : 2;
   const side = all.side
@@ -68,7 +74,8 @@ function MissionsSheet({ onClose }: { onClose: () => void }) {
     .sort((a, b) => rank(a) - rank(b) || a.n - b.n);
   const nowN = all.side.filter(m => !doneSide[missionId('side', m.n)] && avail(m) === true).length;
   const usefulN = all.side.filter(m => !doneSide[missionId('side', m.n)] && isUseful(missionId('side', m.n))).length;
-  const sideDone = Object.keys(doneSide).filter(k => k.startsWith('s')).length;
+  const sideDone = all.side.filter(m => doneSide[missionId('side', m.n)]).length;
+  const story = tab === 'side' ? null : tab;
 
   return (
     <div class="sheet-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -76,14 +83,17 @@ function MissionsSheet({ onClose }: { onClose: () => void }) {
         <div class="sheet-head"><span class="h2">Missions · {G.D.title}</span>
           <button type="button" class="icon-btn" onClick={onClose} aria-label="Fermer"><Icon name="close" /></button></div>
         <div class="chips" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'main'} class={'chip' + (tab === 'main' ? ' chip-on' : '')} onClick={() => setTab('main')}>Histoire · {upTo} / {all.main.length}</button>
+          <button type="button" role="tab" aria-selected={tab === 'main'} class={'chip' + (tab === 'main' ? ' chip-on' : '')} onClick={() => setTab('main')}>Histoire · {upTo.main} / {all.main.length}</button>
+          {all.extra.length > 0 && <button type="button" role="tab" aria-selected={tab === 'extra'} class={'chip' + (tab === 'extra' ? ' chip-on' : '')} onClick={() => setTab('extra')}>Extra Illumis · {upTo.extra} / {all.extra.length}</button>}
           <button type="button" role="tab" aria-selected={tab === 'side'} class={'chip' + (tab === 'side' ? ' chip-on' : '')} onClick={() => setTab('side')}>Secondaires · {sideDone} / {all.side.length}</button>
         </div>
 
-        {tab === 'main' ? <>
-          <p class="note">Elles se cochent avec les étapes de l’histoire. Entre deux étapes, coche la dernière mission finie : celles d’avant comptent aussi.</p>
+        {story ? <>
+          <p class="note">{story === 'extra'
+            ? 'Les missions extradimensionnelles de Méga-Dimension. Elles se cochent avec les étapes du DLC ; entre deux, coche la dernière finie : celles d’avant comptent aussi.'
+            : 'Elles se cochent avec les étapes de l’histoire. Entre deux étapes, coche la dernière mission finie : celles d’avant comptent aussi.'}</p>
           <ol class="plain-list mission-list">
-            {all.main.map(m => <MissionRow m={m} kind="main" done={m.n <= upTo} locked={m.n <= byStory} current={m.n === upTo + 1} use={uses[missionId('main', m.n)]} />)}
+            {all[story].map(m => <MissionRow m={m} kind={story} done={m.n <= upTo[story]} locked={m.n <= byStory[story]} current={m.n === upTo[story] + 1} use={uses[missionId(story, m.n)]} />)}
           </ol>
         </> : <>
           <div class="mission-tools">
@@ -101,25 +111,30 @@ function MissionsSheet({ onClose }: { onClose: () => void }) {
           </ol>
           {!side.length && <p class="note">{q ? 'Aucune mission ne correspond.' : filter === 'useful' ? 'Plus aucune mission utile à faire ✓' : 'Toutes faites ✓'}</p>}
         </>}
-        {tab === 'side' && <p class="note">Une mission débloquée n’apparaît pas encore (surtout à Rusti-Cité) ? Fais une sortie de capture et reviens au village : elle sera là.</p>}
-        <p class="note">Missions : <a href={sourceUrl(G.D.game)} target="_blank" rel="noopener">Poképédia</a>{whereUrl(G.D.game) && <> ; où et quand apparaît chaque mission secondaire : <a href={whereUrl(G.D.game)} target="_blank" rel="noopener">Pokébip</a></>}.</p>
+        {tab === 'side' && G.D.game === 'pla' && <p class="note">Une mission débloquée n’apparaît pas encore (surtout à Rusti-Cité) ? Fais une sortie de capture et reviens au village : elle sera là.</p>}
+        <p class="note">Missions : <a href={sourceUrl(G.D.game)} target="_blank" rel="noopener">Poképédia</a>{whereUrl(G.D.game) && <> ; {G.D.game === 'pla' ? 'où et quand' : 'quand'} apparaît chaque mission secondaire : <a href={whereUrl(G.D.game)} target="_blank" rel="noopener">Pokébip</a>{whereDlcUrl(G.D.game) && all.side.some(m => m.dlc) && <> (<a href={whereDlcUrl(G.D.game)} target="_blank" rel="noopener">DLC</a>)</>}</>}.</p>
       </div>
     </div>
   );
 }
 
+const KIND_LABEL: Record<MissionKind, string> = { main: 'Mission', extra: 'Mission extradimensionnelle', side: 'Mission secondaire' };
+
 function MissionRow({ m, kind, done, locked, current, avail, use }: { m: Mission; kind: MissionKind; done: boolean; locked?: boolean; current?: boolean; avail?: boolean | null; use: MissionUse }) {
   const { act, openMon } = useApp();
   const id = missionId(kind, m.n);
   const [open, setOpen] = useState(!!current);
-  const label = `${kind === 'main' ? 'Mission' : 'Mission secondaire'} ${m.n} : ${m.title}`;
+  const label = `${KIND_LABEL[kind]} ${missionNo(m)} : ${m.title}`;
   // Principale décochée : elle et celles d'après (cochées à la main) ne sont plus faites.
   const toggle = () => act(d => {
-    if (kind === 'main' && done) Object.keys(lg(d).missions || {}).filter(k => /^p\d+$/.test(k) && Number(k.slice(1)) >= m.n).forEach(k => setMission(d, k, false, ''));
+    const pre = missionId(kind, 0).slice(0, -1);
+    if (kind !== 'side' && done) Object.keys(lg(d).missions || {}).filter(k => new RegExp(`^${pre}\\d+$`).test(k) && Number(k.slice(1)) >= m.n).forEach(k => setMission(d, k, false, ''));
     else setMission(d, id, !done, label);
   }, done ? `${label} décochée` : `${label} faite ✓`);
   const usefulItems = new Set(use.items);
   const fights = useMissionBattles(id);
+  // Lieu : Pokébip y met déjà la personne (Arceus), Poképédia non (Z-A).
+  const where = m.where && (m.giver && m.giver !== '???' && !m.where.includes(m.giver) ? `${m.where} (${m.giver})` : m.where);
   return (
     <li class={'mission' + (done ? ' is-done' : '') + (current ? ' is-current' : '')}>
       <div class="mission-head">
@@ -127,15 +142,15 @@ function MissionRow({ m, kind, done, locked, current, avail, use }: { m: Mission
           ? <input type="checkbox" checked={done} onChange={toggle} aria-label={`${label} : faite`} />
           : <span class={'mission-state'} title="Cochée par une étape de l’histoire" aria-label="faite (étape de l’histoire)"><Icon name="check" size={16} stroke={3} /></span>}
         <button type="button" class="mission-title" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-          <span class="num">{m.n}</span>
+          <span class="num">{missionNo(m)}</span>
           <b>{m.title}</b>
           {!done && (use.forms.length > 0 || use.items.length > 0) && <span class="badge badge-now">utile</span>}
           <Icon name="chevron" size={14} />
         </button>
       </div>
-      {kind === 'side' && !done && m.where && (
+      {kind === 'side' && !done && where && (
         <div class="mission-where">
-          <Icon name="pin" size={14} /><span>{m.where}</span>
+          <Icon name="pin" size={14} /><span>{where}</span>
           {avail === true ? <span class="badge badge-own">disponible</span>
             : avail === false ? <span class="badge badge-later">plus tard{m.unlock && m.unlock !== '-' ? ` : ${m.unlock}` : ' : zone pas encore ouverte'}</span>
             : m.unlock ? <span class="note">· {m.unlock}</span> : null}
@@ -149,10 +164,10 @@ function MissionRow({ m, kind, done, locked, current, avail, use }: { m: Mission
       )}
       {open && (
         <div class="mission-body">
-          {m.giver && m.giver !== '???' && !(kind === 'side' && m.where) && <span class="note">Confiée par {m.giver}</span>}
+          {m.giver && m.giver !== '???' && !(kind === 'side' && where) && <span class="note">Confiée par {m.giver}</span>}
           {kind === 'side' && m.unlock && <span class="note">Apparaît : {m.unlock === '-' ? 'sans condition, dès que la zone est ouverte' : m.unlock}</span>}
           <p class="mission-desc">{m.desc}</p>
-          <ol class="mission-steps">{m.objectives.map(o => <li>{o}</li>)}</ol>
+          {m.objectives.length > 0 && <ol class="mission-steps">{m.objectives.map(o => <li>{o}</li>)}</ol>}
           {m.rewards.length > 0 && (
             <div class="mission-rewards"><span class="eyebrow">Récompenses</span>
               {m.rewards.map(r => <span class={'chip' + (r.links.some(l => usefulItems.has(l)) ? ' chip-on' : '')}>{r.text}</span>)}

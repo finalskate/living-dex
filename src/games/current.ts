@@ -36,6 +36,8 @@ export interface Kit {
   D: GameData;
   E: Engine;
   R: Router;
+  /** DLC de la partie (Épée / Bouclier, Écarlate / Violet, Z-A) ; absent = jeu sans DLC. */
+  dlc?: string[];
 }
 
 const LGPE_KIT: Kit = { id: 'lgpe', game: 'lgpe', version: 'evoli', D: LGPE.D, E: LGPE, R: LGPE_ROUTE };
@@ -72,7 +74,7 @@ export function kitFor(game: GameId, version?: string, dlc?: string[]): Kit {
     const id = `swsh:${v}:${d.join('+')}`;
     if (!CACHE[id]) {
       const E = createEngine(swshData(v, d));
-      CACHE[id] = { id, game, version: v, D: E.D, E, R: createRoute(E) };
+      CACHE[id] = { id, game, version: v, D: E.D, E, R: createRoute(E), dlc: d };
     }
     return CACHE[id];
   }
@@ -89,7 +91,7 @@ export function kitFor(game: GameId, version?: string, dlc?: string[]): Kit {
     const id = `sv:${v}:${d.join('+')}`;
     if (!CACHE[id]) {
       const E = createEngine(svData(v, d));
-      CACHE[id] = { id, game, version: v, D: E.D, E, R: createRoute(E) };
+      CACHE[id] = { id, game, version: v, D: E.D, E, R: createRoute(E), dlc: d };
     }
     return CACHE[id];
   }
@@ -152,7 +154,7 @@ export function kitFor(game: GameId, version?: string, dlc?: string[]): Kit {
     const id = `za:${d.join('+')}`;
     if (!CACHE[id]) {
       const E = createEngine(zaData(d));
-      CACHE[id] = { id, game, version: 'za', D: E.D, E, R: createRoute(E) };
+      CACHE[id] = { id, game, version: 'za', D: E.D, E, R: createRoute(E), dlc: d };
     }
     return CACHE[id];
   }
