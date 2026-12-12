@@ -43,3 +43,24 @@ describe('pierres : Pokémon déjà gardé', () => {
     expect(t?.text).not.toContain('Feunard');
   });
 });
+
+describe('astuces de la boutique : une seule ligne pour les objets pas vendus', () => {
+  it('tous les jeux : au plus une ligne « Pas vendus », qui renvoie au Sac', async () => {
+    const { kitFor, useKit, KIT_GAMES } = await import('../src/games/current');
+    const { setPlaying, inBoxMap } = await import('../src/core/save');
+    const { zoneTips: tipsOf } = await import('../src/games/tips');
+    for (const game of KIT_GAMES) {
+      const s = defaultSave(); s.specimens = [];
+      setPlaying(game);
+      const kit = kitFor(game); useKit(kit);
+      const g = s.games[game] || s.games.lgpe;
+      const done = Object.fromEntries(kit.D.MILESTONES.map(m => [m.id, true]));
+      const plan = kit.E.computePlan({ owned: {}, spare: {}, method: g.method, milestones: done, gifts: {}, choices: {}, showAlola: false, inBox: inBoxMap(s) });
+      const tips = tipsOf(kit.D.shop.zone, plan, s, []);
+      const notSold = tips.filter(t => t.text.startsWith('Pas vendu'));
+      expect(notSold.length, game).toBeLessThanOrEqual(1);
+      notSold.forEach(t => { expect(t.bag).toBe(true); expect(t.text.length, game).toBeLessThan(160); });
+      expect(tips.length, game).toBeLessThan(8);
+    }
+  });
+});

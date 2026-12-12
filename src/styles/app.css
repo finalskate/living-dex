@@ -871,6 +871,7 @@ kbd { font: 800 11px/1 var(--font-body); padding: 3px 6px; border-radius: 6px; b
 .tip { display: grid; grid-template-columns: 18px 1fr; gap: 4px 8px; align-items: start; }
 .tip > svg { margin-top: 2px; }
 .tip > .trade-row { grid-column: 1 / -1; }
+.tips-more { margin-top: 8px; }
 .import-prompt summary .h4 { display: inline; margin-left: 4px; }
 @media (min-width: 960px) {
   .import-view { display: grid; grid-template-columns: 1fr 1fr; max-width: none; align-items: start; }

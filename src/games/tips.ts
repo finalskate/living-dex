@@ -7,7 +7,8 @@
  *   - échange encore utile mais rien à donner : où attraper le Pokémon à donner ;
  *   - cadeaux de la zone déjà reçus (pour ne pas repasser pour rien) ;
  *   - pierres évolutives à ramasser ici, et pour qui ;
- *   - liste de courses de la boutique de pierres (Céladopole) ;
+ *   - liste de courses de la boutique de pierres (Céladopole), et en UNE ligne
+ *     les objets qui n'y sont pas vendus (le Sac dit où trouver chacun) ;
  *   - Let's Go : combo pour un Pokémon rare croisé ici (« si tu le croises »).
  * ========================================================================== */
 
@@ -18,8 +19,9 @@ import type { TownTrade } from './trades';
 import { G } from './current';
 import { lg } from '../core/save';
 
-/** `item` : objet à ramasser ici (Ma partie l'affiche déjà en ligne « Ramassée +1 »). */
-export interface Tip { icon: string; text: string; trade?: TownTrade; item?: string }
+/** `item` : objet à ramasser ici (Ma partie l'affiche déjà en ligne « Ramassée +1 »).
+ *  `bag` : l'astuce renvoie au Sac (où trouver chaque objet). */
+export interface Tip { icon: string; text: string; trade?: TownTrade; item?: string; bag?: boolean }
 
 export function zoneTips(zone: string, plan: Plan, save: SaveData, town: TownTrade[]): Tip[] {
   const tips: Tip[] = [];
@@ -67,8 +69,12 @@ export function zoneTips(zone: string, plan: Plan, save: SaveData, town: TownTra
         text: `Courses au ${G.D.shop.text} : ${buy.map(b => `${b.it} ×${b.n}`).join(', ')} = ${total.toLocaleString('fr-FR')} ₽ (moins celles déjà dans ton sac ou ramassées gratuitement).`
       });
     }
+    // Pas vendus ici : une seule ligne (le Sac dit déjà où trouver chacun).
     const notSold = Object.keys(forItem).filter(it => G.D.STONES[it] && !G.D.STONES[it].price);
-    notSold.forEach(it => tips.push({ icon: 'warn', text: `${it} : ${/boutique/.test(G.D.STONES[it].free) ? '' : 'pas en vente. '}${G.D.STONES[it].free}.` }));
+    if (notSold.length) {
+      const list = notSold.length > 4 ? `${notSold.slice(0, 3).join(', ')} et ${notSold.length - 3} autres` : notSold.join(', ');
+      tips.push({ icon: 'warn', bag: true, text: `Pas vendu${notSold.length > 1 ? 's' : ''} ici : ${list}. Le Sac dit où ${notSold.length > 1 ? 'les' : 'le'} trouver.` });
+    }
   }
   // Rare croisé ici : le combo augmente SES apparitions.
   const rare = plan.zoneNeeds[zone]?.bonus.filter(b => typeof b.rate === 'number' && b.rate < 5) ?? [];

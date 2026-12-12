@@ -288,18 +288,25 @@ export function TradeRow({ t, compact, it }: { t: TownTrade; compact?: boolean; 
 
 /** Astuces de la zone : échanges répétables, cadeaux déjà pris, conseils de chasse. */
 export function TipsPanel({ tips }: { tips: Tip[] }) {
+  /** Les astuces ne doivent jamais noyer « Tu es ici » : 3 visibles, le reste sur demande. */
+  const SHOWN = 3;
+  const [all, setAll] = useState(false);
+  const shown = all || tips.length <= SHOWN + 1 ? tips : tips.slice(0, SHOWN);
   return (
     <details class="panel tips" open>
       <summary><span class="eyebrow">Astuces ici</span><span class="note">{tips.length}</span></summary>
       <ul class="plain-list tips-list">
-        {tips.map(t => (
+        {shown.map(t => (
           <li class="tip">
             <Icon name={t.icon} size={16} />
-            <span>{t.text}</span>
+            <span>{t.text}{t.bag && <> <button type="button" class="link" onClick={() => document.getElementById('bag')?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>Voir le Sac</button></>}</span>
             {t.trade && <TradeRow t={t.trade} compact />}
           </li>
         ))}
       </ul>
+      {shown.length < tips.length && (
+        <button type="button" class="btn btn-ghost btn-sm tips-more" onClick={() => setAll(true)}>Voir les {tips.length - shown.length} autres astuces</button>
+      )}
     </details>
   );
 }
