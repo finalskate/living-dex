@@ -327,6 +327,44 @@ const BATTLES = {
       { id: 'giovanni-rr', page: 'Giovanni', name: 'Giovanni', section: 'USUL', role: 'Chef de la Team Rainbow Rocket (Château Rocket, Paradis Æther)', milestone: 'rocket', zone: 'paradis-aether' }
     ]
   },
+  // Diamant Étincelant / Perle Scintillante : Louka a le starter fort contre le tien. Les
+  // revanches (Champions d'Arène, Conseil 4, Cynthia, Louka) viennent avec le Pokédex National.
+  bdsp: {
+    code: 'DEPS',
+    gen: 8,
+    versions: {},
+    starters: [387, 390, 393],
+    rematchMilestone: 'national',
+    rematchNote: 'Revanche : après la Ligue, une fois le Pokédex National obtenu (équipes niveau 60-80).',
+    list: [
+      { id: 'louka-202', page: 'Louka', section: 'Route 202', starter: true, role: 'Rival, Route 202', milestone: 'felicite', zone: 'route-202' },
+      { id: 'louka-felicite', page: 'Louka', section: 'Féli-Cité', starter: true, role: 'Rival, Féli-Cité', milestone: 'charbon', zone: 'felicite' },
+      { id: 'pierrick', page: 'Pierrick', role: 'Champion d’Arène', milestone: 'charbon', zone: 'charbourg' },
+      { id: 'mars-eoliennes', page: 'Mars', section: 'Parc Éolien', role: 'Commandante de la Team Galaxie', milestone: 'foret', zone: 'eoliennes' },
+      { id: 'jupiter-vestigion', page: 'Jupiter', section: 'Centre Galaxie de Vestigion', role: 'Commandante de la Team Galaxie', milestone: 'velo', zone: 'vestigion' },
+      { id: 'flo', page: 'Flo', role: 'Championne d’Arène', milestone: 'foret', zone: 'vestigion' },
+      { id: 'louka-voilaroc', page: 'Louka', section: 'Voilaroc', starter: true, role: 'Rival, Voilaroc', milestone: 'pave', zone: 'voilaroc' },
+      { id: 'melina', page: 'Mélina', role: 'Championne d’Arène', milestone: 'pave', zone: 'voilaroc' },
+      { id: 'lovis', page: 'Lovis', role: 'Champion d’Arène', milestone: 'palustre', zone: 'verchamps' },
+      { id: 'kimera', page: 'Kiméra', role: 'Championne d’Arène', milestone: 'fantome', zone: 'unionpolis' },
+      { id: 'charles', page: 'Charles (Champion)', role: 'Champion d’Arène', milestone: 'mine', zone: 'joliberges' },
+      { id: 'saturne-lac', page: 'Saturne', section: 'Lac Courage', role: 'Commandant de la Team Galaxie', milestone: 'glacon', zone: 'lac-courage' },
+      { id: 'mars-lac', page: 'Mars', section: 'Lac Vérité', role: 'Commandante de la Team Galaxie', milestone: 'glacon', zone: 'lac-verite' },
+      { id: 'gladys', page: 'Gladys', role: 'Championne d’Arène', milestone: 'glacon', zone: 'frimapic' },
+      { id: 'saturne-qg', page: 'Saturne', section: 'Centre Galaxie de Voilaroc', role: 'Commandant de la Team Galaxie, QG de Voilaroc', milestone: 'galaxie', zone: 'voilaroc' },
+      { id: 'helio-qg', page: 'Hélio', section: 'Centre Galaxie de Voilaroc', role: 'Chef de la Team Galaxie, QG de Voilaroc', milestone: 'galaxie', zone: 'voilaroc' },
+      { id: 'helio-colonnes', page: 'Hélio', section: 'Colonnes Lances', role: 'Chef de la Team Galaxie, Colonnes Lances', milestone: 'galaxie', zone: 'colonnes-lances' },
+      { id: 'tanguy', page: 'Tanguy', cond: 'Premier combat', role: 'Champion d’Arène', milestone: 'phare', zone: 'rivamar' },
+      { id: 'aaron', page: 'Aaron (Conseil 4)', again: 'Deuxième combat', role: 'Conseil 4 (1)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'terry', page: 'Terry (Conseil 4)', again: 'Deuxième combat', role: 'Conseil 4 (2)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'adrien', page: 'Adrien', cond: 'Premier combat', role: 'Conseil 4 (3)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'adrien', page: 'Adrien', cond: 'Revanche (avant le Mont Abrupt)', rematch: true, role: 'Conseil 4 (3)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'lucio', page: 'Lucio', again: 'Deuxième combat', role: 'Conseil 4 (4)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'cynthia', page: 'Cynthia', cond: 'Premier combat', role: 'Maîtresse de la Ligue', milestone: 'ligue', zone: 'ligue' },
+      { id: 'cynthia', page: 'Cynthia', cond: 'Équipe intermédiaire', rematch: true, role: 'Maîtresse de la Ligue', milestone: 'ligue', zone: 'ligue' },
+      { id: 'louka-littorella', page: 'Louka', section: 'Littorella', starter: true, nth: 0, rematch: true, role: 'Rival, Littorella (après la Ligue)', milestone: 'ligue', zone: 'littorella' }
+    ]
+  },
   za: {
     code: 'LPZA',
     versions: {},
@@ -417,7 +455,10 @@ const STARTER_LINES = {
   258: ['Gobou', 'Flobio', 'Laggron'],
   722: ['Brindibou', 'Efflèche', 'Archéduc'],
   725: ['Flamiaou', 'Matoufeu', 'Félinferno'],
-  728: ['Otaquin', 'Otarlette', 'Oratoria']
+  728: ['Otaquin', 'Otarlette', 'Oratoria'],
+  387: ['Tortipouss', 'Boskara', 'Torterra'],
+  390: ['Ouisticram', 'Chimpenfeu', 'Simiabraz'],
+  393: ['Tiplouf', 'Prinplouf', 'Pingoléon']
 };
 
 const ORDINAL = { première: 1, deuxième: 2, troisième: 3, quatrième: 4, cinquième: 5, sixième: 6, septième: 7, huitième: 8 };
@@ -617,6 +658,12 @@ async function main() {
     }
     // Types des attaques (page de chaque attaque).
     const mt = await pages([...new Set(Object.values(pageOf))]);
+    // Page d'homonymie (« Puissance ») : l'attaque est sur « Puissance (capacité) ».
+    const homo = Object.keys(mt).filter(t => mt[t] && /{{Homonymie}}/i.test(mt[t]));
+    if (homo.length) {
+      const alt = await pages(homo.map(t => `${t} (capacité)`));
+      homo.forEach(t => { if (alt[`${t} (capacité)`]) mt[t] = alt[`${t} (capacité)`]; });
+    }
     const moveType = {};
     /** Attaques de statut (Abri, Mur Lumière…) : pas de dégâts, pas une menace de type. */
     const status = new Set();

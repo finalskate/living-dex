@@ -341,3 +341,26 @@ describe('combats de Soleil / Lune et d’Ultra-Soleil / Ultra-Lune', () => {
     expect(gio[0].team.at(-1)!.form).toBe('Méga Y');
   });
 });
+
+describe('combats de Diamant Étincelant / Perle Scintillante', () => {
+  const kit = kitFor('bdsp', 'diamant');
+  const all = battlesOf('bdsp');
+  it('chaque combat a un jalon et une zone qui existent, des Pokémon reconnus', () => {
+    expect(all.length).toBeGreaterThanOrEqual(40);
+    for (const b of all) {
+      expect(kit.D.MILESTONES.some(m => m.id === b.milestone), `${b.id} : ${b.milestone}`).toBe(true);
+      expect(kit.E.ZONE_BY_ID[b.zone!], `${b.id} : ${b.zone}`).toBeTruthy();
+      b.team.forEach(m => expect(monKey(m), m.name).toBeTruthy());
+    }
+  });
+  it('Louka a le starter fort contre le tien ; revanches avec le Pokédex National', () => {
+    expect(battlesOf('bdsp', 'diamant', '390').filter(b => b.id === 'louka-202').map(b => b.team[0].name)).toEqual(['Tortipouss']);
+    const flo = all.filter(b => b.id === 'flo');
+    expect(flo.map(b => b.milestone)).toEqual(['foret', 'national']);
+    expect(flo[1].rematch).toBe(true);
+  });
+  it('Puissance (page d’homonymie) : l’attaque de statut est bien lue', () => {
+    const p = all.flatMap(b => b.team.flatMap(m => m.moves)).find(x => x.name === 'Puissance');
+    expect(p).toEqual({ name: 'Puissance', type: 'normal', status: true });
+  });
+});
