@@ -32,6 +32,9 @@ const UA = { 'User-Agent': 'living-dex-battles (personal offline Pokédex app)' 
  *  `mission` : mission de l'appli (« p7 », « s89 ») où proposer ce combat ;
  *  `name` : nom affiché (« Aurel / Lucia » : le rival dépend du héros). */
 const RIVAL_FRLG = 'Blue/Équipes dans Pokémon Rouge Feu et Vert Feuille';
+const RIVAL_J = 'Blue/Équipes dans Pokémon Jaune';
+const RIVAL_OAC = 'Silver (jeux vidéo)/Équipes dans Pokémon Or, Argent et Cristal';
+const EEVEE_J = 'Son Évoli évolue selon tes deux premiers combats contre lui : deux victoires → Voltali ; victoire au labo puis défaite (ou Route 22 évitée) → Pyroli ; défaite au labo → Aquali.';
 const BATTLES = {
   pla: {
     code: 'LPA',
@@ -62,6 +65,7 @@ const BATTLES = {
   // (Réseau rétabli, Île 1). Rival : un tableau par starter du joueur (« pokémon-départ »).
   frlg: {
     code: 'RFVF',
+    gen: 3,
     versions: {},
     starters: [1, 4, 7],
     rematchMilestone: 'saphir',
@@ -90,6 +94,77 @@ const BATTLES = {
       { id: 'peter', page: 'Peter', again: 'Deuxième combat', role: 'Conseil 4 (4)', milestone: 'ligue', zone: 'plateau-indigo' },
       { id: 'blue-maitre', page: RIVAL_FRLG, name: 'Blue', section: 'Première confrontation', starter: true, role: 'Maître de la Ligue', milestone: 'ligue', zone: 'plateau-indigo' },
       { id: 'blue-maitre', page: RIVAL_FRLG, name: 'Blue', section: 'Seconde confrontation', starter: true, rematch: true, role: 'Maître de la Ligue', milestone: 'ligue', zone: 'plateau-indigo' }
+    ]
+  },
+  // Jaune : le rival a toujours Évoli ; son évolution (et le reste de l'équipe, dès la
+  // Tour Pokémon) dépend des deux premiers combats : un tableau par évolution.
+  vc1: {
+    code: 'J',
+    gen: 1,
+    versions: {},
+    list: [
+      { id: 'rival-1', page: RIVAL_J, name: 'Blue (rival)', section: 'Premier combat', role: 'Rival, Laboratoire du Prof. Chen', note: EEVEE_J, milestone: 'depart', zone: 'bourg-palette' },
+      { id: 'rival-2', page: RIVAL_J, name: 'Blue (rival)', section: 'Deuxième combat', role: 'Rival (facultatif si tu évites la Route 22)', note: EEVEE_J, milestone: 'roche', zone: 'route-22' },
+      { id: 'pierre', page: 'Pierre (Kanto)', role: 'Champion d’Arène', milestone: 'roche', zone: 'argenta' },
+      { id: 'rival-3', page: RIVAL_J, name: 'Blue (rival)', section: 'Troisième combat', role: 'Rival, Pont Pépite (nord d’Azuria)', milestone: 'cascade', zone: 'azuria' },
+      { id: 'ondine', page: 'Ondine', role: 'Championne d’Arène', milestone: 'cascade', zone: 'azuria' },
+      { id: 'rival-4', page: RIVAL_J, name: 'Blue (rival)', section: 'Quatrième combat', role: 'Rival, à bord de l’Océane', milestone: 'coupe', zone: 'carmin' },
+      { id: 'major-bob', page: 'Major Bob', role: 'Champion d’Arène', milestone: 'foudre', zone: 'carmin' },
+      { id: 'erika', page: 'Erika', role: 'Championne d’Arène', milestone: 'prisme', zone: 'celadopole' },
+      { id: 'giovanni-repaire', page: 'Giovanni', section: 'Repaire Rocket', role: 'Chef de la Team Rocket', milestone: 'rocket', zone: 'celadopole' },
+      { id: 'rival-5', page: RIVAL_J, name: 'Blue (rival)', section: 'Cinquième combat', all: true, role: 'Rival, Tour Pokémon', note: EEVEE_J, milestone: 'flute', zone: 'tour-pokemon' },
+      { id: 'koga', page: 'Koga', role: 'Champion d’Arène', milestone: 'ame', zone: 'parmanie' },
+      { id: 'rival-6', page: RIVAL_J, name: 'Blue (rival)', section: 'Sixième combat', all: true, role: 'Rival, Sylphe SARL', note: EEVEE_J, milestone: 'sylphe', zone: 'safrania' },
+      { id: 'giovanni-sylphe', page: 'Giovanni', section: 'Safrania', role: 'Chef de la Team Rocket (Sylphe SARL)', milestone: 'sylphe', zone: 'safrania' },
+      { id: 'morgane', page: 'Morgane', role: 'Championne d’Arène', milestone: 'marais', zone: 'safrania' },
+      { id: 'auguste', page: 'Auguste', role: 'Champion d’Arène', milestone: 'volcan', zone: 'cramoisile' },
+      { id: 'giovanni', page: 'Giovanni', section: 'Jadielle', role: 'Champion d’Arène', milestone: 'terre', zone: 'jadielle' },
+      { id: 'rival-7', page: RIVAL_J, name: 'Blue (rival)', section: 'Septième combat', all: true, role: 'Rival, Route 22 (avant la Route Victoire)', note: EEVEE_J, milestone: 'ligue', zone: 'route-22' },
+      { id: 'olga', page: 'Olga (Conseil 4)', role: 'Conseil 4 (1)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'aldo', page: 'Aldo', role: 'Conseil 4 (2)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'agatha', page: 'Agatha (Conseil 4)', role: 'Conseil 4 (3)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'peter', page: 'Peter', role: 'Conseil 4 (4)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'blue-maitre', page: RIVAL_J, name: 'Blue', section: 'Maître', all: true, role: 'Maître de la Ligue', note: EEVEE_J, milestone: 'ligue', zone: 'plateau-indigo' }
+    ]
+  },
+  // Or, Argent, Cristal : mêmes équipes (code « O »). Silver a le starter fort contre le tien.
+  // Les arènes de Kanto viennent après la Ligue (« Les 16 badges ») ; Red, au Mont Argenté,
+  // n'a pas d'étape après lui : il reste proposé là-bas.
+  vc2: {
+    code: 'O',
+    gen: 2,
+    versions: {},
+    starters: [152, 155, 158],
+    list: [
+      { id: 'silver-1', page: RIVAL_OAC, name: 'Silver (rival)', section: 'Ville Griotte', starter: true, role: 'Rival, en revenant de chez M. Pokémon', milestone: 'zephyr', zone: 'ville-griotte' },
+      { id: 'albert', page: 'Albert (Johto)', role: 'Champion d’Arène', milestone: 'zephyr', zone: 'mauville' },
+      { id: 'silver-2', page: RIVAL_OAC, name: 'Silver (rival)', section: 'Écorcia', starter: true, role: 'Rival, sortie d’Écorcia', milestone: 'essaim', zone: 'ecorcia' },
+      { id: 'hector', page: 'Hector (Johto)', role: 'Champion d’Arène', milestone: 'essaim', zone: 'ecorcia' },
+      { id: 'blanche', page: 'Blanche (Johto)', role: 'Championne d’Arène', milestone: 'plaine', zone: 'doublonville' },
+      { id: 'silver-3', page: RIVAL_OAC, name: 'Silver (rival)', section: 'Tour Cendrée', starter: true, role: 'Rival, Tour Cendrée', milestone: 'brume', zone: 'tour-cendree' },
+      { id: 'mortimer', page: 'Mortimer', role: 'Champion d’Arène', milestone: 'brume', zone: 'rosalia' },
+      { id: 'chuck', page: 'Chuck', role: 'Champion d’Arène', milestone: 'choc', zone: 'irisia' },
+      { id: 'jasmine', page: 'Jasmine', role: 'Championne d’Arène', milestone: 'mineral', zone: 'oliville' },
+      { id: 'fredo', page: 'Frédo', role: 'Champion d’Arène', milestone: 'glacier', zone: 'acajou' },
+      { id: 'silver-4', page: RIVAL_OAC, name: 'Silver (rival)', section: 'Souterrain de Doublonville', starter: true, role: 'Rival, souterrain de Doublonville (Tour Radio)', milestone: 'radio', zone: 'doublonville' },
+      { id: 'sandra', page: 'Sandra (Johto)', role: 'Championne d’Arène', milestone: 'lever', zone: 'ebenelle' },
+      { id: 'silver-5', page: RIVAL_OAC, name: 'Silver (rival)', section: 'Route Victoire', starter: true, role: 'Rival, Route Victoire', milestone: 'ligue', zone: 'route-victoire' },
+      { id: 'clement', page: 'Clément', role: 'Conseil 4 (1)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'koga', page: 'Koga', role: 'Conseil 4 (2)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'aldo', page: 'Aldo', role: 'Conseil 4 (3)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'marion', page: 'Marion', role: 'Conseil 4 (4)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'peter', page: 'Peter', role: 'Maître de la Ligue', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'silver-6', page: RIVAL_OAC, name: 'Silver (rival)', section: 'Mont Sélénite', starter: true, role: 'Rival, Mont Sélénite (Kanto)', open: true, milestone: 'kanto8', zone: 'mont-selenite' },
+      { id: 'major-bob', page: 'Major Bob', role: 'Champion d’Arène (Kanto)', open: true, milestone: 'kanto8', zone: 'carmin' },
+      { id: 'morgane', page: 'Morgane', role: 'Championne d’Arène (Kanto)', open: true, milestone: 'kanto8', zone: 'safrania' },
+      { id: 'erika', page: 'Erika', role: 'Championne d’Arène (Kanto)', open: true, milestone: 'kanto8', zone: 'celadopole' },
+      { id: 'jeannine', page: 'Jeannine', role: 'Championne d’Arène (Kanto)', open: true, milestone: 'kanto8', zone: 'parmanie' },
+      { id: 'ondine', page: 'Ondine', role: 'Championne d’Arène (Kanto)', open: true, milestone: 'kanto8', zone: 'azuria' },
+      { id: 'pierre', page: 'Pierre (Kanto)', role: 'Champion d’Arène (Kanto)', open: true, milestone: 'kanto8', zone: 'argenta' },
+      { id: 'auguste', page: 'Auguste', role: 'Champion d’Arène (Kanto), dans une grotte des Îles Écume', open: true, milestone: 'kanto8', zone: 'iles-ecume' },
+      { id: 'blue', page: 'Blue', role: 'Champion d’Arène (Kanto), le dernier', open: true, milestone: 'kanto8', zone: 'jadielle' },
+      { id: 'silver-7', page: RIVAL_OAC, name: 'Silver (rival)', section: 'Plateau Indigo', starter: true, rematch: true, role: 'Rival, Plateau Indigo (lundi et mercredi)', milestone: 'ligue', zone: 'plateau-indigo' },
+      { id: 'red', page: 'Red', role: 'Le plus fort : sommet du Mont Argenté', zone: 'mont-argente' }
     ]
   },
   za: {
@@ -171,9 +246,34 @@ const STARTER_LINES = {
   4: ['Salamèche', 'Reptincel', 'Dracaufeu'],
   7: ['Carapuce', 'Carabaffe', 'Tortank'],
   152: ['Germignon', 'Macronium', 'Méganium'],
+  155: ['Héricendre', 'Feurisson', 'Typhlosion'],
   498: ['Gruikui', 'Grotichon', 'Roitiflam'],
   158: ['Kaiminus', 'Crocrodil', 'Aligatueur']
 };
+
+const ORDINAL = { première: 1, deuxième: 2, troisième: 3, quatrième: 4, cinquième: 5, sixième: 6, septième: 7, huitième: 8 };
+/**
+ * Type d'une attaque dans un jeu ancien. Poképédia le note dans « type-diff »
+ * (Morsure : « Type [[Normal]] dans la [[première génération]] », Tornade : « … avant la
+ * [[deuxième génération]] »). Les attaques Fée (Charme, Doux Baiser…) étaient Normal avant
+ * la 6e génération, sans que la page le dise.
+ */
+function typeAt(page, now, gen, code) {
+  const d = page.match(/\|\s*type-diff\s*=([^\n]*)/)?.[1] || '';
+  // « Type [[Normal (type)|Normal]] avant {{jeu|LPZA}} » : changé dans Z-A (le plus récent).
+  const before = d.match(/\[\[(?:[^\]|]+\|)?([^\]|]+)\]\][^[{]*?avant {{jeu\|(\w+)}}/i);
+  if (before) {
+    if (before[2].toUpperCase() !== 'LPZA') throw new Error(`type-diff : jeu ${before[2]} à ranger (${d})`);
+    return code === 'LPZA' ? now : typeId(before[1]);
+  }
+  for (const m of d.matchAll(/\[\[(?:[^\]|]+\|)?([^\]|]+)\]\][^[]*?(dans la|avant la) \[\[(\S+) génération\]\]/gi)) {
+    const g = ORDINAL[m[3].toLowerCase()];
+    if (!g) throw new Error(`type-diff illisible : ${d}`);
+    if (m[2].toLowerCase() === 'dans la' ? gen === g : gen < g) return typeId(m[1]);
+  }
+  if (d.trim() && !/(dans|avant) la \[\[\S+ génération\]\]/i.test(d)) throw new Error(`type-diff illisible : ${d}`);
+  return now === 'fee' && gen < 6 ? 'normal' : now;
+}
 
 const typeId = (t) => {
   const id = TYPE_ID[(t || '').trim().toLowerCase()];
@@ -325,11 +425,12 @@ async function main() {
         }
         const cond = f.field('type-condition');
         // Combat en plusieurs phases : la phase dans le nom (« Percupio · Seconde phase »).
-        const phase = b.all && found.length > 1 ? clean(f.field('condition')) : '';
+        // Variante (Jaune : « Si Évoli a évolué en Voltali ») : dans le nom aussi, « · si Évoli… ».
+        const phase = b.all && found.length > 1 ? clean(f.field('condition')).replace(/^Si /, 'si ') : '';
         battles.push({
           id: b.id, name: (b.name || trainerName(f.field('d-nom'))) + (phase ? ` · ${phase}` : ''), role: b.role,
           ...(b.milestone ? { milestone: f.rematch && conf.rematchMilestone ? conf.rematchMilestone : b.milestone } : {}),
-          ...(b.zone ? { zone: b.zone } : {}), ...(b.mission ? { mission: b.mission } : {}),
+          ...(b.zone ? { zone: b.zone } : {}), ...(b.open ? { open: true } : {}), ...(b.mission ? { mission: b.mission } : {}),
           ...(b.note || (f.rematch && conf.rematchNote) ? { note: b.note || conf.rematchNote } : {}),
           version: cond ? conf.versions[cond] : undefined,
           ...(starter ? { starter } : {}),
@@ -347,7 +448,7 @@ async function main() {
       const ty = page?.match(/\|\s*type\s*=\s*([^\n|]*)/);
       const cat = page?.match(/\|\s*catégorie\s*=\s*([^\n|]*)/);
       if (!ty || !cat) throw new Error(`type ou catégorie introuvable pour l'attaque « ${mvName} »`);
-      moveType[mvName] = typeId(ty[1]);
+      moveType[mvName] = typeAt(page, typeId(ty[1]), conf.gen ?? 9, conf.code);
       if (/statut/i.test(cat[1])) status.add(mvName);
     }
     battles.forEach(b => b.team.forEach(p => {

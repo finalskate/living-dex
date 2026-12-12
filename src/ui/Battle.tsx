@@ -70,7 +70,7 @@ export function useBattleDone(): (b: Battle) => boolean {
 export function useBattles(zone: string): Battle[] {
   const { save, plan } = useApp();
   const next = new Set(G.D.MILESTONES.filter(m => !plan.done.has(m.id)).slice(0, 2).map(m => m.id));
-  return battlesHere(gameBattles(save), zone, useBattleDone(), b => !b.milestone || next.has(b.milestone));
+  return battlesHere(gameBattles(save), zone, useBattleDone(), b => !!b.open || !b.milestone || next.has(b.milestone));
 }
 
 /** Combats d'une mission. */

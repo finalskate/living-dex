@@ -205,3 +205,52 @@ describe('combats de Rouge Feu / Vert Feuille', () => {
     expect(again.every(b => b.rematch && b.note)).toBe(true);
   });
 });
+
+describe('combats de Jaune', () => {
+  const kit = kitFor('vc1');
+  const all = battlesOf('vc1');
+  it('chaque combat a un jalon et une zone qui existent, des Pokémon reconnus', () => {
+    expect(all.length).toBeGreaterThanOrEqual(30);
+    for (const b of all) {
+      expect(kit.D.MILESTONES.some(m => m.id === b.milestone), `${b.id} : ${b.milestone}`).toBe(true);
+      expect(kit.E.ZONE_BY_ID[b.zone!], `${b.id} : ${b.zone}`).toBeTruthy();
+      b.team.forEach(m => expect(monKey(m), m.name).toBeTruthy());
+    }
+  });
+  it('types de la 1re génération : Morsure Normal, Magnéton Électrik seul', () => {
+    const moves = all.flatMap(b => b.team.flatMap(m => m.moves));
+    expect(moves.find(x => x.name === 'Morsure')?.type).toBe('normal');
+    const magneton = all.flatMap(b => b.team).find(m => m.name === 'Magnéton')!;
+    expect(magneton.types).toEqual(['electrik']);
+  });
+  it('le rival : une équipe par évolution de son Évoli, expliquée', () => {
+    const v = all.filter(b => b.id === 'blue-maitre');
+    expect(v.map(b => b.team.at(-1)!.name).sort()).toEqual(['Aquali', 'Pyroli', 'Voltali']);
+    expect(v[0].name).toMatch(/^Blue · si Évoli a évolué en/);
+    expect(v[0].note).toMatch(/Voltali/);
+  });
+});
+
+describe('combats de Cristal (Or, Argent, Cristal)', () => {
+  const kit = kitFor('vc2', 'cristal');
+  const all = battlesOf('vc2');
+  it('chaque combat a une zone, une étape qui existe (sauf Red), des Pokémon reconnus', () => {
+    expect(all.length).toBeGreaterThanOrEqual(43);
+    for (const b of all) {
+      if (b.id !== 'red') expect(kit.D.MILESTONES.some(m => m.id === b.milestone), `${b.id} : ${b.milestone}`).toBe(true);
+      expect(kit.E.ZONE_BY_ID[b.zone!], `${b.id} : ${b.zone}`).toBeTruthy();
+      b.team.forEach(m => expect(monKey(m), m.name).toBeTruthy());
+    }
+  });
+  it('Silver a le starter fort contre le tien ; Charme et Rayon Lune sont Normal', () => {
+    const s = battlesOf('vc2', 'cristal', '155').filter(b => b.id === 'silver-1');
+    expect(s.map(b => b.team[0].name)).toEqual(['Kaiminus']);
+    const moves = all.flatMap(b => b.team.flatMap(m => m.moves));
+    expect(moves.find(x => x.name === 'Rayon Lune')?.type).toBe('normal');
+    expect(all.flatMap(b => b.team).find(m => m.name === 'Mélofée')!.types).toEqual(['normal']);
+  });
+  it('arènes de Kanto : proposées dès qu’on y est ; Red reste au Mont Argenté', () => {
+    expect(all.filter(b => b.milestone === 'kanto8').every(b => b.open)).toBe(true);
+    expect(battlesHere(all, 'mont-argente', () => false).map(b => b.id)).toEqual(['red']);
+  });
+});

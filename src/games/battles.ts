@@ -27,6 +27,8 @@ export interface Battle {
   note?: string;
   /** Équipe propre à une version (Let's Go Pikachu / Évoli). */
   version?: string;
+  /** Proposé dans sa zone dès qu'on y est, même si son étape est loin (Cristal : arènes de Kanto, dans le désordre). */
+  open?: boolean;
   /** Revanche, après la Ligue (équipe plus forte). */
   rematch?: boolean;
   /** Équipe qui dépend du starter du joueur (Z-A : Boro / Cety gardent les deux autres). */
