@@ -20,6 +20,7 @@ import { useApp } from './ctx';
 import { Icon } from './bits';
 import { stepText, rateLabel } from './text';
 import { rankedZones } from './rankZones';
+import { useBattles, BattleButton } from './Battle';
 import { ActionRow, BagPanel, FilItem, ReadyPanel, TipsPanel, itemKey } from './SessionFil';
 import { AroundPanel, EggsPanel, LaterPanel, ProgressPanel, RecentPanel, WayPanel } from './SessionPanels';
 import { BallBar, HuntBar } from './SessionHunt';
@@ -48,6 +49,8 @@ export function Session() {
   const thread = useMemo(() => buildThread(plan, save, zone.id), [plan, save, zone.id]);
   const town = townTrades(zone.id, plan, save).filter(t => t.open);
   // Les objets à ramasser ici ont leur propre ligne (« Ramassée +1 ») : pas en double dans les astuces.
+  /** Grands combats de la zone (arène, Ligue ; la revanche une fois gagnés). */
+  const fights = useBattles(zone.id);
   const tips = zoneTips(zone.id, plan, save, town).filter(t => !t.item);
   /** Prévus autrement (évolution…) mais rencontrables ici : bonus, non comptés. */
   const bonus = zoneOpen ? zn.bonus.slice().sort((a, b) => (b.rate ?? 0.4) - (a.rate ?? 0.4)) : [];
@@ -77,6 +80,7 @@ export function Session() {
       </div>
 
       {zone.info && <p class="note">{zone.info}</p>}
+      {fights.length > 0 && <div class="here-battle"><BattleButton battles={fights} /></div>}
       {G.D.hunt ? <HuntBar /> : <BallBar />}
 
       <div class="targets">

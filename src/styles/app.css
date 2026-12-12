@@ -1109,3 +1109,24 @@ button.bilan-tile:hover { background: rgba(255, 255, 255, 0.16); }
 .gs-title { text-anchor: middle; font: 800 13px var(--font-title, sans-serif); fill: var(--ink); }
 .gs-line { text-anchor: middle; font: 600 12px var(--font-body, sans-serif); fill: var(--ink-2); }
 .gs-strong { font-weight: 800; fill: var(--red); }
+
+/* Forces et faiblesses : fiche, et aide-mémoire avant un grand combat */
+.tchip-sm { font-size: 11px; padding: 2px 8px; }
+.def-grid { display: grid; grid-template-columns: max-content 1fr; gap: 6px 10px; margin: 0; align-items: center; }
+.def-grid dt { font-size: 13px; font-weight: 800; }
+.def-grid dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.def-grid .def-x4 { color: var(--rate-low-ink); }
+.here-battle, .step-battle { display: flex; }
+.step-battle { margin: -2px 0 6px 30px; }
+.battle-btn { white-space: normal; text-align: left; }
+.battle-who { display: flex; flex-direction: column; gap: 2px; }
+.battle-best { display: flex; flex-direction: column; gap: 6px; }
+.battle-best li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.battle-picks, .battle-team { display: flex; flex-direction: column; gap: 10px; }
+.battle-picks li { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; }
+.battle-picks li > span { display: flex; flex-direction: column; gap: 2px; }
+.types-inline { display: inline-flex; gap: 4px; flex-wrap: wrap; vertical-align: middle; }
+.foe { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: start; padding-top: 10px; border-top: 1px solid var(--line); }
+.foe-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.foe-name, .foe-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.foe-weak, .foe-move { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; }

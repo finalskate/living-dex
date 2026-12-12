@@ -16,6 +16,7 @@ import { useApp } from './ctx';
 import { ReportButton } from './Report';
 import { hasQrScanner } from './QrCodes';
 import { GuideButtons } from './Guide';
+import { DefenseBlock } from './Battle';
 import { Art, BallMark, Icon, RatePill, Sparkles, TypeChips, typeVars } from './bits';
 import { boxPlace, cardStatus, MODE_LABEL, planSteps, type CardStatus } from './text';
 import type { Method, Plan, Row } from '../games/types';
@@ -285,6 +286,8 @@ export function Detail({ k, onClose }: { k: FormKey; onClose?: () => void }) {
         )}
 
         {G.D.AWAY_REASON[k] && <p class="note">{G.D.AWAY_REASON[k]} : aucune source dans {G.D.title}.</p>}
+
+        <DefenseBlock k={k} />
 
         {SOURCES[k].length > 0 && (
           <section class="detail-sec">
