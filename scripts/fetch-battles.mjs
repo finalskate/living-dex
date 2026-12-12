@@ -252,6 +252,81 @@ const BATTLES = {
       { id: 'rival-103-fin', page: 'Brice (Hoenn)', name: 'Brice / Flora', section: 'Route 103', starter: true, nth: 1, rematch: true, rematchMilestone: 'ligue', note: 'Après la Ligue : un dernier duel là où tout a commencé (ni argent ni expérience).', role: 'Rival, Route 103', milestone: 'ligue', zone: 'route-103' }
     ]
   },
+  // Soleil / Lune : Tili et le Prof. Euphorbe ont le starter fort contre le tien (Gladio
+  // aussi au Mont Lanakila : son Silvallié porte la ROM qui bat ton starter). Le Conseil 4
+  // et Euphorbe reviennent plus forts quand tu défends ton titre.
+  sm: {
+    code: 'SL',
+    gen: 7,
+    versions: {},
+    starters: [722, 725, 728],
+    rematchNote: 'Défense du titre : après être devenu Maître, équipes plus fortes.',
+    list: [
+      { id: 'tili-1', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'première rencontre', starter: true, role: 'Ami et rival, Lili’i', milestone: 'altheo', zone: 'lilii' },
+      { id: 'tili-2', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'deuxième rencontre', starter: true, role: 'Ami et rival, Lili’i (fête du village)', milestone: 'altheo', zone: 'lilii' },
+      { id: 'altheo', page: 'Althéo', section: 'Ekaeka', role: 'Capitaine, avant l’épreuve de la Grotte Verdoyante', milestone: 'altheo', zone: 'ekaeka' },
+      { id: 'tili-3', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'Route 3', starter: true, role: 'Ami et rival, Route 3', milestone: 'hala', zone: 'route-3' },
+      { id: 'pectorius', page: 'Pectorius', section: 'Lili\'i', role: 'Doyen de Mele-Mele, Grand Défi', milestone: 'hala', zone: 'lilii' },
+      { id: 'tili-ohana', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'Ohana', starter: true, role: 'Ami et rival, Ohana', milestone: 'lana', zone: 'ohana' },
+      { id: 'gladio-5', page: 'Gladio (jeux vidéo)', name: 'Gladio', section: 'Route 5', role: 'Team Skull (garde du corps)', milestone: 'lana', zone: 'route-5' },
+      { id: 'nephie', page: 'Néphie (jeux vidéo)', name: 'Néphie', section: 'Colline Clapotis', role: 'Capitaine', milestone: 'lana', zone: 'colline-clapotis' },
+      { id: 'kiawe', page: 'Kiawe (jeux vidéo)', name: 'Kiawe', section: 'Rue du Dôme Royal', role: 'Capitaine', milestone: 'kiawe', zone: 'rue-dome-royal' },
+      { id: 'barbara', page: 'Barbara (jeux vidéo)', name: 'Barbara', section: 'Jungle Sombrefeuille', role: 'Capitaine', milestone: 'barbara', zone: 'jungle' },
+      { id: 'alyxia', page: 'Alyxia', section: 'Ruines de l\'Éveil', role: 'Doyenne d’Akala, Grand Défi', milestone: 'alyxia', zone: 'ruines-eveil' },
+      { id: 'tili-malie', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'Malié', starter: true, role: 'Ami et rival, Malié', milestone: 'chrys', zone: 'malie' },
+      { id: 'guzma-parc', page: 'Guzma', section: 'Parc de Malié', role: 'Chef de la Team Skull', milestone: 'chrys', zone: 'parc-malie' },
+      { id: 'guzma-manoir', page: 'Guzma', section: 'Manoir Chelou', role: 'Chef de la Team Skull, Village Toko', milestone: 'danh', zone: 'village-toko' },
+      { id: 'gladio-foyer', page: 'Gladio (jeux vidéo)', name: 'Gladio', section: 'Foyer Æther', role: 'Gladio, au Foyer Æther (Route 15)', milestone: 'danh', zone: 'route-15' },
+      { id: 'danh', page: 'Danh', section: 'Malié', role: 'Doyen d’Ula-Ula, Grand Défi', milestone: 'danh', zone: 'malie' },
+      { id: 'guzma-aether', page: 'Guzma', section: 'Paradis Æther', role: 'Chef de la Team Skull', milestone: 'poni', zone: 'paradis-aether' },
+      { id: 'elsa-mina-aether', page: 'Elsa-Mina', section: 'Paradis Æther', role: 'Présidente de la Fondation Æther', milestone: 'poni', zone: 'paradis-aether' },
+      { id: 'paulie', page: 'Paulie', section: 'Grand Canyon de Poni', role: 'Doyenne de Poni, Grand Défi', milestone: 'canyon', zone: 'canyon' },
+      { id: 'elsa-mina-ultra', page: 'Elsa-Mina', section: 'Ultra-Dimension', role: 'Elsa-Mina, fusionnée avec Zéroïd (Ultra-Dimension)', milestone: 'canyon', zone: 'autel' },
+      { id: 'tili-lanakila', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'Mont Lanakila', starter: true, role: 'Ami et rival, Mont Lanakila', milestone: 'ligue', zone: 'lanakila' },
+      { id: 'gladio-lanakila', page: 'Gladio (jeux vidéo)', name: 'Gladio', section: 'Mont Lanakila', starter: true, role: 'Gladio, Mont Lanakila (Silvallié et sa ROM)', milestone: 'ligue', zone: 'lanakila' },
+      { id: 'pectorius-c4', page: 'Pectorius', section: 'Premier combat', again: 'Deuxième combat', role: 'Conseil 4 (Combat)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'alyxia-c4', page: 'Alyxia', section: 'Premier combat', again: 'Deuxième combat', role: 'Conseil 4 (Roche)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'margie-c4', page: 'Margie', again: 'Deuxième combat', role: 'Conseil 4 (Spectre)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'kahili-c4', page: 'Kahili', again: 'Deuxième combat', role: 'Conseil 4 (Vol)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'euphorbe', page: 'Euphorbe', name: 'Prof. Euphorbe', section: 'Combat pour le Titre', starter: true, role: 'Combat pour le titre de Maître', milestone: 'ligue', zone: 'ligue' },
+      { id: 'euphorbe', page: 'Euphorbe', name: 'Prof. Euphorbe', section: 'Défense du Titre', starter: true, rematch: true, role: 'Défense du titre (un des challengers)', milestone: 'ligue', zone: 'ligue' }
+    ]
+  },
+  // Ultra-Soleil / Ultra-Lune : Tili est le dernier adversaire de la Ligue (combat pour le
+  // titre). Molène remplace Pectorius au Conseil 4. Après la Ligue, la Team Rainbow Rocket.
+  usum: {
+    code: 'USUL',
+    gen: 7,
+    versions: { us: 'ultra-soleil', ul: 'ultra-lune' },
+    starters: [722, 725, 728],
+    rematchNote: 'Défense du titre : après être devenu Maître, équipes plus fortes.',
+    list: [
+      { id: 'tili-1', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'Route 1', starter: true, role: 'Ami et rival, Route 1', milestone: 'altheo', zone: 'route-1' },
+      { id: 'tili-2', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'Lili\'i', starter: true, role: 'Ami et rival, Lili’i (fête du village)', milestone: 'altheo', zone: 'lilii' },
+      { id: 'altheo', page: 'Althéo', section: 'Ekaeka', role: 'Capitaine, avant l’épreuve de la Grotte Verdoyante', milestone: 'altheo', zone: 'ekaeka' },
+      { id: 'tili-3', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'Route 3', starter: true, role: 'Ami et rival, Route 3', milestone: 'hala', zone: 'route-3' },
+      { id: 'pectorius', page: 'Pectorius', section: 'Lili\'i', role: 'Doyen de Mele-Mele, Grand Défi', milestone: 'hala', zone: 'lilii' },
+      { id: 'tili-ohana', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'Ohana', starter: true, role: 'Ami et rival, Ohana', milestone: 'lana', zone: 'ohana' },
+      { id: 'gladio-5', page: 'Gladio (jeux vidéo)', name: 'Gladio', section: 'Route 5', role: 'Team Skull (garde du corps)', milestone: 'lana', zone: 'route-5' },
+      { id: 'alyxia', page: 'Alyxia', section: 'Ruines de l\'Éveil', role: 'Doyenne d’Akala, Grand Défi', milestone: 'alyxia', zone: 'ruines-eveil' },
+      { id: 'tili-malie', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'Malié', starter: true, role: 'Ami et rival, Malié', milestone: 'chrys', zone: 'malie' },
+      { id: 'guzma-parc', page: 'Guzma', section: 'Parc de Malié', role: 'Chef de la Team Skull', milestone: 'chrys', zone: 'parc-malie' },
+      { id: 'guzma-manoir', page: 'Guzma', section: 'Manoir Chelou', role: 'Chef de la Team Skull, Village Toko', milestone: 'danh', zone: 'village-toko' },
+      { id: 'gladio-foyer', page: 'Gladio (jeux vidéo)', name: 'Gladio', section: 'Foyer Æther', role: 'Gladio, au Foyer Æther (Route 15)', milestone: 'danh', zone: 'route-15' },
+      { id: 'danh', page: 'Danh', section: 'Malié', role: 'Doyen d’Ula-Ula, Grand Défi', milestone: 'danh', zone: 'malie' },
+      { id: 'guzma-aether', page: 'Guzma', section: 'Paradis Æther', role: 'Chef de la Team Skull', milestone: 'poni', zone: 'paradis-aether' },
+      { id: 'elsa-mina-aether', page: 'Elsa-Mina', section: 'Paradis Æther', role: 'Présidente de la Fondation Æther', milestone: 'poni', zone: 'paradis-aether' },
+      { id: 'paulie', page: 'Paulie', section: 'Île Noadkoko', role: 'Doyenne de Poni, Grand Défi', milestone: 'canyon', zone: 'ile-noadkoko' },
+      { id: 'gladio-lanakila', page: 'Gladio (jeux vidéo)', name: 'Gladio', section: 'Mont Lanakila', starter: true, role: 'Gladio, Mont Lanakila (Silvallié et sa ROM)', milestone: 'ligue', zone: 'lanakila' },
+      { id: 'molene-c4', page: 'Molène', again: 'Deuxième combat', role: 'Conseil 4 (Acier)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'alyxia-c4', page: 'Alyxia', section: 'Premier combat', again: 'Deuxième combat', role: 'Conseil 4 (Roche)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'margie-c4', page: 'Margie', again: 'Deuxième combat', role: 'Conseil 4 (Spectre)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'kahili-c4', page: 'Kahili', again: 'Deuxième combat', role: 'Conseil 4 (Vol)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'tili-ligue', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'Ligue Pokémon', starter: true, nth: 0, role: 'Combat pour le titre de Maître', milestone: 'ligue', zone: 'ligue' },
+      { id: 'tili-ligue', page: 'Tili (jeux vidéo)', name: 'Tili', section: 'Ligue Pokémon', starter: true, nth: 1, rematch: true, role: 'Défense du titre (un des challengers)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'giovanni-rr', page: 'Giovanni', name: 'Giovanni', section: 'USUL', role: 'Chef de la Team Rainbow Rocket (Château Rocket, Paradis Æther)', milestone: 'rocket', zone: 'paradis-aether' }
+    ]
+  },
   za: {
     code: 'LPZA',
     versions: {},
@@ -339,7 +414,10 @@ const STARTER_LINES = {
   656: ['Grenousse', 'Croâporal', 'Amphinobi'],
   252: ['Arcko', 'Massko', 'Jungko'],
   255: ['Poussifeu', 'Galifeu', 'Braségali'],
-  258: ['Gobou', 'Flobio', 'Laggron']
+  258: ['Gobou', 'Flobio', 'Laggron'],
+  722: ['Brindibou', 'Efflèche', 'Archéduc'],
+  725: ['Flamiaou', 'Matoufeu', 'Félinferno'],
+  728: ['Otaquin', 'Otarlette', 'Oratoria']
 };
 
 const ORDINAL = { première: 1, deuxième: 2, troisième: 3, quatrième: 4, cinquième: 5, sixième: 6, septième: 7, huitième: 8 };
@@ -399,13 +477,16 @@ async function pages(titles) {
 function tables(text, code) {
   const out = [];
   const re = /{{Tableau Dresseur([\s\S]*?)\n}}/g;
-  let m;
+  let m, end = 0;
   while ((m = re.exec(text))) {
     const body = m[1];
     const field = (k) => { const x = body.match(new RegExp(`\\|\\s*${k}\\s*=([^\\n]*)`)); return x ? x[1].trim() : ''; };
+    // Texte juste avant le tableau (Gladio : « Si le Pokémon de départ choisi est [[Brindibou]] : »).
+    const before = text.slice(end, m.index);
+    end = m.index + m[0].length;
     if (field('jeu').toUpperCase() !== code) continue;
     const heads = text.slice(0, m.index).split('\n').filter(l => /^=+[^=]/.test(l));
-    out.push({ field, section: heads[heads.length - 1] || '' });
+    out.push({ field, before, section: heads[heads.length - 1] || '' });
   }
   return out;
 }
@@ -475,7 +556,7 @@ async function main() {
       if (b.cond) found = found.slice(0, 1);
       // Revanche (après la Ligue) : le 1er tableau sous un titre « Revanche » (ou `again` : « Deuxième combat »).
       const againRe = new RegExp(b.again || 'revanche', 'i');
-      const again = picked ? [] : all.filter(x => againRe.test(x.section)).slice(0, 1).map(x => ({ ...x, rematch: true }));
+      const again = picked && !b.again ? [] : all.filter(x => againRe.test(x.section)).slice(0, 1).map(x => ({ ...x, rematch: true }));
       if (b.again && !again.length) throw new Error(`${b.id} : pas de tableau sous « ${b.again} »`);
       if (b.rematch) found = found.map(x => ({ ...x, rematch: true }));
       // Deux tableaux pour un même combat = un par version (condition lgp / lge), sauf combat en plusieurs phases.
@@ -500,9 +581,10 @@ async function main() {
           });
           mv.forEach(x => moves.add(x));
           team.push({
-            name: clean(name),
-            form: f.field(`p${n}-forme`) || undefined,
-            level: Number(f.field(`p${n}-niveau`)) || undefined,
+            // « Feunard d'Alola » (forme Alola) : le nom de l'espèce seul, la forme à part.
+            name: clean(name).replace(/ d'Alola$/, ''),
+            form: f.field(`p${n}-forme`) || (/ d'Alola$/.test(clean(name)) ? 'Alola' : undefined),
+            level: parseInt(f.field(`p${n}-niveau`), 10) || undefined, // « 50<br><small>Défense +1</small> » : le nombre seul
             types: [f.field(`p${n}-type1`), f.field(`p${n}-type2`)].filter(Boolean).map(typeId),
             moves: mv
           });
@@ -513,7 +595,7 @@ async function main() {
         let starter;
         if (b.starter) {
           const lines = Object.entries(STARTER_LINES).filter(([k]) => conf.starters.includes(Number(k)));
-          const dep = clean(f.field('pokémon-départ'));
+          const dep = clean(f.field('pokémon-départ') || (f.before.match(/départ (?:choisi )?est \[\[([^\]|]+)/) || [])[1] || '');
           const mine = dep ? lines.filter(([, line]) => line.includes(dep)) : lines.filter(([, line]) => !team.some(p => line.includes(p.name)));
           if (mine.length !== 1) throw new Error(`${b.id} : starter du joueur introuvable (${dep || team.map(p => p.name).join(', ')})`);
           starter = mine[0][0];

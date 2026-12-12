@@ -305,3 +305,39 @@ describe('combats de Rubis Oméga / Saphir Alpha', () => {
     expect(damien[1].note).toMatch(/Delta/);
   });
 });
+
+describe('combats de Soleil / Lune et d’Ultra-Soleil / Ultra-Lune', () => {
+  for (const [game, version] of [['sm', 'soleil'], ['usum', 'ultra-soleil']] as const) {
+    it(`${game} : chaque combat a un jalon et une zone qui existent, des Pokémon reconnus`, () => {
+      const all = battlesOf(game);
+      expect(all.length).toBeGreaterThanOrEqual(40);
+      for (const b of all) {
+        const kit = kitFor(game, b.version || version);
+        expect(kit.D.MILESTONES.some(m => m.id === b.milestone), `${b.id} : ${b.milestone}`).toBe(true);
+        expect(kit.E.ZONE_BY_ID[b.zone!], `${b.id} : ${b.zone}`).toBeTruthy();
+        for (const m of b.team) {
+          expect(monKey(m), m.name).toBeTruthy();
+          expect(m.level, `${b.id} ${m.name}`).toBeGreaterThan(0);
+        }
+      }
+    });
+  }
+  it('formes d’Alola : nom de l’espèce, forme à part, image d’Alola', () => {
+    const feunard = battlesOf('sm').find(b => b.id === 'euphorbe')!.team.find(m => m.name === 'Feunard')!;
+    expect(feunard.form).toBe('Alola');
+    expect(feunard.types).toEqual(['glace', 'fee']);
+    expect(monKey(feunard)).toBe('38-alola');
+  });
+  it('Gladio : son Silvallié bat ton starter (texte au-dessus du tableau)', () => {
+    const g = battlesOf('sm', 'soleil', '728').filter(b => b.id === 'gladio-lanakila');
+    expect(g).toHaveLength(1);
+    expect(g[0].team.find(m => m.name === 'Silvallié')!.types).toEqual(['plante']);
+  });
+  it('USUL : Tili pour le titre, puis en défense ; Giovanni selon la version', () => {
+    const t = battlesOf('usum', 'ultra-lune', '722').filter(b => b.id === 'tili-ligue');
+    expect(t.map(b => !!b.rematch)).toEqual([false, true]);
+    const gio = battlesOf('usum', 'ultra-lune').filter(b => b.id === 'giovanni-rr');
+    expect(gio).toHaveLength(1);
+    expect(gio[0].team.at(-1)!.form).toBe('Méga Y');
+  });
+});
