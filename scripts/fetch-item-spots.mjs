@@ -20,14 +20,19 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://www.pokepedia.fr/api.php';
 const UA = { 'User-Agent': 'living-dex-item-spots (personal offline Pokédex app)' };
 
-/** Les objets suivis : ceux du plan du jeu (clés de ITEM_WHERE et STONE_PM dans data.ts). */
-async function planItems(file) {
+/**
+ * Les objets suivis : ceux du plan du jeu, lus dans data.ts. `blocks` : objets
+ * dont on prend les clés (Arceus : ITEM_WHERE, STONE_PM) ; `values` : objets dont
+ * on prend les valeurs (Z-A : EN_ITEM, anglais → français).
+ */
+async function planItems(file, blocks = ['ITEM_WHERE', 'STONE_PM'], values = []) {
   const src = await readFile(join(ROOT, file), 'utf8');
   const names = new Set();
-  for (const block of ['ITEM_WHERE', 'STONE_PM']) {
+  for (const block of [...blocks, ...values]) {
     const m = src.match(new RegExp(`const ${block}[^=]*=\\s*{([\\s\\S]*?)\\n};`));
     if (!m) throw new Error(`${block} introuvable dans ${file}`);
-    for (const k of m[1].matchAll(/'([^']+)'\s*:/g)) names.add(k[1]);
+    const re = values.includes(block) ? /:\s*'([^']+)'/g : /'([^']+)'\s*:/g;
+    for (const k of m[1].matchAll(re)) names.add(k[1]);
   }
   return names;
 }
@@ -45,6 +50,19 @@ const GAMES = {
       'Contrefort Couronné': 'coronethighlands-toute',
       'Terres Immaculées': 'alabastericelands-toute'
     }
+  },
+  // Z-A : les quartiers ont un tableau par arrondissement (`sub` : le titre de
+  // section devient « Maurouge, 1er arrondissement »).
+  za: {
+    code: 'LPZA',
+    data: 'src/games/za/data.ts',
+    values: ['EN_ITEM'],
+    sub: true,
+    pages: {
+      Maurouge: 'rougedistrict', Jaunemont: 'jaunedistrict', 'Beau-Vert': 'vertdistrict', Valcyan: 'bleudistrict', Rosavilliers: 'magentadistrict',
+      ...Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`Zone sauvage n° ${i + 1}`, `wildzone${i + 1}`])),
+      "Égouts d'Illumis": 'egouts'
+    }
   }
 };
 
@@ -59,8 +77,10 @@ async function api(params) {
 
 const clean = (s) => s
   .replace(/{{Objet\|([^}|]*)[^}]*}}/g, '$1')
-  .replace(/{{Mission\|S0*(\d+)[^}]*}}/g, 'mission secondaire $1')
-  .replace(/{{Mission\|P0*(\d+)[^}]*}}/g, 'mission $1')
+  .replace(/{{[Mm]ission\|S0*(\d+)[^}]*}}/g, 'mission secondaire $1')
+  .replace(/{{[Mm]ission\|P0*(\d+)[^}]*}}/g, 'mission $1')
+  .replace(/{{[Mm]ission\|E0*(\d+)[^}]*}}/g, 'mission extradimensionnelle $1')
+  .replace(/{{[Mm]ission\|EX0*(\d+)[^}]*}}/g, 'mission secondaire EX-$1')
   .replace(/{{(?:Jeu|jeu)\|([^}|]*)[^}]*}}/g, '$1')
   .replace(/{{[^{}]*}}/g, '')
   .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')
@@ -68,24 +88,43 @@ const clean = (s) => s
 
 async function main() {
   for (const [game, conf] of Object.entries(GAMES)) {
-    const wanted = await planItems(conf.data);
+    const wanted = await planItems(conf.data, conf.values ? [] : undefined, conf.values);
     const q = await api({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: Object.keys(conf.pages).join('|') });
     const spots = {};
     const files = new Set();
     for (const p of q.pages) {
       const text = p.revisions?.[0]?.slots?.main?.content;
+      // Page pas encore écrite sur Poképédia (Z-A : Jaunemont) : on le dit, on continue.
+      if (!text && p.missing && conf.sub) { console.log(`  page pas encore écrite sur Poképédia : ${p.title}`); continue; }
       if (!text) throw new Error(`page introuvable : ${p.title}`);
-      // Lignes d'un tableau : séparées par « |- », trois cellules.
-      for (const row of text.split(/\n\|-\s*\n/)) {
+      // Lignes d'un tableau : séparées par « |- », trois cellules. Une cellule
+      // « rowspan » (Z-A : même mission pour deux objets) vaut aussi pour les lignes suivantes.
+      let span = { left: 0, how: '', img: undefined };
+      let heading = '';
+      let pending = null;
+      for (const chunk of text.split(/\n\|-\s*\n/)) {
+        // Un titre de section vaut pour les lignes qui le suivent : la ligne d'objet
+        // de ce morceau (avant le titre) garde l'ancien.
+        if (pending !== null) heading = pending;
+        const heads = chunk.split('\n').filter(l => /^==[^=]|^===[^=]/.test(l));
+        const last = heads[heads.length - 1];
+        pending = last ? (/^===[^=]/.test(last) ? clean(last.replace(/=/g, '')) : '') : null;
+        const row = chunk.split(/\n(?===)/)[0];
         const cells = row.split('\n').filter(l => l.startsWith('|') && !l.startsWith('|}') && !l.startsWith('|-')).map(l => l.slice(1).trim());
         const obj = cells.find(c => new RegExp(`{{Objet\\|[^}]*jeu=${conf.code}`).test(c));
         if (!obj) continue;
+        const rest = cells.filter(c => c !== obj);
+        const spanN = Math.max(0, ...rest.map(c => Number((c.match(/^rowspan="(\d+)"\s*\|/) || [])[1] || 0)));
+        const noRowspan = (c) => c.replace(/^rowspan="\d+"\s*\|\s*/, '');
+        let img = rest.map(c => noRowspan(c).match(/\[\[Fichier:([^\]|]+)/)).find(Boolean)?.[1].trim();
+        let how = rest.filter(c => !/\[\[Fichier:/.test(c)).map(c => clean(noRowspan(c))).filter(Boolean).join(' ');
+        if (!rest.length && span.left > 0) { how = span.how; img = span.img; }
+        span = spanN > 1 ? { left: spanN - 1, how, img } : { ...span, left: rest.length ? 0 : span.left - 1 };
         const item = obj.match(/{{Objet\|([^}|]*)/)[1].trim();
         if (!wanted.has(item)) continue;
-        const img = cells.map(c => c.match(/\[\[Fichier:([^\]|]+)/)).find(Boolean)?.[1].trim();
-        const how = cells.filter(c => c !== obj && !/\[\[Fichier:/.test(c)).map(clean).filter(Boolean).join(' ');
         const qty = clean(obj.replace(/{{Objet[^}]*}}/, '')).replace(/^×\s*/, '') || undefined;
-        (spots[item] ||= []).push({ place: p.title, zone: conf.pages[p.title], how, ...(qty ? { qty } : {}), ...(img ? { file: img } : {}) });
+        const place = conf.sub && heading && !/^Objets?$/.test(heading) ? `${p.title}, ${heading}` : p.title;
+        (spots[item] ||= []).push({ place, zone: conf.pages[p.title], how, ...(qty ? { qty } : {}), ...(img ? { file: img } : {}) });
         if (img) files.add(img);
       }
     }

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { kitFor, useKit } from '../src/games/current';
 import { gameGuides, guidesFor } from '../src/games/guides';
 
-const KITS = [kitFor('lgpe'), kitFor('frlg', 'rouge-feu'), kitFor('frlg', 'vert-feuille'), kitFor('pla')];
+const KITS = [kitFor('lgpe'), kitFor('frlg', 'rouge-feu'), kitFor('frlg', 'vert-feuille'), kitFor('pla'), kitFor('za', 'za', ['megadimension'])];
 
 describe('guides pas à pas', () => {
   for (const kit of KITS) {
@@ -57,5 +57,18 @@ describe('guides pas à pas', () => {
     useKit(kitFor('frlg', 'rouge-feu'));
     expect(guidesFor({ forms: ['123'] }).map(g => g.id)).toEqual(['frlg-safari']);
     expect(guidesFor({ forms: ['227'] }).map(g => g.id)).toEqual(['frlg-canyon-sesor']);
+  });
+});
+
+describe('guides de Légendes Z-A', () => {
+  it('chaque pierre d’évolution a ses endroits photographiés ; la mission 75 mène au Bracelet Galanoa', () => {
+    useKit(kitFor('za', 'za', ['megadimension']));
+    for (const p of ['Pierre Feu', 'Pierre Eau', 'Pierre Plante', 'Pierre Lune', 'Pierre Nuit']) {
+      const g = guidesFor({ items: [p] });
+      expect(g, p).toHaveLength(1);
+      expect(g[0].spots.some(s => s.images?.length), p).toBe(true);
+    }
+    expect(guidesFor({ missions: ['s75'] }).map(g => g.title).sort()).toEqual(['Bracelet Galanoa', 'Couronne Galanoa']);
+    expect(guidesFor({ items: ['Pierre Glace'] })[0].spots.map(s => s.title)).toContain('Valcyan, 4e arrondissement');
   });
 });

@@ -19,6 +19,7 @@ import type { Guide } from './types';
 import { lgpeGuides } from './lgpe';
 import { frlgGuides } from './frlg';
 import { plaGuides } from './pla';
+import { zaGuides } from './za';
 
 export type { Guide, GuideSpot, GuideImage } from './types';
 
@@ -28,6 +29,7 @@ export function gameGuides(): Guide[] {
     case 'lgpe': return lgpeGuides();
     case 'frlg': return frlgGuides(G.version === 'vert-feuille' ? 'vert-feuille' : 'rouge-feu');
     case 'pla': return plaGuides();
+    case 'za': return zaGuides();
     default: return [];
   }
 }
