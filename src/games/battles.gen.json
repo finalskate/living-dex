@@ -15598,6 +15598,4690 @@
     ]
    }
   ],
+  "xy": [
+   {
+    "id": "rival-2",
+    "name": "Kalem / Serena",
+    "role": "Rival, combat à deux avec Shauna",
+    "milestone": "violette",
+    "zone": "route-2",
+    "team": [
+     {
+      "name": "Passerouge",
+      "level": 5,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "violette",
+    "name": "Violette",
+    "role": "Championne d’Arène",
+    "milestone": "violette",
+    "zone": "neuvartault",
+    "team": [
+     {
+      "name": "Arakdo",
+      "level": 10,
+      "types": [
+       "insecte",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Écume",
+        "type": "eau"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tourniquet",
+        "type": "eau",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Prismillon",
+      "form": "Floraison",
+      "level": 12,
+      "types": [
+       "insecte",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Harcèlement",
+        "type": "insecte"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tierno-5",
+    "name": "Tierno",
+    "role": "Ami",
+    "milestone": "flute",
+    "zone": "route-5",
+    "team": [
+     {
+      "name": "Écrapince",
+      "level": 12,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Force Poigne",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-7",
+    "name": "Kalem / Serena",
+    "role": "Rival, Route 7",
+    "milestone": "lino",
+    "zone": "route-7",
+    "starter": "650",
+    "team": [
+     {
+      "name": "Passerouge",
+      "level": 15,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Roussil",
+      "level": 16,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Flammèche",
+        "type": "feu"
+       },
+       {
+        "name": "Griffe",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-7",
+    "name": "Kalem / Serena",
+    "role": "Rival, Route 7",
+    "milestone": "lino",
+    "zone": "route-7",
+    "starter": "653",
+    "team": [
+     {
+      "name": "Passerouge",
+      "level": 15,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Croâporal",
+      "level": 16,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Écume",
+        "type": "eau"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-7",
+    "name": "Kalem / Serena",
+    "role": "Rival, Route 7",
+    "milestone": "lino",
+    "zone": "route-7",
+    "starter": "656",
+    "team": [
+     {
+      "name": "Passerouge",
+      "level": 15,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Boguérisse",
+      "level": 16,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Fouet Lianes",
+        "type": "plante"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-grotte",
+    "name": "Kalem / Serena",
+    "role": "Rival, Grotte Étincelante",
+    "milestone": "lino",
+    "zone": "grotte-etincelante",
+    "starter": "650",
+    "team": [
+     {
+      "name": "Psystigri",
+      "level": 18,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Implore",
+        "type": "normal"
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Choc Mental",
+        "type": "psy"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 18,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Poursuite",
+        "type": "tenebres"
+       },
+       {
+        "name": "Provoc",
+        "type": "tenebres",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Roussil",
+      "level": 20,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Flammèche",
+        "type": "feu"
+       },
+       {
+        "name": "Grondement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Nitrocharge",
+        "type": "feu"
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-grotte",
+    "name": "Kalem / Serena",
+    "role": "Rival, Grotte Étincelante",
+    "milestone": "lino",
+    "zone": "grotte-etincelante",
+    "starter": "653",
+    "team": [
+     {
+      "name": "Psystigri",
+      "level": 18,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Implore",
+        "type": "normal"
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Choc Mental",
+        "type": "psy"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 18,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Poursuite",
+        "type": "tenebres"
+       },
+       {
+        "name": "Provoc",
+        "type": "tenebres",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Croâporal",
+      "level": 20,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Léchouille",
+        "type": "spectre"
+       },
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Brouillard",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-grotte",
+    "name": "Kalem / Serena",
+    "role": "Rival, Grotte Étincelante",
+    "milestone": "lino",
+    "zone": "grotte-etincelante",
+    "starter": "656",
+    "team": [
+     {
+      "name": "Psystigri",
+      "level": 18,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Implore",
+        "type": "normal"
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Choc Mental",
+        "type": "psy"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 18,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Poursuite",
+        "type": "tenebres"
+       },
+       {
+        "name": "Provoc",
+        "type": "tenebres",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Boguérisse",
+      "level": 20,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Roulade",
+        "type": "roche"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vampigraine",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Dard-Nuée",
+        "type": "insecte"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lino",
+    "name": "Lino",
+    "role": "Champion d’Arène",
+    "milestone": "lino",
+    "zone": "relifac",
+    "team": [
+     {
+      "name": "Amagara",
+      "level": 25,
+      "types": [
+       "roche",
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Cage-Éclair",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       },
+       {
+        "name": "Onde Boréale",
+        "type": "glace"
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Ptyranidur",
+      "level": 25,
+      "types": [
+       "roche",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Écrasement",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cornelia",
+    "name": "Cornélia",
+    "role": "Championne d’Arène",
+    "milestone": "cornelia",
+    "zone": "yantreizh",
+    "team": [
+     {
+      "name": "Kungfouine",
+      "level": 29,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Poing Boost",
+        "type": "combat"
+       },
+       {
+        "name": "Torgnoles",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Machopeur",
+      "level": 28,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       },
+       {
+        "name": "Poing Boost",
+        "type": "combat"
+       },
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Brutalibré",
+      "level": 32,
+      "types": [
+       "combat",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Aiguisage",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Poing Boost",
+        "type": "combat"
+       },
+       {
+        "name": "Flying Press",
+        "type": "combat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-tour",
+    "name": "Kalem / Serena",
+    "role": "Rival, Tour Maîtrise (avant la Méga-Évolution)",
+    "milestone": "surf",
+    "zone": "tour-maitrise",
+    "starter": "650",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 28,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 28,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Roussil",
+      "level": 30,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Danse Flammes",
+        "type": "feu"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-tour",
+    "name": "Kalem / Serena",
+    "role": "Rival, Tour Maîtrise (avant la Méga-Évolution)",
+    "milestone": "surf",
+    "zone": "tour-maitrise",
+    "starter": "653",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 28,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 28,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Croâporal",
+      "level": 30,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-tour",
+    "name": "Kalem / Serena",
+    "role": "Rival, Tour Maîtrise (avant la Méga-Évolution)",
+    "milestone": "surf",
+    "zone": "tour-maitrise",
+    "starter": "656",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 28,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 28,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Boguérisse",
+      "level": 30,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Poing Dard",
+        "type": "plante"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cornelia-tour",
+    "name": "Cornélia",
+    "role": "Son Lucario contre le tien, Méga-Évolution",
+    "milestone": "surf",
+    "zone": "tour-maitrise",
+    "team": [
+     {
+      "name": "Lucario",
+      "form": "Méga",
+      "level": 32,
+      "types": [
+       "combat",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Poing Boost",
+        "type": "combat"
+       },
+       {
+        "name": "Strido-Son",
+        "type": "acier",
+        "status": true
+       },
+       {
+        "name": "Charge-Os",
+        "type": "sol"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-port",
+    "name": "Kalem / Serena",
+    "role": "Rival, Port Tempères",
+    "milestone": "amaro",
+    "zone": "port-temperes",
+    "starter": "650",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 31,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 31,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Roussil",
+      "level": 33,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Danse Flammes",
+        "type": "feu"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-port",
+    "name": "Kalem / Serena",
+    "role": "Rival, Port Tempères",
+    "milestone": "amaro",
+    "zone": "port-temperes",
+    "starter": "653",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 31,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 31,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Croâporal",
+      "level": 33,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-port",
+    "name": "Kalem / Serena",
+    "role": "Rival, Port Tempères",
+    "milestone": "amaro",
+    "zone": "port-temperes",
+    "starter": "656",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 31,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 31,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Boguérisse",
+      "level": 33,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Poing Dard",
+        "type": "plante"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "amaro",
+    "name": "Amaro",
+    "role": "Champion d’Arène",
+    "milestone": "amaro",
+    "zone": "port-temperes",
+    "team": [
+     {
+      "name": "Cotovol",
+      "level": 30,
+      "types": [
+       "plante",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Acrobatie",
+        "type": "vol"
+       },
+       {
+        "name": "Vampigraine",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Balle Graine",
+        "type": "plante"
+       },
+       {
+        "name": "Nœud Herbe",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Boustiflor",
+      "level": 31,
+      "types": [
+       "plante",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Poudre Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Acide",
+        "type": "poison"
+       },
+       {
+        "name": "Noeud Herbe",
+        "type": "plante"
+       },
+       {
+        "name": "Suc Digestif",
+        "type": "poison",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Chevroum",
+      "level": 34,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       },
+       {
+        "name": "Noeud Herbe",
+        "type": "plante"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lem",
+    "name": "Lem",
+    "role": "Champion d’Arène",
+    "milestone": "lem",
+    "zone": "illumis",
+    "team": [
+     {
+      "name": "Emolga",
+      "level": 35,
+      "types": [
+       "electrik",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Change Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Magnéton",
+      "level": 35,
+      "types": [
+       "electrik",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Champ Électrifié",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Miroi-Tir",
+        "type": "acier"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Iguolta",
+      "level": 37,
+      "types": [
+       "electrik",
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Nœud Herbe",
+        "type": "plante"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-14",
+    "name": "Kalem / Serena",
+    "role": "Rival, Route 14",
+    "milestone": "valeriane",
+    "zone": "route-14",
+    "starter": "650",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 35,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 35,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Goupelin",
+      "level": 37,
+      "types": [
+       "feu",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Feu Ensorcelé",
+        "type": "feu"
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-14",
+    "name": "Kalem / Serena",
+    "role": "Rival, Route 14",
+    "milestone": "valeriane",
+    "zone": "route-14",
+    "starter": "653",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 35,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 35,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Amphinobi",
+      "level": 37,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Sheauriken",
+        "type": "eau"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-14",
+    "name": "Kalem / Serena",
+    "role": "Rival, Route 14",
+    "milestone": "valeriane",
+    "zone": "route-14",
+    "starter": "656",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 35,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 35,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Blindépique",
+      "level": 37,
+      "types": [
+       "plante",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Canon Graine",
+        "type": "plante"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-usine",
+    "name": "Kalem / Serena",
+    "role": "Rival, Usine de Poké Balls (Team Flare)",
+    "milestone": "valeriane",
+    "zone": "romant",
+    "starter": "650",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 37,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 37,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Goupelin",
+      "level": 39,
+      "types": [
+       "feu",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Feu Ensorcelé",
+        "type": "feu"
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-usine",
+    "name": "Kalem / Serena",
+    "role": "Rival, Usine de Poké Balls (Team Flare)",
+    "milestone": "valeriane",
+    "zone": "romant",
+    "starter": "653",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 37,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 37,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Amphinobi",
+      "level": 39,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Sheauriken",
+        "type": "eau"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-usine",
+    "name": "Kalem / Serena",
+    "role": "Rival, Usine de Poké Balls (Team Flare)",
+    "milestone": "valeriane",
+    "zone": "romant",
+    "starter": "656",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 37,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 37,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Blindépique",
+      "level": 39,
+      "types": [
+       "plante",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Poing Dard",
+        "type": "plante"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "valeriane",
+    "name": "Valériane",
+    "role": "Championne d’Arène",
+    "milestone": "valeriane",
+    "zone": "romant",
+    "team": [
+     {
+      "name": "Mysdibule",
+      "level": 38,
+      "types": [
+       "acier",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Feinte",
+        "type": "tenebres"
+       },
+       {
+        "name": "Mur de Fer",
+        "type": "acier",
+        "status": true
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "M. Mime",
+      "level": 39,
+      "types": [
+       "psy",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Protection",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Nymphali",
+      "level": 42,
+      "types": [
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Charme",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Météores",
+        "type": "normal"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-flusselles",
+    "name": "Kalem / Serena",
+    "role": "Rival, Flusselles",
+    "milestone": "astera",
+    "zone": "flusselles",
+    "starter": "650",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 44,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 44,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Voltali",
+      "level": 44,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Goupelin",
+      "level": 46,
+      "types": [
+       "feu",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-flusselles",
+    "name": "Kalem / Serena",
+    "role": "Rival, Flusselles",
+    "milestone": "astera",
+    "zone": "flusselles",
+    "starter": "653",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 44,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 44,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Pyroli",
+      "level": 44,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Ébullilave",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Amphinobi",
+      "level": 46,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Sheauriken",
+        "type": "eau"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-flusselles",
+    "name": "Kalem / Serena",
+    "role": "Rival, Flusselles",
+    "milestone": "astera",
+    "zone": "flusselles",
+    "starter": "656",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 44,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 44,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Aquali",
+      "level": 44,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Onde Boréale",
+        "type": "glace"
+       },
+       {
+        "name": "Ocroupi",
+        "type": "eau"
+       }
+      ]
+     },
+     {
+      "name": "Blindépique",
+      "level": 46,
+      "types": [
+       "plante",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Canon Graine",
+        "type": "plante"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "astera",
+    "name": "Astera",
+    "role": "Championne d’Arène",
+    "milestone": "astera",
+    "zone": "flusselles",
+    "team": [
+     {
+      "name": "Cryptéro",
+      "level": 44,
+      "types": [
+       "psy",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Protection",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Roigada",
+      "level": 45,
+      "types": [
+       "eau",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bâillement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Rayon Gemme",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Mistigrix",
+      "level": 48,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lysandre-labos",
+    "name": "Lysandre",
+    "role": "Chef de la Team Flare",
+    "milestone": "flare",
+    "zone": "labos-lysandre",
+    "team": [
+     {
+      "name": "Kungfouine",
+      "level": 45,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Pied Voltige",
+        "type": "combat"
+       },
+       {
+        "name": "Acrobatie",
+        "type": "vol"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Cornèbre",
+      "level": 45,
+      "types": [
+       "tenebres",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Tricherie",
+        "type": "tenebres"
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Aile d'Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Vengeance",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Némélios",
+      "level": 47,
+      "types": [
+       "feu",
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Déflagration",
+        "type": "feu"
+       },
+       {
+        "name": "Mégaphone",
+        "type": "normal"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       },
+       {
+        "name": "Râle Mâle",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Léviator",
+      "level": 49,
+      "types": [
+       "eau",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Hydroqueue",
+        "type": "eau"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Colère",
+        "type": "dragon"
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "xanthin",
+    "name": "Xanthin",
+    "role": "Scientifique de la Team Flare",
+    "milestone": "flare",
+    "zone": "labos-lysandre",
+    "team": [
+     {
+      "name": "Nostenfer",
+      "level": 46,
+      "types": [
+       "poison",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Poison-Croix",
+        "type": "poison"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Plaie-Croix",
+        "type": "insecte"
+       },
+       {
+        "name": "Aile d'Acier",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Sepiatroce",
+      "level": 48,
+      "types": [
+       "tenebres",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Surpuissance",
+        "type": "combat"
+       },
+       {
+        "name": "Coupe Psycho",
+        "type": "psy"
+       },
+       {
+        "name": "Représailles",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vengeance",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-flare",
+    "name": "Kalem / Serena",
+    "role": "Rival, Repaire Team Flare",
+    "milestone": "flare",
+    "zone": "repaire-flare",
+    "starter": "650",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 45,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 46,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Voltali",
+      "level": 46,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Goupelin",
+      "level": 49,
+      "types": [
+       "feu",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-flare",
+    "name": "Kalem / Serena",
+    "role": "Rival, Repaire Team Flare",
+    "milestone": "flare",
+    "zone": "repaire-flare",
+    "starter": "653",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 45,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 46,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Pyroli",
+      "level": 46,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Ébullilave",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Amphinobi",
+      "level": 49,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Sheauriken",
+        "type": "eau"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-flare",
+    "name": "Kalem / Serena",
+    "role": "Rival, Repaire Team Flare",
+    "milestone": "flare",
+    "zone": "repaire-flare",
+    "starter": "656",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 45,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 46,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Aquali",
+      "level": 46,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Onde Boréale",
+        "type": "glace"
+       },
+       {
+        "name": "Ocroupi",
+        "type": "eau"
+       }
+      ]
+     },
+     {
+      "name": "Blindépique",
+      "level": 49,
+      "types": [
+       "plante",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Canon Graine",
+        "type": "plante"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lysandre-1",
+    "name": "Lysandre",
+    "role": "Chef de la Team Flare, 1er combat au Repaire",
+    "milestone": "flare",
+    "zone": "repaire-flare",
+    "team": [
+     {
+      "name": "Shaofouine",
+      "level": 47,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Pied Voltige",
+        "type": "combat"
+       },
+       {
+        "name": "Acrobatie",
+        "type": "vol"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Demi-Tour",
+        "type": "insecte"
+       }
+      ]
+     },
+     {
+      "name": "Corboss",
+      "level": 47,
+      "types": [
+       "tenebres",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Aile d'Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Némélios",
+      "level": 49,
+      "types": [
+       "feu",
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Déflagration",
+        "type": "feu"
+       },
+       {
+        "name": "Mégaphone",
+        "type": "normal"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       },
+       {
+        "name": "Râle Mâle",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Léviator",
+      "level": 51,
+      "types": [
+       "eau",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Hydroqueue",
+        "type": "eau"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Colère",
+        "type": "dragon"
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lysandre-2",
+    "name": "Lysandre",
+    "role": "Chef de la Team Flare, dernier combat (salle de l’arme ultime)",
+    "milestone": "flare",
+    "zone": "repaire-flare",
+    "team": [
+     {
+      "name": "Shaofouine",
+      "level": 49,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Pied Voltige",
+        "type": "combat"
+       },
+       {
+        "name": "Acrobatie",
+        "type": "vol"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Demi-Tour",
+        "type": "insecte"
+       }
+      ]
+     },
+     {
+      "name": "Corboss",
+      "level": 49,
+      "types": [
+       "tenebres",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Aile d'Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Vengeance",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Némélios",
+      "level": 51,
+      "types": [
+       "feu",
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Déflagration",
+        "type": "feu"
+       },
+       {
+        "name": "Mégaphone",
+        "type": "normal"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       },
+       {
+        "name": "Lance-Soleil",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Léviator",
+      "form": "Méga",
+      "level": 53,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Hydroqueue",
+        "type": "eau"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Colère",
+        "type": "dragon"
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tierno-19",
+    "name": "Tierno",
+    "role": "Ami",
+    "milestone": "urup",
+    "zone": "route-19",
+    "team": [
+     {
+      "name": "Flambusard",
+      "level": 48,
+      "types": [
+       "feu",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Acrobatie",
+        "type": "vol"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Roserade",
+      "level": 49,
+      "types": [
+       "plante",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Danse-Fleur",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Colhomard",
+      "level": 52,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Pince-Masse",
+        "type": "eau"
+       },
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "trovato-19",
+    "name": "Trovato",
+    "role": "Ami",
+    "milestone": "urup",
+    "zone": "route-19",
+    "team": [
+     {
+      "name": "Raichu",
+      "level": 49,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Queue de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Boule Elek",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Ptéra",
+      "level": 49,
+      "types": [
+       "roche",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Dracogriffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       },
+       {
+        "name": "Chute Libre",
+        "type": "vol"
+       },
+       {
+        "name": "Ultralaser",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Florges",
+      "form": "Orange",
+      "level": 51,
+      "types": [
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       },
+       {
+        "name": "Éco-Sphère",
+        "type": "plante"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Champ Brumeux",
+        "type": "fee",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "urup",
+    "name": "Urup",
+    "role": "Champion d’Arène",
+    "milestone": "urup",
+    "zone": "auffrac",
+    "team": [
+     {
+      "name": "Blizzaroi",
+      "level": 56,
+      "types": [
+       "plante",
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Éco-Sphère",
+        "type": "plante"
+       },
+       {
+        "name": "Éclats Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Hexagel",
+      "level": 55,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Grêle",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Luminocanon",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Séracrawl",
+      "level": 59,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Avalanche",
+        "type": "glace"
+       },
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Gyroballe",
+        "type": "acier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-victoire",
+    "name": "Kalem / Serena",
+    "role": "Rival, Route Victoire",
+    "milestone": "ligue",
+    "zone": "route-victoire",
+    "starter": "650",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 57,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Voltali",
+      "level": 57,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 59,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Altaria",
+      "level": 58,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Confidence",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Goupelin",
+      "level": 61,
+      "types": [
+       "feu",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-victoire",
+    "name": "Kalem / Serena",
+    "role": "Rival, Route Victoire",
+    "milestone": "ligue",
+    "zone": "route-victoire",
+    "starter": "653",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 57,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Pyroli",
+      "level": 57,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Ébullilave",
+        "type": "feu"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 59,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Altaria",
+      "level": 58,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Confidence",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Amphinobi",
+      "level": 61,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Sheauriken",
+        "type": "eau"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-victoire",
+    "name": "Kalem / Serena",
+    "role": "Rival, Route Victoire",
+    "milestone": "ligue",
+    "zone": "route-victoire",
+    "starter": "656",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 57,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Aquali",
+      "level": 57,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Ocroupi",
+        "type": "eau"
+       },
+       {
+        "name": "Onde Boréale",
+        "type": "glace"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 59,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Altaria",
+      "level": 58,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Confidence",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Blindépique",
+      "level": 61,
+      "types": [
+       "plante",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Canon Graine",
+        "type": "plante"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "malva",
+    "name": "Malva",
+    "role": "Conseil 4 (Feu)",
+    "milestone": "ligue",
+    "zone": "ligue",
+    "team": [
+     {
+      "name": "Némélios",
+      "level": 63,
+      "types": [
+       "feu",
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Mégaphone",
+        "type": "normal"
+       },
+       {
+        "name": "Râle Mâle",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Éclair Fou",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Chartor",
+      "level": 63,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Roue de Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Flambusard",
+      "level": 65,
+      "types": [
+       "feu",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Rapace",
+        "type": "vol"
+       },
+       {
+        "name": "Acrobatie",
+        "type": "vol"
+       },
+       {
+        "name": "Boutefeu",
+        "type": "feu"
+       },
+       {
+        "name": "Fléau",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Lugulabre",
+      "level": 63,
+      "types": [
+       "spectre",
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Confidence",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "narcisse",
+    "name": "Narcisse",
+    "role": "Conseil 4 (Eau)",
+    "milestone": "ligue",
+    "zone": "ligue",
+    "team": [
+     {
+      "name": "Gamblast",
+      "level": 63,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Aurasphère",
+        "type": "combat"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Léviator",
+      "level": 63,
+      "types": [
+       "eau",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Crocs Givre",
+        "type": "glace"
+       },
+       {
+        "name": "Danse Draco",
+        "type": "dragon",
+        "status": true
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Cascade",
+        "type": "eau"
+       }
+      ]
+     },
+     {
+      "name": "Golgopathe",
+      "level": 65,
+      "types": [
+       "roche",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Plaie-Croix",
+        "type": "insecte"
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Coquilame",
+        "type": "eau"
+       },
+       {
+        "name": "Coup-Croix",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Staross",
+      "level": 63,
+      "types": [
+       "eau",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Surf",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "thymeo",
+    "name": "Thyméo",
+    "role": "Conseil 4 (Acier)",
+    "milestone": "ligue",
+    "zone": "ligue",
+    "team": [
+     {
+      "name": "Trousselin",
+      "level": 63,
+      "types": [
+       "acier",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Picots",
+        "type": "sol",
+        "status": true
+       },
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Tourmente",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Luminocanon",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Tarinorme",
+      "level": 63,
+      "types": [
+       "roche",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Rayon Gemme",
+        "type": "roche"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       },
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       },
+       {
+        "name": "Luminocanon",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Exagide",
+      "form": "Parade",
+      "level": 65,
+      "types": [
+       "acier",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Bouclier Royal",
+        "type": "acier",
+        "status": true
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Lame Sainte",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Cizayox",
+      "level": 63,
+      "types": [
+       "insecte",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Plaie-Croix",
+        "type": "insecte"
+       },
+       {
+        "name": "Pisto-Poing",
+        "type": "acier"
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dracena",
+    "name": "Dracéna",
+    "role": "Conseil 4 (Dragon)",
+    "milestone": "ligue",
+    "zone": "ligue",
+    "team": [
+     {
+      "name": "Kravarech",
+      "level": 63,
+      "types": [
+       "poison",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Bomb-Beurk",
+        "type": "poison"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       }
+      ]
+     },
+     {
+      "name": "Altaria",
+      "level": 63,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       },
+       {
+        "name": "Berceuse",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Bruyverne",
+      "level": 65,
+      "types": [
+       "vol",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Croc Fatal",
+        "type": "normal"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Drakkarmin",
+      "level": 63,
+      "types": [
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Attrition",
+        "type": "normal"
+       },
+       {
+        "name": "Vengeance",
+        "type": "normal"
+       },
+       {
+        "name": "Draco Queue",
+        "type": "dragon"
+       },
+       {
+        "name": "Vendetta",
+        "type": "combat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dianthea",
+    "name": "Dianthéa",
+    "role": "Maîtresse de la Ligue",
+    "milestone": "ligue",
+    "zone": "ligue",
+    "team": [
+     {
+      "name": "Brutalibré",
+      "level": 64,
+      "types": [
+       "combat",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Flying Press",
+        "type": "combat"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Plaie-Croix",
+        "type": "insecte"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Dragmara",
+      "level": 65,
+      "types": [
+       "roche",
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Fatal-Foudre",
+        "type": "electrik"
+       },
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Protection",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Rexillius",
+      "level": 65,
+      "types": [
+       "roche",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Fracass'Tête",
+        "type": "roche"
+       },
+       {
+        "name": "Dracogriffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Muplodocus",
+      "level": 66,
+      "types": [
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Déflagration",
+        "type": "feu"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Ocroupi",
+        "type": "eau"
+       },
+       {
+        "name": "Exploforce",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Banshitrouye",
+      "form": "Normale",
+      "level": 65,
+      "types": [
+       "spectre",
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Halloween",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Hantise",
+        "type": "spectre"
+       },
+       {
+        "name": "Ombre Portée",
+        "type": "spectre"
+       },
+       {
+        "name": "Canon Graine",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Gardevoir",
+      "form": "Méga",
+      "level": 68,
+      "types": [
+       "psy",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-batisques",
+    "name": "Kalem / Serena",
+    "role": "Rival, Batisques (après la Ligue)",
+    "milestone": "ligue",
+    "zone": "batisques",
+    "starter": "650",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 66,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Mélodelfe",
+      "level": 68,
+      "types": [
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       },
+       {
+        "name": "Exploforce",
+        "type": "combat"
+       },
+       {
+        "name": "Poing Météore",
+        "type": "acier"
+       },
+       {
+        "name": "Berceuse",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Voltali",
+      "level": 66,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Fatal-Foudre",
+        "type": "electrik"
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "form": "Méga",
+      "level": 68,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Altaria",
+      "level": 67,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Confidence",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Goupelin",
+      "level": 70,
+      "types": [
+       "feu",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Déflagration",
+        "type": "feu"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-batisques",
+    "name": "Kalem / Serena",
+    "role": "Rival, Batisques (après la Ligue)",
+    "milestone": "ligue",
+    "zone": "batisques",
+    "starter": "653",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 66,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Mélodelfe",
+      "level": 68,
+      "types": [
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       },
+       {
+        "name": "Exploforce",
+        "type": "combat"
+       },
+       {
+        "name": "Poing Météore",
+        "type": "acier"
+       },
+       {
+        "name": "Berceuse",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Pyroli",
+      "level": 66,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Déflagration",
+        "type": "feu"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "form": "Méga",
+      "level": 68,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Altaria",
+      "level": 67,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Confidence",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Amphinobi",
+      "level": 70,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Hydrocanon",
+        "type": "eau"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-batisques",
+    "name": "Kalem / Serena",
+    "role": "Rival, Batisques (après la Ligue)",
+    "milestone": "ligue",
+    "zone": "batisques",
+    "starter": "656",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 66,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Mélodelfe",
+      "level": 68,
+      "types": [
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       },
+       {
+        "name": "Exploforce",
+        "type": "combat"
+       },
+       {
+        "name": "Poing Météore",
+        "type": "acier"
+       },
+       {
+        "name": "Berceuse",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Aquali",
+      "level": 66,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Onde Boréale",
+        "type": "glace"
+       },
+       {
+        "name": "Hydrocanon",
+        "type": "eau"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "form": "Méga",
+      "level": 68,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Altaria",
+      "level": 67,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Confidence",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Blindépique",
+      "level": 70,
+      "types": [
+       "plante",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Martobois",
+        "type": "plante"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       }
+      ]
+     }
+    ]
+   }
+  ],
   "za": [
    {
     "id": "boro-3",

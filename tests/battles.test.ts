@@ -254,3 +254,22 @@ describe('combats de Cristal (Or, Argent, Cristal)', () => {
     expect(battlesHere(all, 'mont-argente', () => false).map(b => b.id)).toEqual(['red']);
   });
 });
+
+describe('combats de X / Y', () => {
+  const kit = kitFor('xy', 'x');
+  const all = battlesOf('xy');
+  it('chaque combat a un jalon et une zone qui existent, des Pokémon reconnus', () => {
+    expect(all.length).toBeGreaterThanOrEqual(50);
+    for (const b of all) {
+      expect(kit.D.MILESTONES.some(m => m.id === b.milestone), `${b.id} : ${b.milestone}`).toBe(true);
+      expect(kit.E.ZONE_BY_ID[b.zone!], `${b.id} : ${b.zone}`).toBeTruthy();
+      b.team.forEach(m => expect(monKey(m), m.name).toBeTruthy());
+    }
+  });
+  it('Kalem / Serena a le starter fort contre le tien ; Lysandre deux fois au Repaire', () => {
+    const r = battlesOf('xy', 'x', '653').filter(b => b.id === 'rival-7');
+    expect(r).toHaveLength(1);
+    expect(r[0].team.at(-1)!.name).toBe('Croâporal');
+    expect(all.find(b => b.id === 'lysandre-2')!.team.at(-1)!.level).toBeGreaterThan(all.find(b => b.id === 'lysandre-1')!.team.at(-1)!.level!);
+  });
+});

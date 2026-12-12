@@ -167,6 +167,48 @@ const BATTLES = {
       { id: 'red', page: 'Red', role: 'Le plus fort : sommet du Mont Argenté', zone: 'mont-argente' }
     ]
   },
+  // X / Y : Kalem et Serena ont les mêmes équipes (le rival est celui que tu n'as pas choisi),
+  // avec le starter fort contre le tien. Le Conseil 4 se fait dans l'ordre qu'on veut.
+  xy: {
+    code: 'XY',
+    gen: 6,
+    versions: {},
+    starters: [650, 653, 656],
+    list: [
+      { id: 'rival-2', page: 'Kalem', name: 'Kalem / Serena', section: 'Route 2', role: 'Rival, combat à deux avec Shauna', milestone: 'violette', zone: 'route-2' },
+      { id: 'violette', page: 'Violette (Kalos)', role: 'Championne d’Arène', milestone: 'violette', zone: 'neuvartault' },
+      { id: 'tierno-5', page: 'Tierno (jeux vidéo)', name: 'Tierno', section: 'Route 5', role: 'Ami', milestone: 'flute', zone: 'route-5' },
+      { id: 'rival-7', page: 'Kalem', name: 'Kalem / Serena', section: 'Route 7', starter: true, role: 'Rival, Route 7', milestone: 'lino', zone: 'route-7' },
+      { id: 'rival-grotte', page: 'Kalem', name: 'Kalem / Serena', section: 'Grotte Étincelante', starter: true, role: 'Rival, Grotte Étincelante', milestone: 'lino', zone: 'grotte-etincelante' },
+      { id: 'lino', page: 'Lino', role: 'Champion d’Arène', milestone: 'lino', zone: 'relifac' },
+      { id: 'cornelia', page: 'Cornélia', section: 'Arène de Yantreizh', role: 'Championne d’Arène', milestone: 'cornelia', zone: 'yantreizh' },
+      { id: 'rival-tour', page: 'Kalem', name: 'Kalem / Serena', section: 'Tour Maîtrise', starter: true, role: 'Rival, Tour Maîtrise (avant la Méga-Évolution)', milestone: 'surf', zone: 'tour-maitrise' },
+      { id: 'cornelia-tour', page: 'Cornélia', section: 'Tour Maîtrise', role: 'Son Lucario contre le tien, Méga-Évolution', milestone: 'surf', zone: 'tour-maitrise' },
+      { id: 'rival-port', page: 'Kalem', name: 'Kalem / Serena', section: 'Port Tempères', starter: true, role: 'Rival, Port Tempères', milestone: 'amaro', zone: 'port-temperes' },
+      { id: 'amaro', page: 'Amaro', role: 'Champion d’Arène', milestone: 'amaro', zone: 'port-temperes' },
+      { id: 'lem', page: 'Lem', role: 'Champion d’Arène', milestone: 'lem', zone: 'illumis' },
+      { id: 'rival-14', page: 'Kalem', name: 'Kalem / Serena', section: 'Route 14', starter: true, role: 'Rival, Route 14', milestone: 'valeriane', zone: 'route-14' },
+      { id: 'rival-usine', page: 'Kalem', name: 'Kalem / Serena', section: 'Usine de Poké Balls', starter: true, role: 'Rival, Usine de Poké Balls (Team Flare)', milestone: 'valeriane', zone: 'romant' },
+      { id: 'valeriane', page: 'Valériane', role: 'Championne d’Arène', milestone: 'valeriane', zone: 'romant' },
+      { id: 'rival-flusselles', page: 'Kalem', name: 'Kalem / Serena', section: 'Flusselles', starter: true, role: 'Rival, Flusselles', milestone: 'astera', zone: 'flusselles' },
+      { id: 'astera', page: 'Astera', role: 'Championne d’Arène', milestone: 'astera', zone: 'flusselles' },
+      { id: 'lysandre-labos', page: 'Lysandre', section: 'Labos Lysandre', role: 'Chef de la Team Flare', milestone: 'flare', zone: 'labos-lysandre' },
+      { id: 'xanthin', page: 'Xanthin', role: 'Scientifique de la Team Flare', milestone: 'flare', zone: 'labos-lysandre' },
+      { id: 'rival-flare', page: 'Kalem', name: 'Kalem / Serena', section: 'Repaire Team Flare', starter: true, role: 'Rival, Repaire Team Flare', milestone: 'flare', zone: 'repaire-flare' },
+      { id: 'lysandre-1', page: 'Lysandre', section: 'Repaire Team Flare', nth: 0, role: 'Chef de la Team Flare, 1er combat au Repaire', milestone: 'flare', zone: 'repaire-flare' },
+      { id: 'lysandre-2', page: 'Lysandre', section: 'Repaire Team Flare', nth: 1, role: 'Chef de la Team Flare, dernier combat (salle de l’arme ultime)', milestone: 'flare', zone: 'repaire-flare' },
+      { id: 'tierno-19', page: 'Tierno (jeux vidéo)', name: 'Tierno', section: 'Route 19', role: 'Ami', milestone: 'urup', zone: 'route-19' },
+      { id: 'trovato-19', page: 'Trovato (jeux vidéo)', name: 'Trovato', section: 'Route 19', role: 'Ami', milestone: 'urup', zone: 'route-19' },
+      { id: 'urup', page: 'Urup', role: 'Champion d’Arène', milestone: 'urup', zone: 'auffrac' },
+      { id: 'rival-victoire', page: 'Kalem', name: 'Kalem / Serena', section: 'Route Victoire', starter: true, role: 'Rival, Route Victoire', milestone: 'ligue', zone: 'route-victoire' },
+      { id: 'malva', page: 'Malva', section: 'Conseil 4', role: 'Conseil 4 (Feu)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'narcisse', page: 'Narcisse', section: 'Conseil 4', role: 'Conseil 4 (Eau)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'thymeo', page: 'Thyméo', section: 'Conseil 4', role: 'Conseil 4 (Acier)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'dracena', page: 'Dracéna', section: 'Conseil 4', role: 'Conseil 4 (Dragon)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'dianthea', page: 'Dianthéa', section: 'Ligue Pokémon', role: 'Maîtresse de la Ligue', milestone: 'ligue', zone: 'ligue' },
+      { id: 'rival-batisques', page: 'Kalem', name: 'Kalem / Serena', section: 'Batisques', starter: true, rematch: true, role: 'Rival, Batisques (après la Ligue)', milestone: 'ligue', zone: 'batisques' }
+    ]
+  },
   za: {
     code: 'LPZA',
     versions: {},
@@ -248,7 +290,10 @@ const STARTER_LINES = {
   152: ['Germignon', 'Macronium', 'Méganium'],
   155: ['Héricendre', 'Feurisson', 'Typhlosion'],
   498: ['Gruikui', 'Grotichon', 'Roitiflam'],
-  158: ['Kaiminus', 'Crocrodil', 'Aligatueur']
+  158: ['Kaiminus', 'Crocrodil', 'Aligatueur'],
+  650: ['Marisson', 'Boguérisse', 'Blindépique'],
+  653: ['Feunnec', 'Roussil', 'Goupelin'],
+  656: ['Grenousse', 'Croâporal', 'Amphinobi']
 };
 
 const ORDINAL = { première: 1, deuxième: 2, troisième: 3, quatrième: 4, cinquième: 5, sixième: 6, septième: 7, huitième: 8 };
@@ -388,7 +433,9 @@ async function main() {
       if (b.again && !again.length) throw new Error(`${b.id} : pas de tableau sous « ${b.again} »`);
       if (b.rematch) found = found.map(x => ({ ...x, rematch: true }));
       // Deux tableaux pour un même combat = un par version (condition lgp / lge), sauf combat en plusieurs phases.
-      if (b.section && !b.all && !b.starter) found = found.filter((x, i, a) => x.field('type-condition') ? a.findIndex(y => y.field('type-condition') === x.field('type-condition')) === i : i === 0);
+      // `nth` : le n-ième tableau de la section (X / Y : deux combats contre Lysandre au Repaire).
+      if (b.nth != null) found = found.slice(b.nth, b.nth + 1);
+      else if (b.section && !b.all && !b.starter) found = found.filter((x, i, a) => x.field('type-condition') ? a.findIndex(y => y.field('type-condition') === x.field('type-condition')) === i : i === 0);
       if (!found.length) throw new Error(`aucun tableau ${conf.code} pour ${b.id} (${b.page}${picked ? ' / ' + picked : ''})`);
       for (const f of [...found, ...again]) {
         const team = [];
@@ -396,7 +443,8 @@ async function main() {
           const name = f.field(`p${n}-nom`);
           if (!name) continue;
           // Une attaque peut être un lien vers une autre page : [[Vol (capacité)|Vol]].
-          const mv = [1, 2, 3, 4].map(c => f.field(`p${n}-capacité${c}`)).filter(Boolean).map(raw => {
+          // « — » : case vide (Pokémon qui connaît moins de 4 attaques).
+          const mv = [1, 2, 3, 4].map(c => f.field(`p${n}-capacité${c}`)).filter(x => x && !/^[—–-]+$/.test(x)).map(raw => {
             // Le modèle fait lui-même le lien : « Vol (capacité){{!}}Vol » = page | nom affiché.
             const [page, label] = raw.replace(/{{!}}/g, '|').replace(/^\[\[|\]\]$/g, '').split('|');
             const name = clean(label ?? page);
