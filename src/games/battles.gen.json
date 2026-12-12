@@ -442,7 +442,7 @@
     "mission": "p17",
     "team": [
      {
-      "name": "Gueriaigle de Hisui",
+      "name": "Gueriaigle",
       "form": "Hisui",
       "level": 61,
       "types": [
@@ -649,7 +649,7 @@
       ]
      },
      {
-      "name": "Gueriaigle de Hisui",
+      "name": "Gueriaigle",
       "form": "Hisui",
       "level": 65,
       "types": [
@@ -759,7 +759,7 @@
       ]
      },
      {
-      "name": "Arcanin de Hisui",
+      "name": "Arcanin",
       "form": "Hisui",
       "level": 68,
       "types": [
@@ -39252,6 +39252,5663 @@
        {
         "name": "Acrobatie",
         "type": "vol"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "swsh": [
+   {
+    "id": "nabil-paddoxton",
+    "name": "Nabil",
+    "role": "Rival, Paddoxton",
+    "milestone": "sauvages",
+    "zone": "paddoxton",
+    "starter": "810",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 3,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Larméléon",
+      "level": 5,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Écras'Face",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-paddoxton",
+    "name": "Nabil",
+    "role": "Rival, Paddoxton",
+    "milestone": "sauvages",
+    "zone": "paddoxton",
+    "starter": "813",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 3,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Ouistempo",
+      "level": 5,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Griffe",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-paddoxton",
+    "name": "Nabil",
+    "role": "Rival, Paddoxton",
+    "milestone": "sauvages",
+    "zone": "paddoxton",
+    "starter": "816",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 3,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Flambino",
+      "level": 5,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-2",
+    "name": "Nabil",
+    "role": "Rival, Route 2",
+    "milestone": "sauvages",
+    "zone": "route-2",
+    "starter": "810",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 6,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Minisange",
+      "level": 5,
+      "types": [
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Larméléon",
+      "level": 8,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Écras'Face",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Pistolet à O",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-2",
+    "name": "Nabil",
+    "role": "Rival, Route 2",
+    "milestone": "sauvages",
+    "zone": "route-2",
+    "starter": "813",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 6,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Minisange",
+      "level": 5,
+      "types": [
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Ouistempo",
+      "level": 8,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Griffe",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tapotige",
+        "type": "plante"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-2",
+    "name": "Nabil",
+    "role": "Rival, Route 2",
+    "milestone": "sauvages",
+    "zone": "route-2",
+    "starter": "816",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 6,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Minisange",
+      "level": 5,
+      "types": [
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Flambino",
+      "level": 8,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Flammèche",
+        "type": "feu"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-motorby",
+    "name": "Nabil",
+    "role": "Rival, gare de Motorby",
+    "milestone": "b1",
+    "zone": "motorby",
+    "starter": "810",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 11,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Minisange",
+      "level": 12,
+      "types": [
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Larméléon",
+      "level": 14,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Écras'Face",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Pistolet à O",
+        "type": "eau"
+       },
+       {
+        "name": "Étreinte",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-motorby",
+    "name": "Nabil",
+    "role": "Rival, gare de Motorby",
+    "milestone": "b1",
+    "zone": "motorby",
+    "starter": "813",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 11,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Minisange",
+      "level": 12,
+      "types": [
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Ouistempo",
+      "level": 14,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Griffe",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tapotige",
+        "type": "plante"
+       },
+       {
+        "name": "Provoc",
+        "type": "tenebres",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-motorby",
+    "name": "Nabil",
+    "role": "Rival, gare de Motorby",
+    "milestone": "b1",
+    "zone": "motorby",
+    "starter": "816",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 11,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Minisange",
+      "level": 12,
+      "types": [
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Flambino",
+      "level": 14,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Flammèche",
+        "type": "feu"
+       },
+       {
+        "name": "Vive Attaque",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rosemary-motorby",
+    "name": "Rosemary",
+    "role": "Rivale, cérémonie d’ouverture",
+    "milestone": "b1",
+    "zone": "motorby",
+    "team": [
+     {
+      "name": "Cradopaud",
+      "level": 24,
+      "types": [
+       "poison",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Dard-Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Choc Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Vendetta",
+        "type": "combat"
+       },
+       {
+        "name": "Coup Bas",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Baggiguane",
+      "level": 24,
+      "types": [
+       "tenebres",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Baston",
+        "type": "tenebres"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       },
+       {
+        "name": "Balayage",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Morpeko",
+      "form": "Rassasié",
+      "level": 26,
+      "types": [
+       "electrik",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Éclair",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "travis-mine",
+    "name": "Travis",
+    "role": "Rival, Mine de Galar",
+    "milestone": "b1",
+    "zone": "mine-galar",
+    "team": [
+     {
+      "name": "Nucléos",
+      "level": 13,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Effort",
+        "type": "normal"
+       },
+       {
+        "name": "Choc Mental",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Scrutella",
+      "level": 15,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Chatouille",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Écras'Face",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Bibichut",
+      "level": 16,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Choc Mental",
+        "type": "psy"
+       },
+       {
+        "name": "Chant Canon",
+        "type": "normal"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "percy",
+    "name": "Percy",
+    "role": "Champion d’Arène",
+    "milestone": "b1",
+    "zone": "greenbury",
+    "team": [
+     {
+      "name": "Tournicoton",
+      "level": 19,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Feuille Magik",
+        "type": "plante"
+       },
+       {
+        "name": "Chant Canon",
+        "type": "normal"
+       },
+       {
+        "name": "Tour Rapide",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Blancoton",
+      "level": 20,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Feuille Magik",
+        "type": "plante"
+       },
+       {
+        "name": "Feuillage",
+        "type": "plante"
+       },
+       {
+        "name": "Chant Canon",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-5",
+    "name": "Nabil",
+    "role": "Rival, Route 5",
+    "milestone": "b2",
+    "zone": "route-5",
+    "starter": "810",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 18,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Boul'Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Bleuseille",
+      "level": 19,
+      "types": [
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       },
+       {
+        "name": "Furie",
+        "type": "normal"
+       },
+       {
+        "name": "Picore",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Arrozard",
+      "level": 21,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Chant Canon",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Étreinte",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-5",
+    "name": "Nabil",
+    "role": "Rival, Route 5",
+    "milestone": "b2",
+    "zone": "route-5",
+    "starter": "813",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 18,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Boul'Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Bleuseille",
+      "level": 19,
+      "types": [
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       },
+       {
+        "name": "Furie",
+        "type": "normal"
+       },
+       {
+        "name": "Picore",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Badabouin",
+      "level": 21,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Chant Canon",
+        "type": "normal"
+       },
+       {
+        "name": "Tranch'Herbe",
+        "type": "plante"
+       },
+       {
+        "name": "Coup Double",
+        "type": "normal"
+       },
+       {
+        "name": "Grincement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-5",
+    "name": "Nabil",
+    "role": "Rival, Route 5",
+    "milestone": "b2",
+    "zone": "route-5",
+    "starter": "816",
+    "team": [
+     {
+      "name": "Moumouton",
+      "level": 18,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Boul'Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Bleuseille",
+      "level": 19,
+      "types": [
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       },
+       {
+        "name": "Furie",
+        "type": "normal"
+       },
+       {
+        "name": "Picore",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Lapyro",
+      "level": 21,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Chant Canon",
+        "type": "normal"
+       },
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Nitrocharge",
+        "type": "feu"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "travis-mine2",
+    "name": "Travis",
+    "role": "Rival, Mine de Galar n° 2",
+    "milestone": "b2",
+    "zone": "mine-galar-2",
+    "team": [
+     {
+      "name": "Nucléos",
+      "level": 21,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Choc Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Effort",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Scrutella",
+      "level": 22,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Choc Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Ponyta",
+      "form": "Galar",
+      "level": 22,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Choc Mental",
+        "type": "psy"
+       },
+       {
+        "name": "Vent Féérique",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Bibichut",
+      "level": 23,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "donna",
+    "name": "Donna",
+    "role": "Championne d’Arène",
+    "milestone": "b2",
+    "zone": "skifford",
+    "team": [
+     {
+      "name": "Poissirène",
+      "level": 22,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Siphon",
+        "type": "eau"
+       },
+       {
+        "name": "Koud'Korne",
+        "type": "normal"
+       },
+       {
+        "name": "Hâte",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Embrochet",
+      "level": 23,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Aqua-Jet",
+        "type": "eau"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Siphon",
+        "type": "eau"
+       },
+       {
+        "name": "Furie",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Torgamord",
+      "level": 24,
+      "types": [
+       "eau",
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Coquilame",
+        "type": "eau"
+       },
+       {
+        "name": "Pistolet à O",
+        "type": "eau"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "kabu",
+    "name": "Kabu",
+    "role": "Champion d’Arène",
+    "milestone": "b3",
+    "zone": "motorby",
+    "team": [
+     {
+      "name": "Feunard",
+      "level": 25,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Feu Follet",
+        "type": "feu",
+        "status": true
+       },
+       {
+        "name": "Danse Flamme",
+        "type": "feu"
+       },
+       {
+        "name": "Vive Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Flammèche",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Arcanin",
+      "level": 25,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Feu Follet",
+        "type": "feu",
+        "status": true
+       },
+       {
+        "name": "Roue de Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Hâte",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Scolocendre",
+      "form": "Gigamax",
+      "level": 27,
+      "types": [
+       "feu",
+       "insecte"
+      ],
+      "moves": [
+       {
+        "name": "Roue de Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Enroulement",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Piqûre",
+        "type": "insecte"
+       },
+       {
+        "name": "Brouillard",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-chister",
+    "name": "Nabil",
+    "role": "Rival, Old Chister",
+    "milestone": "b4",
+    "zone": "old-chister",
+    "starter": "810",
+    "team": [
+     {
+      "name": "Nigosier",
+      "level": 29,
+      "types": [
+       "vol",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Plongée",
+        "type": "eau"
+       },
+       {
+        "name": "Furie",
+        "type": "normal"
+       },
+       {
+        "name": "Picore",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Toxizap",
+      "level": 29,
+      "types": [
+       "electrik",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Larme à l'Œil",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Frotte-Frimousse",
+        "type": "electrik"
+       },
+       {
+        "name": "Gigotage",
+        "type": "normal"
+       },
+       {
+        "name": "Acide",
+        "type": "poison"
+       }
+      ]
+     },
+     {
+      "name": "Dunaja",
+      "level": 30,
+      "types": [
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Regard Médusant",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tunnel",
+        "type": "sol"
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Arrozard",
+      "level": 33,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Coup Bas",
+        "type": "tenebres"
+       },
+       {
+        "name": "Chant Canon",
+        "type": "normal"
+       },
+       {
+        "name": "Larme à l'Œil",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-chister",
+    "name": "Nabil",
+    "role": "Rival, Old Chister",
+    "milestone": "b4",
+    "zone": "old-chister",
+    "starter": "813",
+    "team": [
+     {
+      "name": "Nigosier",
+      "level": 29,
+      "types": [
+       "vol",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Plongée",
+        "type": "eau"
+       },
+       {
+        "name": "Furie",
+        "type": "normal"
+       },
+       {
+        "name": "Picore",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Toxizap",
+      "level": 29,
+      "types": [
+       "electrik",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Larme à l'Œil",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Frotte-Frimousse",
+        "type": "electrik"
+       },
+       {
+        "name": "Gigotage",
+        "type": "normal"
+       },
+       {
+        "name": "Acide",
+        "type": "poison"
+       }
+      ]
+     },
+     {
+      "name": "Dunaja",
+      "level": 30,
+      "types": [
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Regard Médusant",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tunnel",
+        "type": "sol"
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Badabouin",
+      "level": 33,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Sabotage",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tranch'Herbe",
+        "type": "plante"
+       },
+       {
+        "name": "Chant Canon",
+        "type": "normal"
+       },
+       {
+        "name": "Grincement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-chister",
+    "name": "Nabil",
+    "role": "Rival, Old Chister",
+    "milestone": "b4",
+    "zone": "old-chister",
+    "starter": "816",
+    "team": [
+     {
+      "name": "Nigosier",
+      "level": 29,
+      "types": [
+       "vol",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Plongée",
+        "type": "eau"
+       },
+       {
+        "name": "Furie",
+        "type": "normal"
+       },
+       {
+        "name": "Picore",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Toxizap",
+      "level": 29,
+      "types": [
+       "electrik",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Larme à l'Œil",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Frotte-Frimousse",
+        "type": "electrik"
+       },
+       {
+        "name": "Gigotage",
+        "type": "normal"
+       },
+       {
+        "name": "Acide",
+        "type": "poison"
+       }
+      ]
+     },
+     {
+      "name": "Dunaja",
+      "level": 30,
+      "types": [
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Regard Médusant",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tunnel",
+        "type": "sol"
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Lapyro",
+      "level": 33,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Nitrocharge",
+        "type": "feu"
+       },
+       {
+        "name": "Hâte",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Chant Canon",
+        "type": "normal"
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "travis-chister",
+    "name": "Travis",
+    "role": "Rival, Old Chister",
+    "milestone": "b4",
+    "zone": "old-chister",
+    "team": [
+     {
+      "name": "Méios",
+      "level": 32,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Protection",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Choc Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Mesmérella",
+      "level": 32,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Croco Larme",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Ponyta",
+      "form": "Galar",
+      "level": 33,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Vent Féérique",
+        "type": "fee"
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Hâte",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Chapotus",
+      "level": 35,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Rafale Psy",
+        "type": "psy"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "faiza",
+    "name": "Faïza",
+    "role": "Championne d’Arène (Épée)",
+    "milestone": "b4",
+    "zone": "old-chister",
+    "version": "epee",
+    "team": [
+     {
+      "name": "Kapoera",
+      "level": 34,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Triple Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Riposte",
+        "type": "combat"
+       },
+       {
+        "name": "Vendetta",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Pandarbare",
+      "level": 34,
+      "types": [
+       "combat",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Pisto-Poing",
+        "type": "acier"
+       },
+       {
+        "name": "Projection",
+        "type": "combat"
+       },
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Rengorgement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Palarticho",
+      "level": 35,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Détection",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vendetta",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Mackogneur",
+      "form": "Gigamax",
+      "level": 36,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vendetta",
+        "type": "combat"
+       },
+       {
+        "name": "Sabotage",
+        "type": "tenebres"
+       },
+       {
+        "name": "Force",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "alistair",
+    "name": "Alistair",
+    "role": "Champion d’Arène (Bouclier)",
+    "milestone": "b4",
+    "zone": "old-chister",
+    "version": "bouclier",
+    "team": [
+     {
+      "name": "Tutafeh",
+      "form": "Galar",
+      "level": 34,
+      "types": [
+       "sol",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       },
+       {
+        "name": "Châtiment",
+        "type": "spectre"
+       },
+       {
+        "name": "Entrave",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Mimiqui",
+      "level": 34,
+      "types": [
+       "spectre",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Ombre Portée",
+        "type": "spectre"
+       },
+       {
+        "name": "Regard Touchant",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Aiguisage",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Corayôme",
+      "level": 35,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       },
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Châtiment",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Ectoplasma",
+      "form": "Gigamax",
+      "level": 36,
+      "types": [
+       "spectre",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Choc Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Châtiment",
+        "type": "spectre"
+       },
+       {
+        "name": "Hypnose",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Représailles",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "sally",
+    "name": "Sally",
+    "role": "Championne d’Arène",
+    "milestone": "b5",
+    "zone": "corrifey",
+    "team": [
+     {
+      "name": "Smogogo",
+      "form": "Galar",
+      "level": 36,
+      "types": [
+       "poison",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Détritus",
+        "type": "poison"
+       },
+       {
+        "name": "Vent Féérique",
+        "type": "fee"
+       },
+       {
+        "name": "Charge",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Mysdibule",
+      "level": 36,
+      "types": [
+       "acier",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Vampibaiser",
+        "type": "fee"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Mur de Fer",
+        "type": "acier",
+        "status": true
+       },
+       {
+        "name": "Étonnement",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Togekiss",
+      "level": 37,
+      "types": [
+       "fee",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Vampibaiser",
+        "type": "fee"
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Charmilly",
+      "form": "Gigamax",
+      "level": 38,
+      "types": [
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Vampibaiser",
+        "type": "fee"
+       },
+       {
+        "name": "Acidarmure",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Doux Baiser",
+        "type": "fee",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-7",
+    "name": "Nabil",
+    "role": "Rival, Route 7",
+    "milestone": "b6",
+    "zone": "route-7",
+    "starter": "810",
+    "team": [
+     {
+      "name": "Desséliande",
+      "level": 34,
+      "types": [
+       "spectre",
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Encornebois",
+        "type": "plante"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Aflamanoir",
+      "level": 34,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Fouet de Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Piqûre",
+        "type": "insecte"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Léchouille",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 35,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Stockage",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Fulgudog",
+      "level": 35,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Hurlement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Frotte-Frimousse",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Lézargus",
+      "level": 37,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Tir de Précision",
+        "type": "eau"
+       },
+       {
+        "name": "Coup Bas",
+        "type": "tenebres"
+       },
+       {
+        "name": "Larme à l'Œil",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Siphon",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-7",
+    "name": "Nabil",
+    "role": "Rival, Route 7",
+    "milestone": "b6",
+    "zone": "route-7",
+    "starter": "813",
+    "team": [
+     {
+      "name": "Desséliande",
+      "level": 34,
+      "types": [
+       "spectre",
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Encornebois",
+        "type": "plante"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Aflamanoir",
+      "level": 34,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Fouet de Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Piqûre",
+        "type": "insecte"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Léchouille",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 35,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Stockage",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Fulgudog",
+      "level": 35,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Hurlement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Frotte-Frimousse",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Gorythmic",
+      "level": 37,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Tambour Battant",
+        "type": "plante"
+       },
+       {
+        "name": "Sabotage",
+        "type": "tenebres"
+       },
+       {
+        "name": "Souplesse",
+        "type": "normal"
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-7",
+    "name": "Nabil",
+    "role": "Rival, Route 7",
+    "milestone": "b6",
+    "zone": "route-7",
+    "starter": "816",
+    "team": [
+     {
+      "name": "Desséliande",
+      "level": 34,
+      "types": [
+       "spectre",
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Encornebois",
+        "type": "plante"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Aflamanoir",
+      "level": 34,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Fouet de Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Piqûre",
+        "type": "insecte"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Léchouille",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 35,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Stockage",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Fulgudog",
+      "level": 35,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Hurlement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Frotte-Frimousse",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Pyrobut",
+      "level": 37,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Ballon Brûlant",
+        "type": "feu"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       },
+       {
+        "name": "Acrobatie",
+        "type": "vol"
+       },
+       {
+        "name": "Hâte",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "chaz",
+    "name": "Chaz",
+    "role": "Champion d’Arène (Épée)",
+    "milestone": "b6",
+    "zone": "ludester",
+    "version": "epee",
+    "team": [
+     {
+      "name": "Golgopathe",
+      "level": 40,
+      "types": [
+       "roche",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Exuviation",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       },
+       {
+        "name": "Coquilame",
+        "type": "eau"
+       }
+      ]
+     },
+     {
+      "name": "Caratroc",
+      "level": 40,
+      "types": [
+       "insecte",
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Partage Force",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Survinsecte",
+        "type": "insecte"
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Dolman",
+      "level": 41,
+      "types": [
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Piège de Roc",
+        "type": "roche",
+        "status": true
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Zone Étrange",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Monthracite",
+      "form": "Gigamax",
+      "level": 42,
+      "types": [
+       "roche",
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Goudronnage",
+        "type": "roche",
+        "status": true
+       },
+       {
+        "name": "Piège de Roc",
+        "type": "roche",
+        "status": true
+       },
+       {
+        "name": "Tacle Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lona",
+    "name": "Lona",
+    "role": "Championne d’Arène (Bouclier)",
+    "milestone": "b6",
+    "zone": "ludester",
+    "version": "bouclier",
+    "team": [
+     {
+      "name": "Beldeneige",
+      "level": 40,
+      "types": [
+       "glace",
+       "insecte"
+      ],
+      "moves": [
+       {
+        "name": "Vent Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Danse-Plume",
+        "type": "vol",
+        "status": true
+       },
+       {
+        "name": "Bourdon",
+        "type": "insecte"
+       },
+       {
+        "name": "Grêle",
+        "type": "glace",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Darumacho",
+      "form": "Galar",
+      "level": 40,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Chute Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       },
+       {
+        "name": "Provoc",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Crocs Feu",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Bekaglaçon",
+      "level": 41,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Amnésie",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Lyophilisation",
+        "type": "glace"
+       },
+       {
+        "name": "Grêle",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Vent Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Lokhlass",
+      "form": "Gigamax",
+      "level": 42,
+      "types": [
+       "eau",
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Vent Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Berceuse",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-ludester",
+    "name": "Nabil",
+    "role": "Rival, Ludester",
+    "milestone": "b7",
+    "zone": "ludester",
+    "starter": "810",
+    "team": [
+     {
+      "name": "Moumouflon",
+      "level": 40,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Boul'Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Corvaillus",
+      "level": 40,
+      "types": [
+       "vol",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Furie",
+        "type": "normal"
+       },
+       {
+        "name": "Picore",
+        "type": "vol"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Wattapik",
+      "level": 39,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Bulles d'O",
+        "type": "eau"
+       },
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 39,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Lézargus",
+      "level": 41,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Larme à l'Œil",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Coup Bas",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tir de Précision",
+        "type": "eau"
+       },
+       {
+        "name": "Aqua-Brèche",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-ludester",
+    "name": "Nabil",
+    "role": "Rival, Ludester",
+    "milestone": "b7",
+    "zone": "ludester",
+    "starter": "813",
+    "team": [
+     {
+      "name": "Moumouflon",
+      "level": 40,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Boul'Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Corvaillus",
+      "level": 40,
+      "types": [
+       "vol",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Furie",
+        "type": "normal"
+       },
+       {
+        "name": "Picore",
+        "type": "vol"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Wattapik",
+      "level": 39,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Bulles d'O",
+        "type": "eau"
+       },
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 39,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Gorythmic",
+      "level": 41,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Coup Double",
+        "type": "normal"
+       },
+       {
+        "name": "Sabotage",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tambour Battant",
+        "type": "plante"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-ludester",
+    "name": "Nabil",
+    "role": "Rival, Ludester",
+    "milestone": "b7",
+    "zone": "ludester",
+    "starter": "816",
+    "team": [
+     {
+      "name": "Moumouflon",
+      "level": 40,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Rugissement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Boul'Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Corvaillus",
+      "level": 40,
+      "types": [
+       "vol",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Furie",
+        "type": "normal"
+       },
+       {
+        "name": "Picore",
+        "type": "vol"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Wattapik",
+      "level": 39,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Bulles d'O",
+        "type": "eau"
+       },
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 39,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Pyrobut",
+      "level": 41,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Ballon Brûlant",
+        "type": "feu"
+       },
+       {
+        "name": "Riposte",
+        "type": "combat"
+       },
+       {
+        "name": "Ultimawashi",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rosemary-9",
+    "name": "Rosemary",
+    "role": "Rivale, Route 9 (tunnel de Smashings)",
+    "milestone": "b7",
+    "zone": "route-9",
+    "team": [
+     {
+      "name": "Léopardus",
+      "level": 42,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Tourmente",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Machination",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Coup Bas",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Coatox",
+      "level": 43,
+      "types": [
+       "poison",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Choc Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Coup Bas",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       }
+      ]
+     },
+     {
+      "name": "Baggaïd",
+      "level": 43,
+      "types": [
+       "tenebres",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Morpeko",
+      "form": "Rassasié",
+      "level": 44,
+      "types": [
+       "electrik",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Tourmente",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "peterson",
+    "name": "Peterson",
+    "role": "Champion d’Arène",
+    "milestone": "b7",
+    "zone": "smashings",
+    "team": [
+     {
+      "name": "Baggaïd",
+      "level": 44,
+      "types": [
+       "tenebres",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Jet de Sable",
+        "type": "sol",
+        "status": true
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       },
+       {
+        "name": "Représailles",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Sepiatroce",
+      "level": 45,
+      "types": [
+       "tenebres",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tricherie",
+        "type": "tenebres"
+       },
+       {
+        "name": "Coupe Psycho",
+        "type": "psy"
+       },
+       {
+        "name": "Représailles",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Moufflair",
+      "level": 45,
+      "types": [
+       "poison",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Coup Bas",
+        "type": "tenebres"
+       },
+       {
+        "name": "Grincement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Aboiement",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Ixon",
+      "level": 46,
+      "types": [
+       "tenebres",
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Blocage",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Exécu-Son",
+        "type": "tenebres"
+       },
+       {
+        "name": "Riposte",
+        "type": "combat"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "roy",
+    "name": "Roy",
+    "role": "Champion d’Arène",
+    "milestone": "b8",
+    "zone": "kickenham",
+    "team": [
+     {
+      "name": "Gigalithe",
+      "level": 46,
+      "types": [
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Piège de Roc",
+        "type": "roche",
+        "status": true
+       },
+       {
+        "name": "Tourbi-Sable",
+        "type": "sol"
+       },
+       {
+        "name": "Boule Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Big Splash",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Libégon",
+      "level": 47,
+      "types": [
+       "sol",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Poing-Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Abattage",
+        "type": "dragon"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Ailes d'Acier",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Dunaconda",
+      "level": 46,
+      "types": [
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Regard Médusant",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Crocs Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Duralugon",
+      "form": "Gigamax",
+      "level": 48,
+      "types": [
+       "acier",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Abattage",
+        "type": "dragon"
+       },
+       {
+        "name": "Big Splash",
+        "type": "combat"
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rosemary-medailles",
+    "name": "Rosemary",
+    "role": "Tournoi des Médaillés (demi-finale)",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "team": [
+     {
+      "name": "Léopardus",
+      "level": 47,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Tourmente",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Machination",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Aboiement",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Coatox",
+      "level": 47,
+      "types": [
+       "poison",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Choc Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Coup Bas",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Baggaïd",
+      "level": 47,
+      "types": [
+       "tenebres",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Morpeko",
+      "form": "Rassasié",
+      "level": 48,
+      "types": [
+       "electrik",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Balle Graine",
+        "type": "plante"
+       },
+       {
+        "name": "Tourmente",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Angoliath",
+      "form": "Gigamax",
+      "level": 49,
+      "types": [
+       "tenebres",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Choc Émotionnel",
+        "type": "fee"
+       },
+       {
+        "name": "Dark Lariat",
+        "type": "tenebres"
+       },
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Tourmente",
+        "type": "tenebres",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-medailles",
+    "name": "Nabil",
+    "role": "Tournoi des Médaillés (finale)",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "starter": "810",
+    "team": [
+     {
+      "name": "Moumouflon",
+      "level": 48,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Contre",
+        "type": "combat"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Corvaillus",
+      "level": 48,
+      "types": [
+       "vol",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Ailes d'Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Wattapik",
+      "level": 47,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 47,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Cavalerie Lourde",
+        "type": "sol"
+       },
+       {
+        "name": "Marto-Poing",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Lézargus",
+      "level": 49,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Tir de Précision",
+        "type": "eau"
+       },
+       {
+        "name": "Tir de Boue",
+        "type": "sol"
+       },
+       {
+        "name": "Vent Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-medailles",
+    "name": "Nabil",
+    "role": "Tournoi des Médaillés (finale)",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "starter": "813",
+    "team": [
+     {
+      "name": "Moumouflon",
+      "level": 48,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Contre",
+        "type": "combat"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Corvaillus",
+      "level": 48,
+      "types": [
+       "vol",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Ailes d'Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Wattapik",
+      "level": 47,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 47,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Cavalerie Lourde",
+        "type": "sol"
+       },
+       {
+        "name": "Marto-Poing",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Gorythmic",
+      "level": 49,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Tambour Battant",
+        "type": "plante"
+       },
+       {
+        "name": "Cavalerie Lourde",
+        "type": "sol"
+       },
+       {
+        "name": "Aboiement",
+        "type": "tenebres"
+       },
+       {
+        "name": "Brouhaha",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-medailles",
+    "name": "Nabil",
+    "role": "Tournoi des Médaillés (finale)",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "starter": "816",
+    "team": [
+     {
+      "name": "Moumouflon",
+      "level": 48,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Contre",
+        "type": "combat"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Corvaillus",
+      "level": 48,
+      "types": [
+       "vol",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Ailes d'Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Wattapik",
+      "level": 47,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 47,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Cavalerie Lourde",
+        "type": "sol"
+       },
+       {
+        "name": "Marto-Poing",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Pyrobut",
+      "level": 49,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Ballon Brûlant",
+        "type": "feu"
+       },
+       {
+        "name": "Riposte",
+        "type": "combat"
+       },
+       {
+        "name": "Détricanon",
+        "type": "poison"
+       },
+       {
+        "name": "Rebond",
+        "type": "vol"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "donna-champions",
+    "name": "Donna",
+    "role": "Tournoi des Champions (1er tour)",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "team": [
+     {
+      "name": "Sarmuraï",
+      "level": 51,
+      "types": [
+       "insecte",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Escarmouche",
+        "type": "insecte"
+       },
+       {
+        "name": "Aqua-Brèche",
+        "type": "eau"
+       },
+       {
+        "name": "Danse Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Bekipan",
+      "level": 51,
+      "types": [
+       "eau",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Atterrissage",
+        "type": "vol",
+        "status": true
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Hastacuda",
+      "level": 52,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Aqua-Brèche",
+        "type": "eau"
+       },
+       {
+        "name": "Exécu-Son",
+        "type": "tenebres"
+       },
+       {
+        "name": "Crocs Givre",
+        "type": "glace"
+       },
+       {
+        "name": "Tunnelier",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Poissoroy",
+      "level": 52,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Estocorne",
+        "type": "acier"
+       },
+       {
+        "name": "Mégacorne",
+        "type": "insecte"
+       },
+       {
+        "name": "Anneau Hydro",
+        "type": "eau",
+        "status": true
+       },
+       {
+        "name": "Cascade",
+        "type": "eau"
+       }
+      ]
+     },
+     {
+      "name": "Torgamord",
+      "form": "Gigamax",
+      "level": 53,
+      "types": [
+       "eau",
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Aqua-Brèche",
+        "type": "eau"
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Croque Fort",
+        "type": "tenebres"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "faiza-champions",
+    "name": "Faïza",
+    "role": "Tournoi des Champions (demi-finale)",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "version": "epee",
+    "team": [
+     {
+      "name": "Brutalibré",
+      "level": 52,
+      "types": [
+       "combat",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Flying Press",
+        "type": "combat"
+       },
+       {
+        "name": "Pied Voltige",
+        "type": "combat"
+       },
+       {
+        "name": "Rebond",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Krakos",
+      "level": 52,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Octoprise",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Sacrifice",
+        "type": "combat"
+       },
+       {
+        "name": "Étreinte",
+        "type": "normal"
+       },
+       {
+        "name": "Ultimapoing",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Palarticho",
+      "level": 53,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Lame-Feuille",
+        "type": "plante"
+       },
+       {
+        "name": "Souplesse",
+        "type": "normal"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Hexadron",
+      "level": 53,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Ultime Bastion",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Close Combat",
+        "type": "combat"
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Mackogneur",
+      "form": "Gigamax",
+      "level": 54,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Coup-Croix",
+        "type": "combat"
+       },
+       {
+        "name": "Vendetta",
+        "type": "combat"
+       },
+       {
+        "name": "Poing de Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Force",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "alistair-champions",
+    "name": "Alistair",
+    "role": "Tournoi des Champions (demi-finale)",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "version": "bouclier",
+    "team": [
+     {
+      "name": "Noctunoir",
+      "level": 52,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Poing Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Poing-Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       },
+       {
+        "name": "Entrave",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Lugulabre",
+      "level": 52,
+      "types": [
+       "spectre",
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Feu Ensorcelé",
+        "type": "feu"
+       },
+       {
+        "name": "Feu Follet",
+        "type": "feu",
+        "status": true
+       },
+       {
+        "name": "Éco-Sphère",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Corayôme",
+      "level": 53,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Châtiment",
+        "type": "spectre"
+       },
+       {
+        "name": "Vol-Force",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       },
+       {
+        "name": "Amnésie",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Polthégeist",
+      "level": 53,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Machination",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Ectoplasma",
+      "form": "Gigamax",
+      "level": 54,
+      "types": [
+       "spectre",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Bombe Beurk",
+        "type": "poison"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       },
+       {
+        "name": "Hypnose",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "roy-champions",
+    "name": "Roy",
+    "role": "Tournoi des Champions (finale)",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "team": [
+     {
+      "name": "Chartor",
+      "level": 53,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Lance-Soleil",
+        "type": "plante"
+       },
+       {
+        "name": "Big Splash",
+        "type": "combat"
+       },
+       {
+        "name": "Bâillement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Ébullilave",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Muplodocus",
+      "level": 54,
+      "types": [
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Danse Pluie",
+        "type": "eau",
+        "status": true
+       },
+       {
+        "name": "Fatal-Foudre",
+        "type": "electrik"
+       },
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Ocroupi",
+        "type": "eau"
+       }
+      ]
+     },
+     {
+      "name": "Boumata",
+      "level": 54,
+      "types": [
+       "feu",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Carapiège",
+        "type": "feu"
+       },
+       {
+        "name": "Zénith",
+        "type": "feu",
+        "status": true
+       },
+       {
+        "name": "Déflagration",
+        "type": "feu"
+       },
+       {
+        "name": "Draco-Choc",
+        "type": "dragon"
+       }
+      ]
+     },
+     {
+      "name": "Libégon",
+      "level": 54,
+      "types": [
+       "sol",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Tempête de Sable",
+        "type": "roche",
+        "status": true
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Draco-Griffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Duralugon",
+      "form": "Gigamax",
+      "level": 55,
+      "types": [
+       "acier",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Draco-Griffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Big Splash",
+        "type": "combat"
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "shehroz",
+    "name": "Shehroz",
+    "role": "Président de la Ligue, sommet de la Tour Rose (avant Éthernatos)",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "team": [
+     {
+      "name": "Lançargot",
+      "level": 55,
+      "types": [
+       "insecte",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Tunnelier",
+        "type": "sol"
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Mégacorne",
+        "type": "insecte"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Noacier",
+      "level": 55,
+      "types": [
+       "plante",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Gyroballe",
+        "type": "acier"
+       },
+       {
+        "name": "Mégafouet",
+        "type": "plante"
+       },
+       {
+        "name": "Big Splash",
+        "type": "combat"
+       },
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Berserkatt",
+      "level": 55,
+      "types": [
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Grincement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Exécu-Son",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Cliticlic",
+      "level": 56,
+      "types": [
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Lancécrou",
+        "type": "acier"
+       },
+       {
+        "name": "Chgt Vitesse",
+        "type": "acier",
+        "status": true
+       },
+       {
+        "name": "Éclair Fou",
+        "type": "electrik"
+       },
+       {
+        "name": "Assurance",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Pachyradjah",
+      "form": "Gigamax",
+      "level": 57,
+      "types": [
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Cavalerie Lourde",
+        "type": "sol"
+       },
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tarak",
+    "name": "Tarak",
+    "role": "Maître de Galar, Match Ultime",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "starter": "810",
+    "team": [
+     {
+      "name": "Exagide",
+      "form": "Parade",
+      "level": 62,
+      "types": [
+       "acier",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Bouclier Royal",
+        "type": "acier",
+        "status": true
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Lame Sainte",
+        "type": "combat"
+       },
+       {
+        "name": "Luminocanon",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Lanssorien",
+      "level": 62,
+      "types": [
+       "dragon",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Dracosouffle",
+        "type": "dragon"
+       }
+      ]
+     },
+     {
+      "name": "Tranchodon",
+      "level": 63,
+      "types": [
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Queue de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Colère",
+        "type": "dragon"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Crapustule",
+      "level": 64,
+      "types": [
+       "eau",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Vampipoing",
+        "type": "combat"
+       },
+       {
+        "name": "Aqua-Brèche",
+        "type": "eau"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Pyrobut",
+      "level": 64,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Ballon Brûlant",
+        "type": "feu"
+       },
+       {
+        "name": "Ruse",
+        "type": "normal"
+       },
+       {
+        "name": "Acrobatie",
+        "type": "vol"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Dracaufeu",
+      "form": "Gigamax",
+      "level": 65,
+      "types": [
+       "feu",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Déflagration",
+        "type": "feu"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Lance-Soleil",
+        "type": "plante"
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tarak",
+    "name": "Tarak",
+    "role": "Maître de Galar, Match Ultime",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "starter": "813",
+    "team": [
+     {
+      "name": "Exagide",
+      "form": "Parade",
+      "level": 62,
+      "types": [
+       "acier",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Bouclier Royal",
+        "type": "acier",
+        "status": true
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Lame Sainte",
+        "type": "combat"
+       },
+       {
+        "name": "Luminocanon",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Lanssorien",
+      "level": 62,
+      "types": [
+       "dragon",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Dracosouffle",
+        "type": "dragon"
+       }
+      ]
+     },
+     {
+      "name": "Tranchodon",
+      "level": 63,
+      "types": [
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Queue de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Colère",
+        "type": "dragon"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "M. Glaquette",
+      "level": 64,
+      "types": [
+       "glace",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Danse-Folle",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Lyophilisation",
+        "type": "glace"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Lézargus",
+      "level": 64,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Tir de Précision",
+        "type": "eau"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tir de Boue",
+        "type": "sol"
+       },
+       {
+        "name": "Larme à l'Œil",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Dracaufeu",
+      "form": "Gigamax",
+      "level": 65,
+      "types": [
+       "feu",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Déflagration",
+        "type": "feu"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Lance-Soleil",
+        "type": "plante"
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tarak",
+    "name": "Tarak",
+    "role": "Maître de Galar, Match Ultime",
+    "milestone": "ligue",
+    "zone": "winscor",
+    "starter": "816",
+    "team": [
+     {
+      "name": "Exagide",
+      "form": "Parade",
+      "level": 62,
+      "types": [
+       "acier",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Bouclier Royal",
+        "type": "acier",
+        "status": true
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Lame Sainte",
+        "type": "combat"
+       },
+       {
+        "name": "Luminocanon",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Lanssorien",
+      "level": 62,
+      "types": [
+       "dragon",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Dracosouffle",
+        "type": "dragon"
+       }
+      ]
+     },
+     {
+      "name": "Tranchodon",
+      "level": 63,
+      "types": [
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Queue de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Colère",
+        "type": "dragon"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Rhinastoc",
+      "level": 64,
+      "types": [
+       "sol",
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Mégacorne",
+        "type": "insecte"
+       },
+       {
+        "name": "Tacle Feu",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Gorythmic",
+      "level": 64,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Tambour Battant",
+        "type": "plante"
+       },
+       {
+        "name": "Sabotage",
+        "type": "tenebres"
+       },
+       {
+        "name": "Cavalerie Lourde",
+        "type": "sol"
+       },
+       {
+        "name": "Effort",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Dracaufeu",
+      "form": "Gigamax",
+      "level": 65,
+      "types": [
+       "feu",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Déflagration",
+        "type": "feu"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Lance-Soleil",
+        "type": "plante"
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-sleepwood",
+    "name": "Nabil",
+    "role": "Rival, Forêt de Sleepwood (après la Ligue)",
+    "milestone": "ligue",
+    "zone": "foret-sleepwood",
+    "starter": "810",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Moumouflon",
+      "level": 59,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Damoclès",
+        "type": "normal"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Corvaillus",
+      "level": 59,
+      "types": [
+       "vol",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Ailes d'Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Rapace",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Wattapik",
+      "level": 58,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Électrikipik",
+        "type": "electrik"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Bulles d'O",
+        "type": "eau"
+       },
+       {
+        "name": "Furie",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 58,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Marto-Poing",
+        "type": "combat"
+       },
+       {
+        "name": "Cavalerie Lourde",
+        "type": "sol"
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Nigosier",
+      "level": 58,
+      "types": [
+       "vol",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Plongée",
+        "type": "eau"
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       },
+       {
+        "name": "Exécu-Son",
+        "type": "tenebres"
+       },
+       {
+        "name": "Ailes d'Acier",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Lézargus",
+      "level": 60,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Tir de Précision",
+        "type": "eau"
+       },
+       {
+        "name": "Coup Bas",
+        "type": "tenebres"
+       },
+       {
+        "name": "Aqua-Brèche",
+        "type": "eau"
+       },
+       {
+        "name": "Demi-Tour",
+        "type": "insecte"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-sleepwood",
+    "name": "Nabil",
+    "role": "Rival, Forêt de Sleepwood (après la Ligue)",
+    "milestone": "ligue",
+    "zone": "foret-sleepwood",
+    "starter": "813",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Moumouflon",
+      "level": 59,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Damoclès",
+        "type": "normal"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Corvaillus",
+      "level": 59,
+      "types": [
+       "vol",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Ailes d'Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Rapace",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Wattapik",
+      "level": 58,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Électrikipik",
+        "type": "electrik"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Bulles d'O",
+        "type": "eau"
+       },
+       {
+        "name": "Furie",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 58,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Marto-Poing",
+        "type": "combat"
+       },
+       {
+        "name": "Cavalerie Lourde",
+        "type": "sol"
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Nigosier",
+      "level": 58,
+      "types": [
+       "vol",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Plongée",
+        "type": "eau"
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       },
+       {
+        "name": "Exécu-Son",
+        "type": "tenebres"
+       },
+       {
+        "name": "Ailes d'Acier",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Gorythmic",
+      "level": 60,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Tambour Battant",
+        "type": "plante"
+       },
+       {
+        "name": "Souplesse",
+        "type": "normal"
+       },
+       {
+        "name": "Sabotage",
+        "type": "tenebres"
+       },
+       {
+        "name": "Brouhaha",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nabil-sleepwood",
+    "name": "Nabil",
+    "role": "Rival, Forêt de Sleepwood (après la Ligue)",
+    "milestone": "ligue",
+    "zone": "foret-sleepwood",
+    "starter": "816",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Moumouflon",
+      "level": 59,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Damoclès",
+        "type": "normal"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Corvaillus",
+      "level": 59,
+      "types": [
+       "vol",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Ailes d'Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Rapace",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Wattapik",
+      "level": 58,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Électrikipik",
+        "type": "electrik"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Bulles d'O",
+        "type": "eau"
+       },
+       {
+        "name": "Furie",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Ronflex",
+      "level": 58,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Marto-Poing",
+        "type": "combat"
+       },
+       {
+        "name": "Cavalerie Lourde",
+        "type": "sol"
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Nigosier",
+      "level": 58,
+      "types": [
+       "vol",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Plongée",
+        "type": "eau"
+       },
+       {
+        "name": "Bec Vrille",
+        "type": "vol"
+       },
+       {
+        "name": "Exécu-Son",
+        "type": "tenebres"
+       },
+       {
+        "name": "Ailes d'Acier",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Pyrobut",
+      "level": 60,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Damoclès",
+        "type": "normal"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       },
+       {
+        "name": "Ballon Brûlant",
+        "type": "feu"
+       },
+       {
+        "name": "Hâte",
+        "type": "psy",
+        "status": true
        }
       ]
      }

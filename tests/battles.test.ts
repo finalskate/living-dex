@@ -364,3 +364,31 @@ describe('combats de Diamant Étincelant / Perle Scintillante', () => {
     expect(p).toEqual({ name: 'Puissance', type: 'normal', status: true });
   });
 });
+
+describe('combats d’Épée / Bouclier', () => {
+  const all = battlesOf('swsh');
+  it('chaque combat a un jalon et une zone qui existent (dans sa version), des Pokémon reconnus', () => {
+    expect(all.length).toBeGreaterThanOrEqual(50);
+    for (const b of all) {
+      const kit = kitFor('swsh', b.version || 'epee');
+      expect(kit.D.MILESTONES.some(m => m.id === b.milestone), `${b.id} : ${b.milestone}`).toBe(true);
+      expect(kit.E.ZONE_BY_ID[b.zone!], `${b.id} : ${b.zone}`).toBeTruthy();
+      b.team.forEach(m => expect(monKey(m), m.name).toBeTruthy());
+    }
+  });
+  it('4e et 6e arènes selon la version ; formes de Galar avec leur image', () => {
+    const ep = battlesHere(battlesOf('swsh', 'epee'), 'old-chister', () => false).map(b => b.id);
+    const bo = battlesHere(battlesOf('swsh', 'bouclier'), 'old-chister', () => false).map(b => b.id);
+    expect(ep).toContain('faiza');
+    expect(ep).not.toContain('alistair');
+    expect(bo).toContain('alistair');
+    const ponyta = all.find(b => b.id === 'travis-mine2')!.team.find(m => m.name === 'Ponyta')!;
+    expect(monKey(ponyta)).toBe('77-galar');
+    expect(ponyta.types).toEqual(['psy']);
+  });
+  it('Tarak a le starter fort contre le tien', () => {
+    const t = battlesOf('swsh', 'epee', '813').filter(b => b.id === 'tarak');
+    expect(t).toHaveLength(1);
+    expect(t[0].team.map(m => m.name)).toContain('Lézargus');
+  });
+});

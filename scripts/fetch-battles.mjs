@@ -34,6 +34,7 @@ const UA = { 'User-Agent': 'living-dex-battles (personal offline Pokédex app)' 
 const RIVAL_FRLG = 'Blue/Équipes dans Pokémon Rouge Feu et Vert Feuille';
 const RIVAL_J = 'Blue/Équipes dans Pokémon Jaune';
 const RIVAL_OAC = 'Silver (jeux vidéo)/Équipes dans Pokémon Or, Argent et Cristal';
+const RIVAL_EB = 'Nabil/Équipes dans Pokémon Épée et Bouclier';
 const EEVEE_J = 'Son Évoli évolue selon tes deux premiers combats contre lui : deux victoires → Voltali ; victoire au labo puis défaite (ou Route 22 évitée) → Pyroli ; défaite au labo → Aquali.';
 const BATTLES = {
   pla: {
@@ -365,6 +366,48 @@ const BATTLES = {
       { id: 'louka-littorella', page: 'Louka', section: 'Littorella', starter: true, nth: 0, rematch: true, role: 'Rival, Littorella (après la Ligue)', milestone: 'ligue', zone: 'littorella' }
     ]
   },
+  // Épée / Bouclier : Nabil et Tarak ont le starter fort contre le tien. Deux arènes changent
+  // selon la version (Faïza / Alistair, Chaz / Lona). Après le 8e badge, le Tournoi des
+  // Médaillés puis le Tournoi des Champions à Winscor ; Shehroz interrompt la finale.
+  swsh: {
+    code: 'EB',
+    gen: 8,
+    versions: {},
+    starters: [810, 813, 816],
+    list: [
+      { id: 'nabil-paddoxton', page: RIVAL_EB, name: 'Nabil', section: 'Paddoxton', starter: true, role: 'Rival, Paddoxton', milestone: 'sauvages', zone: 'paddoxton' },
+      { id: 'nabil-2', page: RIVAL_EB, name: 'Nabil', section: 'Route 2', starter: true, role: 'Rival, Route 2', milestone: 'sauvages', zone: 'route-2' },
+      { id: 'nabil-motorby', page: RIVAL_EB, name: 'Nabil', section: 'Motorby', starter: true, role: 'Rival, gare de Motorby', milestone: 'b1', zone: 'motorby' },
+      { id: 'rosemary-motorby', page: 'Rosemary', section: 'Motorby', role: 'Rivale, cérémonie d’ouverture', milestone: 'b1', zone: 'motorby' },
+      { id: 'travis-mine', page: 'Travis', section: 'Mine de Galar', role: 'Rival, Mine de Galar', milestone: 'b1', zone: 'mine-galar' },
+      { id: 'percy', page: 'Percy', role: 'Champion d’Arène', milestone: 'b1', zone: 'greenbury' },
+      { id: 'nabil-5', page: RIVAL_EB, name: 'Nabil', section: 'Route 5', starter: true, role: 'Rival, Route 5', milestone: 'b2', zone: 'route-5' },
+      { id: 'travis-mine2', page: 'Travis', section: 'Mine de Galar n°2', role: 'Rival, Mine de Galar n° 2', milestone: 'b2', zone: 'mine-galar-2' },
+      { id: 'donna', page: 'Donna', role: 'Championne d’Arène', milestone: 'b2', zone: 'skifford' },
+      { id: 'kabu', page: 'Kabu', role: 'Champion d’Arène', milestone: 'b3', zone: 'motorby' },
+      { id: 'nabil-chister', page: RIVAL_EB, name: 'Nabil', section: 'Old Chister', starter: true, role: 'Rival, Old Chister', milestone: 'b4', zone: 'old-chister' },
+      { id: 'travis-chister', page: 'Travis', section: 'Old Chister', role: 'Rival, Old Chister', milestone: 'b4', zone: 'old-chister' },
+      { id: 'faiza', page: 'Faïza', version: 'epee', role: 'Championne d’Arène (Épée)', milestone: 'b4', zone: 'old-chister' },
+      { id: 'alistair', page: 'Alistair', version: 'bouclier', role: 'Champion d’Arène (Bouclier)', milestone: 'b4', zone: 'old-chister' },
+      { id: 'sally', page: 'Sally', section: 'Stade de Corrifey', role: 'Championne d’Arène', milestone: 'b5', zone: 'corrifey' },
+      { id: 'nabil-7', page: RIVAL_EB, name: 'Nabil', section: 'Route 7', starter: true, role: 'Rival, Route 7', milestone: 'b6', zone: 'route-7' },
+      { id: 'chaz', page: 'Chaz (Galar)', version: 'epee', role: 'Champion d’Arène (Épée)', milestone: 'b6', zone: 'ludester' },
+      { id: 'lona', page: 'Lona', version: 'bouclier', role: 'Championne d’Arène (Bouclier)', milestone: 'b6', zone: 'ludester' },
+      { id: 'nabil-ludester', page: RIVAL_EB, name: 'Nabil', section: 'Ludester', starter: true, role: 'Rival, Ludester', milestone: 'b7', zone: 'ludester' },
+      { id: 'rosemary-9', page: 'Rosemary', section: 'Route 9', role: 'Rivale, Route 9 (tunnel de Smashings)', milestone: 'b7', zone: 'route-9' },
+      { id: 'peterson', page: 'Peterson', role: 'Champion d’Arène', milestone: 'b7', zone: 'smashings' },
+      { id: 'roy', page: 'Roy', role: 'Champion d’Arène', milestone: 'b8', zone: 'kickenham' },
+      { id: 'rosemary-medailles', page: 'Rosemary', section: 'Tournoi des Médaillés', role: 'Tournoi des Médaillés (demi-finale)', milestone: 'ligue', zone: 'winscor' },
+      { id: 'nabil-medailles', page: RIVAL_EB, name: 'Nabil', section: 'Tournoi des Médaillés', starter: true, role: 'Tournoi des Médaillés (finale)', milestone: 'ligue', zone: 'winscor' },
+      { id: 'donna-champions', page: 'Donna', section: 'Tournoi des Champions', role: 'Tournoi des Champions (1er tour)', milestone: 'ligue', zone: 'winscor' },
+      { id: 'faiza-champions', page: 'Faïza', section: 'Tournoi des Champions', version: 'epee', role: 'Tournoi des Champions (demi-finale)', milestone: 'ligue', zone: 'winscor' },
+      { id: 'alistair-champions', page: 'Alistair', section: 'Tournoi des Champions', version: 'bouclier', role: 'Tournoi des Champions (demi-finale)', milestone: 'ligue', zone: 'winscor' },
+      { id: 'roy-champions', page: 'Roy', section: 'Tournoi des Champions', role: 'Tournoi des Champions (finale)', milestone: 'ligue', zone: 'winscor' },
+      { id: 'shehroz', page: 'Shehroz', name: 'Shehroz', role: 'Président de la Ligue, sommet de la Tour Rose (avant Éthernatos)', milestone: 'ligue', zone: 'winscor' },
+      { id: 'tarak', page: 'Tarak', section: 'Match Ultime', starter: true, role: 'Maître de Galar, Match Ultime', milestone: 'ligue', zone: 'winscor' },
+      { id: 'nabil-sleepwood', page: RIVAL_EB, name: 'Nabil', section: 'Forêt de Sleepwood', starter: true, rematch: true, role: 'Rival, Forêt de Sleepwood (après la Ligue)', milestone: 'ligue', zone: 'foret-sleepwood' }
+    ]
+  },
   za: {
     code: 'LPZA',
     versions: {},
@@ -458,7 +501,10 @@ const STARTER_LINES = {
   728: ['Otaquin', 'Otarlette', 'Oratoria'],
   387: ['Tortipouss', 'Boskara', 'Torterra'],
   390: ['Ouisticram', 'Chimpenfeu', 'Simiabraz'],
-  393: ['Tiplouf', 'Prinplouf', 'Pingoléon']
+  393: ['Tiplouf', 'Prinplouf', 'Pingoléon'],
+  810: ['Ouistempo', 'Badabouin', 'Gorythmic'],
+  813: ['Flambino', 'Lapyro', 'Pyrobut'],
+  816: ['Larméléon', 'Arrozard', 'Lézargus']
 };
 
 const ORDINAL = { première: 1, deuxième: 2, troisième: 3, quatrième: 4, cinquième: 5, sixième: 6, septième: 7, huitième: 8 };
@@ -539,6 +585,9 @@ const trainerName = (s) => {
   if (parts.length > 1) parts = parts.filter(p => !/^\[\[[^\]]*\]\]$/.test(p) && !/^(Champion(ne)?|Boss|Conseil 4|Maître|Rival)$/.test(clean(p)));
   return clean(parts[0] || s).replace(/ (du|de la|le|la) .*$/, '');
 };
+
+/** Forme régionale écrite dans le nom (« Feunard d'Alola », « Ponyta de Galar »). */
+const REGIONAL = / (?:d'|de )(Alola|Galar|Hisui|Paldea)$/;
 
 const clean = (s) => s.replace(/{{!}}/g, '|').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/'''?/g, '').replace(/\s+/g, ' ').trim();
 
@@ -622,9 +671,9 @@ async function main() {
           });
           mv.forEach(x => moves.add(x));
           team.push({
-            // « Feunard d'Alola » (forme Alola) : le nom de l'espèce seul, la forme à part.
-            name: clean(name).replace(/ d'Alola$/, ''),
-            form: f.field(`p${n}-forme`) || (/ d'Alola$/.test(clean(name)) ? 'Alola' : undefined),
+            // « Feunard d'Alola », « Ponyta de Galar » : le nom de l'espèce seul, la forme à part.
+            name: clean(name).replace(REGIONAL, ''),
+            form: f.field(`p${n}-forme`) || clean(name).match(REGIONAL)?.[1],
             level: parseInt(f.field(`p${n}-niveau`), 10) || undefined, // « 50<br><small>Défense +1</small> » : le nombre seul
             types: [f.field(`p${n}-type1`), f.field(`p${n}-type2`)].filter(Boolean).map(typeId),
             moves: mv

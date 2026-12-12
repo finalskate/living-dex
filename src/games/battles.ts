@@ -77,10 +77,11 @@ export function battlesHere(all: Battle[], zone: string, done: (b: Battle) => bo
   return here.filter(b => done(b) ? !!b.rematch : !b.rematch && soon(b));
 }
 
-/** Clé de forme pour l'image (Alola si précisé ; la forme Méga garde l'image de base). */
+/** Clé de forme pour l'image (forme régionale si précisée ; la forme Méga garde l'image de base). */
 export function monKey(m: BattleMon): FormKey | undefined {
   const k = keyByName(m.name);
-  if (k && m.form && /alola/i.test(m.form) && FORMS[`${k}-alola`]) return `${k}-alola`;
+  const region = m.form?.match(/alola|galar|hisui|paldea/i)?.[0].toLowerCase();
+  if (k && region && FORMS[`${k}-${region}`]) return `${k}-${region}`;
   return k;
 }
 
