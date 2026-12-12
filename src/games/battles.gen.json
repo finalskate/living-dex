@@ -1200,6 +1200,3913 @@
     ]
    }
   ],
+  "za": [
+   {
+    "id": "boro-3",
+    "name": "Boro / Cety",
+    "role": "Team MZ",
+    "zone": "hotelz",
+    "mission": "p3",
+    "starter": "152",
+    "team": [
+     {
+      "name": "Kaiminus",
+      "level": 5,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Gruikui",
+      "level": 5,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Mimi-Queue",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "boro-3",
+    "name": "Boro / Cety",
+    "role": "Team MZ",
+    "zone": "hotelz",
+    "mission": "p3",
+    "starter": "498",
+    "team": [
+     {
+      "name": "Germignon",
+      "level": 5,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Mimi-Queue",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Kaiminus",
+      "level": 5,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "boro-3",
+    "name": "Boro / Cety",
+    "role": "Team MZ",
+    "zone": "hotelz",
+    "mission": "p3",
+    "starter": "158",
+    "team": [
+     {
+      "name": "Gruikui",
+      "level": 5,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Mimi-Queue",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Germignon",
+      "level": 5,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Mimi-Queue",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "inno-7",
+    "name": "Inno",
+    "role": "Team MZ",
+    "zone": "hotelz",
+    "mission": "p7",
+    "team": [
+     {
+      "name": "Mimigal",
+      "level": 16,
+      "types": [
+       "insecte",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Harcèlement",
+        "type": "insecte"
+       },
+       {
+        "name": "Ombre Portée",
+        "type": "spectre"
+       },
+       {
+        "name": "Plaie Croix",
+        "type": "insecte"
+       },
+       {
+        "name": "Vole-Vie",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Ténéfix",
+      "level": 16,
+      "types": [
+       "tenebres",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Ombre Portée",
+        "type": "spectre"
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Baggiguane",
+      "level": 17,
+      "types": [
+       "tenebres",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       },
+       {
+        "name": "Poing Boost",
+        "type": "combat"
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rudi-8",
+    "name": "Rudi",
+    "role": "Team MZ",
+    "mission": "p8",
+    "team": [
+     {
+      "name": "Flingouste",
+      "level": 22,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Aqua-Jet",
+        "type": "eau"
+       },
+       {
+        "name": "Bulles d'O",
+        "type": "eau"
+       },
+       {
+        "name": "Pistolet à O",
+        "type": "eau"
+       },
+       {
+        "name": "Tir de Boue",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Sorbébé",
+      "level": 22,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vent Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Provoc",
+        "type": "tenebres",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Stari",
+      "level": 23,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Bulles d'O",
+        "type": "eau"
+       },
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Pistolet à O",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "boro-10",
+    "name": "Boro / Cety",
+    "role": "Team MZ",
+    "zone": "hotelz",
+    "mission": "p10",
+    "starter": "152",
+    "team": [
+     {
+      "name": "Crocrodil",
+      "level": 25,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Aqua-Jet",
+        "type": "eau"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Grotichon",
+      "level": 25,
+      "types": [
+       "feu",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Poing Boost",
+        "type": "combat"
+       },
+       {
+        "name": "Roue de Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Roulade",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Élecsprint",
+      "form": "Méga",
+      "level": 26,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Crocs Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Crocs Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "boro-10",
+    "name": "Boro / Cety",
+    "role": "Team MZ",
+    "zone": "hotelz",
+    "mission": "p10",
+    "starter": "498",
+    "team": [
+     {
+      "name": "Macronium",
+      "level": 25,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Vampigraine",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Crocrodil",
+      "level": 25,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Aqua-Jet",
+        "type": "eau"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Élecsprint",
+      "form": "Méga",
+      "level": 26,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Crocs Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Crocs Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "boro-10",
+    "name": "Boro / Cety",
+    "role": "Team MZ",
+    "zone": "hotelz",
+    "mission": "p10",
+    "starter": "158",
+    "team": [
+     {
+      "name": "Grotichon",
+      "level": 25,
+      "types": [
+       "feu",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Poing Boost",
+        "type": "combat"
+       },
+       {
+        "name": "Roue de Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Roulade",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Macronium",
+      "level": 25,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Vampigraine",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Élecsprint",
+      "form": "Méga",
+      "level": 26,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Crocs Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Crocs Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "musquat-10",
+    "name": "Musquat",
+    "role": "Match qualificatif (passage au rang F) · société Quazar",
+    "mission": "p10",
+    "team": [
+     {
+      "name": "Démolosse",
+      "level": 30,
+      "types": [
+       "tenebres",
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Danse Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Hurlement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Crocs Feu",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Sharpedo",
+      "level": 30,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Siphon",
+        "type": "eau"
+       },
+       {
+        "name": "Aqua Jet",
+        "type": "eau"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Laporeille",
+      "level": 30,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Charme",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vampibaiser",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Draïeul",
+      "form": "Méga",
+      "level": 32,
+      "types": [
+       "normal",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Rune Protect",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vent Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Regard Médusant",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Ouragan",
+        "type": "dragon"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "inno-14",
+    "name": "Inno",
+    "role": "Team MZ",
+    "zone": "hotelz",
+    "mission": "p14",
+    "team": [
+     {
+      "name": "Migalos",
+      "level": 33,
+      "types": [
+       "insecte",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Ombre Portée",
+        "type": "spectre"
+       },
+       {
+        "name": "Dard-Nuée",
+        "type": "insecte"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Toile Gluante",
+        "type": "insecte",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Ténéfix",
+      "level": 33,
+      "types": [
+       "tenebres",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Bélier",
+        "type": "normal"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Baggiguane",
+      "level": 33,
+      "types": [
+       "tenebres",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       },
+       {
+        "name": "Poing Boost",
+        "type": "combat"
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "narica-14",
+    "name": "Narica",
+    "role": "Match qualificatif (passage au rang E) · Digi-Z4P",
+    "mission": "p14",
+    "team": [
+     {
+      "name": "Iguolta",
+      "level": 37,
+      "types": [
+       "electrik",
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       },
+       {
+        "name": "Change-Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Parabocharge",
+        "type": "electrik"
+       },
+       {
+        "name": "Météores",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Pharamp",
+      "level": 38,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Draco-Choc",
+        "type": "dragon"
+       },
+       {
+        "name": "Rayon Gemme",
+        "type": "roche"
+       },
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Limonde",
+      "level": 38,
+      "types": [
+       "sol",
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Chargeur",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       },
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Tir de Boue",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Ohmassacre",
+      "form": "Méga",
+      "level": 39,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Ondes Étranges",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       },
+       {
+        "name": "Change-Éclair",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "albia-19",
+    "name": "Albia",
+    "role": "Poings de la Justice",
+    "zone": "egouts",
+    "mission": "p19",
+    "team": [
+     {
+      "name": "Branette",
+      "level": 43,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Anti-Soin",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Ombre Portée",
+        "type": "spectre"
+       },
+       {
+        "name": "Sabotage",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Banshitrouye",
+      "form": "Petite",
+      "level": 44,
+      "types": [
+       "spectre",
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Balle Graine",
+        "type": "plante"
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Halloween",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Lugulabre",
+      "form": "Méga",
+      "level": 45,
+      "types": [
+       "spectre",
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Danse Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "narica-19",
+    "name": "Narica",
+    "role": "Revanche · Digi-Z4P",
+    "mission": "p19",
+    "team": [
+     {
+      "name": "Iguolta",
+      "level": 42,
+      "types": [
+       "electrik",
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Parabocharge",
+        "type": "electrik"
+       },
+       {
+        "name": "Cage Éclair",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Pharamp",
+      "level": 43,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       },
+       {
+        "name": "Rayon Gemme",
+        "type": "roche"
+       },
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Poing Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Limonde",
+      "level": 43,
+      "types": [
+       "sol",
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       },
+       {
+        "name": "Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Piège de Roc",
+        "type": "roche",
+        "status": true
+       },
+       {
+        "name": "Tir de Boue",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Ohmassacre",
+      "form": "Méga",
+      "level": 44,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Change-Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       },
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Poing Feu",
+        "type": "feu"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nivis-19",
+    "name": "Nivis",
+    "role": "Match qualificatif (passage au rang D) · Poings de la Justice",
+    "mission": "p19",
+    "team": [
+     {
+      "name": "Scarhino",
+      "level": 45,
+      "types": [
+       "insecte",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Dard-Nuée",
+        "type": "insecte"
+       },
+       {
+        "name": "Boule Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Charmina",
+      "level": 46,
+      "types": [
+       "combat",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       },
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Éclate-Roc",
+        "type": "combat"
+       },
+       {
+        "name": "Poing Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Mackogneur",
+      "level": 46,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Hexadron",
+      "form": "Méga",
+      "level": 47,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       },
+       {
+        "name": "Ultime Bastion",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "gypso-20",
+    "name": "Gypso",
+    "role": "Clan Dérouillard",
+    "mission": "p20",
+    "team": [
+     {
+      "name": "Steelix",
+      "level": 46,
+      "types": [
+       "acier",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Piège de Roc",
+        "type": "roche",
+        "status": true
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Cizayox",
+      "level": 46,
+      "types": [
+       "insecte",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Danse Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Pisto-Poing",
+        "type": "acier"
+       },
+       {
+        "name": "Plaie Croix",
+        "type": "insecte"
+       }
+      ]
+     },
+     {
+      "name": "Airmure",
+      "form": "Méga",
+      "level": 47,
+      "types": [
+       "acier",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Ailes d'Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tunnelier",
+        "type": "sol"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "corvault-24",
+    "name": "Corvault",
+    "role": "Match qualificatif (passage au rang C) · Clan Dérouillard",
+    "mission": "p24",
+    "team": [
+     {
+      "name": "Arbok",
+      "level": 50,
+      "types": [
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Vampirisme",
+        "type": "insecte"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Crocs Feu",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Léviator",
+      "level": 51,
+      "types": [
+       "eau",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Rebond",
+        "type": "vol"
+       },
+       {
+        "name": "Draco-Charge",
+        "type": "dragon"
+       },
+       {
+        "name": "Cascade",
+        "type": "eau"
+       }
+      ]
+     },
+     {
+      "name": "Roserade",
+      "level": 51,
+      "types": [
+       "plante",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Bombe Beurk",
+        "type": "poison"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Synthèse",
+        "type": "plante",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Brutapode",
+      "form": "Méga",
+      "level": 52,
+      "types": [
+       "insecte",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Détricanon",
+        "type": "poison"
+       },
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Plaie Croix",
+        "type": "insecte"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rudi-25",
+    "name": "Rudi",
+    "role": "Team MZ",
+    "mission": "p25",
+    "team": [
+     {
+      "name": "Gamblast",
+      "level": 46,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Tir de Boue",
+        "type": "sol"
+       },
+       {
+        "name": "Aurasphère",
+        "type": "combat"
+       },
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Sorboul",
+      "level": 46,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Vent Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Chute Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Luminocanon",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Emolga",
+      "level": 47,
+      "types": [
+       "electrik",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Change-Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Étincelle",
+        "type": "electrik"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Stari",
+      "level": 48,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Météores",
+        "type": "normal"
+       },
+       {
+        "name": "Rayon Gemme",
+        "type": "roche"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Surf",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "inno-25",
+    "name": "Inno",
+    "role": "Team MZ",
+    "mission": "p25",
+    "team": [
+     {
+      "name": "Migalos",
+      "level": 48,
+      "types": [
+       "insecte",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Toile Gluante",
+        "type": "insecte",
+        "status": true
+       },
+       {
+        "name": "Mégacorne",
+        "type": "insecte"
+       },
+       {
+        "name": "Vampirisme",
+        "type": "insecte"
+       }
+      ]
+     },
+     {
+      "name": "Ténéfix",
+      "level": 48,
+      "types": [
+       "tenebres",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Bélier",
+        "type": "normal"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Crocorible",
+      "level": 49,
+      "types": [
+       "sol",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Queue de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Tourbi-Sable",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Baggaïd",
+      "form": "Méga",
+      "level": 50,
+      "types": [
+       "tenebres",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Poing Boost",
+        "type": "combat"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Poing Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Queue de Fer",
+        "type": "acier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "narica-30",
+    "name": "Narica",
+    "role": "Grands Jeux de Violine, 1er tour",
+    "mission": "p30",
+    "team": [
+     {
+      "name": "Iguolta",
+      "level": 53,
+      "types": [
+       "electrik",
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Parabocharge",
+        "type": "electrik"
+       },
+       {
+        "name": "Cage Éclair",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Pharamp",
+      "level": 54,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Fatal-Foudre",
+        "type": "electrik"
+       },
+       {
+        "name": "Rayon Gemme",
+        "type": "roche"
+       },
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Poing Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Limonde",
+      "level": 54,
+      "types": [
+       "sol",
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       },
+       {
+        "name": "Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Piège de Roc",
+        "type": "roche",
+        "status": true
+       },
+       {
+        "name": "Tir de Boue",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Ohmassacre",
+      "form": "Méga",
+      "level": 55,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Aqua-Brèche",
+        "type": "eau"
+       },
+       {
+        "name": "Élecanon",
+        "type": "electrik"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "nivis-30",
+    "name": "Nivis",
+    "role": "Grands Jeux de Violine, 2e tour",
+    "mission": "p30",
+    "team": [
+     {
+      "name": "Scarhino",
+      "level": 53,
+      "types": [
+       "insecte",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Mégacorne",
+        "type": "insecte"
+       },
+       {
+        "name": "Boule Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Charmina",
+      "level": 54,
+      "types": [
+       "combat",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       },
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Éclate-Roc",
+        "type": "combat"
+       },
+       {
+        "name": "Poing Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Mackogneur",
+      "level": 54,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Hexadron",
+      "form": "Méga",
+      "level": 55,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       },
+       {
+        "name": "Ultime Bastion",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "corvault-30",
+    "name": "Corvault",
+    "role": "Grands Jeux de Violine, demi-finale",
+    "mission": "p30",
+    "team": [
+     {
+      "name": "Arbok",
+      "level": 54,
+      "types": [
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Vampirisme",
+        "type": "insecte"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Crocs Feu",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Léviator",
+      "level": 55,
+      "types": [
+       "eau",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Rebond",
+        "type": "vol"
+       },
+       {
+        "name": "Draco-Charge",
+        "type": "dragon"
+       },
+       {
+        "name": "Cascade",
+        "type": "eau"
+       }
+      ]
+     },
+     {
+      "name": "Roserade",
+      "level": 55,
+      "types": [
+       "plante",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Bombe Beurk",
+        "type": "poison"
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Synthèse",
+        "type": "plante",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Brutapode",
+      "form": "Méga",
+      "level": 56,
+      "types": [
+       "insecte",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Détricanon",
+        "type": "poison"
+       },
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Plaie Croix",
+        "type": "insecte"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "violine-30",
+    "name": "Violine",
+    "role": "Match qualificatif (passage au rang B), finale des Grands Jeux · FRIM",
+    "mission": "p30",
+    "team": [
+     {
+      "name": "Strassie",
+      "level": 57,
+      "types": [
+       "roche",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Luminocanon",
+        "type": "acier"
+       },
+       {
+        "name": "Piège de Roc",
+        "type": "roche",
+        "status": true
+       },
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Mysdibule",
+      "level": 58,
+      "types": [
+       "acier",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Câlinerie",
+        "type": "fee"
+       },
+       {
+        "name": "Crocs Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Dragmara",
+      "level": 58,
+      "types": [
+       "roche",
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Boule Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Lyophilisation",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Gardevoir",
+      "level": 58,
+      "types": [
+       "psy",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Feu Ensorcelé",
+        "type": "feu"
+       },
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Mélodelfe",
+      "form": "Méga",
+      "level": 59,
+      "types": [
+       "fee",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Feu Ensorcelé",
+        "type": "feu"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cendro-35",
+    "name": "Cendro",
+    "role": "Match qualificatif (passage au rang A) · Néo Team Flare",
+    "mission": "p35",
+    "team": [
+     {
+      "name": "Pandarbare",
+      "level": 61,
+      "types": [
+       "combat",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Pisto-Poing",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Sepiatroce",
+      "level": 61,
+      "types": [
+       "tenebres",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Aqua-Brèche",
+        "type": "eau"
+       },
+       {
+        "name": "Choc Psy",
+        "type": "psy"
+       },
+       {
+        "name": "Hypnose",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Némélios",
+      "level": 61,
+      "types": [
+       "feu",
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Aboiement",
+        "type": "tenebres"
+       },
+       {
+        "name": "Mégaphone",
+        "type": "normal"
+       },
+       {
+        "name": "Surchauffe",
+        "type": "feu"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Tyranocif",
+      "level": 62,
+      "types": [
+       "roche",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Poing Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Drattak",
+      "level": 62,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Crocs Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Draco-Météore",
+        "type": "dragon"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Dracaufeu",
+      "form": "Méga X",
+      "level": 62,
+      "types": [
+       "feu",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Boutefeu",
+        "type": "feu"
+       },
+       {
+        "name": "Draco-Charge",
+        "type": "dragon"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "boro-36",
+    "name": "Boro / Cety",
+    "role": "Match qualificatif du rang A · Team MZ",
+    "mission": "p36",
+    "starter": "152",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 62,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Protection",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Muplodocus",
+      "level": 62,
+      "types": [
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Draco-Météore",
+        "type": "dragon"
+       },
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Séracrawl",
+      "level": 62,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Chute Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Aligatueur",
+      "level": 63,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Abattage",
+        "type": "dragon"
+       },
+       {
+        "name": "Aqua-Brèche",
+        "type": "eau"
+       },
+       {
+        "name": "Crocs Givre",
+        "type": "glace"
+       },
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Élecsprint",
+      "level": 63,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Aboiement",
+        "type": "tenebres"
+       },
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Fatal-Foudre",
+        "type": "electrik"
+       },
+       {
+        "name": "Surchauffe",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Roitiflam",
+      "form": "Méga",
+      "level": 64,
+      "types": [
+       "feu",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Boutefeu",
+        "type": "feu"
+       },
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Poing Éclair",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "boro-36",
+    "name": "Boro / Cety",
+    "role": "Match qualificatif du rang A · Team MZ",
+    "mission": "p36",
+    "starter": "498",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 62,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Protection",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Muplodocus",
+      "level": 62,
+      "types": [
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Draco-Météore",
+        "type": "dragon"
+       },
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Séracrawl",
+      "level": 62,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Chute Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Méganium",
+      "level": 63,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       },
+       {
+        "name": "Vampigraine",
+        "type": "plante",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Élecsprint",
+      "level": 63,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Aboiement",
+        "type": "tenebres"
+       },
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Fatal-Foudre",
+        "type": "electrik"
+       },
+       {
+        "name": "Surchauffe",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Aligatueur",
+      "form": "Méga",
+      "level": 64,
+      "types": [
+       "eau",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Abattage",
+        "type": "dragon"
+       },
+       {
+        "name": "Aqua-Brèche",
+        "type": "eau"
+       },
+       {
+        "name": "Crocs Givre",
+        "type": "glace"
+       },
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "boro-36",
+    "name": "Boro / Cety",
+    "role": "Match qualificatif du rang A · Team MZ",
+    "mission": "p36",
+    "starter": "158",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "level": 62,
+      "types": [
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Protection",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Muplodocus",
+      "level": 62,
+      "types": [
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Draco-Météore",
+        "type": "dragon"
+       },
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Séracrawl",
+      "level": 62,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Chute Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Roitiflam",
+      "level": 63,
+      "types": [
+       "feu",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Boutefeu",
+        "type": "feu"
+       },
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Poing Éclair",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Élecsprint",
+      "level": 63,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Aboiement",
+        "type": "tenebres"
+       },
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Fatal-Foudre",
+        "type": "electrik"
+       },
+       {
+        "name": "Surchauffe",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Méganium",
+      "form": "Méga",
+      "level": 64,
+      "types": [
+       "plante",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       },
+       {
+        "name": "Vampigraine",
+        "type": "plante",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "l-42",
+    "name": "L",
+    "role": "Lysandre, devant l’Hôtel Z",
+    "zone": "hotelz",
+    "mission": "p42",
+    "team": [
+     {
+      "name": "Némélios",
+      "level": 78,
+      "types": [
+       "feu",
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Mégaphone",
+        "type": "normal"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Aboiement",
+        "type": "tenebres"
+       },
+       {
+        "name": "Lance-Soleil",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Florges",
+      "form": "Rouge",
+      "level": 78,
+      "types": [
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Éco-Sphère",
+        "type": "plante"
+       },
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Ténéfix",
+      "level": 78,
+      "types": [
+       "tenebres",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Feu Follet",
+        "type": "feu",
+        "status": true
+       },
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Bruyverne",
+      "level": 79,
+      "types": [
+       "vol",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Bang Sonique",
+        "type": "normal"
+       },
+       {
+        "name": "Vent Violent",
+        "type": "vol"
+       },
+       {
+        "name": "Draco-Choc",
+        "type": "dragon"
+       },
+       {
+        "name": "Croc Fatal",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Miasmax",
+      "level": 79,
+      "types": [
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Détricanon",
+        "type": "poison"
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       },
+       {
+        "name": "Boule Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Griffe Acier",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Léviator",
+      "form": "Méga",
+      "level": 80,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Cascade",
+        "type": "eau"
+       },
+       {
+        "name": "Crocs Givre",
+        "type": "glace"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "albia-118",
+    "name": "Albia",
+    "role": "Poings de la Justice",
+    "mission": "s118",
+    "team": [
+     {
+      "name": "Branette",
+      "level": 69,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Anti-Soin",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Sabotage",
+        "type": "tenebres"
+       },
+       {
+        "name": "Hantise",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Banshitrouye",
+      "form": "Petite",
+      "level": 69,
+      "types": [
+       "spectre",
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Mégafouet",
+        "type": "plante"
+       },
+       {
+        "name": "Centrifugifle",
+        "type": "tenebres"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Halloween",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Ectoplasma",
+      "level": 69,
+      "types": [
+       "spectre",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Hypnose",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Bombe Beurk",
+        "type": "poison"
+       },
+       {
+        "name": "Éclat Magique",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Momartik",
+      "level": 69,
+      "types": [
+       "glace",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Anti-Soin",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       }
+      ]
+     },
+     {
+      "name": "Lugulabre",
+      "form": "Méga",
+      "level": 70,
+      "types": [
+       "spectre",
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cornelia-e1",
+    "name": "Cornélia",
+    "role": "Avec la Méga-Évolution",
+    "mission": "e1",
+    "team": [
+     {
+      "name": "Mackogneur",
+      "level": 85,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Dynamopoing",
+        "type": "combat"
+       },
+       {
+        "name": "Close Combat",
+        "type": "combat"
+       },
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Balayette",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Brutalibré",
+      "level": 85,
+      "types": [
+       "combat",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Flying Press",
+        "type": "combat"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Danse Plumes",
+        "type": "vol",
+        "status": true
+       },
+       {
+        "name": "Rapace",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Palarticho",
+      "level": 85,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Joute Astrale",
+        "type": "combat"
+       },
+       {
+        "name": "Escarmouche",
+        "type": "insecte"
+       },
+       {
+        "name": "Détection",
+        "type": "combat",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Lucario",
+      "form": "Méga Z",
+      "level": 85,
+      "types": [
+       "combat",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Aurasphère",
+        "type": "combat"
+       },
+       {
+        "name": "Close Combat",
+        "type": "combat"
+       },
+       {
+        "name": "Draco-Choc",
+        "type": "dragon"
+       },
+       {
+        "name": "Vitesse Extrême",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "delphie-e2",
+    "name": "Delphie",
+    "role": "Combat avec Albia, cour de l’Hôtel Z · FRIM",
+    "zone": "hotelz",
+    "mission": "e2",
+    "team": [
+     {
+      "name": "Bruyverne",
+      "level": 53,
+      "types": [
+       "vol",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Croc Fatal",
+        "type": "normal"
+       },
+       {
+        "name": "Draco-Choc",
+        "type": "dragon"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Vent Violent",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Rexillius",
+      "level": 53,
+      "types": [
+       "roche",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Abattage",
+        "type": "dragon"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Carchacrok",
+      "level": 53,
+      "types": [
+       "dragon",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Danse Lames",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Draco-Griffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Tête de Fer",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Kravarech",
+      "form": "Méga",
+      "level": 54,
+      "types": [
+       "poison",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Bombe Beurk",
+        "type": "poison"
+       },
+       {
+        "name": "Draco-Choc",
+        "type": "dragon"
+       },
+       {
+        "name": "Hydrocanon",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "violine-184",
+    "name": "Violine",
+    "role": "Extra bataille contre la FRIM",
+    "mission": "s184",
+    "team": [
+     {
+      "name": "Dragmara",
+      "level": 200,
+      "types": [
+       "roche",
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Boule Roc",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Gardevoir",
+      "level": 200,
+      "types": [
+       "psy",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Mélodelfe",
+      "form": "Méga",
+      "level": 200,
+      "types": [
+       "fee",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       },
+       {
+        "name": "Lame d'Air",
+        "type": "vol"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cornelia-197",
+    "name": "Cornélia",
+    "role": "Lucario contre Lucario : seulement un Lucario, Hôtel Z",
+    "mission": "s197",
+    "team": [
+     {
+      "name": "Lucario",
+      "form": "Méga Z",
+      "level": 100,
+      "types": [
+       "combat",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Vitesse Extrême",
+        "type": "normal"
+       },
+       {
+        "name": "Ultralaser",
+        "type": "normal"
+       },
+       {
+        "name": "Exploforce",
+        "type": "combat"
+       },
+       {
+        "name": "Détection",
+        "type": "combat",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ferox-absol",
+    "name": "Absol Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p9",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Absol",
+      "form": "Méga",
+      "level": 25,
+      "types": [
+       "tenebres"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-flagadoss",
+    "name": "Flagadoss Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p11",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Flagadoss",
+      "form": "Méga",
+      "level": 34,
+      "types": [
+       "eau",
+       "psy"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-camérupt",
+    "name": "Camérupt Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p12",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Camérupt",
+      "form": "Méga",
+      "level": 34,
+      "types": [
+       "feu",
+       "sol"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-empiflor",
+    "name": "Empiflor Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p13",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Empiflor",
+      "form": "Méga",
+      "level": 34,
+      "types": [
+       "plante",
+       "poison"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-dardargnan",
+    "name": "Dardargnan Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p16",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Dardargnan",
+      "form": "Méga",
+      "level": 41,
+      "types": [
+       "insecte",
+       "poison"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-brutalibré",
+    "name": "Brutalibré Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p17",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Brutalibré",
+      "form": "Méga",
+      "level": 41,
+      "types": [
+       "combat",
+       "vol"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-branette",
+    "name": "Branette Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p18",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Branette",
+      "form": "Méga",
+      "level": 41,
+      "types": [
+       "spectre"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-mysdibule",
+    "name": "Mysdibule Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p21",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Mysdibule",
+      "form": "Méga",
+      "level": 48,
+      "types": [
+       "acier",
+       "fee"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-golgopathe",
+    "name": "Golgopathe Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p22",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Golgopathe",
+      "form": "Méga",
+      "level": 48,
+      "types": [
+       "roche",
+       "combat"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-pharamp",
+    "name": "Pharamp Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p23",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Pharamp",
+      "form": "Méga",
+      "level": 48,
+      "types": [
+       "electrik",
+       "dragon"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-momartik",
+    "name": "Momartik Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p27",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Momartik",
+      "form": "Méga",
+      "level": 53,
+      "types": [
+       "glace",
+       "spectre"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-altaria",
+    "name": "Altaria Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p28",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Altaria",
+      "form": "Méga",
+      "level": 53,
+      "types": [
+       "dragon",
+       "fee"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-florizarre",
+    "name": "Florizarre Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p29",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Florizarre",
+      "form": "Méga",
+      "level": 53,
+      "types": [
+       "plante",
+       "poison"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-dracolosse",
+    "name": "Dracolosse Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p32",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Dracolosse",
+      "form": "Méga",
+      "level": 59,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-tyranocif",
+    "name": "Tyranocif Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p33",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Tyranocif",
+      "form": "Méga",
+      "level": 59,
+      "types": [
+       "roche",
+       "tenebres"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-staross",
+    "name": "Staross Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "p34",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Staross",
+      "form": "Méga",
+      "level": 59,
+      "types": [
+       "eau",
+       "psy"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-absol-z",
+    "name": "Absol Z Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "e1",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Absol",
+      "form": "Méga Z",
+      "level": 105,
+      "types": [
+       "tenebres",
+       "spectre"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-étouraptor",
+    "name": "Étouraptor Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "e3",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Étouraptor",
+      "form": "Méga",
+      "level": 120,
+      "types": [
+       "combat",
+       "vol"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-nigirigon",
+    "name": "Nigirigon Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "e6",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Nigirigon",
+      "form": "Méga",
+      "level": 140,
+      "types": [
+       "dragon",
+       "eau"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-mistigrix",
+    "name": "Mistigrix Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "e8",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Mistigrix",
+      "form": "Méga",
+      "level": 150,
+      "types": [
+       "psy"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-heatran",
+    "name": "Heatran Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "e9",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Heatran",
+      "form": "Méga",
+      "level": 180,
+      "types": [
+       "feu",
+       "acier"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-darkrai",
+    "name": "Darkrai Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "e11",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Darkrai",
+      "form": "Méga",
+      "level": 200,
+      "types": [
+       "tenebres"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-rayquaza",
+    "name": "Rayquaza Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "e12",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Rayquaza",
+      "form": "Méga",
+      "level": 200,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": []
+     }
+    ]
+   },
+   {
+    "id": "ferox-zeraora",
+    "name": "Zeraora Méga-Ferox",
+    "role": "Pokémon Méga-Ferox",
+    "mission": "s203",
+    "note": "Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.",
+    "team": [
+     {
+      "name": "Zeraora",
+      "form": "Méga",
+      "level": 200,
+      "types": [
+       "electrik"
+      ],
+      "moves": []
+     }
+    ]
+   }
+  ],
   "lgpe": [
    {
     "id": "pierre",

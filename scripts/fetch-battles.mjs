@@ -12,7 +12,7 @@
  * Pour ajouter un jeu : une entrée dans BATTLES (page, section, jalon, zone).
  * ========================================================================== */
 
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -53,6 +53,54 @@ const BATTLES = {
       { id: 'nacchara-107', page: 'Nacchara', cond: 'Mission secondaire 107', role: 'Cheffe du Clan Perle', zone: 'diamondsettlement', mission: 's107' }
     ]
   },
+  // Z-A : pas de champ « condition » ; le titre de section dit où (8e arrondissement
+  // de Beau-Vert = cour de l'Hôtel Z). Missions vérifiées dans leurs objectifs
+  // (« Affrontez Inno dans la cour de l'Hôtel Z », « … match qualificatif contre Nivis »).
+  // `starter` : un tableau par starter du joueur (Boro / Cety gardent les deux autres).
+  za: {
+    code: 'LPZA',
+    versions: {},
+    list: [
+      { id: 'boro-3', page: 'Boro', name: 'Boro / Cety', section: 'Beau-Vert (1<sup>er</sup> combat)', starter: true, role: 'Team MZ', zone: 'hotelz', mission: 'p3' },
+      { id: 'inno-7', page: 'Inno', section: 'Beau-Vert (1<sup>er</sup> combat)', role: 'Team MZ', zone: 'hotelz', mission: 'p7' },
+      { id: 'rudi-8', page: 'Rudi', section: '5<sup>e</sup> arrondissement de Beau-Vert', role: 'Team MZ', mission: 'p8' },
+      { id: 'boro-10', page: 'Boro', name: 'Boro / Cety', section: 'Beau-Vert (2<sup>e</sup> combat)', starter: true, role: 'Team MZ', zone: 'hotelz', mission: 'p10' },
+      { id: 'musquat-10', page: 'Musquat', name: 'Musquat', section: 'Match qualificatif', role: 'Match qualificatif (passage au rang F) · société Quazar', mission: 'p10' },
+      { id: 'inno-14', page: 'Inno', section: 'Beau-Vert (2<sup>e</sup> combat)', role: 'Team MZ', zone: 'hotelz', mission: 'p14' },
+      { id: 'narica-14', page: 'Narica', name: 'Narica', section: 'Match qualificatif', role: 'Match qualificatif (passage au rang E) · Digi-Z4P', mission: 'p14' },
+      { id: 'albia-19', page: 'Albia', name: 'Albia', section: 'Égouts d\'Illumis', role: 'Poings de la Justice', zone: 'egouts', mission: 'p19' },
+      { id: 'narica-19', page: 'Narica', name: 'Narica', section: 'Bâti-Racines', role: 'Revanche · Digi-Z4P', mission: 'p19' },
+      { id: 'nivis-19', page: 'Nivis', name: 'Nivis', section: 'Match qualificatif', role: 'Match qualificatif (passage au rang D) · Poings de la Justice', mission: 'p19' },
+      { id: 'gypso-20', page: 'Gypso', section: '4<sup>e</sup> arrondissement de Valcyan', role: 'Clan Dérouillard', mission: 'p20' },
+      { id: 'corvault-24', page: 'Corvault', section: 'Match qualificatif', role: 'Match qualificatif (passage au rang C) · Clan Dérouillard', mission: 'p24' },
+      { id: 'rudi-25', page: 'Rudi', section: '4<sup>e</sup> arrondissement de Beau-Vert', role: 'Team MZ', mission: 'p25' },
+      { id: 'inno-25', page: 'Inno', section: '4<sup>e</sup> arrondissement de Beau-Vert', role: 'Team MZ', mission: 'p25' },
+      { id: 'narica-30', page: 'Narica', name: 'Narica', section: 'Le Crésus', role: 'Grands Jeux de Violine, 1er tour', mission: 'p30' },
+      { id: 'nivis-30', page: 'Nivis', name: 'Nivis', section: 'Le Crésus', role: 'Grands Jeux de Violine, 2e tour', mission: 'p30' },
+      { id: 'corvault-30', page: 'Corvault', section: 'Le Crésus', role: 'Grands Jeux de Violine, demi-finale', mission: 'p30' },
+      { id: 'violine-30', page: 'Violine', section: 'Match qualificatif', role: 'Match qualificatif (passage au rang B), finale des Grands Jeux · FRIM', mission: 'p30' },
+      { id: 'cendro-35', page: 'Cendro', section: 'Match qualificatif', role: 'Match qualificatif (passage au rang A) · Néo Team Flare', mission: 'p35' },
+      { id: 'boro-36', page: 'Boro', name: 'Boro / Cety', section: 'Place Centrale', starter: true, role: 'Match qualificatif du rang A · Team MZ', mission: 'p36' },
+      { id: 'l-42', page: 'Lysandre', name: 'L', role: 'Lysandre, devant l’Hôtel Z', zone: 'hotelz', mission: 'p42' },
+      { id: 'albia-118', page: 'Albia', name: 'Albia', section: 'Dojo de la Justice', role: 'Poings de la Justice', mission: 's118' },
+      { id: 'cornelia-e1', page: 'Cornélia', name: 'Cornélia', section: 'Agence Dérouillard', role: 'Avec la Méga-Évolution', mission: 'e1' },
+      { id: 'delphie-e2', page: 'Delphie', section: '8<sup>e</sup> arrondissement de Beau-Vert', role: 'Combat avec Albia, cour de l’Hôtel Z · FRIM', zone: 'hotelz', mission: 'e2' },
+      { id: 'violine-184', page: 'Violine', section: 'S184', role: 'Extra bataille contre la FRIM', mission: 's184' },
+      { id: 'cornelia-197', page: 'Cornélia', name: 'Cornélia', section: 'Hôtel Z', role: 'Lucario contre Lucario : seulement un Lucario, Hôtel Z', mission: 's197' }
+    ],
+    // Pokémon Méga-Ferox : liste (et niveau) de la page Méga-Évolution, types de la page
+    // de chaque Méga (« Méga-Altaria »). Mission vérifiée : son titre (« Flagadoss
+    // Méga-Ferox ») ou ses objectifs nomment le Pokémon.
+    ferox: {
+      page: 'Méga-Évolution',
+      mission: {
+        Absol: 'p9', Flagadoss: 'p11', 'Camérupt': 'p12', Empiflor: 'p13', Dardargnan: 'p16', 'Brutalibré': 'p17', Branette: 'p18',
+        Mysdibule: 'p21', Golgopathe: 'p22', Pharamp: 'p23', Momartik: 'p27', Altaria: 'p28', Florizarre: 'p29',
+        Dracolosse: 'p32', Tyranocif: 'p33', Staross: 'p34',
+        'Absol Z': 'e1', 'Étouraptor': 'e3', Nigirigon: 'e6', Mistigrix: 'e8', Heatran: 'e9', Darkrai: 'e11', Rayquaza: 'e12', Zeraora: 's203'
+      }
+    }
+  },
   lgpe: {
     code: 'LGPE',
     versions: { lgp: 'pikachu', lge: 'evoli' },
@@ -81,6 +129,13 @@ const TYPE_ID = {
   combat: 'combat', poison: 'poison', sol: 'sol', vol: 'vol', psy: 'psy', insecte: 'insecte',
   roche: 'roche', spectre: 'spectre', dragon: 'dragon', 'ténèbres': 'tenebres', acier: 'acier', 'fée': 'fee'
 };
+/** Starters de Z-A (n° du Pokédex national) et leurs lignées. */
+const STARTER_LINES = {
+  152: ['Germignon', 'Macronium', 'Méganium'],
+  498: ['Gruikui', 'Grotichon', 'Roitiflam'],
+  158: ['Kaiminus', 'Crocrodil', 'Aligatueur']
+};
+
 const typeId = (t) => {
   const id = TYPE_ID[(t || '').trim().toLowerCase()];
   if (!id) throw new Error(`type inconnu : « ${t} »`);
@@ -127,6 +182,43 @@ function tables(text, code) {
 
 const clean = (s) => s.replace(/{{!}}/g, '|').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/'''?/g, '').replace(/\s+/g, ' ').trim();
 
+/**
+ * Pokémon Méga-Ferox (Z-A) : tableau « Pokémon Méga-Ferox » de la page Méga-Évolution
+ * (nom, niveau), types de la page de chaque Méga. La mission est vérifiée dans
+ * missions.gen.json : son titre (« Flagadoss Méga-Ferox ») ou ses objectifs nomment
+ * le Pokémon (Absol, mission 9 : son titre ne le dit pas, d'où l'exception).
+ */
+async function ferox(conf) {
+  const page = (await pages([conf.page]))[conf.page];
+  const sec = page?.match(/==== Pokémon Méga-Ferox ====([\s\S]*?)\n=== /);
+  if (!sec) throw new Error('Méga-Ferox : section « Pokémon Méga-Ferox » introuvable');
+  const rows = [...sec[1].matchAll(/\[\[Méga-([^\]|]+)\]\]\s*\n\|\s*(\d+)/g)].map(m => ({ name: m[1].trim(), level: Number(m[2]) }));
+  const missing = Object.keys(conf.mission).filter(n => !rows.some(r => r.name === n));
+  const extra = rows.filter(r => !conf.mission[r.name]).map(r => r.name);
+  if (missing.length || extra.length) throw new Error(`Méga-Ferox : liste changée (absents : ${missing.join(', ') || '-'} ; nouveaux : ${extra.join(', ') || '-'})`);
+  const ms = JSON.parse(await readFile(join(ROOT, 'src', 'games', 'missions.gen.json'), 'utf8')).games.za;
+  const kinds = { p: 'main', e: 'extra', s: 'side' };
+  for (const r of rows) {
+    const id = conf.mission[r.name];
+    const m = ms[kinds[id[0]]].find(x => x.n === Number(id.slice(1)));
+    const base = r.name.replace(/ Z$/, '');
+    if (!m) throw new Error(`Méga-Ferox ${r.name} : mission ${id} introuvable`);
+    if (r.name !== 'Absol' && m.title !== `${base} Méga-Ferox` && !m.objectives.some(o => o.includes(base))) throw new Error(`Méga-Ferox ${r.name} : la mission ${id} « ${m.title} » ne le nomme pas`);
+  }
+  const txt = await pages(rows.map(r => `Méga-${r.name}`));
+  return rows.map(r => {
+    const t = txt[`Méga-${r.name}`];
+    const ty = [1, 2].map(n => (t?.match(new RegExp(`\\|\\s*type${n}\\s*=([^\\n|]*)`)) || [])[1]?.trim()).filter(Boolean);
+    if (!ty.length) throw new Error(`types introuvables : Méga-${r.name}`);
+    return {
+      id: `ferox-${r.name.toLowerCase().replace(/\s+/g, '-')}`, name: `${r.name} Méga-Ferox`, role: 'Pokémon Méga-Ferox',
+      mission: conf.mission[r.name],
+      note: 'Méga-Ferox : les attaques normales lui font peu de dégâts, les attaques + beaucoup plus. Le vaincre donne sa Méga-Gemme.',
+      team: [{ name: r.name.replace(/ Z$/, ''), form: r.name.endsWith(' Z') ? 'Méga Z' : 'Méga', level: r.level, types: ty.map(typeId), moves: [] }]
+    };
+  });
+}
+
 async function main() {
   const result = { source: 'Poképédia (pokepedia.fr), modèle « Tableau Dresseur »', generated: new Date().toISOString().slice(0, 10), games: {} };
   for (const [game, conf] of Object.entries(BATTLES)) {
@@ -146,7 +238,7 @@ async function main() {
       // Revanche (après la Ligue) : le 1er tableau sous un titre « Revanche ».
       const again = picked ? [] : all.filter(x => /revanche/i.test(x.section)).slice(0, 1).map(x => ({ ...x, rematch: true }));
       // Deux tableaux pour un même combat = un par version (condition lgp / lge), sauf combat en plusieurs phases.
-      if (b.section && !b.all) found = found.filter((x, i, a) => x.field('type-condition') ? a.findIndex(y => y.field('type-condition') === x.field('type-condition')) === i : i === 0);
+      if (b.section && !b.all && !b.starter) found = found.filter((x, i, a) => x.field('type-condition') ? a.findIndex(y => y.field('type-condition') === x.field('type-condition')) === i : i === 0);
       if (!found.length) throw new Error(`aucun tableau ${conf.code} pour ${b.id} (${b.page}${picked ? ' / ' + picked : ''})`);
       for (const f of [...found, ...again]) {
         const team = [];
@@ -171,6 +263,13 @@ async function main() {
           });
         }
         if (!team.length) throw new Error(`équipe vide pour ${b.id}`);
+        // Variante selon le starter du joueur : la lignée absente de l'équipe adverse.
+        let starter;
+        if (b.starter) {
+          const mine = Object.entries(STARTER_LINES).filter(([, line]) => !team.some(p => line.includes(p.name)));
+          if (mine.length !== 1) throw new Error(`${b.id} : starter du joueur introuvable (${team.map(p => p.name).join(', ')})`);
+          starter = mine[0][0];
+        }
         const cond = f.field('type-condition');
         // Combat en plusieurs phases : la phase dans le nom (« Percupio · Seconde phase »).
         const phase = b.all && found.length > 1 ? clean(f.field('condition')) : '';
@@ -178,6 +277,7 @@ async function main() {
           id: b.id, name: (b.name || clean(f.field('d-nom')).replace(/ (du|de la|le|la) .*$/, '')) + (phase ? ` · ${phase}` : ''), role: b.role,
           ...(b.milestone ? { milestone: b.milestone } : {}), ...(b.zone ? { zone: b.zone } : {}), ...(b.mission ? { mission: b.mission } : {}),
           version: cond ? conf.versions[cond] : undefined,
+          ...(starter ? { starter } : {}),
           ...(f.rematch ? { rematch: true } : {}), team
         });
       }
@@ -198,6 +298,7 @@ async function main() {
     battles.forEach(b => b.team.forEach(p => {
       p.moves = p.moves.map(name => ({ name, type: moveType[name], ...(status.has(name) ? { status: true } : {}) }));
     }));
+    if (conf.ferox) battles.push(...await ferox(conf.ferox));
     result.games[game] = battles;
     console.log(`${game} : ${battles.length} combats, ${moves.size} attaques`);
   }

@@ -11,6 +11,7 @@
 import data from './battles.gen.json';
 import { FORMS, keyByName, nameOf, typesOf, type FormKey, type TypeId } from '../home/forms';
 import { bestStab, effect, typesExisting, typesIn, type ChartGen } from '../core/typechart';
+import { milestoneFor } from './missions';
 
 export interface BattleMove { name: string; type: TypeId; status?: boolean }
 export interface BattleMon { name: string; form?: string; level?: number; types: TypeId[]; moves: BattleMove[] }
@@ -28,6 +29,8 @@ export interface Battle {
   version?: string;
   /** Revanche, après la Ligue (équipe plus forte). */
   rematch?: boolean;
+  /** Équipe qui dépend du starter du joueur (Z-A : Boro / Cety gardent les deux autres). */
+  starter?: FormKey;
   team: BattleMon[];
 }
 
@@ -50,9 +53,20 @@ const nobles = (game: string): Battle[] => (NOBLES[game] || []).map(n => ({
   team: [{ name: nameOf(n.key), types: typesOf(n.key), moves: [] }]
 }));
 
-/** Combats d'un jeu (pour la version de la partie s'il y a une différence). */
-export function battlesOf(game: string, version?: string): Battle[] {
-  return [...nobles(game), ...(ALL[game] || [])].filter(b => !b.version || !version || b.version === version);
+/**
+ * Combats d'un jeu, pour la version de la partie et le starter choisi (s'il y a
+ * une différence). Starter pas encore noté : toutes les variantes, nommées.
+ * Combat d'une mission principale sans étape donnée : l'étape de l'appli qui la suit.
+ */
+export function battlesOf(game: string, version?: string, starter?: FormKey): Battle[] {
+  return [...nobles(game), ...(ALL[game] || [])]
+    .filter(b => (!b.version || !version || b.version === version) && (!b.starter || !starter || b.starter === starter))
+    .map(b => {
+      const m = !b.milestone && b.mission?.match(/^([pe])(\d+)$/);
+      const milestone = m ? milestoneFor(game, m[1] === 'p' ? 'main' : 'extra', Number(m[2])) : undefined;
+      const name = b.starter && !starter ? `${b.name} · si ton starter est ${nameOf(b.starter)}` : b.name;
+      return milestone || name !== b.name ? { ...b, name, ...(milestone ? { milestone } : {}) } : b;
+    });
 }
 
 /** Combats d'une zone : ceux pas encore gagnés (`soon` : de l'étape en cours), puis la revanche. */

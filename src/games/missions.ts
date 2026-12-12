@@ -78,6 +78,11 @@ export const mainTicked = (missions: Record<string, boolean> = {}, kind: 'main' 
 export const mainDone = (game: string, done: Set<string>, missions?: Record<string, boolean>, kind: 'main' | 'extra' = 'main') =>
   Math.max(mainDoneUpTo(game, done, kind), mainTicked(missions, kind));
 
+/** Étape de l'appli qui suit (ou contient) la mission principale / extradimensionnelle N. */
+export function milestoneFor(game: string, kind: 'main' | 'extra', n: number): string | undefined {
+  return Object.entries(STORY_BY_MILESTONE[game]?.[kind] || {}).filter(([, v]) => v >= n).sort((a, b) => a[1] - b[1])[0]?.[0];
+}
+
 /** Missions principales finies d'après l'histoire cochée. */
 export function mainDoneUpTo(game: string, done: Set<string>, kind: 'main' | 'extra' = 'main'): number {
   const map = STORY_BY_MILESTONE[game]?.[kind] || {};

@@ -134,3 +134,42 @@ describe('combats de Légendes Arceus', () => {
     expect(battlesHere(all, 'lakevalor', isDone)).toEqual([]);
   });
 });
+
+describe('combats de Légendes Z-A et de Méga-Dimension', () => {
+  const kit = kitFor('za', 'za', ['megadimension']);
+  const missions = missionsOf('za', ['megadimension'])!;
+  const all = battlesOf('za');
+  it('chaque combat a une mission qui existe, une étape de l’appli, des Pokémon reconnus', () => {
+    expect(all.length).toBeGreaterThanOrEqual(50);
+    const kinds = { p: missions.main, e: missions.extra, s: missions.side } as const;
+    for (const b of all) {
+      const n = Number(b.mission!.slice(1));
+      expect(kinds[b.mission![0] as 'p' | 'e' | 's'].some(m => m.n === n), `${b.id} : ${b.mission}`).toBe(true);
+      if (b.mission![0] !== 's') expect(kit.D.MILESTONES.some(m => m.id === b.milestone), `${b.id} : ${b.milestone}`).toBe(true);
+      if (b.zone) expect(kit.E.ZONE_BY_ID[b.zone], `${b.id} : ${b.zone}`).toBeTruthy();
+      b.team.forEach(m => expect(monKey(m), m.name).toBeTruthy());
+    }
+  });
+  it('Boro / Cety : l’équipe dépend de ton starter (il garde les deux autres)', () => {
+    expect(all.filter(b => b.id === 'boro-3')).toHaveLength(3);
+    const g = battlesOf('za', 'za', '152').filter(b => b.id === 'boro-3');
+    expect(g).toHaveLength(1);
+    expect(g[0].name).toBe('Boro / Cety');
+    expect(g[0].team.map(m => m.name).sort()).toEqual(['Gruikui', 'Kaiminus']);
+    // Starter pas noté : les trois, nommées.
+    expect(all.find(b => b.id === 'boro-3')!.name).toMatch(/si ton starter est/);
+  });
+  it('étape de l’appli : Inno (mission 7) avant « Mission 9 », L (mission 42) avec « Mission 42 »', () => {
+    expect(all.find(b => b.id === 'inno-7')!.milestone).toBe('m09');
+    expect(all.find(b => b.id === 'boro-3' )!.milestone).toBe('m03');
+    expect(all.find(b => b.id === 'l-42')!.milestone).toBe('m42');
+    expect(all.find(b => b.id === 'ferox-heatran')!.milestone).toBe('e09');
+  });
+  it('Méga-Ferox : types de la Méga (Altaria Dragon / Fée), conseils', () => {
+    const a = all.find(b => b.id === 'ferox-altaria')!;
+    expect(a.mission).toBe('p28');
+    expect(a.team[0].types).toEqual(['dragon', 'fee']);
+    expect(bestAttackTypes(a.team, 6).map(x => x.type)).toEqual(expect.arrayContaining(['glace', 'acier', 'poison']));
+    expect(all.filter(b => b.role === 'Pokémon Méga-Ferox')).toHaveLength(24);
+  });
+});

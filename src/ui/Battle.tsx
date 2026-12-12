@@ -14,6 +14,7 @@ import { GAME_BY_ID, type GameId } from '../core/catalog';
 import { chartGen, defense, typesIn, type ChartGen } from '../core/typechart';
 import { battlesHere, battlesOf, bestAttackTypes, hits, monKey, picksFor, BATTLE_SOURCE, type Battle, type BattleMon } from '../games/battles';
 import { lg, lgId, slotById, type SaveData } from '../core/save';
+import { mainDone } from '../games/missions';
 import { useApp } from './ctx';
 import { Art, Icon } from './bits';
 
@@ -50,25 +51,32 @@ export function DefenseBlock({ k }: { k: FormKey }) {
 /** Ses Pokémon de la partie en cours (pour proposer qui envoyer). */
 const mineHere = (save: SaveData): FormKey[] => save.specimens.filter(x => x.loc === lgId(save)).map(x => x.form);
 const versionHere = (save: SaveData) => slotById(save, lgId(save))?.version;
+/** Combats du jeu en cours, pour la version et le starter de la partie. */
+export const gameBattles = (save: SaveData) => battlesOf(G.D.game, versionHere(save), lg(save).choices?.starter);
 
-/** Combat déjà gagné : son étape d'histoire cochée, ou sa mission secondaire. */
+/** Combat déjà gagné : son étape d'histoire cochée, ou sa mission (principale finie, secondaire cochée). */
 export function useBattleDone(): (b: Battle) => boolean {
   const { save, plan } = useApp();
   const missions = lg(save).missions || {};
-  return b => b.milestone ? plan.done.has(b.milestone) : !!(b.mission && missions[b.mission]);
+  return b => {
+    if (b.milestone && plan.done.has(b.milestone)) return true;
+    const m = b.mission?.match(/^([pe])(\d+)$/);
+    if (m) return mainDone(G.D.game, plan.done, missions, m[1] === 'p' ? 'main' : 'extra') >= Number(m[2]);
+    return b.milestone ? false : !!(b.mission && missions[b.mission]);
+  };
 }
 
 /** Combats d'une zone : ceux des deux prochaines étapes (ou d'une mission secondaire), puis la revanche. */
 export function useBattles(zone: string): Battle[] {
   const { save, plan } = useApp();
   const next = new Set(G.D.MILESTONES.filter(m => !plan.done.has(m.id)).slice(0, 2).map(m => m.id));
-  return battlesHere(battlesOf(G.D.game, versionHere(save)), zone, useBattleDone(), b => !b.milestone || next.has(b.milestone));
+  return battlesHere(gameBattles(save), zone, useBattleDone(), b => !b.milestone || next.has(b.milestone));
 }
 
 /** Combats d'une mission. */
 export function useMissionBattles(mission: string): Battle[] {
   const { save } = useApp();
-  return battlesOf(G.D.game, versionHere(save)).filter(b => b.mission === mission);
+  return gameBattles(save).filter(b => b.mission === mission);
 }
 
 export function BattleButton({ battles }: { battles: Battle[] }) {

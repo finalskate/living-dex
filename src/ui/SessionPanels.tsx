@@ -6,7 +6,7 @@
 import { useMemo } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
 import { G } from '../games/current';
-import { lg, lgId, slotById, catchOne, evolveSpareTo, setMilestone, originGame, inBoxMap, setLater, canUndo, undoEntry, type LogEntry } from '../core/save';
+import { lg, lgId, catchOne, evolveSpareTo, setMilestone, originGame, inBoxMap, setLater, canUndo, undoEntry, type LogEntry } from '../core/save';
 import { type Thread, type ThreadItem } from '../games/thread';
 import { ImportDetail, KIND_ICON, dayTitle, entryText, localDay } from './Journal';
 import { readyEvolutions, usedItems } from '../games/bag';
@@ -18,8 +18,7 @@ import { Art, Icon, Bar, BoxIcon } from './bits';
 import { stepText } from './text';
 import type { Plan } from '../games/types';
 import { rankedZones } from './rankZones';
-import { battlesOf } from '../games/battles';
-import { BattleButton } from './Battle';
+import { BattleButton, gameBattles, useBattleDone } from './Battle';
 import { MissionsButton } from './Missions';
 import { FilItem, FilProps, ItemIcon, itemKey, itemLabel } from './SessionFil';
 
@@ -38,7 +37,8 @@ export function ProgressPanel({ onDone }: { onDone: (id: string) => void }) {
   // Chromatiques de CE jeu (comme le Bilan), pas de toute la collection.
   const shinies = save.specimens.filter(x => x.kept && x.shiny && originGame(save, x) === G.D.game).length;
   const unlocks = (id: string) => plan.captureList.filter(c => c.nextMilestone === id).reduce((n, c) => n + c.count, 0);
-  const battles = battlesOf(G.D.game, slotById(save, lgId(save))?.version);
+  const won = useBattleDone();
+  const battles = gameBattles(save).filter(b => !b.rematch && !won(b));
   return (
     <section class="panel progress-mini" aria-label="Progression">
       <div class="panel-head">
@@ -59,7 +59,7 @@ export function ProgressPanel({ onDone }: { onDone: (id: string) => void }) {
       {todo.length ? todo.slice(0, 2).map(m => {
         const where = m.where ? G.E.ZONE_BY_ID[m.where] : null;
         const n = unlocks(m.id);
-        const fights = battles.filter(b => b.milestone === m.id && !b.rematch);
+        const fights = battles.filter(b => b.milestone === m.id);
         return <>
           <label class="step-check" data-ms={m.id}>
             <input type="checkbox" checked={false} onChange={() => { act(d => { setMilestone(d, m.id, true, m.label); }, `Étape faite : ${m.label}`); onDone(m.id); }} />
