@@ -37,6 +37,7 @@ export function plaGuides(): Guide[] {
         {
           title: 'Rusti-Cité · Pitris et la Clé de Voûte',
           zone: 'jubilifevillage',
+          when: 'Après la mission principale 7 (Hachécateur).',
           steps: [
             'Pitris t’arrête quand tu rentres au Logis et te parle d’une entité scellée dont les âmes se sont dispersées dans Hisui. Accepte : elle te donne la Clé de Voûte.',
             'Elle t’attend ensuite près de l’Aire de Pâturage : reviens la voir à chaque palier, elle te récompense selon le nombre de flammes rassemblées.',
@@ -45,8 +46,7 @@ export function plaGuides(): Guide[] {
           images: [
             pkp('a/a9', 'Rusti-Cité_Clé_de_Voûte_LPA.png', 'Rusti-Cité : là où Pitris donne la Clé de Voûte.'),
             pkp('a/a2', 'Pitris-LPA.jpg', 'Pitris.')
-          ],
-          check: 'Le moment exact où Pitris apparaît (quelle mission de l’histoire) n’est pas donné par les sources lues.'
+          ]
         },
         {
           title: 'Hisui · 107 flammes dans six lieux',
@@ -75,7 +75,8 @@ export function plaGuides(): Guide[] {
       ],
       sources: [
         pkpPage('Mission_(Légendes_Pokémon_:_Arceus)'), pkpPage('Pitris'), pkpPage('Rusti-Cité'),
-        { label: 'Pokébip : carte des 107 Flammes Étranges', url: `${POKEBIP}/localisations-flammes-etranges` }
+        { label: 'Pokébip : carte des 107 Flammes Étranges', url: `${POKEBIP}/localisations-flammes-etranges` },
+        { label: 'Pokébip : missions secondaires (déblocage)', url: `${POKEBIP}/missions-secondaires` }
       ]
     },
     {

@@ -11,7 +11,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { nameOf, type FormKey } from '../home/forms';
 import { G } from '../games/current';
 import { lg, setMission } from '../core/save';
-import { hiddenCatch, onlySpecial, mainDoneUpTo, missionId, missionsOf, missionUse, namesFor, sourceUrl, MISSION_SOURCE, type Mission, type MissionKind, type MissionUse } from '../games/missions';
+import { hiddenCatch, onlySpecial, unlockState, whereUrl, mainDone, mainDoneUpTo, missionId, missionsOf, missionUse, namesFor, sourceUrl, type Mission, type MissionKind, type MissionUse } from '../games/missions';
 import { useApp } from './ctx';
 import { Art, Icon } from './bits';
 import { GuideButtons } from './Guide';
@@ -23,7 +23,8 @@ export function MissionsButton() {
   const [open, setOpen] = useState(false);
   const all = missionsOf(G.D.game);
   if (!all) return null;
-  const done = mainDoneUpTo(G.D.game, plan.done) + Object.keys(lg(save).missions || {}).length;
+  const ms = lg(save).missions || {};
+  const done = mainDone(G.D.game, plan.done, ms) + Object.keys(ms).filter(k => k.startsWith('s')).length;
   return <>
     <button type="button" class="btn btn-ghost btn-sm" onClick={() => setOpen(true)}>
       <Icon name="check" size={16} /> Missions ({done} / {all.main.length + all.side.length})
@@ -32,13 +33,15 @@ export function MissionsButton() {
   </>;
 }
 
-type Filter = 'useful' | 'todo' | 'all';
+type Filter = 'useful' | 'now' | 'todo' | 'all';
 
 function MissionsSheet({ onClose }: { onClose: () => void }) {
   const { save, plan } = useApp();
   const all = missionsOf(G.D.game)!;
   const doneSide = lg(save).missions || {};
-  const upTo = mainDoneUpTo(G.D.game, plan.done);
+  /** Fini d'après les étapes de l'histoire (non décochable ici), et en tout (avec les missions cochées à la main). */
+  const byStory = mainDoneUpTo(G.D.game, plan.done);
+  const upTo = mainDone(G.D.game, plan.done, doneSide);
   const [tab, setTab] = useState<MissionKind>('main');
   const [filter, setFilter] = useState<Filter>('useful');
   const [q, setQ] = useState('');
@@ -55,10 +58,17 @@ function MissionsSheet({ onClose }: { onClose: () => void }) {
   const isUseful = (id: string) => uses[id].forms.length + uses[id].items.length > 0;
 
   const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const match = (m: Mission) => !q || norm(`${m.n} ${m.title} ${m.giver} ${m.desc} ${m.objectives.join(' ')} ${m.rewards.map(r => r.text).join(' ')}`).includes(norm(q));
-  const side = all.side.filter(m => match(m) && (filter === 'all' || (!doneSide[missionId('side', m.n)] && (filter === 'todo' || isUseful(missionId('side', m.n))))));
+  const match = (m: Mission) => !q || norm(`${m.n} ${m.title} ${m.giver} ${m.where || ''} ${m.desc} ${m.objectives.join(' ')} ${m.rewards.map(r => r.text).join(' ')}`).includes(norm(q));
+  /** Disponible d'après l'histoire : oui, non, ou on ne sait pas (autre condition). */
+  const ctx = { mainDone: upTo, sideDone: (n: number) => !!doneSide[missionId('side', n)], milestone: (id: string) => plan.done.has(id) };
+  const avail = (m: Mission) => unlockState(G.D.game, m.unlock, ctx, m.where);
+  const rank = (m: Mission) => doneSide[missionId('side', m.n)] ? 3 : avail(m) === true ? 0 : avail(m) === null ? 1 : 2;
+  const side = all.side
+    .filter(m => match(m) && (filter === 'all' || (!doneSide[missionId('side', m.n)] && (filter === 'todo' || (filter === 'now' ? avail(m) === true : isUseful(missionId('side', m.n)))))))
+    .sort((a, b) => rank(a) - rank(b) || a.n - b.n);
+  const nowN = all.side.filter(m => !doneSide[missionId('side', m.n)] && avail(m) === true).length;
   const usefulN = all.side.filter(m => !doneSide[missionId('side', m.n)] && isUseful(missionId('side', m.n))).length;
-  const sideDone = Object.keys(doneSide).length;
+  const sideDone = Object.keys(doneSide).filter(k => k.startsWith('s')).length;
 
   return (
     <div class="sheet-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -71,14 +81,15 @@ function MissionsSheet({ onClose }: { onClose: () => void }) {
         </div>
 
         {tab === 'main' ? <>
-          <p class="note">Elles se cochent toutes seules quand tu coches les étapes de l’histoire (Ma partie → Prochaines étapes).</p>
+          <p class="note">Elles se cochent avec les étapes de l’histoire. Entre deux étapes, coche la dernière mission finie : celles d’avant comptent aussi.</p>
           <ol class="plain-list mission-list">
-            {all.main.map(m => <MissionRow m={m} kind="main" done={m.n <= upTo} current={m.n === upTo + 1} use={uses[missionId('main', m.n)]} />)}
+            {all.main.map(m => <MissionRow m={m} kind="main" done={m.n <= upTo} locked={m.n <= byStory} current={m.n === upTo + 1} use={uses[missionId('main', m.n)]} />)}
           </ol>
         </> : <>
           <div class="mission-tools">
             <div class="chips">
               <button type="button" class={'chip' + (filter === 'useful' ? ' chip-on' : '')} onClick={() => setFilter('useful')}>Utiles pour ton living dex · {usefulN}</button>
+              <button type="button" class={'chip' + (filter === 'now' ? ' chip-on' : '')} onClick={() => setFilter('now')}>Disponibles maintenant · {nowN}</button>
               <button type="button" class={'chip' + (filter === 'todo' ? ' chip-on' : '')} onClick={() => setFilter('todo')}>À faire · {all.side.length - sideDone}</button>
               <button type="button" class={'chip' + (filter === 'all' ? ' chip-on' : '')} onClick={() => setFilter('all')}>Toutes</button>
             </div>
@@ -86,30 +97,35 @@ function MissionsSheet({ onClose }: { onClose: () => void }) {
           </div>
           {filter === 'useful' && <p class="note">Celles qui te rapportent un objet de ton plan, ou un Pokémon qu’il te manque (en récompense, ou à attraper pour la faire).</p>}
           <ol class="plain-list mission-list">
-            {side.map(m => <MissionRow m={m} kind="side" done={!!doneSide[missionId('side', m.n)]} use={uses[missionId('side', m.n)]} />)}
+            {side.map(m => <MissionRow m={m} kind="side" done={!!doneSide[missionId('side', m.n)]} avail={avail(m)} use={uses[missionId('side', m.n)]} />)}
           </ol>
           {!side.length && <p class="note">{q ? 'Aucune mission ne correspond.' : filter === 'useful' ? 'Plus aucune mission utile à faire ✓' : 'Toutes faites ✓'}</p>}
         </>}
-        <p class="note">Missions : <a href={sourceUrl(G.D.game)} target="_blank" rel="noopener">{MISSION_SOURCE}</a>. Le jeu ne dit pas toujours où une mission secondaire apparaît : cherche la personne qui la confie (point d’exclamation sur la carte).</p>
+        {tab === 'side' && <p class="note">Une mission débloquée n’apparaît pas encore (surtout à Rusti-Cité) ? Fais une sortie de capture et reviens au village : elle sera là.</p>}
+        <p class="note">Missions : <a href={sourceUrl(G.D.game)} target="_blank" rel="noopener">Poképédia</a>{whereUrl(G.D.game) && <> ; où et quand apparaît chaque mission secondaire : <a href={whereUrl(G.D.game)} target="_blank" rel="noopener">Pokébip</a></>}.</p>
       </div>
     </div>
   );
 }
 
-function MissionRow({ m, kind, done, current, use }: { m: Mission; kind: MissionKind; done: boolean; current?: boolean; use: MissionUse }) {
+function MissionRow({ m, kind, done, locked, current, avail, use }: { m: Mission; kind: MissionKind; done: boolean; locked?: boolean; current?: boolean; avail?: boolean | null; use: MissionUse }) {
   const { act, openMon } = useApp();
   const id = missionId(kind, m.n);
   const [open, setOpen] = useState(!!current);
   const label = `${kind === 'main' ? 'Mission' : 'Mission secondaire'} ${m.n} : ${m.title}`;
-  const toggle = () => act(d => { setMission(d, id, !done, label); }, done ? `${label} décochée` : `${label} faite ✓`);
+  // Principale décochée : elle et celles d'après (cochées à la main) ne sont plus faites.
+  const toggle = () => act(d => {
+    if (kind === 'main' && done) Object.keys(lg(d).missions || {}).filter(k => /^p\d+$/.test(k) && Number(k.slice(1)) >= m.n).forEach(k => setMission(d, k, false, ''));
+    else setMission(d, id, !done, label);
+  }, done ? `${label} décochée` : `${label} faite ✓`);
   const usefulItems = new Set(use.items);
   const fights = useMissionBattles(id);
   return (
     <li class={'mission' + (done ? ' is-done' : '') + (current ? ' is-current' : '')}>
       <div class="mission-head">
-        {kind === 'side'
+        {kind === 'side' || !locked
           ? <input type="checkbox" checked={done} onChange={toggle} aria-label={`${label} : faite`} />
-          : <span class={'mission-state'} aria-label={done ? 'faite' : current ? 'en cours' : 'à venir'}>{done ? <Icon name="check" size={16} stroke={3} /> : current ? '▶' : ''}</span>}
+          : <span class={'mission-state'} title="Cochée par une étape de l’histoire" aria-label="faite (étape de l’histoire)"><Icon name="check" size={16} stroke={3} /></span>}
         <button type="button" class="mission-title" aria-expanded={open} onClick={() => setOpen(o => !o)}>
           <span class="num">{m.n}</span>
           <b>{m.title}</b>
@@ -117,6 +133,14 @@ function MissionRow({ m, kind, done, current, use }: { m: Mission; kind: Mission
           <Icon name="chevron" size={14} />
         </button>
       </div>
+      {kind === 'side' && !done && m.where && (
+        <div class="mission-where">
+          <Icon name="pin" size={14} /><span>{m.where}</span>
+          {avail === true ? <span class="badge badge-own">disponible</span>
+            : avail === false ? <span class="badge badge-later">plus tard{m.unlock && m.unlock !== '-' ? ` : ${m.unlock}` : ' : zone pas encore ouverte'}</span>
+            : m.unlock ? <span class="note">· {m.unlock}</span> : null}
+        </div>
+      )}
       {!done && (use.forms.length > 0 || use.items.length > 0) && (
         <div class="mission-use">
           {use.forms.map((k: FormKey) => <button type="button" class="chip" onClick={() => openMon(k)}><Art k={k} size={24} /> {nameOf(k)}</button>)}
@@ -125,7 +149,8 @@ function MissionRow({ m, kind, done, current, use }: { m: Mission; kind: Mission
       )}
       {open && (
         <div class="mission-body">
-          {m.giver && m.giver !== '???' && <span class="note">Confiée par {m.giver}</span>}
+          {m.giver && m.giver !== '???' && !(kind === 'side' && m.where) && <span class="note">Confiée par {m.giver}</span>}
+          {kind === 'side' && m.unlock && <span class="note">Apparaît : {m.unlock === '-' ? 'sans condition, dès que la zone est ouverte' : m.unlock}</span>}
           <p class="mission-desc">{m.desc}</p>
           <ol class="mission-steps">{m.objectives.map(o => <li>{o}</li>)}</ol>
           {m.rewards.length > 0 && (

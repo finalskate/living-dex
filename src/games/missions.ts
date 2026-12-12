@@ -14,15 +14,20 @@ import data from './missions.gen.json';
 import { keyByName, nameOf, type FormKey } from '../home/forms';
 
 export interface MissionReward { text: string; links: string[] }
-export interface Mission { n: number; title: string; desc: string; giver: string; objectives: string[]; rewards: MissionReward[] }
+export interface Mission {
+  n: number; title: string; desc: string; giver: string; objectives: string[]; rewards: MissionReward[];
+  /** Secondaires : où trouver la personne qui la confie, et quand elle apparaît (Pokébip). */
+  where?: string; unlock?: string;
+}
 export type MissionKind = 'main' | 'side';
-interface GameMissions { page: string; main: Mission[]; side: Mission[] }
+interface GameMissions { page: string; where?: string; main: Mission[]; side: Mission[] }
 
 const ALL = (data as unknown as { games: Record<string, GameMissions> }).games;
 export const MISSION_SOURCE = data.source;
 
 export const missionsOf = (game: string): GameMissions | null => ALL[game] || null;
 export const missionId = (kind: MissionKind, n: number) => `${kind === 'main' ? 'p' : 's'}${n}`;
+export const whereUrl = (game: string) => ALL[game]?.where || '';
 export const sourceUrl = (game: string) => ALL[game] ? `https://www.pokepedia.fr/${encodeURIComponent(ALL[game].page.replace(/ /g, '_'))}` : '';
 
 /** Jalon de l'appli fait → dernière mission principale sûrement finie. */
@@ -32,6 +37,14 @@ const MAIN_BY_MILESTONE: Record<string, Record<string, number>> = {
     escalade: 10, electrode: 11, glace: 11, vol: 11, seracrawl: 12, lacs: 16, fin: 18, mythes: 19, volo: 26
   }
 };
+
+/** Mission principale cochée à la main (entre deux étapes de l'appli) : la plus haute. */
+export const mainTicked = (missions: Record<string, boolean> = {}) =>
+  Math.max(0, ...Object.keys(missions).filter(k => /^p\d+$/.test(k)).map(k => Number(k.slice(1))));
+
+/** Missions principales finies : d'après l'histoire cochée, ou la plus haute cochée à la main. */
+export const mainDone = (game: string, done: Set<string>, missions?: Record<string, boolean>) =>
+  Math.max(mainDoneUpTo(game, done), mainTicked(missions));
 
 /** Missions principales finies d'après l'histoire cochée. */
 export function mainDoneUpTo(game: string, done: Set<string>): number {
@@ -44,6 +57,60 @@ const HIDDEN_CATCH: Record<string, Record<string, FormKey[]>> = {
   pla: { s22: ['442'], p23: ['488'], p24: ['486'], p27: ['493'] }
 };
 export const hiddenCatch = (game: string, id: string): FormKey[] => HIDDEN_CATCH[game]?.[id] || [];
+
+/** Ce que l'appli sait de ta partie, pour lire une condition de déblocage. */
+export interface UnlockCtx { mainDone: number; sideDone: (n: number) => boolean; milestone: (id: string) => boolean }
+
+/** Montures, Seigneurs apaisés, fin de l'histoire : quel jalon de l'appli (Légendes Arceus). */
+const UNLOCK_WORDS: Record<string, { re: RegExp; test: (c: UnlockCtx, m: RegExpMatchArray) => boolean }[]> = {
+  pla: [
+    { re: /Finir l'histoire principale \(capturer Dialga & Palkia\)/, test: c => c.mainDone >= 18 },
+    { re: /Réunir toutes les plaques et terminer les événements du Temple de Sinnoh avec Percupio/, test: c => c.milestone('volo') },
+    { re: /Obtenir la [Mm]onture (Cerbyllin|Ursaking|Paragruel|Farfurex|Gueriaigle)/,
+      test: (c, m) => c.milestone({ Cerbyllin: 'kleavor', Ursaking: 'marais', Paragruel: 'nage', Farfurex: 'escalade', Gueriaigle: 'vol' }[m[1]]!) },
+    { re: /Apaiser (Hachécateur|Fragilady|Arcanin|Électrode|Séracrawl)/,
+      test: (c, m) => c.milestone({ Hachécateur: 'kleavor', Fragilady: 'lilligant', Arcanin: 'arcanin', Électrode: 'electrode', Séracrawl: 'seracrawl' }[m[1]]!) },
+    { re: /(?:Débloquer le combat contre|être au stade d'affronter) Séracrawl/, test: c => c.mainDone >= 11 }
+  ]
+};
+
+/** Zone (début du lieu donné par Pokébip) → jalon qui l'ouvre. */
+const AREA_OPEN: Record<string, Record<string, string>> = {
+  pla: { 'Marais Carmin': 'marais', 'Côte Lazuli': 'cote', 'Contrefort Couronné': 'montagne', 'Terres Immaculées': 'glace' }
+};
+
+/**
+ * Une mission secondaire est-elle disponible ? On lit chaque morceau de sa condition :
+ * « Recevoir la mission principale N » (dès la N commencée), « Finir la mission
+ * principale N », « Finir la mission secondaire N » (cochée ici), « les missions
+ * secondaires N à M », montures, Seigneurs, fin de l'histoire.
+ * true : tout est rempli ; false : un morceau ne l'est pas ; null : le reste dépend
+ * d'autre chose que l'appli ne suit pas (une capture, parler à quelqu'un…).
+ */
+export function unlockState(game: string, unlock: string | undefined, c: UnlockCtx, where?: string): boolean | null {
+  if (!unlock) return null;
+  // La personne est dans une zone pas encore ouverte : plus tard, quelle que soit la condition.
+  const area = where && Object.entries(AREA_OPEN[game] || {}).find(([a]) => where.startsWith(a));
+  if (area && !c.milestone(area[1])) return false;
+  if (unlock.trim() === '-') return true;
+  const parts: boolean[] = [];
+  let rest = unlock;
+  const take = (re: RegExp, test: (m: RegExpMatchArray) => boolean) => {
+    for (const m of rest.matchAll(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'))) parts.push(test(m));
+    rest = rest.replace(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'), ' ');
+  };
+  take(/finir les missions secondaires ([\d ,età]+\d)/i, m => {
+    const r = m[1].match(/^(\d+) à (\d+)$/);
+    const ns = r ? Array.from({ length: Number(r[2]) - Number(r[1]) + 1 }, (_, i) => Number(r[1]) + i) : (m[1].match(/\d+/g) || []).map(Number);
+    return ns.every(c.sideDone);
+  });
+  for (const w of UNLOCK_WORDS[game] || []) take(w.re, m => w.test(c, m));
+  take(/(recevoir|finir|terminer) la mission principale (\d+)/i, m => /^recevoir$/i.test(m[1]) ? c.mainDone >= Number(m[2]) - 1 : c.mainDone >= Number(m[2]));
+  take(/finir la mission secondaire (\d+)/i, m => c.sideDone(Number(m[1])));
+  if (parts.includes(false)) return false;
+  const unknown = rest.replace(/\b(et|puis)\b|[,.;]|\([^)]*\)/g, '').trim().length > 0;
+  return unknown || !parts.length ? null : true;
+}
 
 export interface MissionUse { forms: FormKey[]; items: string[] }
 

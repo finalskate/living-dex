@@ -12,7 +12,17 @@ import './styles/app.css';
 import { App } from './app';
 import { loadSave } from './core/store';
 
-registerSW({ immediate: true });
+// Nouvelle version : cherchée à l'ouverture, mais aussi quand l'appli revient au
+// premier plan (téléphone : elle reste souvent en arrière-plan) et toutes les heures.
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, reg) {
+    if (!reg) return;
+    const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
+    setInterval(check, 3600e3);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  }
+});
 
 loadSave().then(({ data }) => {
   render(<App initial={data} />, document.getElementById('root')!);

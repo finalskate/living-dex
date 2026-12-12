@@ -3,7 +3,11 @@
  * --------------------------------------------------------------------------
  * Source : Poképédia, page des missions du jeu (tableaux « enroulé », un par
  * mission : Description, Confiée par, Objectif(s), Récompenses).
- * Rien n'est écrit de mémoire : si la page change de forme, le script
+ * Où trouver la personne qui confie une mission secondaire, et quand elle
+ * apparaît : Pokébip (tableau « Localisation / Déblocage » de sa page des
+ * missions). On ne reprend QUE ces deux faits courts, avec le lien : ses
+ * textes (solutions) restent chez lui.
+ * Rien n'est écrit de mémoire : si une page change de forme, le script
  * s'arrête et le dit.
  *
  *   node scripts/fetch-missions.mjs        (npm run missions)
@@ -25,9 +29,31 @@ const PAGES = {
   pla: {
     page: 'Mission (Légendes Pokémon : Arceus)',
     sections: { 'Missions principales': 'main', 'Missions secondaires': 'side' },
-    expect: { main: 27, side: 122 }
+    expect: { main: 27, side: 122 },
+    where: 'https://www.pokebip.com/page/jeux-video/legendes-pokemon-arceus/missions-secondaires'
   }
 };
+
+// Les infobulles de Pokébip (attribut title, avec du HTML dedans) sont ses conseils : on les retire.
+const text = (h) => h.replace(/<span class="sr-only">[\s\S]*?<\/span>/g, '').replace(/\s(?:title|data-[a-z-]+)="[^"]*"/g, '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+
+/** Pokébip : n° de mission secondaire → { where, unlock }. */
+async function places(url, expect) {
+  const res = await fetch(url, { headers: UA });
+  if (!res.ok) throw new Error(`Pokébip ${res.status}`);
+  const html = await res.text();
+  const head = html.match(/<tr[^>]*><th[^>]*>Mission<\/th><th[^>]*>Localisation<\/th><th[^>]*>Déblocage<\/th>/);
+  if (!head) throw new Error('Pokébip : tableau des missions introuvable (colonnes Mission / Localisation / Déblocage)');
+  const out = {};
+  for (const row of html.slice(head.index).matchAll(/<tr[^>]*>\s*<td[^>]*>([\s\S]*?)<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/g)) {
+    const n = Number((text(row[1]).match(/^(\d+)\./) || [])[1]);
+    if (!n || out[n]) continue;
+    out[n] = { where: text(row[2]), unlock: text(row[3]) };
+  }
+  const miss = Array.from({ length: expect }, (_, i) => i + 1).filter(n => !out[n]);
+  if (miss.length) throw new Error(`Pokébip : missions sans lieu : ${miss.join(', ')}`);
+  return out;
+}
 
 async function raw(title) {
   const url = `${API}?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&formatversion=2&titles=${encodeURIComponent(title)}`;
@@ -96,9 +122,14 @@ function parse(text, conf) {
 }
 
 async function main() {
-  const result = { source: 'Poképédia (pokepedia.fr), pages des missions', generated: new Date().toISOString().slice(0, 10), games: {} };
+  const result = { source: 'Poképédia (pokepedia.fr), pages des missions ; lieux et déblocage : Pokébip (pokebip.com)', generated: new Date().toISOString().slice(0, 10), games: {} };
   for (const [game, conf] of Object.entries(PAGES)) {
     result.games[game] = { page: conf.page, ...parse(await raw(conf.page), conf) };
+    if (conf.where) {
+      const p = await places(conf.where, conf.expect.side);
+      result.games[game].where = conf.where;
+      result.games[game].side.forEach(m => Object.assign(m, p[m.n]));
+    }
     console.log(`${game} : ${result.games[game].main.length} principales, ${result.games[game].side.length} secondaires`);
   }
   await writeFile(OUT, JSON.stringify(result, null, 1) + '\n');

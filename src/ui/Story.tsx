@@ -9,6 +9,7 @@ import { G } from '../games/current';
 import { lg, setMilestone } from '../core/save';
 import { useApp } from './ctx';
 import { Icon } from './bits';
+import { MissionsButton } from './Missions';
 
 /** Libellés et conseils des choix connus (Kanto) ; les autres sont nommés par leur lieu. */
 const CHOICE_TEXT: Record<string, { label: string; note?: (lgpe: boolean) => string }> = {
@@ -60,6 +61,7 @@ export function StorySheet({ onClose }: { onClose: () => void }) {
         <section id="story-jalons" class="story-part">
           <span class="eyebrow">Étapes · {done} / {G.D.MILESTONES.length}</span>
           <p class="note">Coche au fur et à mesure : les zones, cadeaux et captures se débloquent dans le plan.</p>
+          <MissionsButton />
           <div class="checklist">
             {G.D.MILESTONES.map(m => (
               <label class="check-row" data-ms={m.id}>
