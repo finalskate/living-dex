@@ -12,7 +12,7 @@ import { nameOf, TYPE_COLOR, TYPE_LABEL, type FormKey, type TypeId } from '../ho
 import { G } from '../games/current';
 import { GAME_BY_ID, type GameId } from '../core/catalog';
 import { chartGen, defense, typesIn, type ChartGen } from '../core/typechart';
-import { battlesHere, battlesOf, bestAttackTypes, hits, monKey, picksFor, BATTLE_SOURCE, type Battle, type BattleMon } from '../games/battles';
+import { battlesHere, battlesOf, bestAttackTypes, defTypes, hits, monKey, picksFor, BATTLE_SOURCE, type Battle, type BattleMon } from '../games/battles';
 import { lg, lgId, slotById, type SaveData } from '../core/save';
 import { mainDone } from '../games/missions';
 import { useApp } from './ctx';
@@ -147,7 +147,7 @@ const names = (ms: BattleMon[]) => [...new Set(ms.map(m => m.name))].join(', ');
 
 function FoeRow({ m, gen }: { m: BattleMon; gen: ChartGen }) {
   const k = monKey(m);
-  const d = defense(m.types, gen);
+  const d = defense(defTypes(m), gen);
   const weak = [...d.x4.map(t => ({ t, x4: true })), ...d.x2.map(t => ({ t, x4: false }))];
   const status = m.moves.filter(x => x.status);
   return (
@@ -155,7 +155,7 @@ function FoeRow({ m, gen }: { m: BattleMon; gen: ChartGen }) {
       <span class="foe-art">{k ? <Art k={k} size={48} /> : <Icon name="battle" size={24} />}</span>
       <div class="foe-body">
         <div class="foe-name"><b>{m.name}{m.form ? ` (${m.form})` : ''}</b>{m.level ? <span class="note">Nv. {m.level}</span> : null}
-          <span class="types-inline">{m.types.map(t => <TypeChip t={t} small />)}</span></div>
+          <span class="types-inline">{m.types.map(t => <TypeChip t={t} small />)}{m.tera && <><span class="note">Téracristal</span><TypeChip t={m.tera} small /></>}</span></div>
         <div class="foe-line"><span class="note">Faible à</span>{weak.map(w => <span class="foe-weak">{w.x4 && <b>×4</b>}<TypeChip t={w.t} small /></span>)}
           {d.zero.length > 0 && <span class="note">· immunisé : {d.zero.map(t => TYPE_LABEL[t]).join(', ')}</span>}</div>
         {m.moves.length > 0 && <div class="foe-line"><span class="note">Ses attaques</span>

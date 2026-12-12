@@ -392,3 +392,36 @@ describe('combats d’Épée / Bouclier', () => {
     expect(t[0].team.map(m => m.name)).toContain('Lézargus');
   });
 });
+
+describe('combats d’Écarlate / Violet', () => {
+  const all = battlesOf('sv');
+  it('chaque combat a un jalon qui existe, sa zone existe, des Pokémon reconnus', () => {
+    expect(all.length).toBeGreaterThanOrEqual(45);
+    for (const b of all) {
+      const kit = kitFor('sv', b.version || 'ecarlate');
+      expect(kit.D.MILESTONES.some(m => m.id === b.milestone), `${b.id} : ${b.milestone}`).toBe(true);
+      if (b.zone) expect(kit.E.ZONE_BY_ID[b.zone], `${b.id} : ${b.zone}`).toBeTruthy();
+      b.team.forEach(m => expect(monKey(m), m.name).toBeTruthy());
+    }
+  });
+  it('Téracristal : Teddiursa d’Éra devient Insecte, les conseils suivent', () => {
+    const era = all.find(b => b.id === 'era')!;
+    const ted = era.team.find(m => m.name === 'Teddiursa')!;
+    expect(ted.types).toEqual(['normal']);
+    expect(ted.tera).toBe('insecte');
+    // Feu bat tout le monde chez Éra, Combat ne touche plus Teddiursa en super efficace.
+    const best = bestAttackTypes(era.team, 9);
+    expect(best[0].type).toBe('feu');
+    expect(best.find(x => x.type === 'combat')?.strong ?? 0).toBe(0);
+  });
+  it('Titans : un par capacité de Koraidon / Miraidon, celui du désert selon la version', () => {
+    const ec = battlesOf('sv', 'ecarlate').filter(b => b.role === 'Pokémon Dominant').map(b => b.id);
+    const vi = battlesOf('sv', 'violet').filter(b => b.role === 'Pokémon Dominant').map(b => b.id);
+    expect(ec).toEqual(['titan-950', 'titan-962', 'titan-968', 'titan-984', 'titan-977']);
+    expect(vi).toContain('titan-990');
+    expect(all.find(b => b.id === 'titan-977')!.team.map(m => m.name)).toHaveLength(2);
+  });
+  it('arènes proposées dans leur ville à tout moment', () => {
+    expect(battlesOf('sv').filter(b => b.zone === 'medali' && !b.rematch).every(b => b.open)).toBe(true);
+  });
+});

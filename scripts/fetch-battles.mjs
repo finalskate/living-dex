@@ -408,6 +408,41 @@ const BATTLES = {
       { id: 'nabil-sleepwood', page: RIVAL_EB, name: 'Nabil', section: 'Forêt de Sleepwood', starter: true, rematch: true, role: 'Rival, Forêt de Sleepwood (après la Ligue)', milestone: 'ligue', zone: 'foret-sleepwood' }
     ]
   },
+  // Écarlate / Violet : les arènes se font dans l'ordre qu'on veut (`open` : proposées dans leur
+  // ville à tout moment ; l'étape « Ne badge » suit l'ordre conseillé). Menzi a le starter fort
+  // contre le tien. Revanches des Champions d'Arène après la fin de l'histoire.
+  sv: {
+    code: 'EV',
+    gen: 9,
+    versions: {},
+    starters: [906, 909, 912],
+    rematchMilestone: 'zero',
+    rematchNote: 'Revanche : après la fin de l’histoire, dans son Arène (équipe niveau 65).',
+    list: [
+      { id: 'menzi-1', page: 'Menzi', section: 'Cuchalaga', starter: true, role: 'Rivale, Cuchalaga (premier duel)', milestone: 'depart', zone: 'cabopoco' },
+      { id: 'pepper-1', page: 'Pepper', section: 'Route de Cuchalaga', nth: 0, role: 'Pepper, Route de Cuchalaga', milestone: 'depart', zone: 'pocopath' },
+      { id: 'menzi-2', page: 'Menzi', section: 'Zone Sud n° 1', starter: true, role: 'Rivale, Zone Sud n° 1', milestone: 'depart', zone: 'southprovinceareaone' },
+      { id: 'era', page: 'Éra', role: 'Championne d’Arène (Insecte), Sevaro', open: true, milestone: 'b1', zone: 'cortondo' },
+      { id: 'colza', page: 'Colza', role: 'Champion d’Arène (Plante), Cuencia', open: true, milestone: 'b2', zone: 'artazon' },
+      { id: 'menzi-3', page: 'Menzi', section: 'Avant le troisième Badge', starter: true, role: 'Rivale, avant le 3e badge', milestone: 'b3' },
+      { id: 'mashynn', page: 'Mashynn', role: 'Championne d’Arène (Électrik), Levalendura', open: true, milestone: 'b3', zone: 'levincia' },
+      { id: 'kombu', page: 'Kombu', role: 'Champion d’Arène (Eau), Jarramanca', open: true, milestone: 'b4', zone: 'cascarrafa' },
+      { id: 'okuba', page: 'Okuba', section: 'Combat d\'Arène', role: 'Champion d’Arène (Normal), Mezclamora', open: true, milestone: 'b5', zone: 'medali' },
+      { id: 'okuba', page: 'Okuba', section: 'Mezclamora', rematch: true, role: 'Champion d’Arène (Normal), Mezclamora', open: true, milestone: 'b5', zone: 'medali' },
+      { id: 'menzi-6', page: 'Menzi', section: 'Après le cinquième Badge', starter: true, role: 'Rivale, après le 5e badge', milestone: 'b6' },
+      { id: 'laim', page: 'Laïm', role: 'Championne d’Arène (Spectre), Frigao', open: true, milestone: 'b6', zone: 'montenevera' },
+      { id: 'menzi-7', page: 'Menzi', section: 'Avant le septième Badge', starter: true, role: 'Rivale, avant le 7e badge', milestone: 'b7' },
+      { id: 'grusha', page: 'Grusha', role: 'Champion d’Arène (Glace), Mont Nappé', open: true, milestone: 'b7', zone: 'glaseadomountain' },
+      { id: 'tully', page: 'Tully', role: 'Championne d’Arène (Psy), Alforneira', open: true, milestone: 'b8', zone: 'alfornada' },
+      { id: 'cayenn', page: 'Cayenn', section: 'Ligue Pokémon', role: 'Conseil 4 (Sol)', milestone: 'ligue', zone: 'pokemonleague' },
+      { id: 'popi', page: 'Popi', section: 'Ligue Pokémon', role: 'Conseil 4 (Acier)', milestone: 'ligue', zone: 'pokemonleague' },
+      { id: 'okuba-c4', page: 'Okuba', section: 'Ligue Pokémon', role: 'Conseil 4 (Vol)', milestone: 'ligue', zone: 'pokemonleague' },
+      { id: 'hassa', page: 'Hassa', section: 'Ligue Pokémon', role: 'Conseil 4 (Dragon)', milestone: 'ligue', zone: 'pokemonleague' },
+      { id: 'alisma', page: 'Alisma', section: 'Ligue Pokémon', role: 'Maîtresse de la Ligue (Présidente)', milestone: 'ligue', zone: 'pokemonleague' },
+      { id: 'menzi-maitre', page: 'Menzi', section: 'Mesaledo', starter: true, role: 'Menzi, Maîtresse : le duel promis, devant l’Académie', milestone: 'ligue', zone: 'mesagoza' },
+      { id: 'pepper-2', page: 'Pepper', section: 'Route de Cuchalaga', nth: 1, role: 'Pepper, Route de Cuchalaga (avant la Zone Zéro)', milestone: 'zero', zone: 'pocopath' }
+    ]
+  },
   za: {
     code: 'LPZA',
     versions: {},
@@ -504,7 +539,10 @@ const STARTER_LINES = {
   393: ['Tiplouf', 'Prinplouf', 'Pingoléon'],
   810: ['Ouistempo', 'Badabouin', 'Gorythmic'],
   813: ['Flambino', 'Lapyro', 'Pyrobut'],
-  816: ['Larméléon', 'Arrozard', 'Lézargus']
+  816: ['Larméléon', 'Arrozard', 'Lézargus'],
+  906: ['Poussacha', 'Matourgeon', 'Miascarade'],
+  909: ['Chochodile', 'Crocogril', 'Flâmigator'],
+  912: ['Coiffeton', 'Canarbello', 'Palmaval']
 };
 
 const ORDINAL = { première: 1, deuxième: 2, troisième: 3, quatrième: 4, cinquième: 5, sixième: 6, septième: 7, huitième: 8 };
@@ -676,6 +714,8 @@ async function main() {
             form: f.field(`p${n}-forme`) || clean(name).match(REGIONAL)?.[1],
             level: parseInt(f.field(`p${n}-niveau`), 10) || undefined, // « 50<br><small>Défense +1</small> » : le nombre seul
             types: [f.field(`p${n}-type1`), f.field(`p${n}-type2`)].filter(Boolean).map(typeId),
+            // Écarlate / Violet : le Pokémon se Téracristallise (il prend ce type seul).
+            ...(/oui/i.test(f.field(`p${n}-téra`)) && f.field(`p${n}-typetéracristal`) ? { tera: typeId(f.field(`p${n}-typetéracristal`)) } : {}),
             moves: mv
           });
         }

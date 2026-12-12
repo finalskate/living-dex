@@ -14,7 +14,11 @@ import { bestStab, effect, typesExisting, typesIn, type ChartGen } from '../core
 import { milestoneFor } from './missions';
 
 export interface BattleMove { name: string; type: TypeId; status?: boolean }
-export interface BattleMon { name: string; form?: string; level?: number; types: TypeId[]; moves: BattleMove[] }
+/** `tera` : Écarlate / Violet, il se Téracristallise et n'a plus que ce type en défense. */
+export interface BattleMon { name: string; form?: string; level?: number; types: TypeId[]; tera?: TypeId; moves: BattleMove[] }
+
+/** Ses types quand on le frappe (Téracristal : ce type seul). */
+export const defTypes = (m: BattleMon): TypeId[] => m.tera ? [m.tera] : m.types;
 export interface Battle {
   id: string; name: string; role: string;
   /** Jalon de l'histoire que ce combat précède (proposé dans « Prochaines étapes »). */
@@ -41,18 +45,31 @@ export const BATTLE_SOURCE = data.source;
 
 /** Seigneurs de Légendes Arceus : la phase de combat, contre lui seul. */
 const NOBLE_NOTE = 'Seigneur : esquive ses attaques et lance-lui des Baumes ; quand il est étourdi, envoie un Pokémon pour une phase de combat (il reste étourdi plus longtemps s’il perd des PV).';
-const NOBLES: Record<string, { key: FormKey; milestone: string; zone: string; mission: string }[]> = {
+/** Pokémon Dominants d'Écarlate / Violet (Titans de la Voie des Légendes). */
+const TITAN_NOTE = 'Pokémon Dominant : deux manches, avec Pepper ; à la seconde, il a mangé une Herbe Mystique et frappe plus fort. Le vaincre rend une capacité à Koraidon / Miraidon.';
+interface Boss { key: FormKey; milestone: string; zone: string; mission?: string; version?: string; with?: FormKey[] }
+const NOBLES: Record<string, Boss[]> = {
   pla: [
     { key: '900', milestone: 'kleavor', zone: 'grandtreearena', mission: 'p7' },
     { key: '549-hisui', milestone: 'lilligant', zone: 'bravaarena', mission: 'p8' },
     { key: '59-hisui', milestone: 'arcanin', zone: 'moltenarena', mission: 'p10' },
     { key: '101-hisui', milestone: 'electrode', zone: 'moonviewarena', mission: 'p11' },
     { key: '713-hisui', milestone: 'seracrawl', zone: 'icepeakarena', mission: 'p12' }
+  ],
+  sv: [
+    { key: '950', milestone: 'sprint', zone: 'southprovinceareathree' },
+    { key: '962', milestone: 'nage', zone: 'westprovinceareaone' },
+    { key: '968', milestone: 'saut', zone: 'eastprovinceareathree' },
+    { key: '984', milestone: 'planer', zone: 'asadodesert', version: 'ecarlate' },
+    { key: '990', milestone: 'planer', zone: 'asadodesert', version: 'violet' },
+    { key: '977', milestone: 'escalade', zone: 'casseroyalake', with: ['978'] }
   ]
 };
 const nobles = (game: string): Battle[] => (NOBLES[game] || []).map(n => ({
-  id: `seigneur-${n.key}`, name: nameOf(n.key), role: 'Seigneur', milestone: n.milestone, zone: n.zone, mission: n.mission, note: NOBLE_NOTE,
-  team: [{ name: nameOf(n.key), types: typesOf(n.key), moves: [] }]
+  id: `${game === 'sv' ? 'titan' : 'seigneur'}-${n.key}`, name: nameOf(n.key), role: game === 'sv' ? 'Pokémon Dominant' : 'Seigneur',
+  milestone: n.milestone, zone: n.zone, ...(n.mission ? { mission: n.mission } : {}), ...(n.version ? { version: n.version } : {}),
+  note: game === 'sv' ? TITAN_NOTE : NOBLE_NOTE,
+  team: [n.key, ...(n.with || [])].map(k => ({ name: nameOf(k), types: typesOf(k), moves: [] }))
 }));
 
 /**
@@ -91,7 +108,7 @@ export const hits = (m: BattleMon) => m.moves.filter(x => !x.status);
 /** Types d'attaque les plus utiles contre une liste d'adversaires. */
 export function bestAttackTypes(team: BattleMon[], gen: ChartGen) {
   return typesExisting(gen)
-    .map(t => ({ type: t, strong: team.filter(m => effect(t, m.types, gen) >= 2).length, weak: team.filter(m => effect(t, m.types, gen) < 1).length }))
+    .map(t => ({ type: t, strong: team.filter(m => effect(t, defTypes(m), gen) >= 2).length, weak: team.filter(m => effect(t, defTypes(m), gen) < 1).length }))
     .filter(x => x.strong > 0)
     .sort((a, b) => (b.strong - b.weak) - (a.strong - a.weak) || b.strong - a.strong);
 }
@@ -107,7 +124,7 @@ export function picksFor(team: BattleMon[], mine: FormKey[], gen: ChartGen, evoF
     const types = typesIn(key, gen);
     return {
       key, types,
-      beats: team.filter(m => bestStab(types, m.types, gen) >= 2),
+      beats: team.filter(m => bestStab(types, defTypes(m), gen) >= 2),
       fears: team.filter(m => hits(m).some(x => effect(x.type, types, gen) >= 2))
     };
   })
