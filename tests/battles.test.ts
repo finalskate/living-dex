@@ -273,3 +273,35 @@ describe('combats de X / Y', () => {
     expect(all.find(b => b.id === 'lysandre-2')!.team.at(-1)!.level).toBeGreaterThan(all.find(b => b.id === 'lysandre-1')!.team.at(-1)!.level!);
   });
 });
+
+describe('combats de Rubis Oméga / Saphir Alpha', () => {
+  const kit = kitFor('oras', 'rubis');
+  const all = battlesOf('oras');
+  it('chaque combat a un jalon et une zone qui existent, des Pokémon reconnus', () => {
+    expect(all.length).toBeGreaterThanOrEqual(45);
+    for (const b of all) {
+      expect(kit.D.MILESTONES.some(m => m.id === b.milestone), `${b.id} : ${b.milestone}`).toBe(true);
+      expect(kit.E.ZONE_BY_ID[b.zone!], `${b.id} : ${b.zone}`).toBeTruthy();
+      b.team.forEach(m => expect(monKey(m), m.name).toBeTruthy());
+    }
+  });
+  it('Team Magma dans Rubis Oméga, Team Aqua dans Saphir Alpha', () => {
+    const r = battlesHere(battlesOf('oras', 'rubis'), 'mont-chimnee', () => false).map(b => b.id);
+    const s = battlesHere(battlesOf('oras', 'saphir'), 'mont-chimnee', () => false).map(b => b.id);
+    expect(r).toEqual(['max-chimnee']);
+    expect(s).toEqual(['arthur-chimnee']);
+  });
+  it('Brice / Flora : premier duel puis dernier duel après la Ligue, au même endroit', () => {
+    const mine = battlesOf('oras', 'rubis', '255');
+    const done = (ms: string[]) => (b: { milestone?: string }) => ms.includes(b.milestone!);
+    expect(battlesHere(mine, 'route-103', done(['depart'])).map(b => b.team[0].name)).toEqual(['Gobou']);
+    const fin = battlesHere(mine, 'route-103', done(['roxanne', 'ligue']));
+    expect(fin.map(b => b.id)).toEqual(['rival-103-fin']);
+    expect(fin[0].team.at(-1)!.name).toBe('Laggron');
+  });
+  it('Conseil 4 : revanche après l’Épisode Delta', () => {
+    const damien = all.filter(b => b.id === 'damien');
+    expect(damien.map(b => b.milestone)).toEqual(['ligue', 'delta']);
+    expect(damien[1].note).toMatch(/Delta/);
+  });
+});

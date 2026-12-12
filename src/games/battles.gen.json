@@ -20282,6 +20282,4712 @@
     ]
    }
   ],
+  "oras": [
+   {
+    "id": "rival-103",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 103",
+    "milestone": "roxanne",
+    "zone": "route-103",
+    "starter": "252",
+    "team": [
+     {
+      "name": "Poussifeu",
+      "level": 5,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Griffe",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-103",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 103",
+    "milestone": "roxanne",
+    "zone": "route-103",
+    "starter": "255",
+    "team": [
+     {
+      "name": "Gobou",
+      "level": 5,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-103",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 103",
+    "milestone": "roxanne",
+    "zone": "route-103",
+    "starter": "258",
+    "team": [
+     {
+      "name": "Arcko",
+      "level": 5,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Écras'Face",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "roxanne",
+    "name": "Roxanne",
+    "role": "Championne d’Arène",
+    "milestone": "roxanne",
+    "zone": "merouville",
+    "team": [
+     {
+      "name": "Racaillou",
+      "level": 12,
+      "types": [
+       "roche",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Boul'Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Tarinor",
+      "level": 14,
+      "types": [
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "bastien",
+    "name": "Bastien",
+    "role": "Champion d’Arène",
+    "milestone": "bastien",
+    "zone": "myokara",
+    "team": [
+     {
+      "name": "Machoc",
+      "level": 14,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Groz'Yeux",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Poing-Karaté",
+        "type": "combat"
+       },
+       {
+        "name": "Frappe Atlas",
+        "type": "combat"
+       },
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Makuhita",
+      "level": 16,
+      "types": [
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Cogne",
+        "type": "combat"
+       },
+       {
+        "name": "Sabotage",
+        "type": "tenebres"
+       },
+       {
+        "name": "Jet de Sable",
+        "type": "sol",
+        "status": true
+       },
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-110",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 110",
+    "milestone": "voltere",
+    "zone": "route-110",
+    "starter": "252",
+    "team": [
+     {
+      "name": "Wailmer",
+      "level": 18,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Pistolet à O",
+        "type": "eau"
+       },
+       {
+        "name": "Roulade",
+        "type": "roche"
+       },
+       {
+        "name": "Siphon",
+        "type": "eau"
+       },
+       {
+        "name": "Étonnement",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Balignon",
+      "level": 18,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Para-Spore",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Vampigraine",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Méga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Galifeu",
+      "level": 20,
+      "types": [
+       "feu",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Jet de Sable",
+        "type": "sol",
+        "status": true
+       },
+       {
+        "name": "Picpic",
+        "type": "vol"
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Nitrocharge",
+        "type": "feu"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-110",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 110",
+    "milestone": "voltere",
+    "zone": "route-110",
+    "starter": "255",
+    "team": [
+     {
+      "name": "Balignon",
+      "level": 18,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Para-Spore",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Vampigraine",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Méga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Limagma",
+      "level": 18,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Flammèche",
+        "type": "feu"
+       },
+       {
+        "name": "Jet-Pierres",
+        "type": "roche"
+       },
+       {
+        "name": "Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Calcination",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Flobio",
+      "level": 20,
+      "types": [
+       "eau",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Coud'Boue",
+        "type": "sol"
+       },
+       {
+        "name": "Clairvoyance",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Boue-Bombe",
+        "type": "sol"
+       },
+       {
+        "name": "Patience",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-110",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 110",
+    "milestone": "voltere",
+    "zone": "route-110",
+    "starter": "258",
+    "team": [
+     {
+      "name": "Limagma",
+      "level": 18,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Flammèche",
+        "type": "feu"
+       },
+       {
+        "name": "Jet-Pierres",
+        "type": "roche"
+       },
+       {
+        "name": "Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Calcination",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Wailmer",
+      "level": 18,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Pistolet à O",
+        "type": "eau"
+       },
+       {
+        "name": "Roulade",
+        "type": "roche"
+       },
+       {
+        "name": "Siphon",
+        "type": "eau"
+       },
+       {
+        "name": "Étonnement",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Massko",
+      "level": 20,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Méga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Taillade",
+        "type": "insecte"
+       },
+       {
+        "name": "Poursuite",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "timmy-lavandia",
+    "name": "Timmy",
+    "role": "Timmy, devant l’Arène de Lavandia",
+    "milestone": "voltere",
+    "zone": "lavandia",
+    "team": [
+     {
+      "name": "Tarsal",
+      "level": 17,
+      "types": [
+       "psy",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Téléport",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Air Veinard",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Feuille Magik",
+        "type": "plante"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "voltere",
+    "name": "Voltère",
+    "role": "Champion d’Arène",
+    "milestone": "voltere",
+    "zone": "lavandia",
+    "team": [
+     {
+      "name": "Magnéti",
+      "level": 19,
+      "types": [
+       "electrik",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Cage-Éclair",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Charge",
+        "type": "normal"
+       },
+       {
+        "name": "Change Éclair",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Voltorbe",
+      "level": 19,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Roulade",
+        "type": "roche"
+       },
+       {
+        "name": "Chargeur",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Change Éclair",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Magnéton",
+      "level": 21,
+      "types": [
+       "electrik",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Ultrason",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Bombaimant",
+        "type": "acier"
+       },
+       {
+        "name": "Change Éclair",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-meteore",
+    "name": "Brice / Flora",
+    "role": "Rival, Site Météore",
+    "milestone": "adriane",
+    "zone": "site-meteore",
+    "starter": "252",
+    "team": [
+     {
+      "name": "Wailmer",
+      "level": 24,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Siphon",
+        "type": "eau"
+       },
+       {
+        "name": "Étonnement",
+        "type": "spectre"
+       },
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Brume",
+        "type": "glace",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Balignon",
+      "level": 24,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Méga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       },
+       {
+        "name": "Poudre Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Soucigraine",
+        "type": "plante",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Galifeu",
+      "level": 26,
+      "types": [
+       "feu",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Picpic",
+        "type": "vol"
+       },
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Nitrocharge",
+        "type": "feu"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-meteore",
+    "name": "Brice / Flora",
+    "role": "Rival, Site Météore",
+    "milestone": "adriane",
+    "zone": "site-meteore",
+    "starter": "255",
+    "team": [
+     {
+      "name": "Balignon",
+      "level": 24,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Méga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Coup d'Boule",
+        "type": "normal"
+       },
+       {
+        "name": "Poudre Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Soucigraine",
+        "type": "plante",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Limagma",
+      "level": 24,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Calcination",
+        "type": "feu"
+       },
+       {
+        "name": "Bain de Smog",
+        "type": "poison"
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Flobio",
+      "level": 26,
+      "types": [
+       "eau",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Coud'Boue",
+        "type": "sol"
+       },
+       {
+        "name": "Clairvoyance",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Boue-Bombe",
+        "type": "sol"
+       },
+       {
+        "name": "Patience",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-meteore",
+    "name": "Brice / Flora",
+    "role": "Rival, Site Météore",
+    "milestone": "adriane",
+    "zone": "site-meteore",
+    "starter": "258",
+    "team": [
+     {
+      "name": "Limagma",
+      "level": 24,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Armure",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Calcination",
+        "type": "feu"
+       },
+       {
+        "name": "Bain de Smog",
+        "type": "poison"
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Wailmer",
+      "level": 24,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Siphon",
+        "type": "eau"
+       },
+       {
+        "name": "Étonnement",
+        "type": "spectre"
+       },
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Brume",
+        "type": "glace",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Massko",
+      "level": 26,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Méga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Taillade",
+        "type": "insecte"
+       },
+       {
+        "name": "Poursuite",
+        "type": "tenebres"
+       },
+       {
+        "name": "Lame-Feuille",
+        "type": "plante"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "max-chimnee",
+    "name": "Max",
+    "role": "Chef de la Team Magma",
+    "milestone": "adriane",
+    "zone": "mont-chimnee",
+    "version": "rubis",
+    "team": [
+     {
+      "name": "Grahyèna",
+      "level": 25,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Assurance",
+        "type": "tenebres"
+       },
+       {
+        "name": "Hurlement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Nosferalto",
+      "level": 25,
+      "types": [
+       "poison",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Cru-Aile",
+        "type": "vol"
+       },
+       {
+        "name": "Morsure",
+        "type": "tenebres"
+       },
+       {
+        "name": "Météores",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Camérupt",
+      "level": 27,
+      "types": [
+       "feu",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Ébullilave",
+        "type": "feu"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       },
+       {
+        "name": "Amnésie",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Charge",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "arthur-chimnee",
+    "name": "Arthur",
+    "role": "Chef de la Team Aqua",
+    "milestone": "adriane",
+    "zone": "mont-chimnee",
+    "version": "saphir",
+    "team": [
+     {
+      "name": "Grahyèna",
+      "level": 25,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Hurlement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Aboiement",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Assurance",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Nosferalto",
+      "level": 25,
+      "types": [
+       "poison",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Cru-Aile",
+        "type": "vol"
+       },
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Tranch'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Météores",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Sharpedo",
+      "level": 27,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Assurance",
+        "type": "tenebres"
+       },
+       {
+        "name": "Grincement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Crocs Givre",
+        "type": "glace"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "adriane",
+    "name": "Adriane",
+    "role": "Championne d’Arène",
+    "milestone": "adriane",
+    "zone": "vermilava",
+    "team": [
+     {
+      "name": "Limagma",
+      "level": 26,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Surchauffe",
+        "type": "feu"
+       },
+       {
+        "name": "Jet-Pierres",
+        "type": "roche"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Zénith",
+        "type": "feu",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Chamallot",
+      "level": 26,
+      "types": [
+       "feu",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       },
+       {
+        "name": "Ébullilave",
+        "type": "feu"
+       },
+       {
+        "name": "Amnésie",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Zénith",
+        "type": "feu",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Chartor",
+      "level": 28,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Surchauffe",
+        "type": "feu"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Zénith",
+        "type": "feu",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "norman",
+    "name": "Norman",
+    "role": "Champion d’Arène (ton père)",
+    "milestone": "norman",
+    "zone": "clementi",
+    "team": [
+     {
+      "name": "Monaflèmit",
+      "level": 28,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Encore",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Bâillement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vengeance",
+        "type": "normal"
+       },
+       {
+        "name": "Feinte",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Vigoroth",
+      "level": 28,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Encore",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Combo-Griffe",
+        "type": "normal"
+       },
+       {
+        "name": "Vengeance",
+        "type": "normal"
+       },
+       {
+        "name": "Feinte",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Monaflèmit",
+      "level": 30,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Attrition",
+        "type": "normal"
+       },
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Vengeance",
+        "type": "normal"
+       },
+       {
+        "name": "Feinte",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-119",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 119 (il te donne Vol)",
+    "milestone": "alizee",
+    "zone": "route-119",
+    "starter": "252",
+    "team": [
+     {
+      "name": "Wailmer",
+      "level": 31,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Brume",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Saumure",
+        "type": "eau"
+       },
+       {
+        "name": "Repos",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Balignon",
+      "level": 31,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Poudre Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Soucigraine",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Croissance",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Galifeu",
+      "level": 33,
+      "types": [
+       "feu",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Double Pied",
+        "type": "combat"
+       },
+       {
+        "name": "Nitrocharge",
+        "type": "feu"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-119",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 119 (il te donne Vol)",
+    "milestone": "alizee",
+    "zone": "route-119",
+    "starter": "255",
+    "team": [
+     {
+      "name": "Balignon",
+      "level": 31,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Poudre Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Soucigraine",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Croissance",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Limagma",
+      "level": 31,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Bain de Smog",
+        "type": "poison"
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       },
+       {
+        "name": "Rebondifeu",
+        "type": "feu"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Flobio",
+      "level": 33,
+      "types": [
+       "eau",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Patience",
+        "type": "normal"
+       },
+       {
+        "name": "Boue-Bombe",
+        "type": "sol"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-119",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 119 (il te donne Vol)",
+    "milestone": "alizee",
+    "zone": "route-119",
+    "starter": "258",
+    "team": [
+     {
+      "name": "Limagma",
+      "level": 31,
+      "types": [
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Bain de Smog",
+        "type": "poison"
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       },
+       {
+        "name": "Rebondifeu",
+        "type": "feu"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Wailmer",
+      "level": 31,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Brume",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Saumure",
+        "type": "eau"
+       },
+       {
+        "name": "Repos",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Massko",
+      "level": 33,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Poursuite",
+        "type": "tenebres"
+       },
+       {
+        "name": "Lame-Feuille",
+        "type": "plante"
+       },
+       {
+        "name": "Hâte",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Souplesse",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "alizee",
+    "name": "Alizée",
+    "role": "Championne d’Arène",
+    "milestone": "alizee",
+    "zone": "cimetronelle",
+    "team": [
+     {
+      "name": "Hélédelle",
+      "level": 33,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Reflet",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Effort",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Altaria",
+      "level": 35,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Dracosouffle",
+        "type": "dragon"
+       },
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Atterrissage",
+        "type": "vol",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Bekipan",
+      "level": 33,
+      "types": [
+       "eau",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Atterrissage",
+        "type": "vol",
+        "status": true
+       },
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Airmure",
+      "level": 33,
+      "types": [
+       "acier",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Jet de Sable",
+        "type": "sol",
+        "status": true
+       },
+       {
+        "name": "Tranch'Air",
+        "type": "vol"
+       },
+       {
+        "name": "Aile d'Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-nenucrique",
+    "name": "Brice / Flora",
+    "role": "Rival, Nénucrique",
+    "milestone": "levy",
+    "zone": "nenucrique",
+    "starter": "252",
+    "team": [
+     {
+      "name": "Hélédelle",
+      "level": 37,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Reflet",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Prévention",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Hâte",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Wailord",
+      "level": 37,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Repos",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Saumure",
+        "type": "eau"
+       },
+       {
+        "name": "Giclédo",
+        "type": "eau"
+       },
+       {
+        "name": "Amnésie",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Chapignon",
+      "level": 37,
+      "types": [
+       "plante",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Riposte",
+        "type": "combat"
+       },
+       {
+        "name": "Mach Punch",
+        "type": "combat"
+       },
+       {
+        "name": "Forte-Paume",
+        "type": "combat"
+       },
+       {
+        "name": "Lire-Esprit",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Braségali",
+      "level": 39,
+      "types": [
+       "feu",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Gonflette",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Pied Brûleur",
+        "type": "feu"
+       },
+       {
+        "name": "Puissance",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-nenucrique",
+    "name": "Brice / Flora",
+    "role": "Rival, Nénucrique",
+    "milestone": "levy",
+    "zone": "nenucrique",
+    "starter": "255",
+    "team": [
+     {
+      "name": "Hélédelle",
+      "level": 37,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Reflet",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Prévention",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Hâte",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Chapignon",
+      "level": 37,
+      "types": [
+       "plante",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Riposte",
+        "type": "combat"
+       },
+       {
+        "name": "Mach Punch",
+        "type": "combat"
+       },
+       {
+        "name": "Forte-Paume",
+        "type": "combat"
+       },
+       {
+        "name": "Lire-Esprit",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Volcaropod",
+      "level": 37,
+      "types": [
+       "feu",
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Rebondifeu",
+        "type": "feu"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Ébullilave",
+        "type": "feu"
+       },
+       {
+        "name": "Amnésie",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Laggron",
+      "level": 39,
+      "types": [
+       "eau",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Boue-Bombe",
+        "type": "sol"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Ocroupi",
+        "type": "eau"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-nenucrique",
+    "name": "Brice / Flora",
+    "role": "Rival, Nénucrique",
+    "milestone": "levy",
+    "zone": "nenucrique",
+    "starter": "258",
+    "team": [
+     {
+      "name": "Hélédelle",
+      "level": 37,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Reflet",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Prévention",
+        "type": "combat",
+        "status": true
+       },
+       {
+        "name": "Hâte",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Volcaropod",
+      "level": 37,
+      "types": [
+       "feu",
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Rebondifeu",
+        "type": "feu"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Ébullilave",
+        "type": "feu"
+       },
+       {
+        "name": "Amnésie",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Wailord",
+      "level": 37,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Repos",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Saumure",
+        "type": "eau"
+       },
+       {
+        "name": "Giclédo",
+        "type": "eau"
+       },
+       {
+        "name": "Amnésie",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Jungko",
+      "level": 39,
+      "types": [
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Hâte",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Souplesse",
+        "type": "normal"
+       },
+       {
+        "name": "Double Baffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Détection",
+        "type": "combat",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "courtney-memoria",
+    "name": "Courtney",
+    "role": "Admin de la Team Magma",
+    "milestone": "levy",
+    "zone": "mont-memoria",
+    "version": "rubis",
+    "team": [
+     {
+      "name": "Camérupt",
+      "level": 38,
+      "types": [
+       "feu",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "matthieu-memoria",
+    "name": "Matthieu",
+    "role": "Admin de la Team Aqua",
+    "milestone": "levy",
+    "zone": "mont-memoria",
+    "version": "saphir",
+    "team": [
+     {
+      "name": "Sharpedo",
+      "level": 38,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Crocs Givre",
+        "type": "glace"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Crochetvenin",
+        "type": "poison"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "courtney-planque",
+    "name": "Courtney",
+    "role": "Admin de la Team Magma",
+    "milestone": "levy",
+    "zone": "planque-magma",
+    "version": "rubis",
+    "team": [
+     {
+      "name": "Camérupt",
+      "level": 39,
+      "types": [
+       "feu",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       },
+       {
+        "name": "Bâillement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "matthieu-planque",
+    "name": "Matthieu",
+    "role": "Admin de la Team Aqua",
+    "milestone": "levy",
+    "zone": "planque-aqua",
+    "version": "saphir",
+    "team": [
+     {
+      "name": "Sharpedo",
+      "level": 39,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Crocs Givre",
+        "type": "glace"
+       },
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Crochetvenin",
+        "type": "poison"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "levy-tatia",
+    "name": "Lévy & Tatia",
+    "role": "Champions d’Arène (combat à deux)",
+    "milestone": "levy",
+    "zone": "algatia",
+    "team": [
+     {
+      "name": "Séléroc",
+      "level": 45,
+      "types": [
+       "roche",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Hypnose",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Plénitude",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Solaroc",
+      "level": 45,
+      "types": [
+       "roche",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Zénith",
+        "type": "feu",
+        "status": true
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Lance-Soleil",
+        "type": "plante"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "max-fondmer",
+    "name": "Max",
+    "role": "Chef de la Team Magma",
+    "milestone": "primal",
+    "zone": "caverne-fondmer",
+    "version": "rubis",
+    "team": [
+     {
+      "name": "Grahyèna",
+      "level": 41,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       },
+       {
+        "name": "Provoc",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Embargo",
+        "type": "tenebres",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Smogogo",
+      "level": 41,
+      "types": [
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Buée Noire",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Coup Double",
+        "type": "normal"
+       },
+       {
+        "name": "Bomb-Beurk",
+        "type": "poison"
+       },
+       {
+        "name": "Explosion",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Nostenfer",
+      "level": 41,
+      "types": [
+       "poison",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Crochet Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Regard Noir",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Acrobatie",
+        "type": "vol"
+       },
+       {
+        "name": "Buée Noire",
+        "type": "glace",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Camérupt",
+      "form": "Méga",
+      "level": 43,
+      "types": [
+       "feu",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Bâillement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "arthur-fondmer",
+    "name": "Arthur",
+    "role": "Chef de la Team Aqua",
+    "milestone": "primal",
+    "zone": "caverne-fondmer",
+    "version": "saphir",
+    "team": [
+     {
+      "name": "Grahyèna",
+      "level": 41,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Embargo",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Provoc",
+        "type": "tenebres",
+        "status": true
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Nostenfer",
+      "level": 41,
+      "types": [
+       "poison",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Acrobatie",
+        "type": "vol"
+       },
+       {
+        "name": "Crochet Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Buée Noire",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Regard Noir",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Grotadmorv",
+      "level": 41,
+      "types": [
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Grincement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Cradovague",
+        "type": "poison"
+       },
+       {
+        "name": "Détricanon",
+        "type": "poison"
+       },
+       {
+        "name": "Piège de Venin",
+        "type": "poison",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Sharpedo",
+      "form": "Méga",
+      "level": 43,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Grimace",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Crochet Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "marc",
+    "name": "Marc",
+    "role": "Champion d’Arène",
+    "milestone": "marc",
+    "zone": "atalanopolis",
+    "team": [
+     {
+      "name": "Lovdisc",
+      "level": 44,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Vibraqua",
+        "type": "eau"
+       },
+       {
+        "name": "Attraction",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Doux Baiser",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Vampibaiser",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Barbicha",
+      "level": 44,
+      "types": [
+       "eau",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Lance-Boue",
+        "type": "sol",
+        "status": true
+       },
+       {
+        "name": "Cascade",
+        "type": "eau"
+       },
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Phogleur",
+      "level": 44,
+      "types": [
+       "eau",
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Encore",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Cascade",
+        "type": "eau"
+       },
+       {
+        "name": "Onde Boréale",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Poissoroy",
+      "level": 44,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Anneau Hydro",
+        "type": "eau",
+        "status": true
+       },
+       {
+        "name": "Danse Pluie",
+        "type": "eau",
+        "status": true
+       },
+       {
+        "name": "Cascade",
+        "type": "eau"
+       },
+       {
+        "name": "Empal'Korne",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Milobellus",
+      "level": 46,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Hydrocanon",
+        "type": "eau"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       },
+       {
+        "name": "Soin",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "timmy-victoire",
+    "name": "Timmy",
+    "role": "Timmy, au bout de la Route Victoire",
+    "milestone": "ligue",
+    "zone": "route-victoire",
+    "team": [
+     {
+      "name": "Altaria",
+      "level": 46,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Berceuse",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Delcatty",
+      "level": 46,
+      "types": [
+       "normal"
+      ],
+      "moves": [
+       {
+        "name": "Berceuse",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Charme",
+        "type": "fee",
+        "status": true
+       },
+       {
+        "name": "Feinte",
+        "type": "tenebres"
+       },
+       {
+        "name": "Voix Enjôleuse",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Rosélia",
+      "level": 46,
+      "types": [
+       "plante",
+       "poison"
+      ],
+      "moves": [
+       {
+        "name": "Vampigraine",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Tempête Florale",
+        "type": "plante"
+       },
+       {
+        "name": "Synthèse",
+        "type": "plante",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Magnéton",
+      "level": 46,
+      "types": [
+       "electrik",
+       "acier"
+      ],
+      "moves": [
+       {
+        "name": "Coup d'Jus",
+        "type": "electrik"
+       },
+       {
+        "name": "Triplattaque",
+        "type": "normal"
+       },
+       {
+        "name": "Grincement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Luminocanon",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Gallame",
+      "form": "Méga",
+      "level": 48,
+      "types": [
+       "psy",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Coupe Psycho",
+        "type": "psy"
+       },
+       {
+        "name": "Close Combat",
+        "type": "combat"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Danse-Lames",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "damien",
+    "name": "Damien",
+    "role": "Conseil 4 (1)",
+    "milestone": "ligue",
+    "zone": "ligue",
+    "team": [
+     {
+      "name": "Grahyèna",
+      "level": 50,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Vantardise",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Bélier",
+        "type": "normal"
+       },
+       {
+        "name": "Coup Bas",
+        "type": "tenebres"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Tengalice",
+      "level": 50,
+      "types": [
+       "plante",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Feinte",
+        "type": "tenebres"
+       },
+       {
+        "name": "Extrasenseur",
+        "type": "psy"
+       },
+       {
+        "name": "Lame-Feuille",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Cacturne",
+      "level": 50,
+      "types": [
+       "plante",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Vampigraine",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Représailles",
+        "type": "tenebres"
+       },
+       {
+        "name": "Poing Dard",
+        "type": "plante"
+       },
+       {
+        "name": "Pico-Défense",
+        "type": "plante",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Sharpedo",
+      "level": 50,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Crochet Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Aqua-Jet",
+        "type": "eau"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "level": 52,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Coupe Psycho",
+        "type": "psy"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "damien",
+    "name": "Damien",
+    "role": "Conseil 4 (1)",
+    "milestone": "delta",
+    "zone": "ligue",
+    "note": "Revanche : après l’Épisode Delta, avec des équipes plus fortes.",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Baggaïd",
+      "level": 70,
+      "types": [
+       "tenebres",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Direct Toxik",
+        "type": "poison"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       },
+       {
+        "name": "Dracogriffe",
+        "type": "dragon"
+       }
+      ]
+     },
+     {
+      "name": "Tengalice",
+      "level": 70,
+      "types": [
+       "plante",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Bluff",
+        "type": "normal"
+       },
+       {
+        "name": "Feinte",
+        "type": "tenebres"
+       },
+       {
+        "name": "Extrasenseur",
+        "type": "psy"
+       },
+       {
+        "name": "Lame-Feuille",
+        "type": "plante"
+       }
+      ]
+     },
+     {
+      "name": "Sharpedo",
+      "level": 70,
+      "types": [
+       "eau",
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Crochet Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Aqua-Jet",
+        "type": "eau"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Zoroark",
+      "level": 70,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       }
+      ]
+     },
+     {
+      "name": "Vaututrice",
+      "level": 70,
+      "types": [
+       "tenebres",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Rapace",
+        "type": "vol"
+       },
+       {
+        "name": "Charge-Os",
+        "type": "sol"
+       },
+       {
+        "name": "Feinte",
+        "type": "tenebres"
+       },
+       {
+        "name": "Vent Arrière",
+        "type": "vol",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Absol",
+      "form": "Méga",
+      "level": 72,
+      "types": [
+       "tenebres"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       },
+       {
+        "name": "Coupe Psycho",
+        "type": "psy"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "spectra",
+    "name": "Spectra",
+    "role": "Conseil 4 (2)",
+    "milestone": "ligue",
+    "zone": "ligue",
+    "team": [
+     {
+      "name": "Téraclope",
+      "level": 51,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Poing Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Malédiction",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Prescience",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Branette",
+      "level": 51,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Dépit",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Feu Follet",
+        "type": "feu",
+        "status": true
+       },
+       {
+        "name": "Feinte",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Ténéfix",
+      "level": 51,
+      "types": [
+       "tenebres",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Tricherie",
+        "type": "tenebres"
+       },
+       {
+        "name": "Rayon Gemme",
+        "type": "roche"
+       },
+       {
+        "name": "Bluff",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Branette",
+      "level": 51,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Rancune",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Noctunoir",
+      "level": 53,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Châtiment",
+        "type": "spectre"
+       },
+       {
+        "name": "Poing de Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Poing-Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Poing-Éclair",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "spectra",
+    "name": "Spectra",
+    "role": "Conseil 4 (2)",
+    "milestone": "delta",
+    "zone": "ligue",
+    "note": "Revanche : après l’Épisode Delta, avec des équipes plus fortes.",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Branette",
+      "level": 71,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Rancune",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       }
+      ]
+     },
+     {
+      "name": "Magirêve",
+      "level": 71,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Rayon Gemme",
+        "type": "roche"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Balance",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Grodrive",
+      "level": 71,
+      "types": [
+       "spectre",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Hantise",
+        "type": "spectre"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Vent Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Acrobatie",
+        "type": "vol"
+       }
+      ]
+     },
+     {
+      "name": "Lugulabre",
+      "level": 71,
+      "types": [
+       "spectre",
+       "feu"
+      ],
+      "moves": [
+       {
+        "name": "Châtiment",
+        "type": "spectre"
+       },
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Éco-Sphère",
+        "type": "plante"
+       },
+       {
+        "name": "Vibrobscur",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Noctunoir",
+      "level": 71,
+      "types": [
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Châtiment",
+        "type": "spectre"
+       },
+       {
+        "name": "Poing de Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Poing-Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Poing-Éclair",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Ténéfix",
+      "form": "Méga",
+      "level": 73,
+      "types": [
+       "tenebres",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Tricherie",
+        "type": "tenebres"
+       },
+       {
+        "name": "Rayon Gemme",
+        "type": "roche"
+       },
+       {
+        "name": "Bluff",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "glacia",
+    "name": "Glacia",
+    "role": "Conseil 4 (3)",
+    "milestone": "ligue",
+    "zone": "ligue",
+    "team": [
+     {
+      "name": "Oniglali",
+      "level": 52,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Éclats Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Grêle",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       }
+      ]
+     },
+     {
+      "name": "Momartik",
+      "level": 52,
+      "types": [
+       "glace",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       },
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Grêle",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Vent Mauvais",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Oniglali",
+      "level": 52,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Éclats Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Grêle",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Lyophilisation",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Momartik",
+      "level": 52,
+      "types": [
+       "glace",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Vampibaiser",
+        "type": "fee"
+       },
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Grêle",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Kaimorse",
+      "level": 54,
+      "types": [
+       "glace",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Glaciation",
+        "type": "glace"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "glacia",
+    "name": "Glacia",
+    "role": "Conseil 4 (3)",
+    "milestone": "delta",
+    "zone": "ligue",
+    "note": "Revanche : après l’Épisode Delta, avec des équipes plus fortes.",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Blizzaroi",
+      "level": 72,
+      "types": [
+       "plante",
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Martobois",
+        "type": "plante"
+       },
+       {
+        "name": "Éclats Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Polagriffe",
+      "level": 72,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Chute Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Tranche",
+        "type": "normal"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       }
+      ]
+     },
+     {
+      "name": "Momartik",
+      "level": 72,
+      "types": [
+       "glace",
+       "spectre"
+      ],
+      "moves": [
+       {
+        "name": "Vampibaiser",
+        "type": "fee"
+       },
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Grêle",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Ball'Ombre",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Sorbouboul",
+      "level": 72,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Voile Miroir",
+        "type": "psy"
+       },
+       {
+        "name": "Lyophilisation",
+        "type": "glace"
+       },
+       {
+        "name": "Rayon Signal",
+        "type": "insecte"
+       }
+      ]
+     },
+     {
+      "name": "Kaimorse",
+      "level": 72,
+      "types": [
+       "glace",
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Blizzard",
+        "type": "glace"
+       },
+       {
+        "name": "Glaciation",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Oniglali",
+      "form": "Méga",
+      "level": 74,
+      "types": [
+       "glace"
+      ],
+      "moves": [
+       {
+        "name": "Abri",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Éclats Glace",
+        "type": "glace"
+       },
+       {
+        "name": "Grêle",
+        "type": "glace",
+        "status": true
+       },
+       {
+        "name": "Lyophilisation",
+        "type": "glace"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "aragon",
+    "name": "Aragon",
+    "role": "Conseil 4 (4)",
+    "milestone": "ligue",
+    "zone": "ligue",
+    "team": [
+     {
+      "name": "Altaria",
+      "level": 53,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Libégon",
+      "level": 53,
+      "types": [
+       "sol",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Dracogriffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Ultrason",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Hyporoi",
+      "level": 53,
+      "types": [
+       "eau",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Bâillement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Libégon",
+      "level": 53,
+      "types": [
+       "sol",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Bang Sonique",
+        "type": "normal"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Grincement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Drattak",
+      "level": 55,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Dracocharge",
+        "type": "dragon"
+       },
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Crocs Éclair",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "aragon",
+    "name": "Aragon",
+    "role": "Conseil 4 (4)",
+    "milestone": "delta",
+    "zone": "ligue",
+    "note": "Revanche : après l’Épisode Delta, avec des équipes plus fortes.",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Altaria",
+      "level": 73,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Cotogarde",
+        "type": "plante",
+        "status": true
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       }
+      ]
+     },
+     {
+      "name": "Kravarech",
+      "level": 73,
+      "types": [
+       "poison",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Hydrocanon",
+        "type": "eau"
+       },
+       {
+        "name": "Cradovague",
+        "type": "poison"
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       }
+      ]
+     },
+     {
+      "name": "Hyporoi",
+      "level": 73,
+      "types": [
+       "eau",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Bâillement",
+        "type": "normal",
+        "status": true
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Libégon",
+      "level": 73,
+      "types": [
+       "sol",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Lance-Flammes",
+        "type": "feu"
+       },
+       {
+        "name": "Bang Sonique",
+        "type": "normal"
+       },
+       {
+        "name": "Dracochoc",
+        "type": "dragon"
+       },
+       {
+        "name": "Grincement",
+        "type": "normal",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Tranchodon",
+      "level": 73,
+      "types": [
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Dracogriffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Plaie-Croix",
+        "type": "insecte"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       }
+      ]
+     },
+     {
+      "name": "Drattak",
+      "form": "Méga",
+      "level": 75,
+      "types": [
+       "dragon",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Dracocharge",
+        "type": "dragon"
+       },
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       },
+       {
+        "name": "Mâchouille",
+        "type": "tenebres"
+       },
+       {
+        "name": "Crocs Éclair",
+        "type": "electrik"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pierre-rochard",
+    "name": "Pierre Rochard",
+    "role": "Maître de la Ligue",
+    "milestone": "ligue",
+    "zone": "ligue",
+    "team": [
+     {
+      "name": "Airmure",
+      "level": 57,
+      "types": [
+       "acier",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Picots",
+        "type": "sol",
+        "status": true
+       },
+       {
+        "name": "Aile d'Acier",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Kaorine",
+      "level": 57,
+      "types": [
+       "sol",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Protection",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Extrasenseur",
+        "type": "psy"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Galeking",
+      "level": 57,
+      "types": [
+       "acier",
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Queue de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Dracogriffe",
+        "type": "dragon"
+       }
+      ]
+     },
+     {
+      "name": "Vacilys",
+      "level": 57,
+      "types": [
+       "roche",
+       "plante"
+      ],
+      "moves": [
+       {
+        "name": "Giga-Sangsue",
+        "type": "plante"
+       },
+       {
+        "name": "Pouvoir Antique",
+        "type": "roche"
+       },
+       {
+        "name": "Bomb-Beurk",
+        "type": "poison"
+       },
+       {
+        "name": "Onde Folie",
+        "type": "spectre",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Armaldo",
+      "level": 57,
+      "types": [
+       "roche",
+       "insecte"
+      ],
+      "moves": [
+       {
+        "name": "Plaie-Croix",
+        "type": "insecte"
+       },
+       {
+        "name": "Boule Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Griffe Acier",
+        "type": "acier"
+       },
+       {
+        "name": "Éclate Griffe",
+        "type": "normal"
+       }
+      ]
+     },
+     {
+      "name": "Métalosse",
+      "form": "Méga",
+      "level": 59,
+      "types": [
+       "acier",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Pisto-Poing",
+        "type": "acier"
+       },
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       },
+       {
+        "name": "Poing Météor",
+        "type": "acier"
+       },
+       {
+        "name": "Giga Impact",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pierre-rochard",
+    "name": "Pierre Rochard",
+    "role": "Maître de la Ligue",
+    "milestone": "delta",
+    "zone": "ligue",
+    "note": "Revanche : après l’Épisode Delta, avec des équipes plus fortes.",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Airmure",
+      "level": 77,
+      "types": [
+       "acier",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Toxik",
+        "type": "poison",
+        "status": true
+       },
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Picots",
+        "type": "sol",
+        "status": true
+       },
+       {
+        "name": "Aile d'Acier",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Kaorine",
+      "level": 77,
+      "types": [
+       "sol",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Protection",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       },
+       {
+        "name": "Extrasenseur",
+        "type": "psy"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Strassie",
+      "level": 77,
+      "types": [
+       "roche",
+       "fee"
+      ],
+      "moves": [
+       {
+        "name": "Pouvoir Lunaire",
+        "type": "fee"
+       },
+       {
+        "name": "Rayon Gemme",
+        "type": "roche"
+       },
+       {
+        "name": "Psyko",
+        "type": "psy"
+       },
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       }
+      ]
+     },
+     {
+      "name": "Ptéra",
+      "level": 77,
+      "types": [
+       "roche",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Crocs Feu",
+        "type": "feu"
+       },
+       {
+        "name": "Crocs Éclair",
+        "type": "electrik"
+       },
+       {
+        "name": "Crocs Givre",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Galeking",
+      "level": 77,
+      "types": [
+       "acier",
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Lame de Roc",
+        "type": "roche"
+       },
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Queue de Fer",
+        "type": "acier"
+       },
+       {
+        "name": "Dracogriffe",
+        "type": "dragon"
+       }
+      ]
+     },
+     {
+      "name": "Métalosse",
+      "form": "Méga",
+      "level": 79,
+      "types": [
+       "acier",
+       "psy"
+      ],
+      "moves": [
+       {
+        "name": "Pisto-Poing",
+        "type": "acier"
+       },
+       {
+        "name": "Psykoud'Boul",
+        "type": "psy"
+       },
+       {
+        "name": "Poing Météor",
+        "type": "acier"
+       },
+       {
+        "name": "Giga Impact",
+        "type": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-103-fin",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 103",
+    "milestone": "ligue",
+    "zone": "route-103",
+    "note": "Après la Ligue : un dernier duel là où tout a commencé (ni argent ni expérience).",
+    "starter": "252",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Hélédelle",
+      "level": 48,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Demi-Tour",
+        "type": "insecte"
+       },
+       {
+        "name": "Aile d'Acier",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Raichu",
+      "level": 48,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Cage-Éclair",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Wailord",
+      "level": 48,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Chapignon",
+      "level": 48,
+      "types": [
+       "plante",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Canon Graine",
+        "type": "plante"
+       },
+       {
+        "name": "Forte-Paume",
+        "type": "combat"
+       },
+       {
+        "name": "Choc Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Braségali",
+      "form": "Méga",
+      "level": 50,
+      "types": [
+       "feu",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Pied Brûleur",
+        "type": "feu"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Griffe Ombre",
+        "type": "spectre"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-103-fin",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 103",
+    "milestone": "ligue",
+    "zone": "route-103",
+    "note": "Après la Ligue : un dernier duel là où tout a commencé (ni argent ni expérience).",
+    "starter": "255",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Hélédelle",
+      "level": 48,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Demi-Tour",
+        "type": "insecte"
+       },
+       {
+        "name": "Aile d'Acier",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Raichu",
+      "level": 48,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Cage-Éclair",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Chapignon",
+      "level": 48,
+      "types": [
+       "plante",
+       "combat"
+      ],
+      "moves": [
+       {
+        "name": "Canon Graine",
+        "type": "plante"
+       },
+       {
+        "name": "Forte-Paume",
+        "type": "combat"
+       },
+       {
+        "name": "Choc Venin",
+        "type": "poison"
+       },
+       {
+        "name": "Tomberoche",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Volcaropod",
+      "level": 48,
+      "types": [
+       "feu",
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       },
+       {
+        "name": "Ébullilave",
+        "type": "feu"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Laggron",
+      "form": "Méga",
+      "level": 50,
+      "types": [
+       "eau",
+       "sol"
+      ],
+      "moves": [
+       {
+        "name": "Séisme",
+        "type": "sol"
+       },
+       {
+        "name": "Ocroupi",
+        "type": "eau"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       },
+       {
+        "name": "Casse-Brique",
+        "type": "combat"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rival-103-fin",
+    "name": "Brice / Flora",
+    "role": "Rival, Route 103",
+    "milestone": "ligue",
+    "zone": "route-103",
+    "note": "Après la Ligue : un dernier duel là où tout a commencé (ni argent ni expérience).",
+    "starter": "258",
+    "rematch": true,
+    "team": [
+     {
+      "name": "Hélédelle",
+      "level": 48,
+      "types": [
+       "normal",
+       "vol"
+      ],
+      "moves": [
+       {
+        "name": "Aéropique",
+        "type": "vol"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Demi-Tour",
+        "type": "insecte"
+       },
+       {
+        "name": "Aile d'Acier",
+        "type": "acier"
+       }
+      ]
+     },
+     {
+      "name": "Raichu",
+      "level": 48,
+      "types": [
+       "electrik"
+      ],
+      "moves": [
+       {
+        "name": "Cage-Éclair",
+        "type": "electrik",
+        "status": true
+       },
+       {
+        "name": "Tonnerre",
+        "type": "electrik"
+       },
+       {
+        "name": "Vive-Attaque",
+        "type": "normal"
+       },
+       {
+        "name": "Mur Lumière",
+        "type": "psy",
+        "status": true
+       }
+      ]
+     },
+     {
+      "name": "Volcaropod",
+      "level": 48,
+      "types": [
+       "feu",
+       "roche"
+      ],
+      "moves": [
+       {
+        "name": "Telluriforce",
+        "type": "sol"
+       },
+       {
+        "name": "Ébullilave",
+        "type": "feu"
+       },
+       {
+        "name": "Plaquage",
+        "type": "normal"
+       },
+       {
+        "name": "Éboulement",
+        "type": "roche"
+       }
+      ]
+     },
+     {
+      "name": "Wailord",
+      "level": 48,
+      "types": [
+       "eau"
+      ],
+      "moves": [
+       {
+        "name": "Surf",
+        "type": "eau"
+       },
+       {
+        "name": "Tacle Lourd",
+        "type": "acier"
+       },
+       {
+        "name": "Piétisol",
+        "type": "sol"
+       },
+       {
+        "name": "Laser Glace",
+        "type": "glace"
+       }
+      ]
+     },
+     {
+      "name": "Jungko",
+      "form": "Méga",
+      "level": 50,
+      "types": [
+       "plante",
+       "dragon"
+      ],
+      "moves": [
+       {
+        "name": "Lame-Feuille",
+        "type": "plante"
+       },
+       {
+        "name": "Plaie-Croix",
+        "type": "insecte"
+       },
+       {
+        "name": "Double Baffe",
+        "type": "dragon"
+       },
+       {
+        "name": "Tranche-Nuit",
+        "type": "tenebres"
+       }
+      ]
+     }
+    ]
+   }
+  ],
   "za": [
    {
     "id": "boro-3",

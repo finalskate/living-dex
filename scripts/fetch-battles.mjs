@@ -209,6 +209,49 @@ const BATTLES = {
       { id: 'rival-batisques', page: 'Kalem', name: 'Kalem / Serena', section: 'Batisques', starter: true, rematch: true, role: 'Rival, Batisques (après la Ligue)', milestone: 'ligue', zone: 'batisques' }
     ]
   },
+  // Rubis Oméga / Saphir Alpha : Brice et Flora ont les mêmes équipes (le rival est celui
+  // que tu n'as pas choisi), starter fort contre le tien. La Team Magma est l'ennemie dans
+  // Rubis Oméga, la Team Aqua dans Saphir Alpha. Conseil 4 et Maître plus forts après l'Épisode Delta.
+  oras: {
+    code: 'ROSA',
+    gen: 6,
+    versions: {},
+    starters: [252, 255, 258],
+    rematchMilestone: 'delta',
+    rematchNote: 'Revanche : après l’Épisode Delta, avec des équipes plus fortes.',
+    list: [
+      { id: 'rival-103', page: 'Brice (Hoenn)', name: 'Brice / Flora', section: 'Route 103', starter: true, nth: 0, role: 'Rival, Route 103', milestone: 'roxanne', zone: 'route-103' },
+      { id: 'roxanne', page: 'Roxanne', role: 'Championne d’Arène', milestone: 'roxanne', zone: 'merouville' },
+      { id: 'bastien', page: 'Bastien (Champion)', role: 'Champion d’Arène', milestone: 'bastien', zone: 'myokara' },
+      { id: 'rival-110', page: 'Brice (Hoenn)', name: 'Brice / Flora', section: 'Route 110', starter: true, role: 'Rival, Route 110', milestone: 'voltere', zone: 'route-110' },
+      { id: 'timmy-lavandia', page: 'Timmy', name: 'Timmy', section: 'Lavandia', role: 'Timmy, devant l’Arène de Lavandia', milestone: 'voltere', zone: 'lavandia' },
+      { id: 'voltere', page: 'Voltère', role: 'Champion d’Arène', milestone: 'voltere', zone: 'lavandia' },
+      { id: 'rival-meteore', page: 'Brice (Hoenn)', name: 'Brice / Flora', section: 'Site Météore', starter: true, role: 'Rival, Site Météore', milestone: 'adriane', zone: 'site-meteore' },
+      { id: 'max-chimnee', page: 'Max (Team Magma)', name: 'Max', section: 'Mont Chimnée', version: 'rubis', role: 'Chef de la Team Magma', milestone: 'adriane', zone: 'mont-chimnee' },
+      { id: 'arthur-chimnee', page: 'Arthur (Team Aqua)', name: 'Arthur', section: 'Mont Chimnée', version: 'saphir', role: 'Chef de la Team Aqua', milestone: 'adriane', zone: 'mont-chimnee' },
+      { id: 'adriane', page: 'Adriane', role: 'Championne d’Arène', milestone: 'adriane', zone: 'vermilava' },
+      { id: 'norman', page: 'Norman', role: 'Champion d’Arène (ton père)', milestone: 'norman', zone: 'clementi' },
+      { id: 'rival-119', page: 'Brice (Hoenn)', name: 'Brice / Flora', section: 'Route 119', starter: true, role: 'Rival, Route 119 (il te donne Vol)', milestone: 'alizee', zone: 'route-119' },
+      { id: 'alizee', page: 'Alizée', role: 'Championne d’Arène', milestone: 'alizee', zone: 'cimetronelle' },
+      { id: 'rival-nenucrique', page: 'Brice (Hoenn)', name: 'Brice / Flora', section: 'Nénucrique', starter: true, role: 'Rival, Nénucrique', milestone: 'levy', zone: 'nenucrique' },
+      { id: 'courtney-memoria', page: 'Courtney', section: 'Mont Mémoria', version: 'rubis', role: 'Admin de la Team Magma', milestone: 'levy', zone: 'mont-memoria' },
+      { id: 'matthieu-memoria', page: 'Matthieu', name: 'Matthieu', section: 'Mont Mémoria', version: 'saphir', role: 'Admin de la Team Aqua', milestone: 'levy', zone: 'mont-memoria' },
+      { id: 'courtney-planque', page: 'Courtney', section: 'Planque Magma', version: 'rubis', role: 'Admin de la Team Magma', milestone: 'levy', zone: 'planque-magma' },
+      { id: 'matthieu-planque', page: 'Matthieu', name: 'Matthieu', section: 'Planque Aqua', version: 'saphir', role: 'Admin de la Team Aqua', milestone: 'levy', zone: 'planque-aqua' },
+      { id: 'levy-tatia', page: 'Lévy & Tatia', name: 'Lévy & Tatia', role: 'Champions d’Arène (combat à deux)', milestone: 'levy', zone: 'algatia' },
+      { id: 'max-fondmer', page: 'Max (Team Magma)', name: 'Max', section: 'Caverne Fondmer', version: 'rubis', role: 'Chef de la Team Magma', milestone: 'primal', zone: 'caverne-fondmer' },
+      { id: 'arthur-fondmer', page: 'Arthur (Team Aqua)', name: 'Arthur', section: 'Caverne Fondmer', version: 'saphir', role: 'Chef de la Team Aqua', milestone: 'primal', zone: 'caverne-fondmer' },
+      { id: 'marc', page: 'Marc (Hoenn)', role: 'Champion d’Arène', milestone: 'marc', zone: 'atalanopolis' },
+      { id: 'timmy-victoire', page: 'Timmy', name: 'Timmy', section: 'Route Victoire', role: 'Timmy, au bout de la Route Victoire', milestone: 'ligue', zone: 'route-victoire' },
+      { id: 'damien', page: 'Damien (Conseil 4)', again: 'Après l', role: 'Conseil 4 (1)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'spectra', page: 'Spectra', again: 'Après l', role: 'Conseil 4 (2)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'glacia', page: 'Glacia', again: 'Après l', role: 'Conseil 4 (3)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'aragon', page: 'Aragon', again: 'Après l', role: 'Conseil 4 (4)', milestone: 'ligue', zone: 'ligue' },
+      { id: 'pierre-rochard', page: 'Pierre Rochard (jeux vidéo)', name: 'Pierre Rochard', cond: 'Premier combat', role: 'Maître de la Ligue', milestone: 'ligue', zone: 'ligue' },
+      { id: 'pierre-rochard', page: 'Pierre Rochard (jeux vidéo)', name: 'Pierre Rochard', cond: 'Après l\'Épisode Delta', rematch: true, role: 'Maître de la Ligue', milestone: 'ligue', zone: 'ligue' },
+      { id: 'rival-103-fin', page: 'Brice (Hoenn)', name: 'Brice / Flora', section: 'Route 103', starter: true, nth: 1, rematch: true, rematchMilestone: 'ligue', note: 'Après la Ligue : un dernier duel là où tout a commencé (ni argent ni expérience).', role: 'Rival, Route 103', milestone: 'ligue', zone: 'route-103' }
+    ]
+  },
   za: {
     code: 'LPZA',
     versions: {},
@@ -293,7 +336,10 @@ const STARTER_LINES = {
   158: ['Kaiminus', 'Crocrodil', 'Aligatueur'],
   650: ['Marisson', 'Boguérisse', 'Blindépique'],
   653: ['Feunnec', 'Roussil', 'Goupelin'],
-  656: ['Grenousse', 'Croâporal', 'Amphinobi']
+  656: ['Grenousse', 'Croâporal', 'Amphinobi'],
+  252: ['Arcko', 'Massko', 'Jungko'],
+  255: ['Poussifeu', 'Galifeu', 'Braségali'],
+  258: ['Gobou', 'Flobio', 'Laggron']
 };
 
 const ORDINAL = { première: 1, deuxième: 2, troisième: 3, quatrième: 4, cinquième: 5, sixième: 6, septième: 7, huitième: 8 };
@@ -434,7 +480,8 @@ async function main() {
       if (b.rematch) found = found.map(x => ({ ...x, rematch: true }));
       // Deux tableaux pour un même combat = un par version (condition lgp / lge), sauf combat en plusieurs phases.
       // `nth` : le n-ième tableau de la section (X / Y : deux combats contre Lysandre au Repaire).
-      if (b.nth != null) found = found.slice(b.nth, b.nth + 1);
+      if (b.nth != null && b.starter) found = found.filter((x, i, a) => a.slice(0, i).filter(y => y.field('pokémon-départ') === x.field('pokémon-départ')).length === b.nth);
+      else if (b.nth != null) found = found.slice(b.nth, b.nth + 1);
       else if (b.section && !b.all && !b.starter) found = found.filter((x, i, a) => x.field('type-condition') ? a.findIndex(y => y.field('type-condition') === x.field('type-condition')) === i : i === 0);
       if (!found.length) throw new Error(`aucun tableau ${conf.code} pour ${b.id} (${b.page}${picked ? ' / ' + picked : ''})`);
       for (const f of [...found, ...again]) {
@@ -477,10 +524,10 @@ async function main() {
         const phase = b.all && found.length > 1 ? clean(f.field('condition')).replace(/^Si /, 'si ') : '';
         battles.push({
           id: b.id, name: (b.name || trainerName(f.field('d-nom'))) + (phase ? ` · ${phase}` : ''), role: b.role,
-          ...(b.milestone ? { milestone: f.rematch && conf.rematchMilestone ? conf.rematchMilestone : b.milestone } : {}),
+          ...(b.milestone ? { milestone: f.rematch && (b.rematchMilestone || conf.rematchMilestone) ? b.rematchMilestone || conf.rematchMilestone : b.milestone } : {}),
           ...(b.zone ? { zone: b.zone } : {}), ...(b.open ? { open: true } : {}), ...(b.mission ? { mission: b.mission } : {}),
           ...(b.note || (f.rematch && conf.rematchNote) ? { note: b.note || conf.rematchNote } : {}),
-          version: cond ? conf.versions[cond] : undefined,
+          version: cond ? conf.versions[cond] : b.version,
           ...(starter ? { starter } : {}),
           ...(f.rematch ? { rematch: true } : {}), team
         });
