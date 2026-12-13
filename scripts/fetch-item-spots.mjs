@@ -40,7 +40,12 @@ async function planItems(file, blocks, values = []) {
 /** Zones de la carte : nom affiché → id (ZONE_DEFS du data.ts). */
 async function mapZones(file) {
   const src = await readFile(join(ROOT, file), 'utf8');
-  return Object.fromEntries([...src.matchAll(/id:\s*"([^"]+)",\s*name:\s*"([^"]+)"/g)].map(m => [m[2].replace(/’/g, "'"), m[1]]));
+  const pairs = [
+    ...[...src.matchAll(/id:\s*"([^"]+)",\s*name:\s*"([^"]+)"/g)].map(m => [m[2], m[1]]),
+    // Écarlate / Violet : « southprovinceareaone: { name:"Zone Sud n° 1", … } ».
+    ...[...src.matchAll(/^\s*(\w+):\s*{\s*name:\s*"([^"]+)"/gm)].map(m => [m[2], m[1]])
+  ];
+  return Object.fromEntries(pairs.map(([n, id]) => [n.replace(/’/g, "'"), id]));
 }
 
 /** Nom comparable : « Pierreplante » (2e génération) = « Pierre Plante ». */
@@ -83,7 +88,8 @@ const GAMES = {
   sm: { codes: ['SL', 'USUL'], only: ['sl'], heads: ['sl'], data: 'src/games/sm/data.ts', blocks: ['ITEM_WHERE', 'stones'], regions: ['Alola'] },
   usum: { codes: ['USUL'], only: ['usul'], heads: ['usul'], data: 'src/games/usum/data.ts', blocks: ['ITEM_WHERE', 'stones'], regions: ['Alola'] },
   bdsp: { codes: ['DEPS'], only: ['de', 'ps'], keepOnly: true, data: 'src/games/bdsp/data.ts', blocks: KIT, regions: ['Sinnoh'] },
-  swsh: { codes: ['EB'], only: ['e', 'b'], keepOnly: true, data: 'src/games/swsh/data.ts', blocks: ['ITEM_WHERE', 'stonesFor'], regions: ['Galar'] }
+  swsh: { codes: ['EB'], only: ['e', 'b'], keepOnly: true, data: 'src/games/swsh/data.ts', blocks: ['ITEM_WHERE', 'stonesFor'], regions: ['Galar'] },
+  sv: { codes: ['EV'], only: ['e', 'v'], keepOnly: true, data: 'src/games/sv/data.ts', blocks: ['ITEM_WHERE', 'SHOP'], values: ['EN_ITEM'], regions: ['Paldea'] }
 };
 
 async function api(params) {
@@ -129,7 +135,7 @@ const clean = (s) => s
 const VERSIONS = ['rb', 'j', 'oa', 'c', 'xy', 'rosa', 'sl', 'usul', 'deps', 'eb', 'ev'];
 const isVersionHead = (h) => h.toLowerCase().split(/\s*(?:et|,|\/)\s*/).every(w => VERSIONS.includes(w));
 /** Titres de section qui ne sont pas un endroit (génération, jeu, « Objets »). */
-const notPlace = (h) => !h || isVersionHead(h) || /g[ée]n[ée]ration|^Objets?$|^[A-Z0-9]{1,5}$|^Pokémon |^Version/.test(h);
+const notPlace = (h) => !h || isVersionHead(h) || /g[ée]n[ée]ration|^Objets?$|^Objets (fixes|ramassables|donnés)$|^Points lumineux$|^[A-Z0-9]{1,5}$|^Pokémon |^Version/.test(h);
 
 /**
  * Lignes d'objets d'une page. Une ligne : cellules « | … » jusqu'au « |- ».
@@ -148,8 +154,10 @@ function rowsOf(text, conf) {
   const flush = () => {
     const row = cells; const wasInline = inline;
     cells = []; inline = false;
-    const noRowspan = (c) => c.replace(/^(?:(?:rowspan|style|colspan)="[^"]*"\s*)+\|\s*/, '');
+    const noRowspan = (c) => c.replace(/^(?:(?:rowspan|style|colspan)=(?:"[^"]*"|\d+)\s*)+\|\s*/, '');
     const objCell = row.find(c => codeRe.test(c));
+    // Plusieurs objets sur une ligne : simple liste (Écarlate / Violet « Objets fixes »), sans endroit.
+    if (row.filter(c => codeRe.test(c)).length > 1) return;
     // Récompenses (Combats Inversés…), boutiques, Poké Loisir : pas un endroit.
     if (!objCell || wasInline || heads.some(h => /^Récompense|Boutique|Bonnes Affaires|Magasin|Objets trouvables|Poké Loisir/i.test(h || ''))) return;
     // Section propre à une version (Alola : « usul », « sl et usul ») : gardée si c'est la nôtre.
@@ -157,9 +165,10 @@ function rowsOf(text, conf) {
     if (verHead && !verHead.toLowerCase().split(/\s*(?:et|,|\/)\s*/).some(w => heads_ok.includes(w))) return;
     const obj = noRowspan(objCell);
     const rest = row.filter(c => c !== objCell);
-    const spanN = Math.max(0, ...rest.map(c => Number((c.match(/^rowspan="(\d+)"/) || [])[1] || 0)));
+    const spanN = Math.max(0, ...rest.map(c => Number((c.match(/^rowspan="?(\d+)/) || [])[1] || 0)));
     let img = rest.map(c => noRowspan(c).match(/\[\[Fichier:([^\]|]+)/)).find(Boolean)?.[1].trim();
-    let how = rest.filter(c => !/^\s*\[\[Fichier:/.test(noRowspan(c))).map(c => clean(noRowspan(c)).replace(/^-\s*/, '')).filter(Boolean).join(' ');
+    // « — » : pas de capture.
+    let how = rest.filter(c => !/^\s*\[\[Fichier:/.test(noRowspan(c))).map(c => clean(noRowspan(c)).replace(/^-\s*/, '').replace(/^—$/, '')).filter(Boolean).join(' ');
     // Texte en « rowspan » au-dessus : il vaut pour cette ligne (qui garde sa propre image).
     if (!how && span.left > 0) { how = span.how; img ||= span.img; span.left--; }
     else span = spanN > 1 ? { left: spanN - 1, how, img } : { left: 0, how: '', img: undefined };
@@ -168,6 +177,8 @@ function rowsOf(text, conf) {
     const sup = (obj.match(/{{sup\|([^}]*)}}/i) || [])[1]?.toLowerCase();
     if (sup && !(conf.only || []).includes(sup)) return;
     const sub = [...heads].reverse().find(h => h && !notPlace(h));
+    // Écarlate / Violet : « Points lumineux » = objet tiré au hasard, avec son taux.
+    if (heads.some(h => h === 'Points lumineux') && /^[\d,]+ ?%$/.test(how)) how = `Dans les points lumineux de la zone : objet tiré au hasard (${how.replace(/ ?%/, ' %')} de chances), il réapparaît.`;
     rows.push({
       item: obj.match(/{{Objet\|([^}|]*)/)[1].trim(),
       qty: clean(obj.replace(/{{Objet[^}]*}}/, '').replace(/{{sup\|[^}]*}}/gi, '')).replace(/^×\s*/, '') || undefined,

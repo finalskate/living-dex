@@ -8,7 +8,9 @@ import { gameGuides, guidesFor } from '../src/games/guides';
 const KITS = [kitFor('lgpe'), kitFor('frlg', 'rouge-feu'), kitFor('frlg', 'vert-feuille'), kitFor('pla'), kitFor('za', 'za', ['megadimension']),
   // Guides générés d'après les pages de lieux de Poképédia (guides/items.ts).
   kitFor('vc1', 'jaune'), kitFor('vc2', 'cristal'), kitFor('xy', 'x'), kitFor('oras', 'rubis'), kitFor('sm', 'soleil'),
-  kitFor('usum', 'ultra-soleil'), kitFor('bdsp', 'diamant'), kitFor('swsh', 'epee', ['isolarmure', 'couronneige'])];
+  kitFor('usum', 'ultra-soleil'), kitFor('bdsp', 'diamant'), kitFor('swsh', 'epee', ['isolarmure', 'couronneige']),
+  // Écarlate / Violet : avec et sans les extensions (zones de Septentria / Myrtille masquées).
+  kitFor('sv', 'ecarlate', ['masque', 'disque']), kitFor('sv', 'violet')];
 
 describe('guides pas à pas', () => {
   for (const kit of KITS) {

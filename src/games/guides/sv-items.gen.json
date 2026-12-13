@@ -1,0 +1,494 @@
+{
+ "source": "Poképédia (pokepedia.fr), pages des lieux",
+ "generated": "2026-12-13",
+ "spots": {
+  "Théière Fêlée": [
+   {
+    "place": "Zone Sud n° 2",
+    "zone": "southprovinceareatwo",
+    "how": "Tout au nord de la zone, derrière la rivière au sommet de la falaise."
+   },
+   {
+    "place": "Forêt Toastée",
+    "zone": "socarrattrail",
+    "how": "Au sud-ouest du Sanctuaire du Sol Corrompu, au bord de la rivière."
+   },
+   {
+    "place": "Zone Zéro, Entre le point d'atterissage et le Poste d'Observation 1",
+    "zone": "areazero",
+    "how": "Sur un rebord isolé, proche de la cascade derrière le Poste d'Observation 2, assez bas."
+   },
+   {
+    "place": "Lande de la Quiétude",
+    "zone": "paradisebarrens",
+    "how": "Dans le cratère ouest, dans la grotte au sud du panneau."
+   }
+  ],
+  "Pierre Lune": [
+   {
+    "place": "Zone Sud n° 3",
+    "zone": "southprovinceareathree",
+    "how": "Sur de l'herbe, au sud du chemin entre le Centre Pokémon et la Tour d'Observation."
+   },
+   {
+    "place": "Zone Ouest n° 2",
+    "zone": "westprovinceareatwo",
+    "how": "Derrière le Phare."
+   },
+   {
+    "place": "Désert Rôtissable",
+    "zone": "asadodesert",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Rives du Confluent",
+    "zone": "mossfellconfluence",
+    "how": "Tout au nord-est de la zone, dans la grotte passant sous la Gorge de la Corne."
+   },
+   {
+    "place": "Mont Strueux",
+    "zone": "onimountain",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Val Infernal",
+    "zone": "infernalpass",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (5 % de chances), il réapparaît."
+   }
+  ],
+  "Pierre Eau": [
+   {
+    "place": "Zone Sud n° 4",
+    "zone": "southprovinceareafour",
+    "how": "Au sud-ouest de la cascade la plus au sud."
+   },
+   {
+    "place": "Zone Est n° 1",
+    "zone": "eastprovinceareaone",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (10 % de chances), il réapparaît."
+   },
+   {
+    "place": "Zone Est n° 2",
+    "zone": "eastprovinceareatwo",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (10 % de chances), il réapparaît."
+   },
+   {
+    "place": "Zone Nord n° 1",
+    "zone": "northprovinceareaone",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (10 % de chances), il réapparaît."
+   },
+   {
+    "place": "Zone Nord n° 3",
+    "zone": "northprovinceareathree",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (10 % de chances), il réapparaît."
+   },
+   {
+    "place": "Jarramanca",
+    "zone": "cascarrafa",
+    "how": "Tout au sud, dans l'herbe derrière l'Arène."
+   },
+   {
+    "place": "Zone Zéro, Entre les Postes d'Observation 2 et 3",
+    "zone": "areazero",
+    "how": "Au pied de rochers au milieu de la rivière en faisant le tour du cratère après le Poste d'Observation 3."
+   },
+   {
+    "place": "Route de Septentria",
+    "zone": "kitakamiroad",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (15 % de chances), il réapparaît."
+   },
+   {
+    "place": "Gorge de la Corne",
+    "zone": "fellhorngorge",
+    "how": "Tout à l'est de la zone, sur le banc de galets de l'étang isolé nord"
+   },
+   {
+    "place": "Zone Côtière",
+    "zone": "coastalbiome",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Zone Polaire",
+    "zone": "polarbiome",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (5 % de chances), il réapparaît."
+   }
+  ],
+  "Pierre Éclat": [
+   {
+    "place": "Zone Sud n° 6",
+    "zone": "southprovinceareasix",
+    "how": "Au nord-est de la zone, juste à côté du lac."
+   },
+   {
+    "place": "Zone Ouest n° 3",
+    "zone": "westprovinceareathree",
+    "how": "Au milieu de ruines."
+   },
+   {
+    "place": "Forêt Toastée",
+    "zone": "socarrattrail",
+    "how": "Au nord-est de la zone, sur une petite plateforme isolée."
+   },
+   {
+    "place": "Tunnel Mezcla-Pincho",
+    "zone": "dalizapapassage",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (7,5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Zone Zéro",
+    "zone": "areazero",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (7,5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Grotte Douche Froide",
+    "zone": "chillingwaterhead",
+    "how": "Dans la grotte principale, juste à côté de la petite cascade."
+   }
+  ],
+  "Pierre Feu": [
+   {
+    "place": "Zone Est n° 2",
+    "zone": "eastprovinceareatwo",
+    "how": "Proche de la rivière côté chemin, sous un arbre."
+   },
+   {
+    "place": "Zone Est n° 3",
+    "zone": "eastprovinceareathree",
+    "how": "Au nord-est de la zone, sur un monticule de terre proche de la rivière."
+   },
+   {
+    "place": "Zone Est n° 3",
+    "zone": "eastprovinceareathree",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (7,5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Zone Zéro, Entre les Postes d'Observation 2 et 3",
+    "zone": "areazero",
+    "how": "Sur une plateforme au-dessus du chemin principal, après la rivière."
+   },
+   {
+    "place": "Plaine des Glycines",
+    "zone": "wistfulfields",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Mont Strueux",
+    "zone": "onimountain",
+    "how": "Dans les collines juste au nord du Septemplion"
+   }
+  ],
+  "Pierre Soleil": [
+   {
+    "place": "Zone Est n° 3",
+    "zone": "eastprovinceareathree",
+    "how": "Au nord de la carrière du Pokémon Dominant, dans un grotte dont l'entrée donne sur la rivière."
+   },
+   {
+    "place": "Zone Ouest n° 1",
+    "zone": "westprovinceareaone",
+    "how": "Au sud-ouest du Centre Pokémon nord, au bord d'une falaise proche du chemin."
+   },
+   {
+    "place": "Désert Rôtissable",
+    "zone": "asadodesert",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Zone Zéro, Entre les Postes d'Observation 1 et 2",
+    "zone": "areazero",
+    "how": "Proche du chemin principal, sur une plateforme surélevée en face du glissement de terrain."
+   },
+   {
+    "place": "Lande de la Quiétude",
+    "zone": "paradisebarrens",
+    "how": "Dans le cratère est, tout au sud-est."
+   }
+  ],
+  "Pierre Aube": [
+   {
+    "place": "Zone Est n° 3",
+    "zone": "eastprovinceareathree",
+    "how": "Au nord-est de la zone, sur un monticule de terre proche de la rivière."
+   },
+   {
+    "place": "Mont Nappé",
+    "zone": "glaseadomountain",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (10 % de chances), il réapparaît."
+   },
+   {
+    "place": "Mont Strueux",
+    "zone": "onimountain",
+    "how": "Au nord-est du Lac Cristallin, Sur la formation rocheuse au-dessus de l'entrée de la Grotte Douche Froide"
+   },
+   {
+    "place": "Zone Canyon",
+    "zone": "canyonbiome",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (10 % de chances), il réapparaît."
+   }
+  ],
+  "Pierre Ovale": [
+   {
+    "place": "Zone Est n° 3",
+    "zone": "eastprovinceareathree",
+    "how": "Au nord-est de la zone, sur un monticule de terre proche de la rivière."
+   },
+   {
+    "place": "Zone Nord n° 2",
+    "zone": "northprovinceareatwo",
+    "how": "dans la partie nord-ouest de la forêt de bambou, derrière un rocher."
+   },
+   {
+    "place": "Levalendura",
+    "zone": "levincia",
+    "how": "Dans la partie nord de la ville, dans des fleurs."
+   },
+   {
+    "place": "Désert Rôtissable",
+    "zone": "asadodesert",
+    "how": "Au pied de la formation rocheuse au sud."
+   },
+   {
+    "place": "Lac Asrol",
+    "zone": "casseroyalake",
+    "how": "Au nord-est de la Tour d'Observation 1, proche du lac."
+   },
+   {
+    "place": "Grotte d'Alforneira",
+    "zone": "alfornadacavern",
+    "how": "Proche de Hélène l'Étudiante à un étage intermédiaire."
+   },
+   {
+    "place": "Zone Zéro, Entre le point d'atterissage et le Poste d'Observation 1",
+    "zone": "areazero",
+    "how": "Au bord de la falaise, entre les cascades derrière le Poste d'Observation 2 et en face du Poste d'Observation 1."
+   }
+  ],
+  "Pierre Foudre": [
+   {
+    "place": "Zone Est n° 3",
+    "zone": "eastprovinceareathree",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (7,5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Zone Ouest n° 1",
+    "zone": "westprovinceareaone",
+    "how": "Au sommet de l'un des moulins"
+   },
+   {
+    "place": "Levalendura",
+    "zone": "levincia",
+    "how": "Tout à l'est de la ville, derrière le grand immeuble central."
+   },
+   {
+    "place": "Lac Asrol",
+    "zone": "casseroyalake",
+    "how": "Sur le point culminant du fragment ouest du lac avec le petit étang."
+   },
+   {
+    "place": "Plaine des Glycines",
+    "zone": "wistfulfields",
+    "how": "Sur l'un des bancs de terre au nord-ouest de la zone, au pied d'un rocher."
+   }
+  ],
+  "Pierre Nuit": [
+   {
+    "place": "Zone Ouest n° 1",
+    "zone": "westprovinceareaone",
+    "how": "Au sud-est de Jarramanca, au pied d'une falaise."
+   },
+   {
+    "place": "Frigao",
+    "zone": "montenevera",
+    "how": "Derrière l'Arène Pokémon.",
+    "src": "https://www.pokepedia.fr/images/c/c9/Frigao_Pierre_Nuit_EV.png",
+    "page": "https://www.pokepedia.fr/Fichier:Frigao_Pierre_Nuit_EV.png"
+   },
+   {
+    "place": "Tunnel Mezcla-Pincho",
+    "zone": "dalizapapassage",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (7,5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Zone Zéro",
+    "zone": "areazero",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Forêt Ternelle",
+    "zone": "timelesswoods",
+    "how": "Contre la paroi sud au sud du parterre de fleurs avec le Tissu Fauche."
+   }
+  ],
+  "Théière Ébréchée": [
+   {
+    "place": "Porto Marinada",
+    "zone": "portomarinada",
+    "how": "Au pied d'un arbre le long du chemin reliant la ville au Centre Pokémon.",
+    "src": "https://www.pokepedia.fr/images/c/c9/Porto_Marinada_Th%C3%A9i%C3%A8re_%C3%89br%C3%A9ch%C3%A9e_EV.png",
+    "page": "https://www.pokepedia.fr/Fichier:Porto_Marinada_Th%C3%A9i%C3%A8re_%C3%89br%C3%A9ch%C3%A9e_EV.png"
+   }
+  ],
+  "Pierre Glace": [
+   {
+    "place": "Mont Nappé",
+    "zone": "glaseadomountain",
+    "how": "Au bord d'une falaise de la Main Nappée."
+   },
+   {
+    "place": "Mont Nappé",
+    "zone": "glaseadomountain",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (7,5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Tunnel Mezcla-Pincho",
+    "zone": "dalizapapassage",
+    "how": "Dans la partie nord de la grotte, sur un pilier rocheux proche de la sortie du Mont Nappé."
+   },
+   {
+    "place": "Grotte Douche Froide",
+    "zone": "chillingwaterhead",
+    "how": "Dans la grotte principale, sur une corniche isolée proche de la base de la grande cascade."
+   },
+   {
+    "place": "Zone Polaire",
+    "zone": "polarbiome",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (5 % de chances), il réapparaît."
+   }
+  ],
+  "Pierre Plante": [
+   {
+    "place": "Bosquet Tagué",
+    "zone": "tagtreethicket",
+    "how": "Au sud de la rivière, proche de la Zone Est n° 3 en haut d'un rebord."
+   },
+   {
+    "place": "Bosquet Tagué",
+    "zone": "tagtreethicket",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (7,5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Plaine des Glycines",
+    "zone": "wistfulfields",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (5 % de chances), il réapparaît."
+   },
+   {
+    "place": "Terres Vierges de Septentria",
+    "zone": "kitakamiwilds",
+    "how": "sur la falaise surélevée qui surplombe la Forêt Ternelle dans la section nord, tout au sud-est."
+   }
+  ],
+  "Pomme Sucrée": [
+   {
+    "place": "Bosquet Tagué",
+    "zone": "tagtreethicket",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (10 % de chances), il réapparaît."
+   },
+   {
+    "place": "Coteau Pommes",
+    "zone": "applehills",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (22,5 % de chances), il réapparaît."
+   }
+  ],
+  "Pomme Acidulée": [
+   {
+    "place": "Bosquet Tagué",
+    "zone": "tagtreethicket",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (10 % de chances), il réapparaît."
+   },
+   {
+    "place": "Coteau Pommes",
+    "zone": "applehills",
+    "how": "Dans les points lumineux de la zone : objet tiré au hasard (22,5 % de chances), il réapparaît."
+   }
+  ],
+  "Croc Rasoir": [
+   {
+    "place": "Plaine des Glycines",
+    "zone": "wistfulfields",
+    "how": "Dans une grotte au nord-ouest du banc de terre le plus au sud."
+   }
+  ],
+  "Bel’Écaille": [
+   {
+    "place": "Gorge de la Corne",
+    "zone": "fellhorngorge",
+    "how": "À l'est de la zone, sur la plage de l'étang isolé sud"
+   }
+  ],
+  "Bol Exceptionnel": [
+   {
+    "place": "Forêt Ternelle",
+    "zone": "timelesswoods",
+    "how": "Dans la grotte au sud-ouest de la forêt bloquée par Ronflex."
+   }
+  ],
+  "Tissu Fauche": [
+   {
+    "place": "Forêt Ternelle",
+    "zone": "timelesswoods",
+    "how": "Dans le parterre de fleurs au sud, à l'ouest de l'entrée des Terres Vierges de Septentria."
+   }
+  ],
+  "Bol Médiocre": [
+   {
+    "place": "Mont Strueux",
+    "zone": "onimountain",
+    "how": "Au nord-ouest de la montagne, dans la grotte au nord de l'étang."
+   }
+  ],
+  "Protecteur": [
+   {
+    "place": "Zone Savane",
+    "zone": "savannabiome",
+    "how": "Directement au sud du Poste Savane, au pied des limites du Terra-Dôme."
+   }
+  ],
+  "Fraise en Sucre": [
+   {
+    "place": "Zone Savane",
+    "zone": "savannabiome",
+    "how": "Au nord-est du Poste Savane."
+   },
+   {
+    "place": "Zone Polaire",
+    "zone": "polarbiome",
+    "how": "Au nord du Poste Polaire, au pied du bloc de glace sur la falaise."
+   }
+  ],
+  "Magmariseur": [
+   {
+    "place": "Zone Savane",
+    "zone": "savannabiome",
+    "how": "Au pied des rochers à l'ouest de l'Aire de repos 2."
+   }
+  ],
+  "Écaille Draco": [
+   {
+    "place": "Zone Côtière",
+    "zone": "coastalbiome",
+    "how": "Au sud-est du pont est, au bord de la falaise."
+   }
+  ],
+  "Électriseur": [
+   {
+    "place": "Zone Canyon",
+    "zone": "canyonbiome",
+    "how": "À l'est de la zone, dans une grotte accessible depuis l'étendue d'herbe juste au nord-ouest de la grande flaque d'eau."
+   }
+  ],
+  "CD Douteux": [
+   {
+    "place": "Zone Polaire",
+    "zone": "polarbiome",
+    "how": "Sur la face nord-ouest de la montagne, en haut du pont de glace."
+   }
+  ],
+  "Métal Composite": [
+   {
+    "place": "Caverne Électrolithe",
+    "zone": "chargestonecavern",
+    "how": "À l'étage supérieur, derrière le grand cristal à l'est."
+   }
+  ]
+ }
+}
