@@ -1176,3 +1176,17 @@ button.bilan-tile:hover { background: rgba(255, 255, 255, 0.16); }
 .hunt-list input { width: 20px; height: 20px; accent-color: var(--hunt-c); flex: none; }
 .hunt-list .is-done span { opacity: .6; }
 .guide-tool { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ----- HOME · Formes à collectionner (ui/Forms.tsx) ----- */
+.forms-view { display: flex; flex-direction: column; gap: 12px; }
+.forms-head { display: flex; flex-direction: column; gap: 10px; }
+.forms-bar { height: 8px; border-radius: 99px; background: var(--row-bg); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.forms-bar span { display: block; height: 100%; background: var(--green); border-radius: inherit; transition: width .25s; }
+.forms-unknown { display: flex; gap: 6px; align-items: flex-start; }
+.forms-unknown svg { flex: none; margin-top: 2px; color: var(--yellow); }
+.forms-box { display: flex; flex-direction: column; gap: 8px; }
+.forms-tiles { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.forms-img { width: 64px; height: 64px; object-fit: contain; }
+.forms-tiles .htile-missing .forms-img { filter: saturate(0.75); opacity: 0.5; }
+.forms-tiles .htile-name { white-space: normal; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+.htile-hand { border-color: var(--green); border-style: dashed; }

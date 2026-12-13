@@ -15,7 +15,8 @@
     "events": "node scripts/fetch-events.mjs",
     "battles": "node scripts/fetch-battles.mjs",
     "missions": "node scripts/fetch-missions.mjs",
-    "item-spots": "node scripts/fetch-item-spots.mjs"
+    "item-spots": "node scripts/fetch-item-spots.mjs",
+    "forms": "node scripts/fetch-forms.mjs"
   },
   "dependencies": {
     "@fontsource/fredoka": "^5.3.0",

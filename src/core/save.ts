@@ -75,6 +75,10 @@ export interface Specimen {
   /** Marque d'origine (petit symbole de la fiche HOME) : où il a été ATTRAPÉ.
    *  Les récompenses de HOME (Keldeo, Meloetta…) la demandent. */
   mark?: OriginMark;
+  /** Forme à collectionner (onglet « Formes » de HOME) : id PokéAPI
+   *  (« vivillon-marine », « unown-b »), lue dans la colonne « Forme » de
+   *  l'import. Absente : forme inconnue (jamais devinée). */
+  variant?: string;
 }
 
 /** Marques d'origine : 6G (pentagone), 7G (trèfle d'Alola), Console virtuelle
@@ -226,6 +230,9 @@ export interface SaveData {
    *  date de lecture et, par n° national, enregistré ou non. Sert à vérifier
    *  le classement par logo, jamais à retirer des Pokémon. */
   homeGames?: Record<string, { at: string; entries: Record<string, boolean> }>;
+  /** Formes à collectionner cochées à la main (onglet « Formes » de HOME) :
+   *  id PokéAPI → true. Les Pokémon de HOME à la forme lue comptent aussi. */
+  formsHave?: Record<string, true>;
   /** model 3 = « je l'ai » déduit (settle). */
   meta: { updatedAt: string; lastExportAt?: string; model?: number };
 }
@@ -1105,6 +1112,7 @@ export function migrate(s: SaveData): SaveData {
     reports: Array.isArray(s.reports) ? s.reports : [],
     rescue: s.rescue && typeof s.rescue === 'object' ? s.rescue : {},
     homeGames: s.homeGames && typeof s.homeGames === 'object' ? s.homeGames : {},
+    formsHave: s.formsHave && typeof s.formsHave === 'object' ? s.formsHave : {},
     meta: { ...d.meta, model: undefined, ...(s.meta || {}) }
   };
   // Modèle 3 : « je l'ai » devient déduit. Un ancien gardé qui ne serait pas

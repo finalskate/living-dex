@@ -19,6 +19,7 @@
 import { FORMS, keyByEnName, keyByName, nameOf, normalizeName, type FormKey } from '../home/forms';
 import { similar } from '../voice/parse';
 import { ballInText, type BallId } from './balls';
+import { matchVariant } from '../home/variants';
 import { logEvent, logoOf, settle, newId, type HomeSource, type OriginMark, type SaveData, type SpecInfo, type Specimen } from './save';
 
 /* ----- 1. CSV ------------------------------------------------------------- */
@@ -221,6 +222,8 @@ export interface ImportRow {
   info: SpecInfo;
   /** Tableau « Pokédex » : enregistré ? (undefined = ligne de boîte) */
   registered?: boolean;
+  /** Forme à collectionner lue (« vivillon-marine »), onglet « Formes ». */
+  variant?: string;
 }
 
 export interface ParsedImport {
@@ -267,6 +270,9 @@ export function parseImport(text: string): ParsedImport {
     const row: ImportRow = { line: i + 2, raw, match: matchMon(raw.name || '', raw.num || '', raw.form || ''), shiny, ball: ballInText(text), info };
     if (raw.game) row.came = parseHomeSource(raw.game);
     if (raw.mark) row.mark = parseOriginMark(raw.mark);
+    const key = row.match.key;
+    const variant = key && !key.includes('-') ? matchVariant(FORMS[key].n, raw.form || raw.name?.match(/\(([^)]+)\)/)?.[1] || '') : undefined;
+    if (variant) row.variant = variant;
     if (kind === 'dex') row.registered = raw.status ? !/^(non|no|false|0|manquant|absent|pas)/i.test(raw.status.trim()) : true;
     return row;
   });
@@ -342,7 +348,8 @@ function linkRows(s: SaveData, added: { row: ImportRow; key: FormKey }[]) {
     const lx = logoOf(s, x), lr = r.came?.came;
     if (lx && lr && lx !== lr) return -1;
     if (x.mark && r.mark && x.mark !== r.mark) return -1;
-    return (!!x.shiny === r.shiny ? 4 : 0) + (x.ball && r.ball && x.ball === r.ball ? 2 : 0) + (lx && lr ? 2 : 0) + (x.from ? 1 : 0);
+    if (x.variant && r.variant && x.variant !== r.variant) return -1;
+    return (!!x.shiny === r.shiny ? 4 : 0) + (x.ball && r.ball && x.ball === r.ball ? 2 : 0) + (lx && lr ? 2 : 0) + (x.from ? 1 : 0) + (x.variant && x.variant === r.variant ? 3 : 0);
   };
   const pick = (pool: Specimen[], r: ImportRow) => {
     let best: Specimen | undefined, bs = -1;
@@ -381,6 +388,7 @@ export function applyImport(s: SaveData, plan: ImportPlan): string {
       if (a.row.ball) known.ball = a.row.ball;
       if (a.row.came) { known.came = a.row.came.came; if (a.row.came.ver) known.cameVer = a.row.came.ver; }
       if (a.row.mark) known.mark = a.row.mark;
+      if (a.row.variant) known.variant = a.row.variant;
       s.homeSeen[a.key] = true;
       continue;
     }
@@ -389,6 +397,7 @@ export function applyImport(s: SaveData, plan: ImportPlan): string {
     if (a.row.ball) sp.ball = a.row.ball;
     if (a.row.came) { sp.came = a.row.came.came; if (a.row.came.ver) sp.cameVer = a.row.came.ver; }
     if (a.row.mark) sp.mark = a.row.mark;
+    if (a.row.variant) sp.variant = a.row.variant;
     s.specimens.push(sp);
     ids.push(sp.id);
     s.homeSeen[a.key] = true;
@@ -481,6 +490,7 @@ Règles :
 Autres règles :
 - « Pokémon » = le nom FRANÇAIS officiel de l'espèce (ex. Taupiqueur, M. Mime, Nidoran♀).
 - « Forme » = la forme régionale ou spéciale si elle existe (ex. « d'Alola », « de Galar », « de Hisui », « de Paldea Race Combative »), sinon vide.
+- « Forme » aussi, TOUJOURS remplie pour ces espèces (regarde l'illustration) : la lettre de Zarbi (« B », « ! », « ? ») ; le motif de Prismillon (« Motif Floraison », « Motif Rivage »…) ; la couleur de Flabébé, Floette, Florges (« Fleur Rouge », « Fleur Bleue »…) ; la coupe de Couafarel (« Forme Sauvage », « Coupe Cœur »…) ; la taille de Pitrouille / Banshitrouye (« Taille Mini », « Taille Normale », « Taille Maxi », « Taille Ultra ») ; la saison de Vivaldaim / Haydaim (« Forme Printemps »…) ; la cape de Cheniti / Cheniselle (« Cape Plante », « Cape Sable », « Cape Déchet ») ; la mer de Sancoki / Tritosor (« Mer Occident », « Mer Orient ») ; la casquette de Pikachu (« Casquette Originale »…, sinon « Sans casquette ») ; Motisma (« Chaleur », « Lavage », « Froid », « Hélice », « Tonte », sinon « Forme normale ») ; Deoxys, Bargantua, Boréas, Fulguris, Démétéros, Amovénus (« Forme Avatar » / « Forme Totémique »), Zygarde (« Forme 10 % » / « Forme 50 % »), Hoopa, Plumeline, Lougaroc, Météno (couleur du noyau), Magearna, Salarsen, Charmilly (la crème : « Lait Vanille », « Mélange Caramel »…), Shifours, Zarude, Ursaking (« Lune Vermeille »), Famignol, Tapatoès (« Plumage Bleu »…), Nigirigon, Deusolourdo, Mordudor : le nom officiel français de la forme.
 - « N° Dex » = le numéro national sur 4 chiffres (0050 pour Taupiqueur, même d'Alola).
 - « Chromatique » = Oui ou Non (étoile rouge / couleurs différentes = Oui).
 - « Ball » = le nom français de la Ball (Poké Ball, Super Ball, Hyper Ball, Luxe Ball…).

@@ -15,7 +15,7 @@ export const GAME_VIEWS: GameView[] = ['lgpe', 'frlg', 'bdsp', 'swsh', 'pla', 's
 
 export type Tab =
   | 'session' | 'map' | 'dex' | 'boxes' | 'bilan'     // écrans d'un jeu
-  | 'home' | 'hwhere' | 'hrescue' | 'transfers' | 'hdex' | 'hboxes' // HOME
+  | 'home' | 'hwhere' | 'hrescue' | 'transfers' | 'hdex' | 'hboxes' | 'hforms' // HOME
   | 'himport' | 'journal' | 'events' | 'go' | 'settings'; // communs
 
 export interface NavItem {
@@ -43,6 +43,7 @@ export const NAV: NavItem[] = [
   { tab: 'transfers', view: 'home', label: 'Transferts', title: 'Transferts vers HOME', icon: 'trade', words: ['transferts', 'transfert', 'a transferer', 'transferer'] },
   { tab: 'hdex', view: 'home', label: 'Pokédex', title: 'Pokédex national (HOME)', icon: 'dex', words: ['pokedex', 'dex', 'pokedex national', 'national', 'pokedex home', 'collection'] },
   { tab: 'hboxes', view: 'home', label: 'Boîtes', title: 'Boîtes HOME (national)', icon: 'boxes', words: ['boites', 'boite', 'boites home', 'rangement', 'cases'] },
+  { tab: 'hforms', view: 'home', label: 'Formes', title: 'Formes à collectionner (HOME)', icon: 'star', words: ['formes', 'forme', 'zarbi', 'prismillon', 'motifs', 'flabebe', 'couafarel', 'coupes', 'pitrouille', 'tailles', 'casquettes', 'charmilly', 'collection de formes'] },
   { tab: 'himport', view: 'all', label: 'Import', title: 'Importer avec Gemini (HOME, Let’s Go, GO)', icon: 'upload', words: ['import', 'importer', 'gemini', 'importer home', 'importer ma collection', 'video', 'tableau', 'importer go', 'importer let s go', 'importer ma boite', 'stockage go', 'juge', 'iv'] },
   { tab: 'journal', view: 'all', label: 'Journal', title: 'Journal (frise)', icon: 'star', words: ['journal', 'frise', 'historique', 'chronologie', 'mes captures', 'captures'] },
   { tab: 'events', view: 'all', label: 'Événements', title: 'Événements, distributions et codes', icon: 'calendar', words: ['evenements', 'evenement', 'events', 'codes', 'code', 'code cadeau', 'cadeau mystere', 'distributions', 'distribution', 'promos', 'promo', 'raids', 'journee communaute'] },

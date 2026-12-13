@@ -31,6 +31,7 @@ import { useUsefulCount } from './Events';
 import { goHave, goHaveText } from '../core/importGames';
 import { WhereOffers, useWhere } from './Where';
 import { OBTAINABLE } from '../core/where';
+import { useFormsCount } from './Forms';
 
 /** La forme fait partie du jeu suivi en ce moment (Let's Go, Rouge Feu…). */
 const LGPE = { has: (k: FormKey) => G.E.ALL_KEYS.includes(k) };
@@ -169,12 +170,18 @@ function HomeGameList({ sum }: { sum: HomeSummary }) {
   const { save, setUi } = useApp();
   const list = useMemo(() => homeGameProgress(save), [save]);
   const unknown = list[0]?.unknown || 0;
+  const forms = useFormsCount();
   return (
     <div class="panel home-games">
       <button type="button" class="hg-row" onClick={() => setUi({ tab: 'hdex', homeDex: 'national', homeFilter: 'all' })}
         aria-label={`Pokédex national : ${registered} sur ${total} enregistrés`}>
         <span class="hg-line"><span>Pokédex national</span><span>{registered} / {total}</span></span>
         <HomeBar sum={sum} />
+      </button>
+      <button type="button" class="hg-row" onClick={() => setUi({ tab: 'hforms' })}
+        aria-label={`Formes à collectionner : ${forms.have} sur ${forms.total}`}>
+        <span class="hg-line"><span>Formes (Zarbi, Prismillon, Couafarel…)</span><span>{forms.have} / {forms.total}</span></span>
+        <span class="home-bar" aria-hidden="true"><i class="hb-home" style={{ width: `${(100 * forms.have / forms.total).toFixed(2)}%` }} /></span>
       </button>
       <span class="eyebrow">Jeux</span>
       {list.map(p => <HomeGameRow p={p} />)}
