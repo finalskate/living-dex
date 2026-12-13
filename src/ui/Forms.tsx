@@ -5,7 +5,8 @@
  * Couafarel… Une boîte par espèce, un compteur à part (le Pokédex national
  * ne bouge pas). Une forme est verte si un Pokémon de HOME la porte (import
  * Gemini, colonne « Forme »), cochée si on l'a notée à la main : un appui la
- * coche ou la décoche (annulable).
+ * coche ou la décoche (annulable). « Comment les avoir » : une fiche par
+ * espèce (home/variant-tips.ts, d'après Poképédia).
  * ========================================================================== */
 
 import { useMemo, useState } from 'preact/hooks';
@@ -14,6 +15,7 @@ import {
   VARIANT_SPECIES, VARIANT_TOTAL, toggleVariant, unknownVariants, variantImg, variantLabel, variantStates,
   type Variant, type VariantState
 } from '../home/variants';
+import { VARIANT_TIPS, pokepediaUrl } from '../home/variant-tips';
 import { useApp } from './ctx';
 import { Icon } from './bits';
 
@@ -88,6 +90,13 @@ export function HomeForms() {
               <span class="h3">{sp.name}</span>
               <span class="note">#{String(sp.n).padStart(3, '0')} · {done} / {sp.forms.length}{unknown[sp.n] ? ` · ${unknown[sp.n]} dans HOME, forme inconnue` : ''}</span>
             </div>
+            {VARIANT_TIPS[sp.n] && (
+              <details class="forms-how">
+                <summary>Comment les avoir</summary>
+                <p class="note">{VARIANT_TIPS[sp.n]}{' '}
+                  <a href={pokepediaUrl(sp.name)} target="_blank" rel="noopener noreferrer">Source : Poképédia</a></p>
+              </details>
+            )}
             <div class="htiles forms-tiles">
               {forms.map(f => {
                 const s = st[f.id];

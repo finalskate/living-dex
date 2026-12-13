@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyImport, parseImport, planImport } from '../src/core/importHome';
 import { defaultSave, migrate } from '../src/core/save';
+import { VARIANT_TIPS, pokepediaUrl } from '../src/home/variant-tips';
 import { VARIANT_BY_ID, VARIANT_SPECIES, VARIANT_TOTAL, matchVariant, toggleVariant, unknownVariants, variantStates } from '../src/home/variants';
 
 describe('Formes à collectionner : la liste', () => {
@@ -97,5 +98,16 @@ describe('Formes : import et état', () => {
     expect(toggleVariant(back, 'furfrou-heart')).toBe(false);
     expect(variantStates(back)['furfrou-heart']).toBe('missing');
     expect(VARIANT_BY_ID['furfrou-heart'].n).toBe(676);
+  });
+});
+
+describe('Formes : comment les avoir', () => {
+  it('une fiche par espèce, et rien de plus', () => {
+    for (const sp of VARIANT_SPECIES) expect(VARIANT_TIPS[sp.n]?.length, sp.name).toBeGreaterThan(40);
+    expect(Object.keys(VARIANT_TIPS).map(Number).sort((a, b) => a - b)).toEqual(VARIANT_SPECIES.map(s => s.n).sort((a, b) => a - b));
+  });
+  it('lien Poképédia de l’espèce', () => {
+    expect(pokepediaUrl('Prismillon')).toBe('https://www.pokepedia.fr/Prismillon');
+    expect(pokepediaUrl('Flabébé')).toBe('https://www.pokepedia.fr/Flab%C3%A9b%C3%A9');
   });
 });

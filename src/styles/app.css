@@ -1185,6 +1185,8 @@ button.bilan-tile:hover { background: rgba(255, 255, 255, 0.16); }
 .forms-unknown { display: flex; gap: 6px; align-items: flex-start; }
 .forms-unknown svg { flex: none; margin-top: 2px; color: var(--yellow); }
 .forms-box { display: flex; flex-direction: column; gap: 8px; }
+.forms-how summary { cursor: pointer; font-weight: 800; font-size: 14px; color: var(--ink-2); }
+.forms-how p { margin: 6px 0 0; line-height: 1.45; }
 .forms-tiles { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
 .forms-img { width: 64px; height: 64px; object-fit: contain; }
 .forms-tiles .htile-missing .forms-img { filter: saturate(0.75); opacity: 0.5; }
