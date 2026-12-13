@@ -24,7 +24,7 @@ import { canBringBack, celebiCount } from '../core/home';
 import { lgId, lg, inBoxMap, originGame, setMilestone } from '../core/save';
 import { homeSummary } from '../core/home';
 import { MissionsButton } from './Missions';
-import { WispsButton } from './Wisps';
+import { HuntButtons } from './Hunts';
 const milestoneLabel = (id: string) => G.E.milestoneLabel(id);
 const plural = (n: number, one: string, many = one + 's') => `${n} ${n > 1 ? many : one}`;
 
@@ -180,7 +180,7 @@ export function Bilan() {
             }) : <p class="note">Toute l’histoire est faite ✓</p>}
             <button type="button" class="btn btn-ghost btn-sm story-open" onClick={() => setUi({ story: true })}>Toutes les étapes, choix et cadeaux</button>
             <MissionsButton />
-            <WispsButton />
+            <HuntButtons />
           </div>
 
           <h2 class="h2">Avant de passer à un autre jeu</h2>

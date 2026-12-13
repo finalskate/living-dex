@@ -11,7 +11,7 @@
 
 import spots from './pla-items.gen.json';
 import { pkp, pkpPage, type Guide, type GuideImage } from './types';
-import { PITRIS } from '../pla/wisps';
+import { PITRIS } from '../pla/hunts';
 
 const POKEBIP = 'https://www.pokebip.com/page/jeux-video/legendes-pokemon-arceus';
 
@@ -79,6 +79,7 @@ export function plaGuides(): Guide[] {
       id: 'pla-zarbi',
       title: 'Zarbi : les 28 lettres',
       forms: ['201'],
+      tool: 'unown',
       intro: 'Les 28 Zarbi (A à Z, ? et !) sont fixes et immobiles, un par lettre, souvent en hauteur : sommet d’une tente, paroi d’un volcan, haut d’un pilier. Les attraper tous fait apparaître des Zarbi sauvages aux Ruines Bonvivre (Marais Carmin), pour les Barons et les chromatiques.',
       spots: [
         {
@@ -86,7 +87,7 @@ export function plaGuides(): Guide[] {
           steps: [
             'La fiche de Zarbi (Où le trouver) donne les zones où il y en a un.',
             'Sur place, cherche en hauteur et derrière les obstacles : un Zarbi ne bouge pas et ne fuit pas.',
-            'Le Zarbidex (Pokédex) dit quelles lettres il te manque. Pour la position exacte de chaque lettre, la liste de Pokébip donne le lieu et l’endroit précis (lien ci-dessous).'
+            'Coche-les dans l’appli : bouton « Zarbi » (carte des 5 Zarbi de chaque grande zone avec leur lettre, positions Serebii ; H, W et ? sont à Rusti-Cité). Le Zarbidex (Pokédex) dit aussi quelles lettres il te manque ; la liste de Pokébip (lien ci-dessous) décrit l’endroit précis de chacun.'
           ]
         }
       ],

@@ -185,8 +185,10 @@ export interface LgpeProgress {
   later?: Record<string, number>;
   /** Missions secondaires faites (« s20 » → true). Les principales suivent l'histoire. */
   missions?: Record<string, boolean>;
-  /** Légendes Arceus : Flammes Étranges trouvées (games/pla/wisps.ts, « w:… » → true). */
+  /** Légendes Arceus : Flammes Étranges trouvées (games/pla/hunts.ts, « w:… » → true). */
   wisps?: Record<string, boolean>;
+  /** Légendes Arceus : Zarbi de l'Alphabet Zarbi trouvés (« u:H » → true). */
+  unown?: Record<string, boolean>;
 }
 
 export type ReportKind = 'absent' | 'missing' | 'rate' | 'access' | 'other';
@@ -838,11 +840,12 @@ export function setMission(s: SaveData, id: string, on: boolean, label: string) 
   s.log = s.log.filter(e => !(e.kind === 'milestone' && e.mission === id && e.game === PLAYING && (!e.slot || e.slot === here)));
 }
 
-/** Flamme Étrange trouvée (ou non) dans la partie affichée. Pas de ligne au
- *  journal : 107 cases, ce serait du bruit (le compteur suffit). */
-export function setWisp(s: SaveData, id: string, on: boolean) {
+/** Légendes Arceus : Flamme Étrange ou Zarbi trouvé (ou non) dans la partie
+ *  affichée. Pas de ligne au journal : 135 cases, ce serait du bruit (le
+ *  compteur suffit). */
+export function setHunt(s: SaveData, hunt: 'wisps' | 'unown', id: string, on: boolean) {
   const g = lg(s);
-  const w = g.wisps || (g.wisps = {});
+  const w = g[hunt] || (g[hunt] = {});
   if (on) w[id] = true; else delete w[id];
 }
 

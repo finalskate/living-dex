@@ -23,6 +23,9 @@
   /* Flammes Étranges (Légendes Arceus), sur la carte : lisibles sur les deux décors */
   --wisp: #7a3ee0;
   --wisp-soft: rgba(122, 62, 224, 0.28);
+  /* Zarbi (Légendes Arceus), sur la carte */
+  --unown: #2563c9;
+  --unown-soft: rgba(37, 99, 201, 0.28);
   --font-title: 'Fredoka', system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, sans-serif;
 

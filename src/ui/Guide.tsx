@@ -13,7 +13,7 @@ import { G } from '../games/current';
 import { useApp } from './ctx';
 import { Icon } from './bits';
 import { GuideSchema } from './GuideSchemas';
-import { WispsButton } from './Wisps';
+import { HuntButton } from './Hunts';
 
 /** Boutons des guides qui parlent de ces objets / Pokémon (rien s'il n'y en a pas). */
 export function GuideButtons({ items, forms, missions, small }: { items?: string[]; forms?: FormKey[]; missions?: string[]; small?: boolean }) {
@@ -66,7 +66,7 @@ export function GuideSheet({ g, onClose }: { g: Guide; onClose: () => void }) {
         </div>
         <p class="guide-intro">{g.intro}</p>
         {g.schema && <GuideSchema id={g.schema} />}
-        {g.tool === 'wisps' && <div class="guide-tool"><WispsButton /></div>}
+        {g.tool && <div class="guide-tool"><HuntButton hunt={g.tool} /></div>}
         {g.spots.map((s, i) => (
           <section class="guide-spot">
             <div class="guide-spot-head">

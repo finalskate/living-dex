@@ -1152,25 +1152,27 @@ button.bilan-tile:hover { background: rgba(255, 255, 255, 0.16); }
 .mission-where { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-left: 32px; font-size: 14px; }
 .mission-where .badge { white-space: normal; }
 
-/* ----- Flammes Étranges (Légendes Arceus, src/ui/Wisps.tsx) ----- */
-.wisps-sheet { display: flex; flex-direction: column; gap: 10px; }
+/* ----- Légendes Arceus : Flammes Étranges et Zarbi à cocher (src/ui/Hunts.tsx) ----- */
+.hunt-wisps { --hunt-c: var(--wisp); --hunt-soft: var(--wisp-soft); }
+.hunt-unown { --hunt-c: var(--unown); --hunt-soft: var(--unown-soft); }
+.hunt-sheet { display: flex; flex-direction: column; gap: 10px; }
 /* La feuille défile : rien ne se fait comprimer (sinon la carte s'aplatit). */
-.wisps-sheet > * { flex: none; }
-.wisp-bar { height: 8px; border-radius: 99px; background: var(--wisp-soft); overflow: hidden; }
-.wisp-bar span { display: block; height: 100%; background: var(--wisp); border-radius: inherit; transition: width .25s; }
-.wisp-map-wrap { border-radius: 18px; overflow: hidden; background: var(--map-sea-2); }
-.wisp-map { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 830; touch-action: manipulation; }
-.wisp-dot { cursor: pointer; outline: none; }
-.wisp-hit { fill: transparent; }
-.wisp-halo { fill: var(--wisp-soft); }
-.wisp-core { fill: #fff; stroke: var(--wisp); stroke-width: 4; filter: url(#map-token); }
-.wisp-n { font: 800 23px var(--font-body); fill: var(--wisp); text-anchor: middle; pointer-events: none; }
-.wisp-check { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.wisp-dot.is-found .wisp-core { fill: var(--wisp); stroke: var(--map-token-ring); }
-.wisp-dot.is-found .wisp-halo { opacity: .35; }
-.wisp-dot.is-picked .wisp-halo, .wisp-dot:focus-visible .wisp-halo { fill: var(--wisp); opacity: .45; }
-.wisp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 12px; }
-.wisp-list label { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
-.wisp-list input { width: 20px; height: 20px; accent-color: var(--wisp); flex: none; }
-.wisp-list .is-done span { opacity: .6; }
-.guide-tool { display: flex; }
+.hunt-sheet > * { flex: none; }
+.hunt-bar { height: 8px; border-radius: 99px; background: var(--hunt-soft); overflow: hidden; }
+.hunt-bar span { display: block; height: 100%; background: var(--hunt-c); border-radius: inherit; transition: width .25s; }
+.hunt-map-wrap { border-radius: 18px; overflow: hidden; background: var(--map-sea-2); }
+.hunt-map { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 830; touch-action: manipulation; }
+.hunt-dot { cursor: pointer; outline: none; }
+.hunt-hit { fill: transparent; }
+.hunt-halo { fill: var(--hunt-soft); }
+.hunt-core { fill: #fff; stroke: var(--hunt-c); stroke-width: 4; filter: url(#map-token); }
+.hunt-n { font: 800 23px var(--font-body); fill: var(--hunt-c); text-anchor: middle; pointer-events: none; }
+.hunt-check { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.hunt-dot.is-found .hunt-core { fill: var(--hunt-c); stroke: var(--map-token-ring); }
+.hunt-dot.is-found .hunt-halo { opacity: .35; }
+.hunt-dot.is-picked .hunt-halo, .hunt-dot:focus-visible .hunt-halo { fill: var(--hunt-c); opacity: .45; }
+.hunt-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 12px; }
+.hunt-list label { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+.hunt-list input { width: 20px; height: 20px; accent-color: var(--hunt-c); flex: none; }
+.hunt-list .is-done span { opacity: .6; }
+.guide-tool { display: flex; flex-wrap: wrap; gap: 6px; }
