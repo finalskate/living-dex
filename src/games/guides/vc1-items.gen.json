@@ -1,0 +1,40 @@
+{
+ "source": "Poképédia (pokepedia.fr), pages des lieux",
+ "generated": "2026-12-13",
+ "spots": {
+  "Pierre Lune": [
+   {
+    "place": "Route 2",
+    "zone": "route-2",
+    "how": "Au sud-est, entre les deux premiers rebords. (Coupe requis ou arriver depuis la Cave Taupiqueur)",
+    "pageTitle": "Route 2 (Kanto)",
+    "src": "https://www.pokepedia.fr/images/a/af/Route_2_Pierre_Lune_RB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_2_Pierre_Lune_RB.png"
+   },
+   {
+    "place": "Mont Sélénite",
+    "zone": "mont-selenite",
+    "how": "Dans l'angle le plus au nord-ouest.",
+    "src": "https://www.pokepedia.fr/images/2/22/Mont_S%C3%A9l%C3%A9nite_Pierre_Lune_2_RB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Mont_S%C3%A9l%C3%A9nite_Pierre_Lune_2_RB.png"
+   },
+   {
+    "place": "Mont Sélénite",
+    "zone": "mont-selenite",
+    "how": "À l'est, cachée au bout d'une impasse sur un mur près des fossiles.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/1/1a/Mont_S%C3%A9l%C3%A9nite_Pierre_Lune_RB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Mont_S%C3%A9l%C3%A9nite_Pierre_Lune_RB.png"
+   },
+   {
+    "place": "Manoir Pokémon",
+    "zone": "manoir",
+    "how": "Rez-de-chaussée : cachée sur le cinquième pilier à l'est de l'entrée principale.",
+    "hidden": true,
+    "pageTitle": "Manoir Pokémon (Kanto)",
+    "src": "https://www.pokepedia.fr/images/1/1d/Manoir_Pok%C3%A9mon_%28Kanto%29_Pierre_Lune_RB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Manoir_Pok%C3%A9mon_(Kanto)_Pierre_Lune_RB.png"
+   }
+  ]
+ }
+}

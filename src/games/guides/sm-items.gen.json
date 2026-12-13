@@ -1,0 +1,76 @@
+{
+ "source": "Poképédia (pokepedia.fr), pages des lieux",
+ "generated": "2026-12-13",
+ "spots": {
+  "Pierre Feu": [
+   {
+    "place": "Tunnel Taupiqueur",
+    "zone": "tunnel-taupiqueur",
+    "how": "Au nord-ouest derrière des rochers à casser avec la Charge Tauros."
+   }
+  ],
+  "Chantibonbon": [
+   {
+    "place": "Konikoni",
+    "zone": "konikoni",
+    "how": "Dans le restaurant familial de Barbara, en parlant à la Vaurienne après la Ligue."
+   }
+  ],
+  "Sachet Senteur": [
+   {
+    "place": "Konikoni",
+    "zone": "konikoni",
+    "how": "Dans le restaurant familial de Barbara, en parlant à la Vaurienne après la Ligue."
+   }
+  ],
+  "CD Douteux": [
+   {
+    "place": "Paradis Æther",
+    "zone": "paradis-aether",
+    "how": "Donné par Saubohne au rez-de-chaussée, à l'entrée principale après l'avoir battu après la Ligue."
+   }
+  ],
+  "Tissu Fauche": [
+   {
+    "place": "Malié",
+    "zone": "malie",
+    "how": "Donné par la petite fille à côté du Mimiqui dans le Centre Pokémon après avoir passé la Grande Épreuve d'Ula-Ula."
+   }
+  ],
+  "Pierre Glace": [
+   {
+    "place": "Kokohio",
+    "zone": "kokohio",
+    "how": "Près de la piscine, accessible par la porte au sud-ouest du rez-de-chaussée du Manoir Chelou."
+   }
+  ],
+  "Magmariseur": [
+   {
+    "place": "Village Flottant",
+    "zone": "village-flottant",
+    "how": "Donné par l'homme dans le bateau Serpang."
+   }
+  ],
+  "Électriseur": [
+   {
+    "place": "Village Flottant",
+    "zone": "village-flottant",
+    "how": "Donné par l'homme dans le bateau Serpang."
+   }
+  ],
+  "Pierre Nuit": [
+   {
+    "place": "Prairie de Poni",
+    "zone": "prairie-poni",
+    "how": "Sous l'eau près du coin de pêche au nord."
+   }
+  ],
+  "Bel’Écaille": [
+   {
+    "place": "Île Noadkoko",
+    "zone": "ile-noadkoko",
+    "how": "Au sol au nord-est de l'île dans l'impasse."
+   }
+  ]
+ }
+}

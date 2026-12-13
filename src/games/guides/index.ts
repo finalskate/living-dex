@@ -20,6 +20,7 @@ import { lgpeGuides } from './lgpe';
 import { frlgGuides } from './frlg';
 import { plaGuides } from './pla';
 import { zaGuides } from './za';
+import { itemGuides } from './items';
 
 export type { Guide, GuideSpot, GuideImage } from './types';
 
@@ -30,7 +31,8 @@ export function gameGuides(): Guide[] {
     case 'frlg': return frlgGuides(G.version === 'vert-feuille' ? 'vert-feuille' : 'rouge-feu');
     case 'pla': return plaGuides();
     case 'za': return zaGuides();
-    default: return [];
+    // Les autres jeux : objets d'évolution, d'après les pages de lieux de Poképédia.
+    default: return itemGuides(G.game);
   }
 }
 

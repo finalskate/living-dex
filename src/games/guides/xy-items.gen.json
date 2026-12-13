@@ -1,0 +1,251 @@
+{
+ "source": "Poképédia (pokepedia.fr), pages des lieux",
+ "generated": "2026-12-13",
+ "spots": {
+  "Pierre Aube": [
+   {
+    "place": "Route 3",
+    "zone": "route-3",
+    "how": "Au sol, au sud-ouest, nécessite Surf",
+    "pageTitle": "Route 3 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/f/ff/Route_3_Pierre_Aube_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_3_Pierre_Aube_XY.png"
+   }
+  ],
+  "Chantibonbon": [
+   {
+    "place": "Relifac-le-Haut",
+    "zone": "relifac",
+    "how": "Offert par un homme dans la maison à droite du Karatéka en venant de Roche-sur-Gliffe.",
+    "src": "https://www.pokepedia.fr/images/a/a5/Relifac-le-Haut_Chantibonbon_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Relifac-le-Haut_Chantibonbon_XY.png"
+   },
+   {
+    "place": "Route 12",
+    "zone": "route-12",
+    "how": "Au sol, en chevauchant un Cabriolaine pour sauter au-dessus de rebords, à l'est de l'entrée du ranch.",
+    "pageTitle": "Route 12 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/2/2e/Route_12_Chantibonbon_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_12_Chantibonbon_XY.png"
+   }
+  ],
+  "Sachet Senteur": [
+   {
+    "place": "Relifac-le-Haut",
+    "zone": "relifac",
+    "how": "Offert par un homme dans la maison à droite du Karatéka en venant de Roche-sur-Gliffe."
+   },
+   {
+    "place": "Route 12",
+    "zone": "route-12",
+    "how": "Au sol, derrière la maison au nord du ranch. Nécessite Coupe.",
+    "pageTitle": "Route 12 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/5/5e/Route_12_Sachet_Senteur_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_12_Sachet_Senteur_XY.png"
+   }
+  ],
+  "Pierre Eau": [
+   {
+    "place": "Route 8",
+    "zone": "route-8",
+    "how": "Au sol, au sud de Bleuet la Dresseuse Prometteuse derrière la Dresseuse Aérienne ; nécessite Force.",
+    "pageTitle": "Route 8 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/5/55/Route_8_Pierre_Eau_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_8_Pierre_Eau_XY.png"
+   },
+   {
+    "place": "Route 12",
+    "zone": "route-12",
+    "how": "Cachée dans un rocher, au sud de la Pierre Éclat. Nécessite Surf.",
+    "hidden": true,
+    "pageTitle": "Route 12 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/7/73/Route_12_Pierre_Eau_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_12_Pierre_Eau_XY.png"
+   }
+  ],
+  "Pierre Plante": [
+   {
+    "place": "Route 8",
+    "zone": "route-8",
+    "how": "Au sol, dans la zone où le joueur peut sauter de piliers en piliers sur la droite.",
+    "pageTitle": "Route 8 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/b/bc/Route_8_Pierre_Plante_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_8_Pierre_Plante_XY.png"
+   },
+   {
+    "place": "Romant-sous-Bois",
+    "zone": "romant",
+    "how": "Cachée dans les grands champignons, à côté du café.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/2/23/Romant-sous-Bois_Pierre_Plante_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Romant-sous-Bois_Pierre_Plante_XY.png"
+   }
+  ],
+  "Pierre Feu": [
+   {
+    "place": "Route 9",
+    "zone": "route-9",
+    "how": "Au sol, au bout d'un étroit passage aboutissant derrière l'Anti-Para.",
+    "pageTitle": "Route 9 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/3/3e/Route_9_Pierre_Feu_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_9_Pierre_Feu_XY.png"
+   },
+   {
+    "place": "Route 13",
+    "zone": "route-13",
+    "how": "Cachée derrière le bâtiment central de la zone est.",
+    "hidden": true,
+    "pageTitle": "Route 13 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/4/41/Route_13_Pierre_Feu_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_13_Pierre_Feu_XY.png"
+   }
+  ],
+  "Pierre Foudre": [
+   {
+    "place": "Route 10",
+    "zone": "route-10",
+    "how": "Au sol, au nord d'Eyric le Kinésiste.",
+    "pageTitle": "Route 10 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/5/5e/Route_10_Pierre_Foudre_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_10_Pierre_Foudre_XY.png"
+   },
+   {
+    "place": "Route 11",
+    "zone": "route-11",
+    "how": "Cachée sur le pic de cristal le plus près de Sora la Dresseuse Aérienne.",
+    "hidden": true,
+    "pageTitle": "Route 11 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/a/a6/Route_11_Pierre_Foudre_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_11_Pierre_Foudre_XY.png"
+   }
+  ],
+  "Pierre Lune": [
+   {
+    "place": "Grotte Miroitante",
+    "zone": "grotte-miroitante",
+    "how": "Au sol, en bas de Makoto la Combattante.",
+    "src": "https://www.pokepedia.fr/images/5/5a/Grotte_Miroitante_Pierre_Lune_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Grotte_Miroitante_Pierre_Lune_XY.png"
+   },
+   {
+    "place": "Grotte Coda, 1er étage (côté ouest)",
+    "zone": "grotte-coda",
+    "how": "Cachée dans un mur à l'extrême nord-est. Nécessite Éclate-Roc.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/b/b4/Grotte_Coda_Pierre_Lune_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Grotte_Coda_Pierre_Lune_XY.png"
+   }
+  ],
+  "Pierre Soleil": [
+   {
+    "place": "Yantreizh",
+    "zone": "yantreizh",
+    "how": "Échangée contre la Pierre Insolite par le Montagnard qui bloquait les escaliers, à l'est du Centre Pokémon.",
+    "src": "https://www.pokepedia.fr/images/c/ca/Yantreizh_Pierre_Soleil_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Yantreizh_Pierre_Soleil_XY.png"
+   },
+   {
+    "place": "Route 13",
+    "zone": "route-13",
+    "how": "Au sol, à l'ouest de la sortie vers Illumis, après avoir glissé sur le rail pour roller en zigzag.",
+    "pageTitle": "Route 13 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/5/5a/Route_13_Pierre_Soleil_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_13_Pierre_Soleil_XY.png"
+   },
+   {
+    "place": "Flusselles",
+    "zone": "flusselles",
+    "how": "Cachée dans un buisson à droite du cadran solaire.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/2/22/Flusselles_Pierre_Soleil_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Flusselles_Pierre_Soleil_XY.png"
+   }
+  ],
+  "Pierre Éclat": [
+   {
+    "place": "Route 12",
+    "zone": "route-12",
+    "how": "Au sol, en chevauchant un Cabriolaine pour sauter au-dessus des rebords au nord-est.",
+    "pageTitle": "Route 12 (Kalos)",
+    "src": "https://www.pokepedia.fr/images/9/97/Route_12_Pierre_%C3%89clat_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_12_Pierre_%C3%89clat_XY.png"
+   }
+  ],
+  "Dent Océan": [
+   {
+    "place": "Baie Azur",
+    "zone": "baie-azur",
+    "how": "Au sol, sur l'îlot sud-ouest accessible par un canal étroit, à l'ouest de la Baie.",
+    "src": "https://www.pokepedia.fr/images/3/3f/Baie_Azur_Dent_Oc%C3%A9an_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Baie_Azur_Dent_Oc%C3%A9an_XY.png"
+   }
+  ],
+  "Écaille Océan": [
+   {
+    "place": "Baie Azur",
+    "zone": "baie-azur",
+    "how": "Au sol, sur l'îlot sud-ouest accessible par un canal étroit, à l'ouest de la Baie.",
+    "src": "https://www.pokepedia.fr/images/4/46/Baie_Azur_%C3%89caille_Oc%C3%A9an_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Baie_Azur_%C3%89caille_Oc%C3%A9an_XY.png"
+   }
+  ],
+  "Pierre Nuit": [
+   {
+    "place": "Romant-sous-Bois",
+    "zone": "romant",
+    "how": "Donnée par un Sbire de la Team Flare, après avoir vaincu le Conseil 4.",
+    "src": "https://www.pokepedia.fr/images/0/0b/Romant-sous-Bois_Pierre_Nuit_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Romant-sous-Bois_Pierre_Nuit_XY.png"
+   },
+   {
+    "place": "Grotte Coda, 2e étage",
+    "zone": "grotte-coda",
+    "how": "À l'extrême sud-ouest.",
+    "src": "https://www.pokepedia.fr/images/d/df/Grotte_Coda_Pierre_Nuit_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Grotte_Coda_Pierre_Nuit_XY.png"
+   }
+  ],
+  "Protecteur": [
+   {
+    "place": "Hôtel Désolation",
+    "zone": "hotel-desolation",
+    "how": "Zone sud, entre deux murs fissurés. Nécessite Éclate-Roc.",
+    "src": "https://www.pokepedia.fr/images/d/d9/H%C3%B4tel_D%C3%A9solation_Protecteur_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:H%C3%B4tel_D%C3%A9solation_Protecteur_XY.png"
+   }
+  ],
+  "Écaille Draco": [
+   {
+    "place": "Grotte Coda, Petite salle en bas (nécessite Éclate-Roc)",
+    "zone": "grotte-coda",
+    "how": "En plein milieu.",
+    "src": "https://www.pokepedia.fr/images/e/e6/Grotte_Coda_%C3%89caille_Draco_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Grotte_Coda_%C3%89caille_Draco_XY.png"
+   }
+  ],
+  "Tissu Fauche": [
+   {
+    "place": "Grotte Coda, 1er étage (côté est)",
+    "zone": "grotte-coda",
+    "how": "Entre les deux rebords.",
+    "src": "https://www.pokepedia.fr/images/3/3c/Grotte_Coda_Tissu_Fauche_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Grotte_Coda_Tissu_Fauche_XY.png"
+   }
+  ],
+  "Bel’Écaille": [
+   {
+    "place": "Mozheim",
+    "zone": "mozheim",
+    "how": "Cachée au nord-est de l'hôtel, sur le petit îlot central. (Réapparaît occasionnellement)",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/8/89/Mozheim_Bel%27%C3%89caille_XY.png",
+    "page": "https://www.pokepedia.fr/Fichier:Mozheim_Bel'%C3%89caille_XY.png"
+   },
+   {
+    "place": "Village Pokémon, Objets dans les poubelles",
+    "zone": "village-pokemon",
+    "how": "Souvent (uniquement le jeudi)"
+   }
+  ]
+ }
+}

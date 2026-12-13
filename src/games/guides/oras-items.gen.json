@@ -1,0 +1,157 @@
+{
+ "source": "Poképédia (pokepedia.fr), pages des lieux",
+ "generated": "2026-12-13",
+ "spots": {
+  "Pierre Soleil": [
+   {
+    "place": "Route 115",
+    "zone": "route-115",
+    "how": "Donnée parfois par l'Expert Cain, dans la partie nord de la route (Surf requis), après une revanche (5 % de chances).",
+    "src": "https://www.pokepedia.fr/images/0/0b/Route_115_Pierre_Soleil_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_115_Pierre_Soleil_ROSA.png"
+   }
+  ],
+  "Pierre Lune": [
+   {
+    "place": "Site Météore",
+    "zone": "site-meteore",
+    "how": "Dans l'entrée, à l'ouest, en haut des escaliers près de la cascade.",
+    "src": "https://www.pokepedia.fr/images/5/5f/Site_M%C3%A9t%C3%A9ore_Pierre_Lune_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Site_M%C3%A9t%C3%A9ore_Pierre_Lune_ROSA.png"
+   },
+   {
+    "place": "Sentier Sinuroc",
+    "zone": "sentier-sinuroc",
+    "how": "Offerte avec 5 % de chances par l'Experte Marsha après une revanche.",
+    "src": "https://www.pokepedia.fr/images/9/9a/Sentier_Sinuroc_Pierre_Lune_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Sentier_Sinuroc_Pierre_Lune_ROSA.png"
+   }
+  ],
+  "Pierre Eau": [
+   {
+    "place": "Chenal 106",
+    "zone": "route-106",
+    "how": "Parfois donnée par Chaz le Pêcheur après une revanche (probabilité de 5 %).",
+    "src": "https://www.pokepedia.fr/images/a/a4/Chenal_106_Pierre_Eau_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Chenal_106_Pierre_Eau_ROSA.png"
+   }
+  ],
+  "Pierre Aube": [
+   {
+    "place": "Lavandia Sea",
+    "zone": "lavandia-sea",
+    "how": "En battant les Sœurs Étranges Gally & Gina après avoir vaincu la Ligue Pokemon. Il y a 5% de chance.",
+    "src": "https://www.pokepedia.fr/images/8/8a/Lavandia_Sea_Pierre_Aube_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lavandia_Sea_Pierre_Aube_ROSA.png"
+   },
+   {
+    "place": "Route Victoire",
+    "zone": "route-victoire",
+    "how": "Offerte par Timmy après l'avoir battu.",
+    "pageTitle": "Route Victoire (Hoenn)",
+    "src": "https://www.pokepedia.fr/images/d/dc/Route_Victoire_Pierre_Aube_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_Victoire_Pierre_Aube_ROSA.png"
+   }
+  ],
+  "Pierre Foudre": [
+   {
+    "place": "New Lavandia",
+    "zone": "new-lavandia",
+    "how": "Dans la pièce à droite de l'entrée, Poké Ball en haut la plus à gauche.",
+    "src": "https://www.pokepedia.fr/images/1/1d/New_Lavandia_Pierre_Foudre_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:New_Lavandia_Pierre_Foudre_ROSA.png"
+   },
+   {
+    "place": "Route 118",
+    "zone": "route-118",
+    "how": "Parfois offerte par le Guitariste José, sur la rive ouest, après une revanche (5 % de chances).",
+    "src": "https://www.pokepedia.fr/images/d/d1/Route_118_Pierre_Foudre_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_118_Pierre_Foudre_ROSA.png"
+   }
+  ],
+  "Peau Métal": [
+   {
+    "place": "New Lavandia",
+    "zone": "new-lavandia",
+    "how": "Au sud-est du générateur, derrière la Pharampite.",
+    "src": "https://www.pokepedia.fr/images/2/22/New_Lavandia_Peau_M%C3%A9tal_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:New_Lavandia_Peau_M%C3%A9tal_ROSA.png"
+   }
+  ],
+  "Pierre Plante": [
+   {
+    "place": "Route 118",
+    "zone": "route-118",
+    "how": "Parfois offerte par l'Aromathérapeute Hollie, sur la rive ouest, après une revanche (5 % de chances).",
+    "src": "https://www.pokepedia.fr/images/f/fb/Route_118_Pierre_Plante_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_118_Pierre_Plante_ROSA.png"
+   },
+   {
+    "place": "Route 119",
+    "zone": "route-119",
+    "how": "En descendant la rivière à dos de Pokémon depuis la berge près du Centre Météo, au bout de la rivière (nécessite Surf).",
+    "src": "https://www.pokepedia.fr/images/c/c4/Route_119_Pierre_Plante_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_119_Pierre_Plante_ROSA.png"
+   }
+  ],
+  "Pierre Feu": [
+   {
+    "place": "Chemin Ardent",
+    "zone": "chemin-ardent",
+    "how": "Au sud-ouest de la grotte, nécessite Force.",
+    "src": "https://www.pokepedia.fr/images/3/37/Chemin_Ardent_Pierre_Feu_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Chemin_Ardent_Pierre_Feu_ROSA.png"
+   },
+   {
+    "place": "Route 114",
+    "zone": "route-114",
+    "how": "Donnée parfois par le Saltimbanque Pierrot après une revanche (5 % de chances).",
+    "src": "https://www.pokepedia.fr/images/a/a7/Route_114_Pierre_Feu_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_114_Pierre_Feu_ROSA.png"
+   }
+  ],
+  "Pierre Éclat": [
+   {
+    "place": "Route 121",
+    "zone": "route-121",
+    "how": "Dans la partie est de la route, au nord du dédale de barrières, derrière un arbre à couper. Nécessite Coupe.",
+    "src": "https://www.pokepedia.fr/images/3/31/Route_121_Pierre_%C3%89clat_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_121_Pierre_%C3%89clat_ROSA.png"
+   },
+   {
+    "place": "Mont Mémoria",
+    "zone": "mont-memoria",
+    "how": "Donnée avec 5 % de chance par la Fillette de Conte Lilika, au premier étage, après une revanche.",
+    "src": "https://www.pokepedia.fr/images/d/d8/Mont_M%C3%A9moria_Pierre_%C3%89clat_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Mont_M%C3%A9moria_Pierre_%C3%89clat_ROSA.png"
+   }
+  ],
+  "Pierre Nuit": [
+   {
+    "place": "Mont Mémoria",
+    "zone": "mont-memoria",
+    "how": "Donnée avec 5 % de chance par la Mystimaniac Palatine, au rez-de-chaussée, après une revanche.",
+    "src": "https://www.pokepedia.fr/images/2/29/Mont_M%C3%A9moria_Pierre_Nuit_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Mont_M%C3%A9moria_Pierre_Nuit_ROSA.png"
+   }
+  ],
+  "Roche Royale": [
+   {
+    "place": "Algatia",
+    "zone": "algatia",
+    "how": "Offerte par le garçon près de la maison de Pierre Rochard.",
+    "src": "https://www.pokepedia.fr/images/f/f7/Algatia_Roche_Royale_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Algatia_Roche_Royale_ROSA.png"
+   }
+  ],
+  "Écaille Draco": [
+   {
+    "place": "Pilier Céleste",
+    "zone": "pilier-celeste",
+    "how": "Au premier étage, accessible via le deuxième escalier du rez-de-chaussée.",
+    "src": "https://www.pokepedia.fr/images/f/f2/Pilier_C%C3%A9leste_%C3%89caille_Draco_ROSA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Pilier_C%C3%A9leste_%C3%89caille_Draco_ROSA.png"
+   }
+  ]
+ }
+}

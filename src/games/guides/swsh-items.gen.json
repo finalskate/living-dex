@@ -1,0 +1,552 @@
+{
+ "source": "Poképédia (pokepedia.fr), pages des lieux",
+ "generated": "2026-12-13",
+ "spots": {
+  "Bel’Écaille": [
+   {
+    "place": "Route 2",
+    "zone": "route-2",
+    "how": "Cachée sur l'eau au nord du lac, en face du panneau « Conseil aux Dresseurs », nécessite la Moticyclette améliorée.",
+    "hidden": true,
+    "pageTitle": "Route 2 (Galar)",
+    "src": "https://www.pokepedia.fr/images/7/7e/Route_2_Bel%27%C3%89caille_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_2_Bel'%C3%89caille_EB.png"
+   },
+   {
+    "place": "Lac Milobellus Sud",
+    "zone": "lac-milobellus-sud",
+    "how": "À l'ouest de l'antre au sud de la zone (33% de chance d'apparaître chaque jour).",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/2/2d/Lac_Milobellus_Sud_Bel%27%C3%89caille_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Milobellus_Sud_Bel'%C3%89caille_EB.png"
+   },
+   {
+    "place": "Lac Poké Ball",
+    "zone": "lac-pokeball",
+    "how": "Au pied d'un arbre à l'ouest de la rivière.",
+    "src": "https://www.pokepedia.fr/images/5/59/Lac_Pok%C3%A9_Ball_Bel%27%C3%89caille_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Pok%C3%A9_Ball_Bel'%C3%89caille_EB.png"
+   }
+  ],
+  "Pierre Eau": [
+   {
+    "place": "Route 2",
+    "zone": "route-2",
+    "how": "Cachée sur l'eau, près du pont tout au sud de la rivière, nécessite la Moticyclette améliorée.",
+    "hidden": true,
+    "pageTitle": "Route 2 (Galar)",
+    "src": "https://www.pokepedia.fr/images/2/2f/Route_2_Pierre_Eau_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_2_Pierre_Eau_EB.png"
+   },
+   {
+    "place": "Prairie Entre-Ponts",
+    "zone": "prairie-entre-ponts",
+    "how": "Dans le renfoncement au nord-ouest de la zone, le long du mur près de Motorby.",
+    "src": "https://www.pokepedia.fr/images/2/25/Prairie_Entre-Ponts_Pierre_Eau_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Prairie_Entre-Ponts_Pierre_Eau_EB.png"
+   },
+   {
+    "place": "Lac Ouragan",
+    "zone": "lac-ouragan",
+    "how": "Au pied d'un des rochers du cercle de pierre.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/7/7e/Lac_Ouragan_Pierre_d%27%C3%A9volution_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Ouragan_Pierre_d'%C3%A9volution_EB.png"
+   },
+   {
+    "place": "Lande Boldair",
+    "zone": "lande-boldair",
+    "how": "Dans la première mare en allant au nord-ouest depuis la Plaine Salutation.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/a/a6/Lande_Boldair_Objet_Cach%C3%A9_18_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lande_Boldair_Objet_Cach%C3%A9_18_EB.png"
+   },
+   {
+    "place": "Lande Boldair",
+    "zone": "lande-boldair",
+    "how": "Dans la mare tout près de la Caverne Pugnacité.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/6/6e/Lande_Boldair_Objet_Cach%C3%A9_2_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lande_Boldair_Objet_Cach%C3%A9_2_EB.png"
+   },
+   {
+    "place": "Caverne Pugnacité",
+    "zone": "caverne-pugnacite",
+    "how": "En remontant la rivière depuis la Plaine Salutation, dans l'eau.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/5/55/Caverne_Pugnacit%C3%A9_Objet_Cach%C3%A9_1_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Caverne_Pugnacit%C3%A9_Objet_Cach%C3%A9_1_EB.png"
+   },
+   {
+    "place": "Caverne Pugnacité",
+    "zone": "caverne-pugnacite",
+    "how": "Dans l'eau entre l'intersection et la Lagune Circulaire.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/8/83/Caverne_Pugnacit%C3%A9_Objet_Cach%C3%A9_9_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Caverne_Pugnacit%C3%A9_Objet_Cach%C3%A9_9_EB.png"
+   }
+  ],
+  "Pierre Plante": [
+   {
+    "place": "Greenbury",
+    "zone": "greenbury",
+    "how": "En bas de la colline à l'ouest de la ville.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/d/d5/Greenbury_Pierre_Plante_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Greenbury_Pierre_Plante_EB.png"
+   },
+   {
+    "place": "Lac Ouragan",
+    "zone": "lac-ouragan",
+    "how": "Au pied d'un des rochers du cercle de pierre.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/7/7e/Lac_Ouragan_Pierre_d%27%C3%A9volution_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Ouragan_Pierre_d'%C3%A9volution_EB.png"
+   },
+   {
+    "place": "Forêt Flexion",
+    "zone": "foret-flexion",
+    "how": "Au fond de la forêt, devant un arbre à Baies.",
+    "src": "https://www.pokepedia.fr/images/6/64/For%C3%AAt_Flexion_Pierre_Plante_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:For%C3%AAt_Flexion_Pierre_Plante_EB.png"
+   }
+  ],
+  "Fraise en Sucre": [
+   {
+    "place": "Kickenham",
+    "zone": "kickenham",
+    "how": "Sur le plateau surélevé au fond de la zone droite, devant un portail.",
+    "src": "https://www.pokepedia.fr/images/3/3a/Kickenham_Fraise_en_Sucre_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Kickenham_Fraise_en_Sucre_EB.png"
+   }
+  ],
+  "Théière Fêlée": [
+   {
+    "place": "Old Chister",
+    "zone": "old-chister",
+    "how": "Sur le toît accessible depuis l'échelle au nord-est de la ville.",
+    "src": "https://www.pokepedia.fr/images/7/73/Old_Chister_Th%C3%A9i%C3%A8re_F%C3%AAl%C3%A9e_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Old_Chister_Th%C3%A9i%C3%A8re_F%C3%AAl%C3%A9e_EB.png"
+   },
+   {
+    "place": "Repos du Géant",
+    "zone": "repos-geant",
+    "how": "À l'extrémité ouest des ruines au nord de la zone.",
+    "src": "https://www.pokepedia.fr/images/9/99/Repos_du_G%C3%A9ant_Th%C3%A9i%C3%A8re_F%C3%AAl%C3%A9e_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Repos_du_G%C3%A9ant_Th%C3%A9i%C3%A8re_F%C3%AAl%C3%A9e_EB.png"
+   }
+  ],
+  "Pierre Nuit": [
+   {
+    "place": "Old Chister",
+    "zone": "old-chister",
+    "how": "Derrière le Centre Pokémon.",
+    "src": "https://www.pokepedia.fr/images/c/c7/Old_Chister_Pierre_Nuit_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Old_Chister_Pierre_Nuit_EB.png"
+   },
+   {
+    "place": "Lac Ouragan",
+    "zone": "lac-ouragan",
+    "how": "Au pied d'un des rochers du cercle de pierre.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/7/7e/Lac_Ouragan_Pierre_d%27%C3%A9volution_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Ouragan_Pierre_d'%C3%A9volution_EB.png"
+   },
+   {
+    "place": "Pente Enneigée",
+    "zone": "pente-enneigee",
+    "how": "Près des Ruines Iceberg, au fond d'un cul-de-sac.",
+    "src": "https://www.pokepedia.fr/images/4/45/Pente_Enneig%C3%A9e_Pierre_Nuit_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Pente_Enneig%C3%A9e_Pierre_Nuit_EB.png"
+   }
+  ],
+  "Peau Métal": [
+   {
+    "place": "Old Chister",
+    "zone": "old-chister",
+    "how": "Sur le toît près de Choc Venin.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/8/89/Old_Chister_Peau_M%C3%A9tal_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Old_Chister_Peau_M%C3%A9tal_EB.png"
+   },
+   {
+    "place": "Route de l'Épreuve",
+    "zone": "route-epreuve",
+    "how": "Derrière les hautes herbes situées près de l'entrée de la Grotte du Pugilat.",
+    "src": "https://www.pokepedia.fr/images/6/6f/Route_de_l%27%C3%89preuve_Peau_M%C3%A9tal_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_de_l'%C3%89preuve_Peau_M%C3%A9tal_EB.png"
+   }
+  ],
+  "Pierre Éclat": [
+   {
+    "place": "Route 8, Ruines",
+    "zone": "route-8",
+    "how": "Sur le rebord au sud-est de la route.",
+    "pageTitle": "Route 8 (Galar)",
+    "src": "https://www.pokepedia.fr/images/e/ea/Route_8_Pierre_%C3%89clat_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_8_Pierre_%C3%89clat_EB.png"
+   },
+   {
+    "place": "Lac Ouragan",
+    "zone": "lac-ouragan",
+    "how": "Au pied d'un des rochers du cercle de pierre.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/7/7e/Lac_Ouragan_Pierre_d%27%C3%A9volution_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Ouragan_Pierre_d'%C3%A9volution_EB.png"
+   },
+   {
+    "place": "Sables de Kudsac",
+    "zone": "sables-kudsac",
+    "how": "Au nord-est de l'antre la plus au nord de la zone, derrière l'arbre.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/8/81/Sables_de_Kudsac_Objet_Cach%C3%A9_11_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Sables_de_Kudsac_Objet_Cach%C3%A9_11_EB.png"
+   },
+   {
+    "place": "Sables de Kudsac",
+    "zone": "sables-kudsac",
+    "how": "Sur la petite colline au nord-est de la zone, légèrement au sud du sommet de la colline.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/6/69/Sables_de_Kudsac_Objet_Cach%C3%A9_15_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Sables_de_Kudsac_Objet_Cach%C3%A9_15_EB.png"
+   },
+   {
+    "place": "Sables de Kudsac",
+    "zone": "sables-kudsac",
+    "how": "Dans le coin nord-est de la zone, quelques pas au sud des rochers.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/8/8e/Sables_de_Kudsac_Objet_Cach%C3%A9_10_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Sables_de_Kudsac_Objet_Cach%C3%A9_10_EB.png"
+   },
+   {
+    "place": "Grotte du Lac",
+    "zone": "grotte-du-lac",
+    "how": "Au pied de deux rochers.",
+    "src": "https://www.pokepedia.fr/images/f/fb/Grotte_du_Lac_Pierre_%C3%89clat_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Grotte_du_Lac_Pierre_%C3%89clat_EB.png"
+   }
+  ],
+  "Roche Royale": [
+   {
+    "place": "Route 8, Ruines",
+    "zone": "route-8",
+    "how": "Au milieu de la zone des Hexadron.",
+    "pageTitle": "Route 8 (Galar)",
+    "src": "https://www.pokepedia.fr/images/f/f7/Route_8_Roche_Royale_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_8_Roche_Royale_EB.png"
+   },
+   {
+    "place": "Plaine Salutation",
+    "zone": "plaine-salutation",
+    "how": "Tenue par le Ramoloss donné par le Randonneur après avoir trouvé 10 Taupiqueur d'Alola."
+   },
+   {
+    "place": "Temple Couronne",
+    "zone": "temple-couronne",
+    "how": "Derrière un arbre à gauche dans la cour.",
+    "src": "https://www.pokepedia.fr/images/b/b7/Temple_Couronne_Roche_Royale_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Temple_Couronne_Roche_Royale_EB.png"
+   }
+  ],
+  "Protecteur": [
+   {
+    "place": "Route 9, Route principale et Baie de Ludester",
+    "zone": "route-9",
+    "how": "Devant le panneau sur le chemin est de la route.",
+    "pageTitle": "Route 9 (Galar)",
+    "src": "https://www.pokepedia.fr/images/e/e9/Route_9_Protecteur_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_9_Protecteur_EB.png"
+   },
+   {
+    "place": "Sables de Kudsac",
+    "zone": "sables-kudsac",
+    "how": "Au fond de la zone, au pied d'un rocher.",
+    "src": "https://www.pokepedia.fr/images/f/fd/Sables_de_Kudsac_Protecteur_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Sables_de_Kudsac_Protecteur_EB.png"
+   }
+  ],
+  "Pierre Glace": [
+   {
+    "place": "Route 9, Route principale et Baie de Ludester",
+    "zone": "route-9",
+    "how": "Sur le chemin à l'est de l'entrée nord de la route.",
+    "hidden": true,
+    "pageTitle": "Route 9 (Galar)",
+    "src": "https://www.pokepedia.fr/images/a/a9/Route_9_Pierre_Glace_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_9_Pierre_Glace_EB.png"
+   },
+   {
+    "place": "Lac Ouragan",
+    "zone": "lac-ouragan",
+    "how": "Au pied d'un des rochers du cercle de pierre.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/7/7e/Lac_Ouragan_Pierre_d%27%C3%A9volution_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Ouragan_Pierre_d'%C3%A9volution_EB.png"
+   },
+   {
+    "place": "Sentier Blanche-Cime",
+    "zone": "sentier-blanche-cime",
+    "how": "Au milieu du chemin, le long de la paroi gauche.",
+    "src": "https://www.pokepedia.fr/images/a/ab/Sentier_Blanche-Cime_Pierre_Glace_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Sentier_Blanche-Cime_Pierre_Glace_EB.png"
+   }
+  ],
+  "Pierre Foudre": [
+   {
+    "place": "Lac Milobellus Nord",
+    "zone": "lac-milobellus-nord",
+    "how": "Au sol, à l'est de la zone.",
+    "src": "https://www.pokepedia.fr/images/1/17/Lac_Milobellus_Nord_Pierre_Foudre.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Milobellus_Nord_Pierre_Foudre.png"
+   },
+   {
+    "place": "Lac Ouragan",
+    "zone": "lac-ouragan",
+    "how": "Au pied d'un des rochers du cercle de pierre.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/7/7e/Lac_Ouragan_Pierre_d%27%C3%A9volution_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Ouragan_Pierre_d'%C3%A9volution_EB.png"
+   }
+  ],
+  "Pierre Feu": [
+   {
+    "place": "Berges de Motorby",
+    "zone": "berges-motorby",
+    "how": "Dans un renfoncement près du mur à l'ouest de la zone.",
+    "src": "https://www.pokepedia.fr/images/e/e6/Berges_de_Motorby_Pierre_Feu_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Berges_de_Motorby_Pierre_Feu_EB.png"
+   },
+   {
+    "place": "Lac Ouragan",
+    "zone": "lac-ouragan",
+    "how": "Au pied d'un des rochers du cercle de pierre.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/7/7e/Lac_Ouragan_Pierre_d%27%C3%A9volution_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Ouragan_Pierre_d'%C3%A9volution_EB.png"
+   },
+   {
+    "place": "Sables de Kudsac",
+    "zone": "sables-kudsac",
+    "how": "Le long de la paroi gauche, près d'un arbre.",
+    "src": "https://www.pokepedia.fr/images/8/82/Sables_de_Kudsac_Pierre_Feu_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Sables_de_Kudsac_Pierre_Feu_EB.png"
+   }
+  ],
+  "Pierre Soleil": [
+   {
+    "place": "Fosse des Sables",
+    "zone": "fosse-sables",
+    "how": "À l'ouest du pont en pierre au nord de la zone.",
+    "src": "https://www.pokepedia.fr/images/7/7b/Fosse_des_Sables_Pierre_Soleil_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Fosse_des_Sables_Pierre_Soleil_EB.png"
+   },
+   {
+    "place": "Plaine Salutation",
+    "zone": "plaine-salutation",
+    "how": "Sur l'avancée de terre à côté de la grotte, à gauche du pont.",
+    "src": "https://www.pokepedia.fr/images/8/8d/Plaine_Salutation_Pierre_Soleil_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Plaine_Salutation_Pierre_Soleil_EB.png"
+   },
+   {
+    "place": "Sables de Kudsac",
+    "zone": "sables-kudsac",
+    "how": "Au nord de l'antre au sud-est de la zone, contre la pierre.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/c/c0/Sables_de_Kudsac_Objet_Cach%C3%A9_7_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Sables_de_Kudsac_Objet_Cach%C3%A9_7_EB.png"
+   }
+  ],
+  "Pierre Lune": [
+   {
+    "place": "Fosse des Sables",
+    "zone": "fosse-sables",
+    "how": "Au nord de la zone.",
+    "src": "https://www.pokepedia.fr/images/1/18/Fosse_des_Sables_Pierre_Lune_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Fosse_des_Sables_Pierre_Lune_EB.png"
+   },
+   {
+    "place": "Grotte du Pugilat",
+    "zone": "grotte-pugilat",
+    "how": "Au pied de la grande colonne au deuxième niveau de la grotte.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/b/ba/Grotte_du_Pugilat_Objet_Cach%C3%A9_11_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Grotte_du_Pugilat_Objet_Cach%C3%A9_11_EB.png"
+   },
+   {
+    "place": "Grotte du Pugilat",
+    "zone": "grotte-pugilat",
+    "how": "Au deuxième niveau de la grotte, sous la petite pierre derrière la grande colonne. Ne réapparaît pas.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/b/b5/Grotte_du_Pugilat_Objet_Cach%C3%A9_13_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Grotte_du_Pugilat_Objet_Cach%C3%A9_13_EB.png"
+   },
+   {
+    "place": "Grotte du Pugilat",
+    "zone": "grotte-pugilat",
+    "how": "Au pied du rocher dans le virage le plus élevé de la grotte.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/e/e8/Grotte_du_Pugilat_Objet_Cach%C3%A9_12_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Grotte_du_Pugilat_Objet_Cach%C3%A9_12_EB.png"
+   },
+   {
+    "place": "Galeries Monte-Pic",
+    "zone": "galeries-monte-pic",
+    "how": "Dans la zone enneigée.",
+    "src": "https://www.pokepedia.fr/images/9/97/Galeries_Monte-Pic_Pierre_Lune_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Galeries_Monte-Pic_Pierre_Lune_EB.png"
+   }
+  ],
+  "Griffe Rasoir": [
+   {
+    "place": "Fosse des Sables",
+    "zone": "fosse-sables",
+    "how": "Sur l'île au nord-ouest de la zone (a environ 25% de chance de réapparaître chaque jour et nécessite la Moticyclette Aquatique).",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/d/d6/Fosse_des_Sables_Objet_Cach%C3%A9_22_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Fosse_des_Sables_Objet_Cach%C3%A9_22_EB.png"
+   },
+   {
+    "place": "Repos du Géant",
+    "zone": "repos-geant",
+    "how": "Au pied d'un arbre, dans la zone d'herbe à gauche de la sortie est du cimetière.",
+    "src": "https://www.pokepedia.fr/images/5/5e/Repos_du_G%C3%A9ant_Griffe_Rasoir_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Repos_du_G%C3%A9ant_Griffe_Rasoir_EB.png"
+   }
+  ],
+  "Pierre Aube": [
+   {
+    "place": "Coiffe du Géant",
+    "zone": "coiffe-geant",
+    "how": "Sur la hauteur à l'ouest, près de l'arbre à Baies.",
+    "src": "https://www.pokepedia.fr/images/2/24/Coiffe_du_G%C3%A9ant_Pierre_Aube_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Coiffe_du_G%C3%A9ant_Pierre_Aube_EB.png"
+   },
+   {
+    "place": "Lac Ouragan",
+    "zone": "lac-ouragan",
+    "how": "Au pied d'un des rochers du cercle de pierre.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/7/7e/Lac_Ouragan_Pierre_d%27%C3%A9volution_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Ouragan_Pierre_d'%C3%A9volution_EB.png"
+   },
+   {
+    "place": "Plaine des Efforts",
+    "zone": "plaine-efforts",
+    "how": "Au bout de la rivière au sud-ouest de la zone.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/d/d8/Plaine_des_Efforts_Objet_Cach%C3%A9_12_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Plaine_des_Efforts_Objet_Cach%C3%A9_12_EB.png"
+   },
+   {
+    "place": "Lac Poké Ball",
+    "zone": "lac-pokeball",
+    "how": "Derrière un arbre, le long de la face ouest du lac.",
+    "src": "https://www.pokepedia.fr/images/c/c8/Lac_Pok%C3%A9_Ball_Pierre_Aube_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lac_Pok%C3%A9_Ball_Pierre_Aube_EB.png"
+   }
+  ],
+  "Pierre Ovale": [
+   {
+    "place": "Lande Boldair",
+    "zone": "lande-boldair",
+    "how": "Dans la première mare en allant au nord-ouest depuis la Plaine Salutation.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/a/a6/Lande_Boldair_Objet_Cach%C3%A9_18_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Lande_Boldair_Objet_Cach%C3%A9_18_EB.png"
+   },
+   {
+    "place": "Caverne Pugnacité",
+    "zone": "caverne-pugnacite",
+    "how": "En remontant la rivière depuis la Plaine Salutation, dans l'eau.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/5/55/Caverne_Pugnacit%C3%A9_Objet_Cach%C3%A9_1_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Caverne_Pugnacit%C3%A9_Objet_Cach%C3%A9_1_EB.png"
+   },
+   {
+    "place": "Caverne Pugnacité",
+    "zone": "caverne-pugnacite",
+    "how": "Dans l'eau entre l'intersection et la Lagune Circulaire.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/8/83/Caverne_Pugnacit%C3%A9_Objet_Cach%C3%A9_9_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Caverne_Pugnacit%C3%A9_Objet_Cach%C3%A9_9_EB.png"
+   }
+  ],
+  "Améliorator": [
+   {
+    "place": "Plaine des Efforts",
+    "zone": "plaine-efforts",
+    "how": "Derrière le gros rocher au nord-ouest de la zone.",
+    "src": "https://www.pokepedia.fr/images/2/28/Plaine_des_Efforts_Am%C3%A9liorator_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Plaine_des_Efforts_Am%C3%A9liorator_EB.png"
+   }
+  ],
+  "CD Douteux": [
+   {
+    "place": "Mer Eau-Hisse",
+    "zone": "mer-eau-hisse",
+    "how": "Sur un banc de sable à l'est du Wailord géant.",
+    "src": "https://www.pokepedia.fr/images/f/f5/Mer_Eau-Hisse_CD_Douteux_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Mer_Eau-Hisse_CD_Douteux_EB.png"
+   }
+  ],
+  "Bracelet Galanoa": [
+   {
+    "place": "Mer Eau-Hisse",
+    "zone": "mer-eau-hisse",
+    "how": "Peut être obtenu auprès d'une femme sur l'îlot rocheux à l'ouest de la zone en échange de huit Branches Galanoa."
+   }
+  ],
+  "Écaille Draco": [
+   {
+    "place": "Mer Isol'Îlots",
+    "zone": "mer-isolilots",
+    "how": "Sur la grande île herbeuse, sur la plage près de l'arbre.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/b/b3/Mer_Isol%27%C3%8Elots_Objet_Cach%C3%A9_3_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Mer_Isol'%C3%8Elots_Objet_Cach%C3%A9_3_EB.png"
+   },
+   {
+    "place": "Mer Isol'Îlots",
+    "zone": "mer-isolilots",
+    "how": "Sur la grande île herbeuse, sur la plage près de l'arbre à Baies.",
+    "hidden": true,
+    "src": "https://www.pokepedia.fr/images/8/85/Mer_Isol%27%C3%8Elots_Objet_Cach%C3%A9_4_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Mer_Isol'%C3%8Elots_Objet_Cach%C3%A9_4_EB.png"
+   },
+   {
+    "place": "Mer Calméole",
+    "zone": "mer-calmeole",
+    "how": "Au milieu d'un îlot proche de la côte.",
+    "src": "https://www.pokepedia.fr/images/0/03/Mer_Calm%C3%A9ole_%C3%89caille_Draco_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Mer_Calm%C3%A9ole_%C3%89caille_Draco_EB.png"
+   }
+  ],
+  "Électriseur": [
+   {
+    "place": "Repos du Géant",
+    "zone": "repos-geant",
+    "how": "Au pied d'un arbre devant l'étang du plateau supérieur.",
+    "src": "https://www.pokepedia.fr/images/9/94/Repos_du_G%C3%A9ant_%C3%89lectriseur_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Repos_du_G%C3%A9ant_%C3%89lectriseur_EB.png"
+   }
+  ],
+  "Magmariseur": [
+   {
+    "place": "Galeries Monte-Pic",
+    "zone": "galeries-monte-pic",
+    "how": "Non loin du Super Bonbon en continuant vers la partie isolée de la Pente Enneigée, sur la gauche.",
+    "src": "https://www.pokepedia.fr/images/a/ad/Galeries_Monte-Pic_Magmariseur_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Galeries_Monte-Pic_Magmariseur_EB.png"
+   }
+  ],
+  "Couronne Galanoa": [
+   {
+    "place": "Cavernes Gronde-Mer",
+    "zone": "cavernes-gronde-mer",
+    "how": "Obtenue auprès de la vieille dame dans la caverne côté Mer Banquise, en échange de quinze Branches Galanoa.",
+    "src": "https://www.pokepedia.fr/images/7/79/Cavernes_Gronde-Mer_Couronne_Galanoa_EB.png",
+    "page": "https://www.pokepedia.fr/Fichier:Cavernes_Gronde-Mer_Couronne_Galanoa_EB.png"
+   }
+  ]
+ }
+}

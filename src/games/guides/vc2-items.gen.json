@@ -1,0 +1,117 @@
+{
+ "source": "Poképédia (pokepedia.fr), pages des lieux",
+ "generated": "2026-12-13",
+ "spots": {
+  "Pierre Lune": [
+   {
+    "place": "Ruines d'Alpha",
+    "zone": "ruines-alpha",
+    "how": "Dans la salle Ptéra (après avoir résolu l'énigme sur le mur au fond de la salle puzzle)",
+    "src": "https://www.pokepedia.fr/images/b/b2/Ruines_d%27Alpha_Pierre_Lune_C.png",
+    "page": "https://www.pokepedia.fr/Fichier:Ruines_d'Alpha_Pierre_Lune_C.png"
+   },
+   {
+    "place": "Chutes Tohjo",
+    "zone": "chutes-tohjo",
+    "how": "Dans le renfoncement à l'ouest de la grotte",
+    "src": "https://www.pokepedia.fr/images/f/fc/Chutes_Tohjo_Pierre_Lune_OA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Chutes_Tohjo_Pierre_Lune_OA.png"
+   }
+  ],
+  "Roche Royale": [
+   {
+    "place": "Puits Ramoloss",
+    "zone": "puits-ramoloss",
+    "how": "Donnée par un homme (Surf et Force requis)",
+    "src": "https://www.pokepedia.fr/images/f/f2/Puits_Ramoloss_Roche_Royale_OA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Puits_Ramoloss_Roche_Royale_OA.png"
+   }
+  ],
+  "Pierre Plante": [
+   {
+    "place": "Route 34",
+    "zone": "route-34",
+    "how": "Donnée par Gina Pique-Nique après sa deuxième défaite.",
+    "src": "https://www.pokepedia.fr/images/7/75/Route_34_Pierreplante_C.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_34_Pierreplante_C.png"
+   },
+   {
+    "place": "Route 25",
+    "zone": "route-25",
+    "how": "Donnée par le grand-père de Léo dans sa maison si le joueur lui montre un Mystherbe.",
+    "pageTitle": "Route 25 (Kanto)",
+    "src": "https://www.pokepedia.fr/images/b/b2/Route_25_Pierre_Plante_OA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_25_Pierre_Plante_OA.png"
+   }
+  ],
+  "Pierre Feu": [
+   {
+    "place": "Route 36",
+    "zone": "route-36",
+    "how": "Parfois donnée par l'Écolier Samson après un coup de téléphone",
+    "src": "https://www.pokepedia.fr/images/d/d5/Route_36_Pierre_Feu_C.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_36_Pierre_Feu_C.png"
+   },
+   {
+    "place": "Route 25",
+    "zone": "route-25",
+    "how": "Donnée par le grand-père de Léo dans sa maison si le joueur lui montre un Caninos/un Goupix.",
+    "pageTitle": "Route 25 (Kanto)",
+    "src": "https://www.pokepedia.fr/images/3/33/Route_25_Pierre_Feu_OA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_25_Pierre_Feu_OA.png"
+   }
+  ],
+  "Pierre Foudre": [
+   {
+    "place": "Route 38",
+    "zone": "route-38",
+    "how": "Parfois donnée par la Fillette Armelle après un coup de téléphone",
+    "src": "https://www.pokepedia.fr/images/d/df/Route_38_Pierrefoudre_C.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_38_Pierrefoudre_C.png"
+   },
+   {
+    "place": "Route 25",
+    "zone": "route-25",
+    "how": "Donnée par le grand-père de Léo dans sa maison si le joueur lui montre un Pichu.",
+    "pageTitle": "Route 25 (Kanto)",
+    "src": "https://www.pokepedia.fr/images/0/0e/Route_25_Pierre_Foudre_OA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_25_Pierre_Foudre_OA.png"
+   }
+  ],
+  "Pierre Eau": [
+   {
+    "place": "Route 42",
+    "zone": "route-42",
+    "how": "Parfois donnée par le Pêcheur Amédée après un coup de téléphone",
+    "src": "https://www.pokepedia.fr/images/b/bc/Route_42_Pierre_Eau_C.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_42_Pierre_Eau_C.png"
+   },
+   {
+    "place": "Route 25",
+    "zone": "route-25",
+    "how": "Donnée par le grand-père de Léo dans sa maison si le joueur lui montre un Stari.",
+    "pageTitle": "Route 25 (Kanto)",
+    "src": "https://www.pokepedia.fr/images/3/30/Route_25_Pierre_Eau_OA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Route_25_Pierre_Eau_OA.png"
+   }
+  ],
+  "Écaille Draco": [
+   {
+    "place": "Mont Creuset",
+    "zone": "mont-creuset",
+    "how": "1er étage : au nord-ouest, sur une surélévation (Cascade requis)",
+    "src": "https://www.pokepedia.fr/images/1/1d/Mont_Creuset_%C3%89cailledraco_OA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Mont_Creuset_%C3%89cailledraco_OA.png"
+   }
+  ],
+  "Peau Métal": [
+   {
+    "place": "Centrale abandonnée",
+    "zone": "centrale",
+    "how": "Tenue par le Magnéton échangé contre un Triopikeur.",
+    "src": "https://www.pokepedia.fr/images/d/d2/Centrale_Peau_M%C3%A9tal_%281%29_C.png",
+    "page": "https://www.pokepedia.fr/Fichier:Centrale_Peau_M%C3%A9tal_(1)_C.png"
+   }
+  ]
+ }
+}

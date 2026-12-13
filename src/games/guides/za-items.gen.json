@@ -1,74 +1,125 @@
 {
  "source": "Poképédia (pokepedia.fr), pages des lieux",
- "generated": "2026-12-12",
+ "generated": "2026-12-13",
  "spots": {
-  "Pierre Lune": [
+  "Pierre Aube": [
    {
-    "place": "Zone sauvage n° 16",
-    "zone": "wildzone16",
-    "how": "Dans l'eau devant la Fontaine Florges, après la mission secondaire 100.",
-    "src": "https://www.pokepedia.fr/images/8/85/Zone_sauvage_n%C2%B0_16_Pierre_Lune_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Zone_sauvage_n%C2%B0_16_Pierre_Lune_LPZA.png"
+    "place": "Maurouge, 1er arrondissement",
+    "zone": "rougedistrict",
+    "how": "Sur les échafaudages.",
+    "src": "https://www.pokepedia.fr/images/a/ac/Maurouge_1er_arrondissement_Pierre_Aube_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Maurouge_1er_arrondissement_Pierre_Aube_LPZA.png"
    },
    {
-    "place": "Égouts d'Illumis, Rosavilliers",
-    "zone": "egouts",
-    "how": "Dans la pièce la plus haute.",
-    "src": "https://www.pokepedia.fr/images/0/0e/%C3%89gouts_d%27Illumis_Pierre_Lune_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:%C3%89gouts_d'Illumis_Pierre_Lune_LPZA.png"
+    "place": "Maurouge, 2e arrondissement",
+    "zone": "rougedistrict",
+    "how": "Sur les toits, au pied d'une échelle.",
+    "src": "https://www.pokepedia.fr/images/5/51/Maurouge_2e_arrondissement_Pierre_Aube_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Maurouge_2e_arrondissement_Pierre_Aube_LPZA.png"
+   },
+   {
+    "place": "Beau-Vert, 4e arrondissement",
+    "zone": "vertdistrict",
+    "how": "Dans le parc isolé, sur un échafaudage.",
+    "src": "https://www.pokepedia.fr/images/e/e6/Beau-Vert_4e_arrondissement_Pierre_Aube_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Beau-Vert_4e_arrondissement_Pierre_Aube_LPZA.png"
+   },
+   {
+    "place": "Valcyan, 5e arrondissement",
+    "zone": "bleudistrict",
+    "how": "Entre les bâtiments de l'arrondissement, au pied de l'échelle.",
+    "src": "https://www.pokepedia.fr/images/f/f7/Valcyan_5e_arrondissement_Pierre_Aube_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Valcyan_5e_arrondissement_Pierre_Aube_LPZA.png"
+   }
+  ],
+  "Pierre Soleil": [
+   {
+    "place": "Maurouge, 3e arrondissement",
+    "zone": "rougedistrict",
+    "how": "Sur les échafaudages.",
+    "src": "https://www.pokepedia.fr/images/5/59/Maurouge_3e_arrondissement_Pierre_Soleil_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Maurouge_3e_arrondissement_Pierre_Soleil_LPZA.png"
+   },
+   {
+    "place": "Valcyan, 4e arrondissement",
+    "zone": "bleudistrict",
+    "how": "Sur les toits, derrière les caisses.",
+    "src": "https://www.pokepedia.fr/images/0/0e/Valcyan_4e_arrondissement_Pierre_Soleil_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Valcyan_4e_arrondissement_Pierre_Soleil_LPZA.png"
    },
    {
     "place": "Valcyan, 6e arrondissement",
     "zone": "bleudistrict",
-    "how": "Sur les toits, le long de l'Avenue Cyan.",
-    "src": "https://www.pokepedia.fr/images/6/65/Valcyan_6e_arrondissement_Pierre_Lune_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Valcyan_6e_arrondissement_Pierre_Lune_LPZA.png"
+    "how": "Sur les échafaudages.",
+    "src": "https://www.pokepedia.fr/images/d/d8/Valcyan_6e_arrondissement_Pierre_Soleil_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Valcyan_6e_arrondissement_Pierre_Soleil_LPZA.png"
    },
    {
-    "place": "Rosavilliers, 3e arrondissement",
+    "place": "Rosavilliers, 1er arrondissement",
     "zone": "magentadistrict",
-    "how": "Sur les toits, le long de l'Avenue Thermidor.",
-    "src": "https://www.pokepedia.fr/images/8/83/Rosavilliers_3e_arrondissement_Pierre_Lune_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_3e_arrondissement_Pierre_Lune_LPZA.png"
+    "how": "Obtenus une fois la mission secondaire 93 terminée.",
+    "src": "https://www.pokepedia.fr/images/5/54/Rosavilliers_1er_arrondissement_Mission_secondaire_093_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_1er_arrondissement_Mission_secondaire_093_LPZA.png"
    },
    {
     "place": "Rosavilliers, 6e arrondissement",
     "zone": "magentadistrict",
-    "how": "Sur les échafaudages.",
-    "src": "https://www.pokepedia.fr/images/b/b0/Rosavilliers_6e_arrondissement_Pierre_Lune_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_6e_arrondissement_Pierre_Lune_LPZA.png"
-   },
-   {
-    "place": "Maurouge, 7e arrondissement",
-    "zone": "rougedistrict",
-    "how": "Sur les toits, dans les ronces.",
-    "src": "https://www.pokepedia.fr/images/b/b8/Maurouge_7e_arrondissement_Pierre_Lune_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Maurouge_7e_arrondissement_Pierre_Lune_LPZA.png"
+    "how": "Sur les toits, le long du 3e arrondissement.",
+    "src": "https://www.pokepedia.fr/images/0/05/Rosavilliers_6e_arrondissement_Pierre_Soleil_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_6e_arrondissement_Pierre_Soleil_LPZA.png"
    }
   ],
-  "Peau Métal": [
+  "Pierre Glace": [
    {
-    "place": "Zone sauvage n° 17",
-    "zone": "wildzone17",
-    "how": "Obtenues une fois la mission secondaire 114 terminée.",
-    "src": "https://www.pokepedia.fr/images/0/05/Zone_sauvage_n%C2%B0_17_Mission_secondaire_114_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Zone_sauvage_n%C2%B0_17_Mission_secondaire_114_LPZA.png"
+    "place": "Maurouge, 4e arrondissement",
+    "zone": "rougedistrict",
+    "how": "Sur les toits, entre les haies au sud.",
+    "src": "https://www.pokepedia.fr/images/5/5a/Maurouge_4e_arrondissement_Pierre_Glace_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Maurouge_4e_arrondissement_Pierre_Glace_LPZA.png"
    },
    {
-    "place": "Valcyan, 6e arrondissement",
+    "place": "Maurouge, 8e arrondissement",
+    "zone": "rougedistrict",
+    "how": "Sur les échafaudages. Nécessite le Moti-Voltige.",
+    "src": "https://www.pokepedia.fr/images/8/82/Maurouge_8e_arrondissement_Pierre_Glace_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Maurouge_8e_arrondissement_Pierre_Glace_LPZA.png"
+   },
+   {
+    "place": "Valcyan, 4e arrondissement",
     "zone": "bleudistrict",
-    "how": "Obtenus une fois la mission secondaire 101 terminée.",
-    "src": "https://www.pokepedia.fr/images/9/97/Valcyan_6e_arrondissement_Mission_secondaire_101_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Valcyan_6e_arrondissement_Mission_secondaire_101_LPZA.png"
+    "how": "Sur les toits.",
+    "src": "https://www.pokepedia.fr/images/2/2e/Valcyan_4e_arrondissement_Pierre_Glace_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Valcyan_4e_arrondissement_Pierre_Glace_LPZA.png"
+   },
+   {
+    "place": "Zone sauvage n° 12",
+    "zone": "wildzone12",
+    "how": "Obtenus une fois la mission secondaire 102 achevée.",
+    "src": "https://www.pokepedia.fr/images/4/4c/Zone_sauvage_n%C2%B0_12_Mission_secondaire_102_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Zone_sauvage_n%C2%B0_12_Mission_secondaire_102_LPZA.png"
+   },
+   {
+    "place": "Zone sauvage n° 12",
+    "zone": "wildzone12",
+    "how": "Derrière le Séracrawl Baron, au bord de l'eau.",
+    "src": "https://www.pokepedia.fr/images/5/58/Zone_sauvage_n%C2%B0_12_Pierre_Glace_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Zone_sauvage_n%C2%B0_12_Pierre_Glace_LPZA.png"
+   },
+   {
+    "place": "Égouts d'Illumis, Valcyan",
+    "zone": "egouts",
+    "how": "Dans la salle de la Pépite, de l'autre côté du cours d'eau.",
+    "src": "https://www.pokepedia.fr/images/e/e0/%C3%89gouts_d%27Illumis_Pierre_Glace_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:%C3%89gouts_d'Illumis_Pierre_Glace_LPZA.png"
    }
   ],
   "Pierre Plante": [
    {
-    "place": "Zone sauvage n° 5",
-    "zone": "wildzone5",
-    "how": "Sur le toit dans un carré d'herbe à proximité de tables et chaises.",
-    "src": "https://www.pokepedia.fr/images/8/8b/Zone_sauvage_n%C2%B0_5_Pierre_Plante_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Zone_sauvage_n%C2%B0_5_Pierre_Plante_LPZA.png"
+    "place": "Maurouge, 5e arrondissement",
+    "zone": "rougedistrict",
+    "how": "Sur les toits, face à la Place Rouge.",
+    "src": "https://www.pokepedia.fr/images/0/09/Maurouge_5e_arrondissement_Pierre_Plante_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Maurouge_5e_arrondissement_Pierre_Plante_LPZA.png"
    },
    {
     "place": "Beau-Vert, 1er arrondissement",
@@ -92,94 +143,64 @@
     "page": "https://www.pokepedia.fr/Fichier:Valcyan_9e_arrondissement_Pierre_Plante_LPZA.png"
    },
    {
-    "place": "Maurouge, 5e arrondissement",
+    "place": "Zone sauvage n° 5",
+    "zone": "wildzone5",
+    "how": "Sur le toit dans un carré d'herbe à proximité de tables et chaises.",
+    "src": "https://www.pokepedia.fr/images/8/8b/Zone_sauvage_n%C2%B0_5_Pierre_Plante_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Zone_sauvage_n%C2%B0_5_Pierre_Plante_LPZA.png"
+   }
+  ],
+  "Pierre Lune": [
+   {
+    "place": "Maurouge, 7e arrondissement",
     "zone": "rougedistrict",
-    "how": "Sur les toits, face à la Place Rouge.",
-    "src": "https://www.pokepedia.fr/images/0/09/Maurouge_5e_arrondissement_Pierre_Plante_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Maurouge_5e_arrondissement_Pierre_Plante_LPZA.png"
-   }
-  ],
-  "Pierre Feu": [
-   {
-    "place": "Égouts d'Illumis, Valcyan",
-    "zone": "egouts",
-    "how": "Obtenus une fois la mission secondaire 57 terminée.",
-    "src": "https://www.pokepedia.fr/images/a/aa/%C3%89gouts_d%27Illumis_Mission_secondaire_057_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:%C3%89gouts_d'Illumis_Mission_secondaire_057_LPZA.png"
+    "how": "Sur les toits, dans les ronces.",
+    "src": "https://www.pokepedia.fr/images/b/b8/Maurouge_7e_arrondissement_Pierre_Lune_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Maurouge_7e_arrondissement_Pierre_Lune_LPZA.png"
    },
    {
-    "place": "Beau-Vert, 2e arrondissement",
-    "zone": "vertdistrict",
-    "how": "Sur les toits, à côté du Braisillon.",
-    "src": "https://www.pokepedia.fr/images/b/b7/Beau-Vert_2e_arrondissement_Pierre_Feu_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Beau-Vert_2e_arrondissement_Pierre_Feu_LPZA.png"
-   },
-   {
-    "place": "Beau-Vert, 5e arrondissement",
-    "zone": "vertdistrict",
-    "how": "Sur les échafaudages.",
-    "src": "https://www.pokepedia.fr/images/3/31/Beau-Vert_5e_arrondissement_Pierre_Feu_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Beau-Vert_5e_arrondissement_Pierre_Feu_LPZA.png"
-   },
-   {
-    "place": "Rosavilliers, 7e arrondissement",
-    "zone": "magentadistrict",
-    "how": "Sur les toits de la cour sud.",
-    "src": "https://www.pokepedia.fr/images/8/85/Rosavilliers_7e_arrondissement_Pierre_Feu_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_7e_arrondissement_Pierre_Feu_LPZA.png"
-   }
-  ],
-  "Pierre Glace": [
-   {
-    "place": "Égouts d'Illumis, Valcyan",
-    "zone": "egouts",
-    "how": "Dans la salle de la Pépite, de l'autre côté du cours d'eau.",
-    "src": "https://www.pokepedia.fr/images/e/e0/%C3%89gouts_d%27Illumis_Pierre_Glace_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:%C3%89gouts_d'Illumis_Pierre_Glace_LPZA.png"
-   },
-   {
-    "place": "Zone sauvage n° 12",
-    "zone": "wildzone12",
-    "how": "Obtenus une fois la mission secondaire 102 achevée.",
-    "src": "https://www.pokepedia.fr/images/4/4c/Zone_sauvage_n%C2%B0_12_Mission_secondaire_102_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Zone_sauvage_n%C2%B0_12_Mission_secondaire_102_LPZA.png"
-   },
-   {
-    "place": "Zone sauvage n° 12",
-    "zone": "wildzone12",
-    "how": "Derrière le Séracrawl Baron, au bord de l'eau.",
-    "src": "https://www.pokepedia.fr/images/5/58/Zone_sauvage_n%C2%B0_12_Pierre_Glace_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Zone_sauvage_n%C2%B0_12_Pierre_Glace_LPZA.png"
-   },
-   {
-    "place": "Valcyan, 4e arrondissement",
+    "place": "Valcyan, 6e arrondissement",
     "zone": "bleudistrict",
-    "how": "Sur les toits.",
-    "src": "https://www.pokepedia.fr/images/2/2e/Valcyan_4e_arrondissement_Pierre_Glace_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Valcyan_4e_arrondissement_Pierre_Glace_LPZA.png"
+    "how": "Sur les toits, le long de l'Avenue Cyan.",
+    "src": "https://www.pokepedia.fr/images/6/65/Valcyan_6e_arrondissement_Pierre_Lune_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Valcyan_6e_arrondissement_Pierre_Lune_LPZA.png"
    },
    {
-    "place": "Maurouge, 4e arrondissement",
-    "zone": "rougedistrict",
-    "how": "Sur les toits, entre les haies au sud.",
-    "src": "https://www.pokepedia.fr/images/5/5a/Maurouge_4e_arrondissement_Pierre_Glace_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Maurouge_4e_arrondissement_Pierre_Glace_LPZA.png"
+    "place": "Rosavilliers, 3e arrondissement",
+    "zone": "magentadistrict",
+    "how": "Sur les toits, le long de l'Avenue Thermidor.",
+    "src": "https://www.pokepedia.fr/images/8/83/Rosavilliers_3e_arrondissement_Pierre_Lune_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_3e_arrondissement_Pierre_Lune_LPZA.png"
    },
    {
-    "place": "Maurouge, 8e arrondissement",
-    "zone": "rougedistrict",
-    "how": "Sur les échafaudages. Nécessite le Moti-Voltige.",
-    "src": "https://www.pokepedia.fr/images/8/82/Maurouge_8e_arrondissement_Pierre_Glace_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Maurouge_8e_arrondissement_Pierre_Glace_LPZA.png"
+    "place": "Rosavilliers, 6e arrondissement",
+    "zone": "magentadistrict",
+    "how": "Sur les échafaudages.",
+    "src": "https://www.pokepedia.fr/images/b/b0/Rosavilliers_6e_arrondissement_Pierre_Lune_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_6e_arrondissement_Pierre_Lune_LPZA.png"
+   },
+   {
+    "place": "Zone sauvage n° 16",
+    "zone": "wildzone16",
+    "how": "Dans l'eau devant la Fontaine Florges, après la mission secondaire 100.",
+    "src": "https://www.pokepedia.fr/images/8/85/Zone_sauvage_n%C2%B0_16_Pierre_Lune_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Zone_sauvage_n%C2%B0_16_Pierre_Lune_LPZA.png"
+   },
+   {
+    "place": "Égouts d'Illumis, Rosavilliers",
+    "zone": "egouts",
+    "how": "Dans la pièce la plus haute.",
+    "src": "https://www.pokepedia.fr/images/0/0e/%C3%89gouts_d%27Illumis_Pierre_Lune_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:%C3%89gouts_d'Illumis_Pierre_Lune_LPZA.png"
    }
   ],
   "Pierre Eau": [
    {
-    "place": "Égouts d'Illumis, Valcyan",
-    "zone": "egouts",
-    "how": "Dans une impasse au cours d'eau, derrière les Ratentif.",
-    "src": "https://www.pokepedia.fr/images/0/0b/%C3%89gouts_d%27Illumis_Pierre_Eau_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:%C3%89gouts_d'Illumis_Pierre_Eau_LPZA.png"
+    "place": "Maurouge, 8e arrondissement",
+    "zone": "rougedistrict",
+    "how": "Sur les toits, en contrebas, face à la Rue Septentrionale. Nécessite le Moti-Voltige.",
+    "src": "https://www.pokepedia.fr/images/6/65/Maurouge_8e_arrondissement_Pierre_Eau_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Maurouge_8e_arrondissement_Pierre_Eau_LPZA.png"
    },
    {
     "place": "Beau-Vert, 1er arrondissement",
@@ -203,11 +224,80 @@
     "page": "https://www.pokepedia.fr/Fichier:Valcyan_4e_arrondissement_Pierre_Eau_LPZA.png"
    },
    {
+    "place": "Égouts d'Illumis, Valcyan",
+    "zone": "egouts",
+    "how": "Dans une impasse au cours d'eau, derrière les Ratentif.",
+    "src": "https://www.pokepedia.fr/images/0/0b/%C3%89gouts_d%27Illumis_Pierre_Eau_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:%C3%89gouts_d'Illumis_Pierre_Eau_LPZA.png"
+   }
+  ],
+  "Pierre Éclat": [
+   {
     "place": "Maurouge, 8e arrondissement",
     "zone": "rougedistrict",
-    "how": "Sur les toits, en contrebas, face à la Rue Septentrionale. Nécessite le Moti-Voltige.",
-    "src": "https://www.pokepedia.fr/images/6/65/Maurouge_8e_arrondissement_Pierre_Eau_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Maurouge_8e_arrondissement_Pierre_Eau_LPZA.png"
+    "how": "Sur les toits, au-dessus du Passage du Palais. Nécessite le Moti-Voltige.",
+    "src": "https://www.pokepedia.fr/images/3/3f/Maurouge_8e_arrondissement_Pierre_%C3%89clat_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Maurouge_8e_arrondissement_Pierre_%C3%89clat_LPZA.png"
+   },
+   {
+    "place": "Beau-Vert, 6e arrondissement",
+    "zone": "vertdistrict",
+    "how": "Sur le toit face aux échafaudages.",
+    "src": "https://www.pokepedia.fr/images/8/8f/Beau-Vert_6e_arrondissement_Pierre_%C3%89clat_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Beau-Vert_6e_arrondissement_Pierre_%C3%89clat_LPZA.png"
+   },
+   {
+    "place": "Valcyan, 3e arrondissement",
+    "zone": "bleudistrict",
+    "how": "Sur les échafaudages au nord.",
+    "src": "https://www.pokepedia.fr/images/3/3c/Valcyan_3e_arrondissement_Pierre_%C3%89clat_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Valcyan_3e_arrondissement_Pierre_%C3%89clat_LPZA.png"
+   },
+   {
+    "place": "Rosavilliers, 3e arrondissement",
+    "zone": "magentadistrict",
+    "how": "Dans la cour isolée.",
+    "src": "https://www.pokepedia.fr/images/1/1a/Rosavilliers_3e_arrondissement_Pierre_%C3%89clat_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_3e_arrondissement_Pierre_%C3%89clat_LPZA.png"
+   }
+  ],
+  "Pierre Feu": [
+   {
+    "place": "Beau-Vert, 2e arrondissement",
+    "zone": "vertdistrict",
+    "how": "Sur les toits, à côté du Braisillon.",
+    "src": "https://www.pokepedia.fr/images/b/b7/Beau-Vert_2e_arrondissement_Pierre_Feu_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Beau-Vert_2e_arrondissement_Pierre_Feu_LPZA.png"
+   },
+   {
+    "place": "Beau-Vert, 5e arrondissement",
+    "zone": "vertdistrict",
+    "how": "Sur les échafaudages.",
+    "src": "https://www.pokepedia.fr/images/3/31/Beau-Vert_5e_arrondissement_Pierre_Feu_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Beau-Vert_5e_arrondissement_Pierre_Feu_LPZA.png"
+   },
+   {
+    "place": "Rosavilliers, 7e arrondissement",
+    "zone": "magentadistrict",
+    "how": "Sur les toits de la cour sud.",
+    "src": "https://www.pokepedia.fr/images/8/85/Rosavilliers_7e_arrondissement_Pierre_Feu_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_7e_arrondissement_Pierre_Feu_LPZA.png"
+   },
+   {
+    "place": "Égouts d'Illumis, Valcyan",
+    "zone": "egouts",
+    "how": "Obtenus une fois la mission secondaire 57 terminée.",
+    "src": "https://www.pokepedia.fr/images/a/aa/%C3%89gouts_d%27Illumis_Mission_secondaire_057_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:%C3%89gouts_d'Illumis_Mission_secondaire_057_LPZA.png"
+   }
+  ],
+  "Bel’Écaille": [
+   {
+    "place": "Beau-Vert, 4e arrondissement",
+    "zone": "vertdistrict",
+    "how": "Obtenue une fois la mission secondaire 160 terminée.",
+    "src": "https://www.pokepedia.fr/images/a/a4/Beau-Vert_4e_arrondissement_Mission_secondaire_160_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Beau-Vert_4e_arrondissement_Mission_secondaire_160_LPZA.png"
    }
   ],
   "Pierre Foudre": [
@@ -263,36 +353,6 @@
     "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_7e_arrondissement_Pierre_Nuit_LPZA.png"
    }
   ],
-  "Pierre Aube": [
-   {
-    "place": "Beau-Vert, 4e arrondissement",
-    "zone": "vertdistrict",
-    "how": "Dans le parc isolé, sur un échafaudage.",
-    "src": "https://www.pokepedia.fr/images/e/e6/Beau-Vert_4e_arrondissement_Pierre_Aube_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Beau-Vert_4e_arrondissement_Pierre_Aube_LPZA.png"
-   },
-   {
-    "place": "Valcyan, 5e arrondissement",
-    "zone": "bleudistrict",
-    "how": "Entre les bâtiments de l'arrondissement, au pied de l'échelle.",
-    "src": "https://www.pokepedia.fr/images/f/f7/Valcyan_5e_arrondissement_Pierre_Aube_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Valcyan_5e_arrondissement_Pierre_Aube_LPZA.png"
-   },
-   {
-    "place": "Maurouge, 1er arrondissement",
-    "zone": "rougedistrict",
-    "how": "Sur les échafaudages.",
-    "src": "https://www.pokepedia.fr/images/a/ac/Maurouge_1er_arrondissement_Pierre_Aube_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Maurouge_1er_arrondissement_Pierre_Aube_LPZA.png"
-   },
-   {
-    "place": "Maurouge, 2e arrondissement",
-    "zone": "rougedistrict",
-    "how": "Sur les toits, au pied d'une échelle.",
-    "src": "https://www.pokepedia.fr/images/5/51/Maurouge_2e_arrondissement_Pierre_Aube_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Maurouge_2e_arrondissement_Pierre_Aube_LPZA.png"
-   }
-  ],
   "Armure de la Fortune": [
    {
     "place": "Beau-Vert, 6e arrondissement",
@@ -309,36 +369,6 @@
     "how": "Offerte par Adalbert si le joueur la choisit lors de la mission secondaire 132.",
     "src": "https://www.pokepedia.fr/images/2/2b/Beau-Vert_6e_arrondissement_Armure_de_la_Rancune_LPZA.png",
     "page": "https://www.pokepedia.fr/Fichier:Beau-Vert_6e_arrondissement_Armure_de_la_Rancune_LPZA.png"
-   }
-  ],
-  "Pierre Éclat": [
-   {
-    "place": "Beau-Vert, 6e arrondissement",
-    "zone": "vertdistrict",
-    "how": "Sur le toit face aux échafaudages.",
-    "src": "https://www.pokepedia.fr/images/8/8f/Beau-Vert_6e_arrondissement_Pierre_%C3%89clat_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Beau-Vert_6e_arrondissement_Pierre_%C3%89clat_LPZA.png"
-   },
-   {
-    "place": "Valcyan, 3e arrondissement",
-    "zone": "bleudistrict",
-    "how": "Sur les échafaudages au nord.",
-    "src": "https://www.pokepedia.fr/images/3/3c/Valcyan_3e_arrondissement_Pierre_%C3%89clat_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Valcyan_3e_arrondissement_Pierre_%C3%89clat_LPZA.png"
-   },
-   {
-    "place": "Rosavilliers, 3e arrondissement",
-    "zone": "magentadistrict",
-    "how": "Dans la cour isolée.",
-    "src": "https://www.pokepedia.fr/images/1/1a/Rosavilliers_3e_arrondissement_Pierre_%C3%89clat_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_3e_arrondissement_Pierre_%C3%89clat_LPZA.png"
-   },
-   {
-    "place": "Maurouge, 8e arrondissement",
-    "zone": "rougedistrict",
-    "how": "Sur les toits, au-dessus du Passage du Palais. Nécessite le Moti-Voltige.",
-    "src": "https://www.pokepedia.fr/images/3/3f/Maurouge_8e_arrondissement_Pierre_%C3%89clat_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Maurouge_8e_arrondissement_Pierre_%C3%89clat_LPZA.png"
    }
   ],
   "Bracelet Galanoa": [
@@ -359,41 +389,20 @@
     "page": "https://www.pokepedia.fr/Fichier:Beau-Vert_9e_arrondissement_Mission_secondaire_075_LPZA.png"
    }
   ],
-  "Pierre Soleil": [
-   {
-    "place": "Valcyan, 4e arrondissement",
-    "zone": "bleudistrict",
-    "how": "Sur les toits, derrière les caisses.",
-    "src": "https://www.pokepedia.fr/images/0/0e/Valcyan_4e_arrondissement_Pierre_Soleil_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Valcyan_4e_arrondissement_Pierre_Soleil_LPZA.png"
-   },
+  "Peau Métal": [
    {
     "place": "Valcyan, 6e arrondissement",
     "zone": "bleudistrict",
-    "how": "Sur les échafaudages.",
-    "src": "https://www.pokepedia.fr/images/d/d8/Valcyan_6e_arrondissement_Pierre_Soleil_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Valcyan_6e_arrondissement_Pierre_Soleil_LPZA.png"
+    "how": "Obtenus une fois la mission secondaire 101 terminée.",
+    "src": "https://www.pokepedia.fr/images/9/97/Valcyan_6e_arrondissement_Mission_secondaire_101_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Valcyan_6e_arrondissement_Mission_secondaire_101_LPZA.png"
    },
    {
-    "place": "Rosavilliers, 1er arrondissement",
-    "zone": "magentadistrict",
-    "how": "Obtenus une fois la mission secondaire 93 terminée.",
-    "src": "https://www.pokepedia.fr/images/5/54/Rosavilliers_1er_arrondissement_Mission_secondaire_093_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_1er_arrondissement_Mission_secondaire_093_LPZA.png"
-   },
-   {
-    "place": "Rosavilliers, 6e arrondissement",
-    "zone": "magentadistrict",
-    "how": "Sur les toits, le long du 3e arrondissement.",
-    "src": "https://www.pokepedia.fr/images/0/05/Rosavilliers_6e_arrondissement_Pierre_Soleil_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Rosavilliers_6e_arrondissement_Pierre_Soleil_LPZA.png"
-   },
-   {
-    "place": "Maurouge, 3e arrondissement",
-    "zone": "rougedistrict",
-    "how": "Sur les échafaudages.",
-    "src": "https://www.pokepedia.fr/images/5/59/Maurouge_3e_arrondissement_Pierre_Soleil_LPZA.png",
-    "page": "https://www.pokepedia.fr/Fichier:Maurouge_3e_arrondissement_Pierre_Soleil_LPZA.png"
+    "place": "Zone sauvage n° 17",
+    "zone": "wildzone17",
+    "how": "Obtenues une fois la mission secondaire 114 terminée.",
+    "src": "https://www.pokepedia.fr/images/0/05/Zone_sauvage_n%C2%B0_17_Mission_secondaire_114_LPZA.png",
+    "page": "https://www.pokepedia.fr/Fichier:Zone_sauvage_n%C2%B0_17_Mission_secondaire_114_LPZA.png"
    }
   ]
  }
