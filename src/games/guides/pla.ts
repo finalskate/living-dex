@@ -11,14 +11,9 @@
 
 import spots from './pla-items.gen.json';
 import { pkp, pkpPage, type Guide, type GuideImage } from './types';
+import { PITRIS } from '../pla/wisps';
 
 const POKEBIP = 'https://www.pokebip.com/page/jeux-video/legendes-pokemon-arceus';
-
-/** Récompenses de Pitris (Poképédia, page Rusti-Cité). */
-const PITRIS: [number, string][] = [
-  [5, 'Pierre Ovale'], [10, 'Super Bonbon'], [20, 'Graine Maîtrise'], [30, 'Pierre Nuit'], [40, 'Bonbon Exp. L'],
-  [50, 'Fil de Liaison'], [60, 'Pierre Effort ×5'], [70, 'Tissu Fauche'], [80, 'Graine Maîtrise'], [90, 'Bonbon Exp. XL'], [100, 'Rocher Effort']
-];
 
 type Spot = { place: string; zone: string; how: string; qty?: string; src?: string; page?: string };
 const ITEM_SPOTS = (spots as unknown as { spots: Record<string, Spot[]> }).spots;
@@ -32,6 +27,7 @@ export function plaGuides(): Guide[] {
       forms: ['442'],
       missions: ['s22'],
       items: ['Pierre Nuit', 'Fil de Liaison', 'Tissu Fauche', 'Pierre Ovale'],
+      tool: 'wisps',
       intro: 'Mission secondaire 22. Pitris te donne la Clé de Voûte, seule à rendre les flammes visibles. Les 107 flammes trouvées, la 108e est aux Ruines Brumeuses, la nuit : Spiritomb apparaît. En chemin, Pitris donne une Pierre Nuit (30), un Fil de Liaison (50) et un Tissu Fauche (70).',
       spots: [
         {
@@ -54,7 +50,7 @@ export function plaGuides(): Guide[] {
             'Rusti-Cité : 7. Plaines Obsidiennes, Marais Carmin, Côte Lazuli, Contrefort Couronné et Terres Immaculées : 20 chacun.',
             'Approche-toi d’une flamme violette et touche-la : elle entre dans la Clé de Voûte. Le compteur est dans la Clé de Voûte (sac).',
             'Trois flammes sont à l’abri : dans la grotte de l’Ancienne Carrière (Contrefort Couronné), dans le souterrain du Glacier Séracrawl (Terres Immaculées), et au 1er étage du Temple de Frimapic, dans la salle de la 2e énigme des statues.',
-            'Pour les 107 positions, la carte de Pokébip met une étoile par flamme, zone par zone (lien ci-dessous).'
+            'Coche-les dans l’appli : bouton « Flammes Étranges » (carte des 20 flammes de chaque grande zone, positions Serebii ; Rusti-Cité en simple liste). La carte de Pokébip (lien ci-dessous) montre aussi celles du village.'
           ]
         },
         {

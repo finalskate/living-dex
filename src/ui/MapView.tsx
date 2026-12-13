@@ -89,7 +89,7 @@ function MapTerrain({ terrain }: { terrain: string }) {
 const VIA_CLASS = { surf: 'sea', tunnel: 'tunnel', boat: 'sea', descente: 'tunnel', train: 'tunnel' } as const;
 
 /** Définitions communes du décor (dégradés, vagues, ombres). */
-function MapDefs() {
+export function MapDefs() {
   return (
     <defs>
       <linearGradient id="map-sea" x1="0" y1="0" x2="1" y2="1">

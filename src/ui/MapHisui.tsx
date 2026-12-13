@@ -31,7 +31,7 @@ const TINT: Record<Region, { fill: string; opacity: number }> = {
   alabastericelands: { fill: 'var(--map-snow)', opacity: 0.7 }
 };
 
-function HisuiTerrain({ region }: { region: Region }) {
+export function HisuiTerrain({ region }: { region: Region }) {
   const { land, water } = shapeOf(region);
   const r = 22;
   const t = TINT[region];

@@ -37,6 +37,8 @@ export interface Guide {
   intro: string;
   /** Schéma dessiné (src/ui/GuideSchemas.tsx), seulement si le plan est sûr. */
   schema?: string;
+  /** Outil de l'appli à ouvrir depuis le guide (« wisps » : Flammes Étranges à cocher). */
+  tool?: 'wisps';
   spots: GuideSpot[];
   /** Méthode de chasse : une idée par ligne. */
   hunt?: string[];

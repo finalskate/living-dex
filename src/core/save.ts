@@ -185,6 +185,8 @@ export interface LgpeProgress {
   later?: Record<string, number>;
   /** Missions secondaires faites (« s20 » → true). Les principales suivent l'histoire. */
   missions?: Record<string, boolean>;
+  /** Légendes Arceus : Flammes Étranges trouvées (games/pla/wisps.ts, « w:… » → true). */
+  wisps?: Record<string, boolean>;
 }
 
 export type ReportKind = 'absent' | 'missing' | 'rate' | 'access' | 'other';
@@ -834,6 +836,14 @@ export function setMission(s: SaveData, id: string, on: boolean, label: string) 
   delete m[id];
   const here = lgId(s);
   s.log = s.log.filter(e => !(e.kind === 'milestone' && e.mission === id && e.game === PLAYING && (!e.slot || e.slot === here)));
+}
+
+/** Flamme Étrange trouvée (ou non) dans la partie affichée. Pas de ligne au
+ *  journal : 107 cases, ce serait du bruit (le compteur suffit). */
+export function setWisp(s: SaveData, id: string, on: boolean) {
+  const g = lg(s);
+  const w = g.wisps || (g.wisps = {});
+  if (on) w[id] = true; else delete w[id];
 }
 
 /** Libellé de la ligne « l'histoire est finie » (plusieurs étapes d'un coup). */

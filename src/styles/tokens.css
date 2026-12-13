@@ -20,6 +20,9 @@
   --green-shadow: #2e9a4e;
   --green-dark: #1f9d55;
   --alola: #b47cff;
+  /* Flammes Étranges (Légendes Arceus), sur la carte : lisibles sur les deux décors */
+  --wisp: #7a3ee0;
+  --wisp-soft: rgba(122, 62, 224, 0.28);
   --font-title: 'Fredoka', system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, sans-serif;
 
