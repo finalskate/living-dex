@@ -1,31 +1,132 @@
 {
- "generated": "2026-12-13T19:58:11.042Z",
+ "generated": "2026-12-14T22:45:11.008Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-13T19:58:11.042Z",
+   "at": "2026-12-14T22:45:11.008Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-13T19:58:11.042Z",
-   "n": 61
+   "at": "2026-12-14T22:45:11.008Z",
+   "n": 60
   }
  ],
  "events": [
   {
-   "id": "go-pokemonspotlighthour2026-12-10",
+   "id": "go-december-communityday2026",
    "kind": "go",
-   "title": "Starly Spotlight Hour",
-   "type": "Heure Vedette",
+   "title": "December Community Day 2026",
+   "type": "Journée Communauté",
    "mons": [
     {
-     "n": 396,
-     "shiny": true
+     "n": 37
+    },
+    {
+     "n": 810
+    },
+    {
+     "n": 813
+    },
+    {
+     "n": 915
+    },
+    {
+     "n": 957
+    },
+    {
+     "n": 393
+    },
+    {
+     "n": 570
+    },
+    {
+     "n": 624
+    },
+    {
+     "n": 816
+    },
+    {
+     "n": 827
+    },
+    {
+     "n": 996
+    },
+    {
+     "n": 443
+    },
+    {
+     "n": 633
+    },
+    {
+     "n": 38
+    },
+    {
+     "n": 811
+    },
+    {
+     "n": 812
+    },
+    {
+     "n": 814
+    },
+    {
+     "n": 815
+    },
+    {
+     "n": 916
+    },
+    {
+     "n": 958
+    },
+    {
+     "n": 959
+    },
+    {
+     "n": 394
+    },
+    {
+     "n": 395
+    },
+    {
+     "n": 571
+    },
+    {
+     "n": 625
+    },
+    {
+     "n": 983
+    },
+    {
+     "n": 817
+    },
+    {
+     "n": 818
+    },
+    {
+     "n": 828
+    },
+    {
+     "n": 997
+    },
+    {
+     "n": 998
+    },
+    {
+     "n": 444
+    },
+    {
+     "n": 445
+    },
+    {
+     "n": 634
+    },
+    {
+     "n": 635
     }
    ],
    "games": [
@@ -37,8 +138,8 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-10/",
-   "note": "2× Catch Stardust",
+   "link": "https://leekduck.com/events/december-communityday2026/",
+   "note": "Increased Spawns · 2x XP for catching Pokémon · 2x Stardust for catching Pokémon · 1/2 Hatch Distance when Eggs are placed into Incubators during the event period · 2x Catch Candy · 2x Chance for Trainers level 31 and up to receive Candy XL from catching Pokémon · 3-hour Incense** · 1-hour Lures* · Up to two Special Trades can be made per day* · Trades made will require 50% less Stardust*",
    "source": "leekduck"
   },
   {
@@ -411,131 +512,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/minior-showers-geminids-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-december-communityday2026",
-   "kind": "go",
-   "title": "December Community Day 2026",
-   "type": "Journée Communauté",
-   "mons": [
-    {
-     "n": 37
-    },
-    {
-     "n": 810
-    },
-    {
-     "n": 813
-    },
-    {
-     "n": 915
-    },
-    {
-     "n": 957
-    },
-    {
-     "n": 393
-    },
-    {
-     "n": 570
-    },
-    {
-     "n": 624
-    },
-    {
-     "n": 816
-    },
-    {
-     "n": 827
-    },
-    {
-     "n": 996
-    },
-    {
-     "n": 443
-    },
-    {
-     "n": 633
-    },
-    {
-     "n": 38
-    },
-    {
-     "n": 811
-    },
-    {
-     "n": 812
-    },
-    {
-     "n": 814
-    },
-    {
-     "n": 815
-    },
-    {
-     "n": 916
-    },
-    {
-     "n": 958
-    },
-    {
-     "n": 959
-    },
-    {
-     "n": 394
-    },
-    {
-     "n": 395
-    },
-    {
-     "n": 571
-    },
-    {
-     "n": 625
-    },
-    {
-     "n": 983
-    },
-    {
-     "n": 817
-    },
-    {
-     "n": 818
-    },
-    {
-     "n": 828
-    },
-    {
-     "n": 997
-    },
-    {
-     "n": 998
-    },
-    {
-     "n": 444
-    },
-    {
-     "n": 445
-    },
-    {
-     "n": 634
-    },
-    {
-     "n": 635
-    }
-   ],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-12",
-   "end": "2026-12-13",
-   "startAt": "2026-12-12T14:00:00.000",
-   "endAt": "2026-12-13T17:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/december-communityday2026/",
-   "note": "Increased Spawns · 2x XP for catching Pokémon · 2x Stardust for catching Pokémon · 1/2 Hatch Distance when Eggs are placed into Incubators during the event period · 2x Catch Candy · 2x Chance for Trainers level 31 and up to receive Candy XL from catching Pokémon · 3-hour Incense** · 1-hour Lures* · Up to two Special Trades can be made per day* · Trades made will require 50% less Stardust*",
    "source": "leekduck"
   },
   {
@@ -1010,9 +986,19 @@
   {
    "id": "go-january-communitydayclassic2027",
    "kind": "go",
-   "title": "January Community Day Classic",
+   "title": "Treecko Community Day Classic",
    "type": "Journée Communauté",
-   "mons": [],
+   "mons": [
+    {
+     "n": 252
+    },
+    {
+     "n": 253
+    },
+    {
+     "n": 254
+    }
+   ],
    "games": [
     "Pokémon GO"
    ],
@@ -1023,6 +1009,7 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/january-communitydayclassic2027/",
+   "note": "Increased Spawns · 3x Catch XP · 3-hour Incense* · 1-hour Lures**",
    "source": "leekduck"
   },
   {
