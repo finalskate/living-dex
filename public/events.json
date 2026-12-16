@@ -1,19 +1,19 @@
 {
- "generated": "2026-12-16T01:15:10.381Z",
+ "generated": "2026-12-16T16:00:01.921Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-16T01:15:10.381Z",
+   "at": "2026-12-16T16:00:01.921Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-16T01:15:10.381Z",
-   "n": 80
+   "at": "2026-12-16T16:00:01.921Z",
+   "n": 82
   }
  ],
  "events": [
@@ -352,6 +352,24 @@
    "source": "leekduck"
   },
   {
+   "id": "go-earn-xp-every-day",
+   "kind": "go",
+   "title": "Earn XP Every Day",
+   "type": "Étude temporaire",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2026-12-15",
+   "end": "2027-01-03",
+   "startAt": "2026-12-15T10:00:00.000",
+   "endAt": "2027-01-03T10:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/earn-xp-every-day/",
+   "source": "leekduck"
+  },
+  {
    "id": "go-raidhour20261216",
    "kind": "go",
    "title": "Ho-Oh Raid Hour",
@@ -592,6 +610,24 @@
    "region": "global",
    "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-24/",
    "note": "2× Catch XP",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-holiday-gift-timed-research",
+   "kind": "go",
+   "title": "Holiday Gift Timed Research",
+   "type": "Étude temporaire",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2026-12-25",
+   "end": "2026-12-28",
+   "startAt": "2026-12-25T00:00:00.000",
+   "endAt": "2026-12-28T20:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/holiday-gift-timed-research/",
    "source": "leekduck"
   },
   {
@@ -1076,9 +1112,19 @@
   {
    "id": "go-january-communityday2027",
    "kind": "go",
-   "title": "January Community Day",
+   "title": "Charcadet Community Day",
    "type": "Journée Communauté",
-   "mons": [],
+   "mons": [
+    {
+     "n": 935
+    },
+    {
+     "n": 936
+    },
+    {
+     "n": 937
+    }
+   ],
    "games": [
     "Pokémon GO"
    ],
@@ -1089,6 +1135,7 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/january-communityday2027/",
+   "note": "Increased Spawns · 3x Catch Stardust · 2x Catch Candy · 2x Chance for Trainers level 31 and up to receive Candy XL from catching Pokémon · 3-hour Incense · 1-hour Lures* · One additional Special Trade for a maximum of two for the day* · 50% less Stardust for trades*",
    "source": "leekduck"
   },
   {
