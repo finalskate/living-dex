@@ -1,134 +1,28 @@
 {
- "generated": "2026-12-14T22:45:11.008Z",
+ "generated": "2026-12-16T01:15:10.381Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-14T22:45:11.008Z",
+   "at": "2026-12-16T01:15:10.381Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-14T22:45:11.008Z",
-   "n": 60
+   "at": "2026-12-16T01:15:10.381Z",
+   "n": 80
   }
  ],
  "events": [
   {
-   "id": "go-december-communityday2026",
+   "id": "go-pokemon-champions-celebration-event-2026",
    "kind": "go",
-   "title": "December Community Day 2026",
-   "type": "Journée Communauté",
-   "mons": [
-    {
-     "n": 37
-    },
-    {
-     "n": 810
-    },
-    {
-     "n": 813
-    },
-    {
-     "n": 915
-    },
-    {
-     "n": 957
-    },
-    {
-     "n": 393
-    },
-    {
-     "n": 570
-    },
-    {
-     "n": 624
-    },
-    {
-     "n": 816
-    },
-    {
-     "n": 827
-    },
-    {
-     "n": 996
-    },
-    {
-     "n": 443
-    },
-    {
-     "n": 633
-    },
-    {
-     "n": 38
-    },
-    {
-     "n": 811
-    },
-    {
-     "n": 812
-    },
-    {
-     "n": 814
-    },
-    {
-     "n": 815
-    },
-    {
-     "n": 916
-    },
-    {
-     "n": 958
-    },
-    {
-     "n": 959
-    },
-    {
-     "n": 394
-    },
-    {
-     "n": 395
-    },
-    {
-     "n": 571
-    },
-    {
-     "n": 625
-    },
-    {
-     "n": 983
-    },
-    {
-     "n": 817
-    },
-    {
-     "n": 818
-    },
-    {
-     "n": 828
-    },
-    {
-     "n": 997
-    },
-    {
-     "n": 998
-    },
-    {
-     "n": 444
-    },
-    {
-     "n": 445
-    },
-    {
-     "n": 634
-    },
-    {
-     "n": 635
-    }
-   ],
+   "title": "Pokémon Champions Celebration Event 2026",
+   "type": "Événement",
+   "mons": [],
    "games": [
     "Pokémon GO"
    ],
@@ -138,8 +32,25 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/december-communityday2026/",
-   "note": "Increased Spawns · 2x XP for catching Pokémon · 2x Stardust for catching Pokémon · 1/2 Hatch Distance when Eggs are placed into Incubators during the event period · 2x Catch Candy · 2x Chance for Trainers level 31 and up to receive Candy XL from catching Pokémon · 3-hour Incense** · 1-hour Lures* · Up to two Special Trades can be made per day* · Trades made will require 50% less Stardust*",
+   "link": "https://leekduck.com/events/pokemon-champions-celebration-event-2026/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-max-mondays-2026-12-14",
+   "kind": "go",
+   "title": "Dynamax Eevee during Max Monday",
+   "type": "Lundi Dynamax",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": null,
+   "end": null,
+   "startAt": null,
+   "endAt": null,
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/max-mondays-2026-12-14/",
    "source": "leekduck"
   },
   {
@@ -365,116 +276,6 @@
    "source": "leekduck"
   },
   {
-   "id": "go-pokemon-champions-celebration-event-2026",
-   "kind": "go",
-   "title": "Pokémon Champions Celebration Event 2026",
-   "type": "Événement",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-08",
-   "end": "2026-12-14",
-   "startAt": "2026-12-08T10:00:00.000",
-   "endAt": "2026-12-14T20:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/pokemon-champions-celebration-event-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-gbl-daydream-destinations_great-league-mega-edition_mountain-cup-great-league-edition",
-   "kind": "go",
-   "title": "Great League: Mega Edition and Mountain Cup: Great League Edition | Daydream Destinations",
-   "type": "Ligue de Combat GO",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-08",
-   "end": "2026-12-15",
-   "startAt": "2026-12-08T21:00:00.000Z",
-   "endAt": "2026-12-15T21:00:00.000Z",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/gbl-daydream-destinations_great-league-mega-edition_mountain-cup-great-league-edition/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-mega-gengar-in-mega-raids-december-2026",
-   "kind": "go",
-   "title": "Mega Gengar in Mega Raids",
-   "type": "Raids",
-   "mons": [
-    {
-     "n": 94,
-     "shiny": true
-    }
-   ],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-09",
-   "end": "2026-12-15",
-   "startAt": "2026-12-09T06:00:00.000",
-   "endAt": "2026-12-15T22:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/mega-gengar-in-mega-raids-december-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-pokemon-champions-celebration-5-star-raid-battles-december-2026",
-   "kind": "go",
-   "title": "Pokémon Champions Celebration 5-star Raid Battles",
-   "type": "Raids",
-   "mons": [
-    {
-     "n": 380,
-     "shiny": true
-    },
-    {
-     "n": 381,
-     "shiny": true
-    },
-    {
-     "n": 485,
-     "shiny": true
-    },
-    {
-     "n": 638,
-     "shiny": true
-    },
-    {
-     "n": 639,
-     "shiny": true
-    },
-    {
-     "n": 640,
-     "shiny": true
-    },
-    {
-     "n": 894,
-     "shiny": true
-    },
-    {
-     "n": 895,
-     "shiny": true
-    }
-   ],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-09",
-   "end": "2026-12-15",
-   "startAt": "2026-12-09T06:00:00.000",
-   "endAt": "2026-12-15T22:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/pokemon-champions-celebration-5-star-raid-battles-december-2026/",
-   "source": "leekduck"
-  },
-  {
    "id": "sb-1hsh20w",
    "kind": "gift",
    "title": "Pokémon Legends Z-A - Shiny Distributions",
@@ -512,24 +313,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/minior-showers-geminids-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-max-mondays-2026-12-14",
-   "kind": "go",
-   "title": "Dynamax Eevee during Max Monday",
-   "type": "Lundi Dynamax",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-14",
-   "end": "2026-12-14",
-   "startAt": "2026-12-14T06:00:00.000",
-   "endAt": "2026-12-14T21:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/max-mondays-2026-12-14/",
    "source": "leekduck"
   },
   {
@@ -1013,6 +796,42 @@
    "source": "leekduck"
   },
   {
+   "id": "go-max-mondays-2027-01-04",
+   "kind": "go",
+   "title": "Dynamax Roggenrola during Max Monday",
+   "type": "Lundi Dynamax",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-04",
+   "end": "2027-01-04",
+   "startAt": "2027-01-04T06:00:00.000",
+   "endAt": "2027-01-04T21:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/max-mondays-2027-01-04/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-winter-marathon-warming-up-2027",
+   "kind": "go",
+   "title": "Winter Marathon: Warming Up",
+   "type": "Événement",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-05",
+   "end": "2027-01-11",
+   "startAt": "2027-01-05T10:00:00.000",
+   "endAt": "2027-01-11T20:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/winter-marathon-warming-up-2027/",
+   "source": "leekduck"
+  },
+  {
    "id": "go-gbl-daydream-destinations_great-league-mega-edition_fighting-cup-great-league-edition",
    "kind": "go",
    "title": "Great League: Mega Edition and Fighting Cup: Great League Edition | Daydream Destinations",
@@ -1031,6 +850,93 @@
    "source": "leekduck"
   },
   {
+   "id": "go-raidhour20270106",
+   "kind": "go",
+   "title": "Mega Latios Raid Hour",
+   "type": "Heure de Raids",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-06",
+   "end": "2027-01-06",
+   "startAt": "2027-01-06T18:00:00.000",
+   "endAt": "2027-01-06T19:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/raidhour20270106/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-mega-latios-in-mega-raids-january-2027",
+   "kind": "go",
+   "title": "Mega Latios in Mega Raids",
+   "type": "Raids",
+   "mons": [
+    {
+     "n": 381,
+     "shiny": true
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-06",
+   "end": "2027-01-12",
+   "startAt": "2027-01-06T06:00:00.000",
+   "endAt": "2027-01-12T22:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/mega-latios-in-mega-raids-january-2027/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-shadow-palkia-in-shadow-raids-january-2027",
+   "kind": "go",
+   "title": "Shadow Palkia in Shadow Raids",
+   "type": "Raids",
+   "mons": [
+    {
+     "n": 484
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-06",
+   "end": "2027-02-02",
+   "startAt": "2027-01-06T06:00:00.000",
+   "endAt": "2027-02-02T22:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/shadow-palkia-in-shadow-raids-january-2027/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-pokemonspotlighthour2027-01-07",
+   "kind": "go",
+   "title": "Machop Spotlight Hour",
+   "type": "Heure Vedette",
+   "mons": [
+    {
+     "n": 66,
+     "shiny": true
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-07",
+   "end": "2027-01-07",
+   "startAt": "2027-01-07T18:00:00.000",
+   "endAt": "2027-01-07T19:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/pokemonspotlighthour2027-01-07/",
+   "note": "2× Transfer Candy",
+   "source": "leekduck"
+  },
+  {
    "id": "go-super-mega-raid-day-january-2027",
    "kind": "go",
    "title": "Super Mega Raid Day",
@@ -1046,6 +952,24 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/super-mega-raid-day-january-2027/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-max-mondays-2027-01-11",
+   "kind": "go",
+   "title": "Dynamax Slowpoke during Max Monday",
+   "type": "Lundi Dynamax",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-11",
+   "end": "2027-01-11",
+   "startAt": "2027-01-11T06:00:00.000",
+   "endAt": "2027-01-11T21:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/max-mondays-2027-01-11/",
    "source": "leekduck"
   },
   {
@@ -1085,6 +1009,71 @@
    "source": "leekduck"
   },
   {
+   "id": "go-raidhour20270113",
+   "kind": "go",
+   "title": "Mega Latias Raid Hour",
+   "type": "Heure de Raids",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-13",
+   "end": "2027-01-13",
+   "startAt": "2027-01-13T18:00:00.000",
+   "endAt": "2027-01-13T19:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/raidhour20270113/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-mega-latias-in-mega-raids-january-2027",
+   "kind": "go",
+   "title": "Mega Latias in Mega Raids",
+   "type": "Raids",
+   "mons": [
+    {
+     "n": 380,
+     "shiny": true
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-13",
+   "end": "2027-01-19",
+   "startAt": "2027-01-13T06:00:00.000",
+   "endAt": "2027-01-19T22:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/mega-latias-in-mega-raids-january-2027/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-pokemonspotlighthour2027-01-14",
+   "kind": "go",
+   "title": "Shroomish Spotlight Hour",
+   "type": "Heure Vedette",
+   "mons": [
+    {
+     "n": 285,
+     "shiny": true
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-14",
+   "end": "2027-01-14",
+   "startAt": "2027-01-14T18:00:00.000",
+   "endAt": "2027-01-14T19:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/pokemonspotlighthour2027-01-14/",
+   "note": "2× Catch Stardust",
+   "source": "leekduck"
+  },
+  {
    "id": "go-january-communityday2027",
    "kind": "go",
    "title": "January Community Day",
@@ -1100,6 +1089,42 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/january-communityday2027/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-max-mondays-2027-01-18",
+   "kind": "go",
+   "title": "Dynamax Mareanie during Max Monday",
+   "type": "Lundi Dynamax",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-18",
+   "end": "2027-01-18",
+   "startAt": "2027-01-18T06:00:00.000",
+   "endAt": "2027-01-18T21:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/max-mondays-2027-01-18/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-gone-fishing-2027",
+   "kind": "go",
+   "title": "Gone Fishing",
+   "type": "Événement",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-19",
+   "end": "2027-01-25",
+   "startAt": "2027-01-19T10:00:00.000",
+   "endAt": "2027-01-25T20:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/gone-fishing-2027/",
    "source": "leekduck"
   },
   {
@@ -1121,6 +1146,110 @@
    "source": "leekduck"
   },
   {
+   "id": "go-raidhour20270120",
+   "kind": "go",
+   "title": "Raikou, Entei, and Suicune Raid Hour",
+   "type": "Heure de Raids",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-20",
+   "end": "2027-01-20",
+   "startAt": "2027-01-20T18:00:00.000",
+   "endAt": "2027-01-20T19:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/raidhour20270120/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-mega-mawile-in-mega-raids-january-2027",
+   "kind": "go",
+   "title": "Mega Mawile in Mega Raids",
+   "type": "Raids",
+   "mons": [
+    {
+     "n": 303,
+     "shiny": true
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-20",
+   "end": "2027-01-26",
+   "startAt": "2027-01-20T06:00:00.000",
+   "endAt": "2027-01-26T22:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/mega-mawile-in-mega-raids-january-2027/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-raikou-entei-suicune-in-5-star-raid-battles-january-2027",
+   "kind": "go",
+   "title": "Raikou, Entei, and Suicune in 5-star Raid Battles",
+   "type": "Raids",
+   "mons": [
+    {
+     "n": 243,
+     "shiny": true
+    },
+    {
+     "n": 244,
+     "shiny": true
+    },
+    {
+     "n": 245,
+     "shiny": true
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-20",
+   "end": "2027-01-26",
+   "startAt": "2027-01-20T06:00:00.000",
+   "endAt": "2027-01-26T22:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/raikou-entei-suicune-in-5-star-raid-battles-january-2027/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-pokemonspotlighthour2027-01-21",
+   "kind": "go",
+   "title": "Goldeen, Remoraid, and Finneon Spotlight Hour",
+   "type": "Heure Vedette",
+   "mons": [
+    {
+     "n": 118,
+     "shiny": true
+    },
+    {
+     "n": 223,
+     "shiny": true
+    },
+    {
+     "n": 456,
+     "shiny": true
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-21",
+   "end": "2027-01-21",
+   "startAt": "2027-01-21T18:00:00.000",
+   "endAt": "2027-01-21T19:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/pokemonspotlighthour2027-01-21/",
+   "note": "2× Evolution XP",
+   "source": "leekduck"
+  },
+  {
    "id": "go-max-battle-day-january-2027",
    "kind": "go",
    "title": "Max Battle Day",
@@ -1136,6 +1265,24 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/max-battle-day-january-2027/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-max-mondays-2027-01-25",
+   "kind": "go",
+   "title": "Dynamax Trapinch during Max Monday",
+   "type": "Lundi Dynamax",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-25",
+   "end": "2027-01-25",
+   "startAt": "2027-01-25T06:00:00.000",
+   "endAt": "2027-01-25T21:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/max-mondays-2027-01-25/",
    "source": "leekduck"
   },
   {
@@ -1172,6 +1319,94 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/gbl-daydream-destinations_great-league-mega-edition_ultra-league-mega-edition_master-league-mega-edition-split-3/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-raidhour20270127",
+   "kind": "go",
+   "title": "Reshiram Raid Hour",
+   "type": "Heure de Raids",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-27",
+   "end": "2027-01-27",
+   "startAt": "2027-01-27T18:00:00.000",
+   "endAt": "2027-01-27T19:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/raidhour20270127/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-mega-steelix-in-mega-raids-january-2027",
+   "kind": "go",
+   "title": "Mega Steelix in Mega Raids",
+   "type": "Raids",
+   "mons": [
+    {
+     "n": 208,
+     "shiny": true
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-27",
+   "end": "2027-02-02",
+   "startAt": "2027-01-27T06:00:00.000",
+   "endAt": "2027-02-02T22:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/mega-steelix-in-mega-raids-january-2027/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-reshiram-in-5-star-raid-battles-january-2027",
+   "kind": "go",
+   "title": "Reshiram in 5-star Raid Battles",
+   "type": "Raids",
+   "mons": [
+    {
+     "n": 643,
+     "shiny": true
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-27",
+   "end": "2027-02-02",
+   "startAt": "2027-01-27T06:00:00.000",
+   "endAt": "2027-02-02T22:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/reshiram-in-5-star-raid-battles-january-2027/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-pokemonspotlighthour2027-01-28",
+   "kind": "go",
+   "title": "Stunky Spotlight Hour",
+   "type": "Heure Vedette",
+   "mons": [
+    {
+     "n": 434,
+     "shiny": true
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-28",
+   "end": "2027-01-28",
+   "startAt": "2027-01-28T18:00:00.000",
+   "endAt": "2027-01-28T19:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/pokemonspotlighthour2027-01-28/",
+   "note": "2× Catch XP",
    "source": "leekduck"
   },
   {
