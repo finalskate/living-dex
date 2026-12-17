@@ -1,28 +1,33 @@
 {
- "generated": "2026-12-16T16:00:01.921Z",
+ "generated": "2026-12-17T11:42:42.383Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-16T16:00:01.921Z",
+   "at": "2026-12-17T11:42:42.383Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-16T16:00:01.921Z",
-   "n": 82
+   "at": "2026-12-17T11:42:42.383Z",
+   "n": 79
   }
  ],
  "events": [
   {
-   "id": "go-pokemon-champions-celebration-event-2026",
+   "id": "go-mega-gengar-in-mega-raids-december-2026",
    "kind": "go",
-   "title": "Pokémon Champions Celebration Event 2026",
-   "type": "Événement",
-   "mons": [],
+   "title": "Mega Gengar in Mega Raids",
+   "type": "Raids",
+   "mons": [
+    {
+     "n": 94,
+     "shiny": true
+    }
+   ],
    "games": [
     "Pokémon GO"
    ],
@@ -32,15 +37,48 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/pokemon-champions-celebration-event-2026/",
+   "link": "https://leekduck.com/events/mega-gengar-in-mega-raids-december-2026/",
    "source": "leekduck"
   },
   {
-   "id": "go-max-mondays-2026-12-14",
+   "id": "go-pokemon-champions-celebration-5-star-raid-battles-december-2026",
    "kind": "go",
-   "title": "Dynamax Eevee during Max Monday",
-   "type": "Lundi Dynamax",
-   "mons": [],
+   "title": "Pokémon Champions Celebration 5-star Raid Battles",
+   "type": "Raids",
+   "mons": [
+    {
+     "n": 380,
+     "shiny": true
+    },
+    {
+     "n": 381,
+     "shiny": true
+    },
+    {
+     "n": 485,
+     "shiny": true
+    },
+    {
+     "n": 638,
+     "shiny": true
+    },
+    {
+     "n": 639,
+     "shiny": true
+    },
+    {
+     "n": 640,
+     "shiny": true
+    },
+    {
+     "n": 894,
+     "shiny": true
+    },
+    {
+     "n": 895,
+     "shiny": true
+    }
+   ],
    "games": [
     "Pokémon GO"
    ],
@@ -50,7 +88,7 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/max-mondays-2026-12-14/",
+   "link": "https://leekduck.com/events/pokemon-champions-celebration-5-star-raid-battles-december-2026/",
    "source": "leekduck"
   },
   {
@@ -298,24 +336,6 @@
    "source": "serebii"
   },
   {
-   "id": "go-minior-showers-geminids-2026",
-   "kind": "go",
-   "title": "Minior Showers: Geminids 2026",
-   "type": "Événement",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-11",
-   "end": "2026-12-16",
-   "startAt": "2026-12-11T17:00:00.000",
-   "endAt": "2026-12-16T23:59:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/minior-showers-geminids-2026/",
-   "source": "leekduck"
-  },
-  {
    "id": "go-choose-your-path-daydream-destinations-2026-12-15",
    "kind": "go",
    "title": "Choose Your Path: Daydream Destinations (December 15, 2026)",
@@ -367,24 +387,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/earn-xp-every-day/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-raidhour20261216",
-   "kind": "go",
-   "title": "Ho-Oh Raid Hour",
-   "type": "Heure de Raids",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-16",
-   "end": "2026-12-16",
-   "startAt": "2026-12-16T18:00:00.000",
-   "endAt": "2026-12-16T19:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/raidhour20261216/",
    "source": "leekduck"
   },
   {
