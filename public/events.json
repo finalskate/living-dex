@@ -1,33 +1,28 @@
 {
- "generated": "2026-12-17T11:42:42.383Z",
+ "generated": "2026-12-18T11:22:35.912Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-17T11:42:42.383Z",
+   "at": "2026-12-18T11:22:35.912Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-17T11:42:42.383Z",
-   "n": 79
+   "at": "2026-12-18T11:22:35.912Z",
+   "n": 78
   }
  ],
  "events": [
   {
-   "id": "go-mega-gengar-in-mega-raids-december-2026",
+   "id": "go-raidhour20261216",
    "kind": "go",
-   "title": "Mega Gengar in Mega Raids",
-   "type": "Raids",
-   "mons": [
-    {
-     "n": 94,
-     "shiny": true
-    }
-   ],
+   "title": "Ho-Oh Raid Hour",
+   "type": "Heure de Raids",
+   "mons": [],
    "games": [
     "Pokémon GO"
    ],
@@ -37,48 +32,15 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/mega-gengar-in-mega-raids-december-2026/",
+   "link": "https://leekduck.com/events/raidhour20261216/",
    "source": "leekduck"
   },
   {
-   "id": "go-pokemon-champions-celebration-5-star-raid-battles-december-2026",
+   "id": "go-minior-showers-geminids-2026",
    "kind": "go",
-   "title": "Pokémon Champions Celebration 5-star Raid Battles",
-   "type": "Raids",
-   "mons": [
-    {
-     "n": 380,
-     "shiny": true
-    },
-    {
-     "n": 381,
-     "shiny": true
-    },
-    {
-     "n": 485,
-     "shiny": true
-    },
-    {
-     "n": 638,
-     "shiny": true
-    },
-    {
-     "n": 639,
-     "shiny": true
-    },
-    {
-     "n": 640,
-     "shiny": true
-    },
-    {
-     "n": 894,
-     "shiny": true
-    },
-    {
-     "n": 895,
-     "shiny": true
-    }
-   ],
+   "title": "Minior Showers: Geminids 2026",
+   "type": "Événement",
+   "mons": [],
    "games": [
     "Pokémon GO"
    ],
@@ -88,7 +50,7 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/pokemon-champions-celebration-5-star-raid-battles-december-2026/",
+   "link": "https://leekduck.com/events/minior-showers-geminids-2026/",
    "source": "leekduck"
   },
   {
@@ -248,7 +210,7 @@
    ],
    "start": "2026-11-17",
    "end": "2026-12-31",
-   "startAt": "2026-11-17T10:00:00.000",
+   "startAt": "2026-11-17T01:00:00.000Z",
    "endAt": "2026-12-31T23:59:00.000",
    "method": "En jeu",
    "region": "global",
@@ -428,30 +390,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/mega-skarmory-in-mega-raids-december-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-pokemonspotlighthour2026-12-17",
-   "kind": "go",
-   "title": "Bergmite Spotlight Hour",
-   "type": "Heure Vedette",
-   "mons": [
-    {
-     "n": 712,
-     "shiny": true
-    }
-   ],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-17",
-   "end": "2026-12-17",
-   "startAt": "2026-12-17T18:00:00.000",
-   "endAt": "2026-12-17T19:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-17/",
-   "note": "2× Evolution XP",
    "source": "leekduck"
   },
   {
@@ -975,9 +913,9 @@
    "source": "leekduck"
   },
   {
-   "id": "go-super-mega-raid-day-january-2027",
+   "id": "go-froslass-super-mega-raid-day-2027",
    "kind": "go",
-   "title": "Super Mega Raid Day",
+   "title": "Froslass Super Mega Raid Day",
    "type": "Journée Raids",
    "mons": [],
    "games": [
@@ -989,7 +927,7 @@
    "endAt": "2027-01-09T17:00:00.000",
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/super-mega-raid-day-january-2027/",
+   "link": "https://leekduck.com/events/froslass-super-mega-raid-day-2027/",
    "source": "leekduck"
   },
   {
@@ -1138,6 +1076,24 @@
    "region": "global",
    "link": "https://leekduck.com/events/january-communityday2027/",
    "note": "Increased Spawns · 3x Catch Stardust · 2x Catch Candy · 2x Chance for Trainers level 31 and up to receive Candy XL from catching Pokémon · 3-hour Incense · 1-hour Lures* · One additional Special Trade for a maximum of two for the day* · 50% less Stardust for trades*",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-gigantamax-inteleon-max-battle-day-makeup",
+   "kind": "go",
+   "title": "[Makeup] Gigantamax Inteleon Max Battle Day",
+   "type": "Max Battles",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-17",
+   "end": "2027-01-17",
+   "startAt": "2027-01-17T14:00:00.000",
+   "endAt": "2027-01-17T17:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/gigantamax-inteleon-max-battle-day-makeup/",
    "source": "leekduck"
   },
   {
