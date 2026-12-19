@@ -1,28 +1,33 @@
 {
- "generated": "2026-12-18T11:22:35.912Z",
+ "generated": "2026-12-19T10:48:51.502Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-18T11:22:35.912Z",
+   "at": "2026-12-19T10:48:51.502Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-18T11:22:35.912Z",
-   "n": 78
+   "at": "2026-12-19T10:48:51.502Z",
+   "n": 77
   }
  ],
  "events": [
   {
-   "id": "go-raidhour20261216",
+   "id": "go-pokemonspotlighthour2026-12-17",
    "kind": "go",
-   "title": "Ho-Oh Raid Hour",
-   "type": "Heure de Raids",
-   "mons": [],
+   "title": "Bergmite Spotlight Hour",
+   "type": "Heure Vedette",
+   "mons": [
+    {
+     "n": 712,
+     "shiny": true
+    }
+   ],
    "games": [
     "Pokémon GO"
    ],
@@ -32,25 +37,8 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/raidhour20261216/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-minior-showers-geminids-2026",
-   "kind": "go",
-   "title": "Minior Showers: Geminids 2026",
-   "type": "Événement",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": null,
-   "end": null,
-   "startAt": null,
-   "endAt": null,
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/minior-showers-geminids-2026/",
+   "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-17/",
+   "note": "2× Evolution XP",
    "source": "leekduck"
   },
   {
@@ -823,6 +811,24 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/gbl-daydream-destinations_great-league-mega-edition_fighting-cup-great-league-edition/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-go-pass-january-2027",
+   "kind": "go",
+   "title": "GO Pass: January",
+   "type": "GO Pass",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": "2027-01-05",
+   "end": "2027-02-02",
+   "startAt": "2027-01-05T10:00:00.000",
+   "endAt": "2027-02-02T10:00:00.000",
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/go-pass-january-2027/",
    "source": "leekduck"
   },
   {
