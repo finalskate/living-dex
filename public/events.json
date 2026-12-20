@@ -1,46 +1,22 @@
 {
- "generated": "2026-12-19T10:48:51.502Z",
+ "generated": "2026-12-20T10:52:24.579Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-19T10:48:51.502Z",
+   "at": "2026-12-20T10:52:24.579Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-19T10:48:51.502Z",
-   "n": 77
+   "at": "2026-12-20T10:52:24.579Z",
+   "n": 76
   }
  ],
  "events": [
-  {
-   "id": "go-pokemonspotlighthour2026-12-17",
-   "kind": "go",
-   "title": "Bergmite Spotlight Hour",
-   "type": "Heure Vedette",
-   "mons": [
-    {
-     "n": 712,
-     "shiny": true
-    }
-   ],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": null,
-   "end": null,
-   "startAt": null,
-   "endAt": null,
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-17/",
-   "note": "2× Evolution XP",
-   "source": "leekduck"
-  },
   {
    "id": "sb-1j2crdj",
    "kind": "home",
@@ -378,24 +354,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/mega-skarmory-in-mega-raids-december-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-clone-special-raid-day-2026",
-   "kind": "go",
-   "title": "Clone Special Raid Day",
-   "type": "Journée Raids",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-19",
-   "end": "2026-12-19",
-   "startAt": "2026-12-19T00:00:00.000",
-   "endAt": "2026-12-19T23:59:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/clone-special-raid-day-2026/",
    "source": "leekduck"
   },
   {
