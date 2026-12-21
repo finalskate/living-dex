@@ -1,22 +1,40 @@
 {
- "generated": "2026-12-20T10:52:24.579Z",
+ "generated": "2026-12-21T13:02:27.345Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-20T10:52:24.579Z",
+   "at": "2026-12-21T13:02:27.345Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-20T10:52:24.579Z",
+   "at": "2026-12-21T13:02:27.345Z",
    "n": 76
   }
  ],
  "events": [
+  {
+   "id": "go-clone-special-raid-day-2026",
+   "kind": "go",
+   "title": "Clone Special Raid Day",
+   "type": "Journée Raids",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": null,
+   "end": null,
+   "startAt": null,
+   "endAt": null,
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/clone-special-raid-day-2026/",
+   "source": "leekduck"
+  },
   {
    "id": "sb-1j2crdj",
    "kind": "home",
