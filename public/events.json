@@ -1,27 +1,27 @@
 {
- "generated": "2026-12-21T13:02:27.345Z",
+ "generated": "2026-12-22T12:44:12.640Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-21T13:02:27.345Z",
+   "at": "2026-12-22T12:44:12.640Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-21T13:02:27.345Z",
-   "n": 76
+   "at": "2026-12-22T12:44:12.640Z",
+   "n": 75
   }
  ],
  "events": [
   {
-   "id": "go-clone-special-raid-day-2026",
+   "id": "go-choose-your-path-daydream-destinations-2026-12-15",
    "kind": "go",
-   "title": "Clone Special Raid Day",
-   "type": "Journée Raids",
+   "title": "Choose Your Path: Daydream Destinations (December 15, 2026)",
+   "type": "Choose Your Path",
    "mons": [],
    "games": [
     "Pokémon GO"
@@ -32,7 +32,7 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/clone-special-raid-day-2026/",
+   "link": "https://leekduck.com/events/choose-your-path-daydream-destinations-2026-12-15/",
    "source": "leekduck"
   },
   {
@@ -280,24 +280,6 @@
    "source": "serebii"
   },
   {
-   "id": "go-choose-your-path-daydream-destinations-2026-12-15",
-   "kind": "go",
-   "title": "Choose Your Path: Daydream Destinations (December 15, 2026)",
-   "type": "Choose Your Path",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-15",
-   "end": "2026-12-21",
-   "startAt": "2026-12-15T10:00:00.000",
-   "endAt": "2026-12-21T20:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/choose-your-path-daydream-destinations-2026-12-15/",
-   "source": "leekduck"
-  },
-  {
    "id": "go-gbl-daydream-destinations_ultra-league-mega-edition_holiday-cup-great-league-edition",
    "kind": "go",
    "title": "Ultra League: Mega Edition and Holiday Cup: Great League Edition | Daydream Destinations",
@@ -372,24 +354,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/mega-skarmory-in-mega-raids-december-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-max-mondays-2026-12-21",
-   "kind": "go",
-   "title": "Dynamax Alolan Sandshrew during Max Monday",
-   "type": "Lundi Dynamax",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-21",
-   "end": "2026-12-21",
-   "startAt": "2026-12-21T06:00:00.000",
-   "endAt": "2026-12-21T21:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/max-mondays-2026-12-21/",
    "source": "leekduck"
   },
   {
@@ -1237,9 +1201,9 @@
    "source": "leekduck"
   },
   {
-   "id": "go-max-battle-day-january-2027",
+   "id": "go-gigantamax-toxtricity-max-battle-day-2027",
    "kind": "go",
-   "title": "Max Battle Day",
+   "title": "Gigantamax Toxtricity Max Battle Day",
    "type": "Max Battles",
    "mons": [],
    "games": [
@@ -1251,7 +1215,7 @@
    "endAt": "2027-01-23T17:00:00.000",
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/max-battle-day-january-2027/",
+   "link": "https://leekduck.com/events/gigantamax-toxtricity-max-battle-day-2027/",
    "source": "leekduck"
   },
   {
