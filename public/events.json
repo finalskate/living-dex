@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-22T12:44:12.640Z",
+ "generated": "2026-12-23T12:21:55.141Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-22T12:44:12.640Z",
+   "at": "2026-12-23T12:21:55.141Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-22T12:44:12.640Z",
+   "at": "2026-12-23T12:21:55.141Z",
    "n": 75
   }
  ],
@@ -33,6 +33,24 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/choose-your-path-daydream-destinations-2026-12-15/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-max-mondays-2026-12-21",
+   "kind": "go",
+   "title": "Dynamax Alolan Sandshrew during Max Monday",
+   "type": "Lundi Dynamax",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": null,
+   "end": null,
+   "startAt": null,
+   "endAt": null,
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/max-mondays-2026-12-21/",
    "source": "leekduck"
   },
   {
@@ -280,24 +298,6 @@
    "source": "serebii"
   },
   {
-   "id": "go-gbl-daydream-destinations_ultra-league-mega-edition_holiday-cup-great-league-edition",
-   "kind": "go",
-   "title": "Ultra League: Mega Edition and Holiday Cup: Great League Edition | Daydream Destinations",
-   "type": "Ligue de Combat GO",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-15",
-   "end": "2026-12-22",
-   "startAt": "2026-12-15T21:00:00.000Z",
-   "endAt": "2026-12-22T21:00:00.000Z",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/gbl-daydream-destinations_ultra-league-mega-edition_holiday-cup-great-league-edition/",
-   "source": "leekduck"
-  },
-  {
    "id": "go-earn-xp-every-day",
    "kind": "go",
    "title": "Earn XP Every Day",
@@ -313,47 +313,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/earn-xp-every-day/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-ho-oh-in-5-star-raid-battles-december-2026",
-   "kind": "go",
-   "title": "Ho-Oh in 5-star Raid Battles",
-   "type": "Raids",
-   "mons": [
-    {
-     "n": 250,
-     "shiny": true
-    }
-   ],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-16",
-   "end": "2026-12-22",
-   "startAt": "2026-12-16T06:00:00.000",
-   "endAt": "2026-12-22T22:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/ho-oh-in-5-star-raid-battles-december-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-mega-skarmory-in-mega-raids-december-2026",
-   "kind": "go",
-   "title": "Mega Skarmory in Mega Raids",
-   "type": "Raids",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-16",
-   "end": "2026-12-22",
-   "startAt": "2026-12-16T06:00:00.000",
-   "endAt": "2026-12-22T22:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/mega-skarmory-in-mega-raids-december-2026/",
    "source": "leekduck"
   },
   {
