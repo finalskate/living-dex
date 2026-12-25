@@ -1,50 +1,27 @@
 {
- "generated": "2026-12-24T12:31:22.918Z",
+ "generated": "2026-12-25T12:17:09.266Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-24T12:31:22.918Z",
+   "at": "2026-12-25T12:17:09.266Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-24T12:31:22.918Z",
-   "n": 72
+   "at": "2026-12-25T12:17:09.266Z",
+   "n": 70
   }
  ],
  "events": [
   {
-   "id": "go-ho-oh-in-5-star-raid-battles-december-2026",
+   "id": "go-raidhour20261223",
    "kind": "go",
-   "title": "Ho-Oh in 5-star Raid Battles",
-   "type": "Raids",
-   "mons": [
-    {
-     "n": 250,
-     "shiny": true
-    }
-   ],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": null,
-   "end": null,
-   "startAt": null,
-   "endAt": null,
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/ho-oh-in-5-star-raid-battles-december-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-mega-skarmory-in-mega-raids-december-2026",
-   "kind": "go",
-   "title": "Mega Skarmory in Mega Raids",
-   "type": "Raids",
+   "title": "Lugia Raid Hour",
+   "type": "Heure de Raids",
    "mons": [],
    "games": [
     "Pokémon GO"
@@ -55,7 +32,7 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/mega-skarmory-in-mega-raids-december-2026/",
+   "link": "https://leekduck.com/events/raidhour20261223/",
    "source": "leekduck"
   },
   {
@@ -400,30 +377,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/mega-glalie-in-mega-raids-december-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-pokemonspotlighthour2026-12-24",
-   "kind": "go",
-   "title": "Delibird Spotlight Hour",
-   "type": "Heure Vedette",
-   "mons": [
-    {
-     "n": 225,
-     "shiny": true
-    }
-   ],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-24",
-   "end": "2026-12-24",
-   "startAt": "2026-12-24T18:00:00.000",
-   "endAt": "2026-12-24T19:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-24/",
-   "note": "2× Catch XP",
    "source": "leekduck"
   },
   {
