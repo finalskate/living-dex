@@ -1,28 +1,33 @@
 {
- "generated": "2026-12-25T12:17:09.266Z",
+ "generated": "2026-12-26T11:43:22.158Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-25T12:17:09.266Z",
+   "at": "2026-12-26T11:43:22.158Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-25T12:17:09.266Z",
-   "n": 70
+   "at": "2026-12-26T11:43:22.158Z",
+   "n": 69
   }
  ],
  "events": [
   {
-   "id": "go-raidhour20261223",
+   "id": "go-pokemonspotlighthour2026-12-24",
    "kind": "go",
-   "title": "Lugia Raid Hour",
-   "type": "Heure de Raids",
-   "mons": [],
+   "title": "Delibird Spotlight Hour",
+   "type": "Heure Vedette",
+   "mons": [
+    {
+     "n": 225,
+     "shiny": true
+    }
+   ],
    "games": [
     "Pokémon GO"
    ],
@@ -32,7 +37,8 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/raidhour20261223/",
+   "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-24/",
+   "note": "2× Catch XP",
    "source": "leekduck"
   },
   {
