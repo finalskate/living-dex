@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-26T11:43:22.158Z",
+ "generated": "2026-12-27T11:50:14.436Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-26T11:43:22.158Z",
+   "at": "2026-12-27T11:50:14.436Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-26T11:43:22.158Z",
+   "at": "2026-12-27T11:50:14.436Z",
    "n": 69
   }
  ],
@@ -401,24 +401,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/holiday-gift-timed-research/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-chingling-hatch-day-2026",
-   "kind": "go",
-   "title": "Chingling Hatch Day",
-   "type": "Événement",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-26",
-   "end": "2026-12-26",
-   "startAt": "2026-12-26T11:00:00.000",
-   "endAt": "2026-12-26T17:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/chingling-hatch-day-2026/",
    "source": "leekduck"
   },
   {
