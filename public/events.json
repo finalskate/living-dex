@@ -1,33 +1,28 @@
 {
- "generated": "2026-12-27T11:50:14.436Z",
+ "generated": "2026-12-28T14:22:57.389Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-27T11:50:14.436Z",
+   "at": "2026-12-28T14:22:57.389Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-27T11:50:14.436Z",
-   "n": 69
+   "at": "2026-12-28T14:22:57.389Z",
+   "n": 68
   }
  ],
  "events": [
   {
-   "id": "go-pokemonspotlighthour2026-12-24",
+   "id": "go-chingling-hatch-day-2026",
    "kind": "go",
-   "title": "Delibird Spotlight Hour",
-   "type": "Heure Vedette",
-   "mons": [
-    {
-     "n": 225,
-     "shiny": true
-    }
-   ],
+   "title": "Chingling Hatch Day",
+   "type": "Événement",
+   "mons": [],
    "games": [
     "Pokémon GO"
    ],
@@ -37,8 +32,7 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-24/",
-   "note": "2× Catch XP",
+   "link": "https://leekduck.com/events/chingling-hatch-day-2026/",
    "source": "leekduck"
   },
   {
