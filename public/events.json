@@ -1,22 +1,94 @@
 {
- "generated": "2026-12-29T13:35:26.094Z",
+ "generated": "2026-12-30T12:53:09.864Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-29T13:35:26.094Z",
+   "at": "2026-12-30T12:53:09.864Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-29T13:35:26.094Z",
+   "at": "2026-12-30T12:53:09.864Z",
    "n": 67
   }
  ],
  "events": [
+  {
+   "id": "go-winter-holiday-2026",
+   "kind": "go",
+   "title": "Winter Holiday 2026",
+   "type": "Événement",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": null,
+   "end": null,
+   "startAt": null,
+   "endAt": null,
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/winter-holiday-2026/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-holiday-gift-timed-research",
+   "kind": "go",
+   "title": "Holiday Gift Timed Research",
+   "type": "Étude temporaire",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": null,
+   "end": null,
+   "startAt": null,
+   "endAt": null,
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/holiday-gift-timed-research/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-max-mondays-2026-12-28",
+   "kind": "go",
+   "title": "Dynamax Magikarp during Max Monday",
+   "type": "Lundi Dynamax",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": null,
+   "end": null,
+   "startAt": null,
+   "endAt": null,
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/max-mondays-2026-12-28/",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-gbl-daydream-destinations_master-league-mega-edition_holiday-cup-great-league-edition",
+   "kind": "go",
+   "title": "Master League: Mega Edition and Holiday Cup: Great League Edition | Daydream Destinations",
+   "type": "Ligue de Combat GO",
+   "mons": [],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": null,
+   "end": null,
+   "startAt": null,
+   "endAt": null,
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/gbl-daydream-destinations_master-league-mega-edition_holiday-cup-great-league-edition/",
+   "source": "leekduck"
+  },
   {
    "id": "sb-1j2crdj",
    "kind": "home",
@@ -280,70 +352,6 @@
    "source": "leekduck"
   },
   {
-   "id": "go-gbl-daydream-destinations_master-league-mega-edition_holiday-cup-great-league-edition",
-   "kind": "go",
-   "title": "Master League: Mega Edition and Holiday Cup: Great League Edition | Daydream Destinations",
-   "type": "Ligue de Combat GO",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-22",
-   "end": "2026-12-29",
-   "startAt": "2026-12-22T21:00:00.000Z",
-   "endAt": "2026-12-29T21:00:00.000Z",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/gbl-daydream-destinations_master-league-mega-edition_holiday-cup-great-league-edition/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-lugia-in-5-star-raid-battles-december-2026",
-   "kind": "go",
-   "title": "Lugia in 5-star Raid Battles",
-   "type": "Raids",
-   "mons": [
-    {
-     "n": 249,
-     "shiny": true
-    }
-   ],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-23",
-   "end": "2026-12-29",
-   "startAt": "2026-12-23T06:00:00.000",
-   "endAt": "2026-12-29T22:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/lugia-in-5-star-raid-battles-december-2026/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-mega-glalie-in-mega-raids-december-2026",
-   "kind": "go",
-   "title": "Mega Glalie in Mega Raids",
-   "type": "Raids",
-   "mons": [
-    {
-     "n": 362,
-     "shiny": true
-    }
-   ],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-23",
-   "end": "2026-12-29",
-   "startAt": "2026-12-23T06:00:00.000",
-   "endAt": "2026-12-29T22:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/mega-glalie-in-mega-raids-december-2026/",
-   "source": "leekduck"
-  },
-  {
    "id": "go-new-years-2027",
    "kind": "go",
    "title": "New Year's 2027",
@@ -425,20 +433,7 @@
    "kind": "go",
    "title": "Tornadus, Thundurus, and Landorus (Therian Formes) in 5-star Raid Battles",
    "type": "Raids",
-   "mons": [
-    {
-     "n": 641,
-     "shiny": true
-    },
-    {
-     "n": 642,
-     "shiny": true
-    },
-    {
-     "n": 645,
-     "shiny": true
-    }
-   ],
+   "mons": [],
    "games": [
     "Pokémon GO"
    ],
@@ -951,20 +946,7 @@
    "kind": "go",
    "title": "Raikou, Entei, and Suicune in 5-star Raid Battles",
    "type": "Raids",
-   "mons": [
-    {
-     "n": 243,
-     "shiny": true
-    },
-    {
-     "n": 244,
-     "shiny": true
-    },
-    {
-     "n": 245,
-     "shiny": true
-    }
-   ],
+   "mons": [],
    "games": [
     "Pokémon GO"
    ],
@@ -1127,12 +1109,7 @@
    "kind": "go",
    "title": "Reshiram in 5-star Raid Battles",
    "type": "Raids",
-   "mons": [
-    {
-     "n": 643,
-     "shiny": true
-    }
-   ],
+   "mons": [],
    "games": [
     "Pokémon GO"
    ],
