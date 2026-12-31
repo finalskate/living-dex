@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-30T12:53:09.864Z",
+ "generated": "2026-12-31T13:10:17.245Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2026-12-30T12:53:09.864Z",
+   "at": "2026-12-31T13:10:17.245Z",
    "n": 26
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2026-12-30T12:53:09.864Z",
+   "at": "2026-12-31T13:10:17.245Z",
    "n": 67
   }
  ],
@@ -385,24 +385,6 @@
    "method": "En jeu",
    "region": "global",
    "link": "https://leekduck.com/events/gbl-daydream-destinations_great-league-mega-edition_ultra-league-mega-edition_master-league-mega-edition-split-2/",
-   "source": "leekduck"
-  },
-  {
-   "id": "go-raidhour20261230",
-   "kind": "go",
-   "title": "Tornadus (Therian Forme), Thundurus (Therian Forme), and Landorus (Therian Forme) Raid Hour",
-   "type": "Heure de Raids",
-   "mons": [],
-   "games": [
-    "Pokémon GO"
-   ],
-   "start": "2026-12-30",
-   "end": "2026-12-30",
-   "startAt": "2026-12-30T18:00:00.000",
-   "endAt": "2026-12-30T19:00:00.000",
-   "method": "En jeu",
-   "region": "global",
-   "link": "https://leekduck.com/events/raidhour20261230/",
    "source": "leekduck"
   },
   {
