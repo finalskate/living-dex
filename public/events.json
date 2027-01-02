@@ -1,27 +1,55 @@
 {
- "generated": "2027-01-01T13:42:32.023Z",
+ "generated": "2027-01-02T12:17:25.792Z",
  "sources": [
   {
    "id": "serebii",
    "name": "Serebii (jeux & HOME)",
    "ok": true,
-   "at": "2027-01-01T13:42:32.023Z",
+   "at": "2027-01-02T12:17:25.792Z",
    "n": 9
   },
   {
    "id": "leekduck",
    "name": "LeekDuck (Pokémon GO)",
    "ok": true,
-   "at": "2027-01-01T13:42:32.023Z",
-   "n": 61
+   "at": "2027-01-02T12:17:25.792Z",
+   "n": 60
   }
  ],
  "events": [
   {
-   "id": "go-raidhour20261230",
+   "id": "go-pokemonspotlighthour2026-12-31",
    "kind": "go",
-   "title": "Tornadus (Therian Forme), Thundurus (Therian Forme), and Landorus (Therian Forme) Raid Hour",
-   "type": "Heure de Raids",
+   "title": "Plusle and Minun Spotlight Hour",
+   "type": "Heure Vedette",
+   "mons": [
+    {
+     "n": 311,
+     "shiny": true
+    },
+    {
+     "n": 312,
+     "shiny": true
+    }
+   ],
+   "games": [
+    "Pokémon GO"
+   ],
+   "start": null,
+   "end": null,
+   "startAt": null,
+   "endAt": null,
+   "method": "En jeu",
+   "region": "global",
+   "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-31/",
+   "note": "2× Catch Candy",
+   "source": "leekduck"
+  },
+  {
+   "id": "go-duolingo-timed-research-2026",
+   "kind": "go",
+   "title": "Pokémon GO and Duolingo Timed Research",
+   "type": "Étude temporaire",
    "mons": [],
    "games": [
     "Pokémon GO"
@@ -32,7 +60,7 @@
    "endAt": null,
    "method": "En jeu",
    "region": "global",
-   "link": "https://leekduck.com/events/raidhour20261230/",
+   "link": "https://leekduck.com/events/duolingo-timed-research-2026/",
    "source": "leekduck"
   },
   {
